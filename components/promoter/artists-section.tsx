@@ -1,31 +1,50 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import {
   Music2,
-  Plus,
   Star,
   MapPin,
   Pencil,
   Trash2,
   Search,
   Users,
-  Mic2,
-  ArrowRight,
   Link2,
   ExternalLink,
   Mail,
   Calendar,
   Tag,
   ChevronDown,
+  ChevronUp,
+  ChevronsUpDown,
   Euro,
-  Filter,
+  LayoutGrid,
+  Rows3,
 } from "lucide-react"
+import {
+  EDITORIAL_BTN_INVERSE,
+  EDITORIAL_CARD,
+  EmptyBlock,
+  SectionHeading,
+  SkeletonBlock,
+  editorialTabClass,
+} from "@/components/ui/editorial"
 import { type PromoterArtist, type ArtistStatus } from "@/lib/mock-data"
-import { getMyArtists } from "@/lib/api/artist"
+import { deleteArtist, getMyArtists } from "@/lib/api/artist"
 import { useAuth } from "@/lib/auth-context"
+import {
+  FEE_BUCKETS,
+  originCity,
+  parseFeeRange,
+  parseFollowers,
+} from "@/lib/artist-filters"
+import { ArtistEpkPanel } from "@/components/promoter/artist-epk-panel"
+import { ArtistRosterPanel } from "@/components/promoter/artist-roster-panel"
+import { ArtistBandMembersPanel } from "@/components/promoter/artist-band-members-panel"
+import { ArtistTourHistoryPanel } from "@/components/promoter/artist-tour-history-panel"
+import { ArtistTractionPanel } from "@/components/promoter/artist-traction-panel"
 
 // ── Status meta ─────────────────────────────────────────────────────────────
 
@@ -41,237 +60,735 @@ const STATUS_META: Record<ArtistStatus, { label: string; className: string }> =
     },
     available: {
       label: "Disponible",
-      className: "border-gray-300 bg-gray-50 text-gray-700",
+      className: "border-black/50 bg-[#F4F1EA] text-black/70",
     },
     inactive: {
       label: "Inactivo",
-      className: "border-gray-200 bg-white text-gray-400",
+      className: "border-black/20 bg-white text-black/40",
     },
   }
 
+const STATUS_ORDER: Record<ArtistStatus, number> = {
+  confirmed: 0,
+  negotiating: 1,
+  available: 2,
+  inactive: 3,
+}
+
+// ── Orden ────────────────────────────────────────────────────────────────────
+
+type SortKey = "name" | "status" | "fee" | "followers" | "events" | "rating"
+type SortDir = "asc" | "desc"
+type ViewMode = "table" | "cards"
+type HiredFilter = "all" | "hired" | "new"
+
+/** Dirección inicial al pulsar una columna: texto A–Z, métricas de mayor a menor. */
+const DEFAULT_DIR: Record<SortKey, SortDir> = {
+  name: "asc",
+  status: "asc",
+  fee: "desc",
+  followers: "desc",
+  events: "desc",
+  rating: "desc",
+}
+
+/** Valor comparable de una columna; null = sin dato (siempre al final). */
+function sortValue(a: PromoterArtist, key: SortKey): string | number | null {
+  switch (key) {
+    case "name":
+      return a.name
+    case "status":
+      return STATUS_ORDER[a.status]
+    case "fee":
+      return parseFeeRange(a.fee)?.min ?? null
+    case "followers":
+      return a.followers ? parseFollowers(a.followers) : null
+    case "events":
+      return a.eventsPlayed
+    case "rating":
+      return a.eventsPlayed > 0 ? a.avgRating : null
+  }
+}
+
+function compareArtists(
+  a: PromoterArtist,
+  b: PromoterArtist,
+  key: SortKey,
+  dir: SortDir,
+) {
+  const va = sortValue(a, key)
+  const vb = sortValue(b, key)
+  if (va === null && vb === null) return a.name.localeCompare(b.name)
+  if (va === null) return 1
+  if (vb === null) return -1
+  const cmp =
+    typeof va === "string" && typeof vb === "string"
+      ? va.localeCompare(vb)
+      : (va as number) - (vb as number)
+  const signed = dir === "asc" ? cmp : -cmp
+  return signed !== 0 ? signed : a.name.localeCompare(b.name)
+}
+
 // ── Sección principal ────────────────────────────────────────────────────────
 
-const ARTISTS_PER_PAGE = 3
+const UNDO_MS = 6000
+const VIEW_STORAGE_KEY = "gresk_artists_view"
+
+/** Vista guardada, o tarjetas en pantallas estrechas. Solo se pinta tras cargar los datos, así que no afecta a la hidratación. */
+function initialView(): ViewMode {
+  if (typeof window === "undefined") return "table"
+  try {
+    const saved = localStorage.getItem(VIEW_STORAGE_KEY)
+    if (saved === "table" || saved === "cards") return saved
+  } catch {
+    /* localStorage no disponible */
+  }
+  return window.innerWidth < 640 ? "cards" : "table"
+}
 
 export function ArtistsSection() {
   const { isLoggedIn } = useAuth()
   const [artists, setArtists] = useState<PromoterArtist[]>([])
+  const [loadState, setLoadState] = useState<"loading" | "error" | "ready">("loading")
+  const [loadError, setLoadError] = useState("")
+  const [actionError, setActionError] = useState<string | null>(null)
+
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState<ArtistStatus | "all">("all")
-  const [genreFilter, setGenreFilter] = useState("")  // "" = todos los géneros
-  const [sortBy, setSortBy] = useState<"name" | "rating" | "events">("name")
-  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [genreFilter, setGenreFilter] = useState("")
+  const [cityFilter, setCityFilter] = useState("")
+  const [feeFilter, setFeeFilter] = useState("any")
+  const [hiredFilter, setHiredFilter] = useState<HiredFilter>("all")
+  const [onlyNextEvent, setOnlyNextEvent] = useState(false)
+
+  const [sortKey, setSortKey] = useState<SortKey>("name")
+  const [sortDir, setSortDir] = useState<SortDir>("asc")
+  const [view, setView] = useState<ViewMode>(initialView)
   const [expandedId, setExpandedId] = useState<string | null>(null)
-  const [artistsPage, setArtistsPage] = useState(1)
+
+  // Artistas retirados de la lista a la espera de que venza el plazo de "Deshacer".
+  const [pending, setPending] = useState<PromoterArtist[]>([])
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
+
+  const load = useCallback(() => {
+    getMyArtists()
+      .then((list) => {
+        setArtists(list)
+        setLoadState("ready")
+      })
+      .catch((e: unknown) => {
+        setLoadError(e instanceof Error ? e.message : "No se pudieron cargar los artistas")
+        setLoadState("error")
+      })
+  }, [])
 
   useEffect(() => {
     if (!isLoggedIn) return
-    getMyArtists()
-      .then(setArtists)
-      .catch(() => {/* mantener estado vacío en error de red */})
-  }, [isLoggedIn])
+    load()
+  }, [isLoggedIn, load])
 
-  // Géneros disponibles derivados de los artistas cargados
+  function retry() {
+    setLoadState("loading")
+    load()
+  }
+
+  function changeView(next: ViewMode) {
+    setView(next)
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, next)
+    } catch {
+      /* localStorage no disponible */
+    }
+  }
+
+  // Al salir de la pantalla, los borrados pendientes se confirman en lugar de perderse.
+  useEffect(() => {
+    const pendingTimers = timers.current
+    return () => {
+      pendingTimers.forEach((timer, id) => {
+        clearTimeout(timer)
+        deleteArtist(id).catch(() => {/* sin UI donde avisar */})
+      })
+      pendingTimers.clear()
+    }
+  }, [])
+
+  // ── Borrado con deshacer ──────────────────────────────────────────────────
+
+  function requestDelete(artist: PromoterArtist) {
+    setActionError(null)
+    setArtists((prev) => prev.filter((a) => a.id !== artist.id))
+    setPending((prev) => [...prev, artist])
+    setExpandedId((cur) => (cur === artist.id ? null : cur))
+
+    timers.current.set(
+      artist.id,
+      setTimeout(() => commitDelete(artist), UNDO_MS),
+    )
+  }
+
+  function commitDelete(artist: PromoterArtist) {
+    timers.current.delete(artist.id)
+    deleteArtist(artist.id)
+      .then(() => setPending((prev) => prev.filter((a) => a.id !== artist.id)))
+      .catch((e: unknown) => {
+        setPending((prev) => prev.filter((a) => a.id !== artist.id))
+        setArtists((prev) => [...prev, artist])
+        setActionError(
+          `No se pudo eliminar a ${artist.name}: ${e instanceof Error ? e.message : "error de red"}`,
+        )
+      })
+  }
+
+  function undoDelete(artist: PromoterArtist) {
+    const timer = timers.current.get(artist.id)
+    if (timer) clearTimeout(timer)
+    timers.current.delete(artist.id)
+    setPending((prev) => prev.filter((a) => a.id !== artist.id))
+    setArtists((prev) => [...prev, artist])
+  }
+
+  // ── Filtros y orden ───────────────────────────────────────────────────────
+
   const availableGenres = useMemo(
     () => Array.from(new Set(artists.flatMap((a) => a.genres))).sort(),
     [artists],
   )
-
-  const filtered = useMemo(() => {
-    return artists
-      .filter((a) => {
-        const matchSearch =
-          search.trim() === "" ||
-          a.name.toLowerCase().includes(search.toLowerCase()) ||
-          a.genres.some((g) =>
-            g.toLowerCase().includes(search.toLowerCase()),
-          )
-        const matchStatus =
-          statusFilter === "all" || a.status === statusFilter
-        const matchGenre =
-          genreFilter === "" ||
-          a.genres.some((g) => g === genreFilter)
-        return matchSearch && matchStatus && matchGenre
-      })
-      .sort((a, b) => {
-        if (sortBy === "rating") return b.avgRating - a.avgRating
-        if (sortBy === "events") return b.eventsPlayed - a.eventsPlayed
-        return a.name.localeCompare(b.name)
-      })
-  }, [artists, search, statusFilter, genreFilter, sortBy])
-
-  const totalArtistPages = Math.ceil(filtered.length / ARTISTS_PER_PAGE)
-  const pagedArtists = filtered.slice(
-    (artistsPage - 1) * ARTISTS_PER_PAGE,
-    artistsPage * ARTISTS_PER_PAGE,
+  const availableCities = useMemo(
+    () =>
+      Array.from(new Set(artists.map((a) => originCity(a.origin)).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b),
+      ),
+    [artists],
   )
 
-  function handleDelete(id: string) {
-    setArtists((prev) => prev.filter((a) => a.id !== id))
-    setDeleteId(null)
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    const bucket = FEE_BUCKETS.find((b) => b.id === feeFilter) ?? FEE_BUCKETS[0]
+    return artists
+      .filter((a) => {
+        if (
+          q &&
+          !a.name.toLowerCase().includes(q) &&
+          !a.genres.some((g) => g.toLowerCase().includes(q)) &&
+          !a.origin.toLowerCase().includes(q)
+        )
+          return false
+        if (statusFilter !== "all" && a.status !== statusFilter) return false
+        if (genreFilter && !a.genres.includes(genreFilter)) return false
+        if (cityFilter && originCity(a.origin) !== cityFilter) return false
+        if (feeFilter !== "any") {
+          const range = parseFeeRange(a.fee)
+          if (!range || !bucket.test(range)) return false
+        }
+        if (hiredFilter === "hired" && a.eventsPlayed === 0) return false
+        if (hiredFilter === "new" && a.eventsPlayed > 0) return false
+        if (onlyNextEvent && !a.nextEventId) return false
+        return true
+      })
+      .sort((a, b) => compareArtists(a, b, sortKey, sortDir))
+  }, [
+    artists,
+    search,
+    statusFilter,
+    genreFilter,
+    cityFilter,
+    feeFilter,
+    hiredFilter,
+    onlyNextEvent,
+    sortKey,
+    sortDir,
+  ])
+
+  const activeFilters =
+    (search.trim() ? 1 : 0) +
+    (statusFilter !== "all" ? 1 : 0) +
+    (genreFilter ? 1 : 0) +
+    (cityFilter ? 1 : 0) +
+    (feeFilter !== "any" ? 1 : 0) +
+    (hiredFilter !== "all" ? 1 : 0) +
+    (onlyNextEvent ? 1 : 0)
+
+  function clearFilters() {
+    setSearch("")
+    setStatusFilter("all")
+    setGenreFilter("")
+    setCityFilter("")
+    setFeeFilter("any")
+    setHiredFilter("all")
+    setOnlyNextEvent(false)
   }
+
+  function toggleSort(key: SortKey) {
+    if (key === sortKey) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"))
+    } else {
+      setSortKey(key)
+      setSortDir(DEFAULT_DIR[key])
+    }
+  }
+
+  const toggleExpanded = (id: string) =>
+    setExpandedId((cur) => (cur === id ? null : id))
+
+  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <section>
-      {/* Header */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Mic2 className="h-4 w-4 text-black" />
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Cartera
-            </p>
-          </div>
-          <h2 className="mt-1 text-3xl font-black tracking-tight text-black">
-            Tus artistas
-          </h2>
-          <p className="mt-1 text-sm font-medium text-gray-500">
-            {artists.length} artistas · {artists.filter((a) => a.status === "confirmed").length} confirmados
-          </p>
-        </div>
-      </div>
+      <SectionHeading
+        index="01"
+        title="Tus artistas"
+        note={
+          loadState === "ready"
+            ? `${artists.length} artistas · ${artists.filter((a) => a.status === "confirmed").length} confirmados`
+            : undefined
+        }
+      />
 
-      {/* Controles: búsqueda + filtros + orden */}
-      <div className="mb-6 space-y-3">
-        {/* Buscador */}
-        <div className="flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 transition-all focus-within:border-black">
-          <Search className="h-4 w-4 shrink-0 text-gray-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setArtistsPage(1) }}
-            placeholder="Buscar por nombre o género…"
-            className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+      {loadState === "loading" && (
+        <div className="space-y-3" aria-busy="true">
+          <SkeletonBlock className="h-11" />
+          <SkeletonBlock className="h-9" />
+          <SkeletonBlock className="h-16" />
+          <SkeletonBlock className="h-16" />
+          <SkeletonBlock className="h-16" />
+        </div>
+      )}
+
+      {loadState === "error" && (
+        <div role="alert" className="border-2 border-[#FF3B00] bg-white px-6 py-10 text-center">
+          <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#FF3B00]">
+            No se pudieron cargar tus artistas
+          </p>
+          <p className="mx-auto mt-2 max-w-sm font-mono text-xs text-black/60">{loadError}</p>
+          <button onClick={retry} className={`${EDITORIAL_BTN_INVERSE} mt-5`}>
+            [ REINTENTAR ]
+          </button>
+        </div>
+      )}
+
+      {loadState === "ready" && artists.length === 0 && pending.length === 0 && (
+        <div className="space-y-4">
+          <EmptyBlock
+            title="Aún no tienes artistas"
+            description="Añade tu primer artista para poder asignarlo a eventos."
           />
-          {search && (
-            <button
-              onClick={() => setSearch("")}
-              className="text-xs font-bold text-gray-400 hover:text-black"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-
-        {/* Filtros y orden en fila */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-
-          {/* Status */}
-          {(["all", "confirmed", "negotiating", "available", "inactive"] as const).map((s) => (
-            <Pill
-              key={s}
-              active={statusFilter === s}
-              onClick={() => { setStatusFilter(s); setArtistsPage(1) }}
-            >
-              {s === "all"
-                ? "Todos"
-                : STATUS_META[s as ArtistStatus].label}
-            </Pill>
-          ))}
-
-          <span className="h-4 w-px bg-gray-200" />
-
-          {/* Géneros — desplegable dinámico */}
-          <select
-            value={genreFilter}
-            onChange={(e) => { setGenreFilter(e.target.value); setArtistsPage(1) }}
-            className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-black transition-colors hover:border-black focus:outline-none focus:border-black"
-          >
-            <option value="">Todos los géneros</option>
-            {availableGenres.map((g) => (
-              <option key={g} value={g}>{g}</option>
-            ))}
-          </select>
-
-          <span className="h-4 w-px bg-gray-200" />
-
-          {/* Orden */}
-          <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-            Ordenar:
-          </span>
-          <Pill active={sortBy === "name"} onClick={() => setSortBy("name")}>
-            A–Z
-          </Pill>
-          <Pill active={sortBy === "rating"} onClick={() => setSortBy("rating")}>
-            Nota
-          </Pill>
-          <Pill active={sortBy === "events"} onClick={() => setSortBy("events")}>
-            Eventos
-          </Pill>
-        </div>
-      </div>
-
-      {/* Grid de artistas */}
-      {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 py-16 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white">
-            <Music2 className="h-5 w-5 text-black" />
+          <div className="text-center">
+            <Link href="/promoter/artists/new" className={EDITORIAL_BTN_INVERSE}>
+              [ + AÑADIR ARTISTA ]
+            </Link>
           </div>
-          <p className="mt-4 text-lg font-black text-black">
-            Sin resultados
-          </p>
-          <p className="mt-1 text-sm text-gray-500">
-            Prueba con otros filtros o añade un artista nuevo.
-          </p>
-          <Link
-            href="/promoter/artists/new"
-            className="mt-5 flex items-center gap-1.5 rounded-full bg-black px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-white hover:bg-gray-800"
-          >
-            <Plus className="h-3 w-3" />
-            Añadir artista
-          </Link>
         </div>
-      ) : (
+      )}
+
+      {loadState === "ready" && (artists.length > 0 || pending.length > 0) && (
         <>
-          <div className="space-y-4">
-            {pagedArtists.map((artist) => (
-              <ArtistCard
-                key={artist.id}
-                artist={artist}
-                expanded={expandedId === artist.id}
-                onToggle={() =>
-                  setExpandedId(expandedId === artist.id ? null : artist.id)
-                }
-                onDelete={() => setDeleteId(artist.id)}
+          {/* Controles: búsqueda + filtros */}
+          <div className="mb-4 space-y-3">
+            <div className="flex items-center gap-2 border border-black bg-white px-3 py-2 focus-within:bg-[#F4F1EA]">
+              <Search className="h-4 w-4 shrink-0 text-black" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="BUSCAR POR NOMBRE, GÉNERO O CIUDAD…"
+                aria-label="Buscar artistas"
+                className="flex-1 bg-transparent font-mono text-sm uppercase tracking-widest text-black outline-none placeholder:text-black/40"
               />
-            ))}
+              {search && (
+                <button
+                  onClick={() => setSearch("")}
+                  aria-label="Limpiar búsqueda"
+                  className="font-mono text-xs font-bold text-black/50 hover:text-[#FF3B00]"
+                >
+                  [ X ]
+                </button>
+              )}
+            </div>
+
+            {/* Estado */}
+            <div className="flex flex-wrap items-center gap-2">
+              {(["all", "confirmed", "negotiating", "available", "inactive"] as const).map((s) => (
+                <Pill key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>
+                  {s === "all" ? "Todos" : STATUS_META[s].label}
+                </Pill>
+              ))}
+            </div>
+
+            {/* Filtros de decisión */}
+            <div className="flex flex-wrap items-center gap-2">
+              <FilterSelect
+                label="Género"
+                value={genreFilter}
+                onChange={setGenreFilter}
+                options={[
+                  { value: "", label: "Todos los géneros" },
+                  ...availableGenres.map((g) => ({ value: g, label: g })),
+                ]}
+              />
+              <FilterSelect
+                label="Ciudad"
+                value={cityFilter}
+                onChange={setCityFilter}
+                options={[
+                  { value: "", label: "Todas las ciudades" },
+                  ...availableCities.map((c) => ({ value: c, label: c })),
+                ]}
+              />
+              <FilterSelect
+                label="Caché"
+                value={feeFilter}
+                onChange={setFeeFilter}
+                options={FEE_BUCKETS.map((b) => ({ value: b.id, label: b.label }))}
+              />
+              <FilterSelect
+                label="Historial"
+                value={hiredFilter}
+                onChange={(v) => setHiredFilter(v as HiredFilter)}
+                options={[
+                  { value: "all", label: "Todos" },
+                  { value: "hired", label: "Ya contratados" },
+                  { value: "new", label: "Sin contratar" },
+                ]}
+              />
+              <Pill active={onlyNextEvent} onClick={() => setOnlyNextEvent((v) => !v)}>
+                Con próximo evento
+              </Pill>
+            </div>
+
+            {/* Resumen + vista */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60" aria-live="polite">
+                {filtered.length} de {artists.length} artistas
+                {activeFilters > 0 && (
+                  <button
+                    onClick={clearFilters}
+                    className="ml-3 text-black underline decoration-black/30 underline-offset-4 hover:text-[#FF3B00]"
+                  >
+                    [ LIMPIAR FILTROS · {activeFilters} ]
+                  </button>
+                )}
+              </p>
+              <div className="flex items-center gap-2">
+                {view === "cards" && (
+                  <FilterSelect
+                    label="Ordenar"
+                    value={`${sortKey}:${sortDir}`}
+                    onChange={(v) => {
+                      const [k, d] = v.split(":") as [SortKey, SortDir]
+                      setSortKey(k)
+                      setSortDir(d)
+                    }}
+                    options={[
+                      { value: "name:asc", label: "Nombre A–Z" },
+                      { value: "status:asc", label: "Estado" },
+                      { value: "fee:desc", label: "Caché ↓" },
+                      { value: "fee:asc", label: "Caché ↑" },
+                      { value: "followers:desc", label: "Seguidores ↓" },
+                      { value: "events:desc", label: "Eventos ↓" },
+                      { value: "rating:desc", label: "Nota ↓" },
+                    ]}
+                  />
+                )}
+                <div className="flex" role="group" aria-label="Tipo de vista">
+                  <ViewToggle
+                    active={view === "table"}
+                    onClick={() => changeView("table")}
+                    label="Vista tabla"
+                    icon={Rows3}
+                  />
+                  <ViewToggle
+                    active={view === "cards"}
+                    onClick={() => changeView("cards")}
+                    label="Vista tarjetas"
+                    icon={LayoutGrid}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Paginación artistas */}
-          {totalArtistPages > 1 && (
-            <div className="mt-6 flex items-center justify-center gap-2">
-              <button
-                onClick={() => setArtistsPage((p) => Math.max(1, p - 1))}
-                disabled={artistsPage === 1}
-                className="rounded-full border border-gray-200 px-4 py-2 text-xs font-bold uppercase tracking-widest text-black transition-all hover:border-black disabled:opacity-30"
-              >
-                ← Anterior
-              </button>
-              <span className="text-xs font-bold text-gray-500">
-                {artistsPage} / {totalArtistPages}
-              </span>
-              <button
-                onClick={() => setArtistsPage((p) => Math.min(totalArtistPages, p + 1))}
-                disabled={artistsPage === totalArtistPages}
-                className="rounded-full border border-gray-200 px-4 py-2 text-xs font-bold uppercase tracking-widest text-black transition-all hover:border-black disabled:opacity-30"
-              >
-                Siguiente →
-              </button>
+          {filtered.length === 0 ? (
+            <div className="space-y-4">
+              <EmptyBlock
+                title="Sin resultados"
+                description="Ningún artista cumple estos filtros."
+              />
+              <div className="text-center">
+                <button onClick={clearFilters} className={EDITORIAL_BTN_INVERSE}>
+                  [ LIMPIAR FILTROS ]
+                </button>
+              </div>
+            </div>
+          ) : view === "table" ? (
+            <ArtistTable
+              artists={filtered}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSort={toggleSort}
+              expandedId={expandedId}
+              onToggle={toggleExpanded}
+              onDelete={requestDelete}
+            />
+          ) : (
+            <div className="space-y-4">
+              {filtered.map((artist) => (
+                <ArtistCard
+                  key={artist.id}
+                  artist={artist}
+                  expanded={expandedId === artist.id}
+                  onToggle={() => toggleExpanded(artist.id)}
+                  onDelete={() => requestDelete(artist)}
+                />
+              ))}
             </div>
           )}
         </>
       )}
 
-      {/* Confirm delete modal */}
-      {deleteId !== null && (
-        <ConfirmDeleteModal
-          artist={artists.find((a) => a.id === deleteId)!}
-          onConfirm={() => handleDelete(deleteId)}
-          onCancel={() => setDeleteId(null)}
-        />
-      )}
+      {/* Avisos: deshacer borrado y errores de acción */}
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed bottom-4 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col gap-2"
+      >
+        {pending.map((a) => (
+          <div
+            key={a.id}
+            className="flex items-center justify-between gap-4 border-2 border-black bg-black px-4 py-3 text-white"
+          >
+            <p className="min-w-0 truncate font-mono text-xs uppercase tracking-widest">
+              <span className="font-bold">{a.name}</span> eliminado
+            </p>
+            <button
+              onClick={() => undoDelete(a)}
+              className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00] hover:text-white"
+            >
+              [ DESHACER ]
+            </button>
+          </div>
+        ))}
+        {actionError && (
+          <div className="flex items-start justify-between gap-4 border-2 border-[#FF3B00] bg-white px-4 py-3">
+            <p className="font-mono text-xs text-[#FF3B00]">{actionError}</p>
+            <button
+              onClick={() => setActionError(null)}
+              aria-label="Cerrar aviso"
+              className="shrink-0 font-mono text-xs font-bold text-black/60 hover:text-[#FF3B00]"
+            >
+              [ X ]
+            </button>
+          </div>
+        )}
+      </div>
     </section>
+  )
+}
+
+// ── Tabla ────────────────────────────────────────────────────────────────────
+
+const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
+  { key: "name", label: "Artista" },
+  { key: "status", label: "Estado" },
+  { key: "fee", label: "Caché" },
+  { key: "followers", label: "Seguidores" },
+  { key: "events", label: "Eventos" },
+  { key: "rating", label: "Nota" },
+]
+
+function ArtistTable({
+  artists,
+  sortKey,
+  sortDir,
+  onSort,
+  expandedId,
+  onToggle,
+  onDelete,
+}: {
+  artists: PromoterArtist[]
+  sortKey: SortKey
+  sortDir: SortDir
+  onSort: (key: SortKey) => void
+  expandedId: string | null
+  onToggle: (id: string) => void
+  onDelete: (artist: PromoterArtist) => void
+}) {
+  return (
+    <div className={`overflow-x-auto ${EDITORIAL_CARD}`}>
+      <table className="w-full min-w-[820px] border-collapse text-left">
+        <thead>
+          <tr className="border-b-2 border-black bg-[#F4F1EA]">
+            {COLUMNS.map((col) => {
+              const active = sortKey === col.key
+              const Icon = active ? (sortDir === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown
+              return (
+                <th
+                  key={col.key}
+                  scope="col"
+                  aria-sort={active ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
+                  className="px-3 py-2"
+                >
+                  <button
+                    onClick={() => onSort(col.key)}
+                    className={`flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:text-[#FF3B00] ${
+                      active ? "text-black" : "text-black/50"
+                    }`}
+                  >
+                    {col.label}
+                    <Icon className="h-3 w-3" />
+                  </button>
+                </th>
+              )
+            })}
+            <th scope="col" className="px-3 py-2 text-right font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+              Acciones
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {artists.map((artist) => (
+            <ArtistRow
+              key={artist.id}
+              artist={artist}
+              expanded={expandedId === artist.id}
+              onToggle={() => onToggle(artist.id)}
+              onDelete={() => onDelete(artist)}
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function ArtistRow({
+  artist,
+  expanded,
+  onToggle,
+  onDelete,
+}: {
+  artist: PromoterArtist
+  expanded: boolean
+  onToggle: () => void
+  onDelete: () => void
+}) {
+  const meta = STATUS_META[artist.status]
+
+  return (
+    <>
+      <tr className={`border-b border-black/20 align-middle ${expanded ? "bg-[#F4F1EA]" : "hover:bg-[#F4F1EA]/60"}`}>
+        <td className="px-3 py-3">
+          <button
+            onClick={onToggle}
+            aria-expanded={expanded}
+            aria-label={`${expanded ? "Ocultar" : "Ver"} ficha de ${artist.name}`}
+            className="flex w-full items-center gap-3 text-left"
+          >
+            <span className="relative h-11 w-11 shrink-0 overflow-hidden border border-black bg-[#F4F1EA]">
+              {artist.imageUrl ? (
+                <Image src={artist.imageUrl} alt="" fill className="object-cover grayscale" />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center">
+                  <Music2 className="h-4 w-4 text-black/30" />
+                </span>
+              )}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-sans text-sm font-black uppercase leading-tight tracking-tight text-black">
+                {artist.name}
+              </span>
+              <span className="mt-0.5 block truncate font-mono text-[10px] uppercase tracking-widest text-black/60">
+                {artist.origin}
+                {artist.genres.length > 0 && ` · ${artist.genres.slice(0, 2).join(" / ")}`}
+              </span>
+            </span>
+            <ChevronDown
+              className={`ml-auto h-3.5 w-3.5 shrink-0 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
+            />
+          </button>
+        </td>
+        <td className="px-3 py-3">
+          <span className={`inline-block border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest ${meta.className}`}>
+            {meta.label}
+          </span>
+          {artist.nextEventId && (
+            <span className="mt-1 block font-mono text-[10px] uppercase tracking-widest text-[#FF3B00]">
+              Próximo evento
+            </span>
+          )}
+        </td>
+        <td className="whitespace-nowrap px-3 py-3 font-mono text-xs font-bold text-black">
+          {artist.fee || <Dash />}
+        </td>
+        <td className="whitespace-nowrap px-3 py-3 font-mono text-xs font-bold text-black">
+          {artist.followers || <Dash />}
+        </td>
+        <td className="px-3 py-3 font-mono text-xs font-bold text-black">{artist.eventsPlayed}</td>
+        <td className="px-3 py-3">
+          {artist.eventsPlayed > 0 ? (
+            <span className="flex items-center gap-1 font-mono text-xs font-bold text-black">
+              <Star className="h-3.5 w-3.5 fill-black text-black" />
+              {artist.avgRating.toFixed(1)}
+            </span>
+          ) : (
+            <Dash />
+          )}
+        </td>
+        <td className="px-3 py-3">
+          <div className="flex items-center justify-end gap-1.5">
+            <IconLink href={`mailto:${artist.contact}`} label={`Contactar con ${artist.name}`}>
+              <Mail className="h-3.5 w-3.5" />
+            </IconLink>
+            <IconLink href={`/promoter/artists/${artist.id}/edit`} label={`Editar ${artist.name}`} internal>
+              <Pencil className="h-3.5 w-3.5" />
+            </IconLink>
+            <button
+              onClick={onDelete}
+              aria-label={`Eliminar ${artist.name}`}
+              title="Eliminar"
+              className="flex h-8 w-8 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </td>
+      </tr>
+      {expanded && (
+        <tr className="border-b border-black">
+          <td colSpan={COLUMNS.length + 1} className="p-0">
+            <ArtistDetail artist={artist} />
+          </td>
+        </tr>
+      )}
+    </>
+  )
+}
+
+function Dash() {
+  return <span className="font-mono text-xs text-black/30" aria-label="Sin dato">—</span>
+}
+
+function IconLink({
+  href,
+  label,
+  internal,
+  children,
+}: {
+  href: string
+  label: string
+  internal?: boolean
+  children: React.ReactNode
+}) {
+  const className =
+    "flex h-8 w-8 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
+  return internal ? (
+    <Link href={href} aria-label={label} title={label} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <a href={href} aria-label={label} title={label} className={className}>
+      {children}
+    </a>
   )
 }
 
@@ -291,11 +808,11 @@ function ArtistCard({
   const meta = STATUS_META[artist.status]
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-gray-200 bg-white transition-all hover:border-black hover:shadow-lg">
+    <article className={`group overflow-hidden ${EDITORIAL_CARD}`}>
       {/* Cabecera siempre visible */}
       <div className="flex flex-col gap-4 p-5 sm:flex-row">
         {/* Foto */}
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
+        <div className="relative h-24 w-24 shrink-0 overflow-hidden border border-black bg-[#F4F1EA]">
           {artist.imageUrl ? (
             <Image
               src={artist.imageUrl}
@@ -305,7 +822,7 @@ function ArtistCard({
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              <Music2 className="h-8 w-8 text-gray-300" />
+              <Music2 className="h-8 w-8 text-black/30" />
             </div>
           )}
         </div>
@@ -316,20 +833,25 @@ function ArtistCard({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${meta.className}`}
+                  className={`border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest ${meta.className}`}
                 >
                   {meta.label}
                 </span>
+                {artist.spotifyLinked && (
+                  <span className="border border-black/40 bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black/70">
+                    Spotify ✓
+                  </span>
+                )}
                 {artist.nextEventId && (
-                  <span className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-gray-600">
+                  <span className="border border-black/40 bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black/70">
                     Próximo evento →
                   </span>
                 )}
               </div>
-              <h3 className="mt-1.5 text-xl font-black leading-tight text-black">
+              <h3 className="mt-1.5 font-sans text-xl font-black uppercase leading-tight tracking-tight text-black">
                 {artist.name}
               </h3>
-              <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+              <div className="mt-1 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-black/60">
                 <span className="flex items-center gap-1">
                   <MapPin className="h-3 w-3" />
                   {artist.origin}
@@ -343,12 +865,12 @@ function ArtistCard({
 
             {/* Rating */}
             <div className="shrink-0 text-right">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
                 Nota
               </p>
               <div className="flex items-center gap-1">
                 <Star className="h-4 w-4 fill-black text-black" />
-                <span className="text-lg font-black text-black">
+                <span className="font-sans text-lg font-black text-black">
                   {artist.avgRating.toFixed(1)}
                 </span>
               </div>
@@ -375,7 +897,7 @@ function ArtistCard({
             {artist.genres.map((g) => (
               <span
                 key={g}
-                className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[10px] font-bold text-gray-700"
+                className="border border-black bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black"
               >
                 {g}
               </span>
@@ -383,7 +905,7 @@ function ArtistCard({
             {artist.tags.map((t) => (
               <span
                 key={t}
-                className="rounded-full border border-gray-100 bg-white px-2.5 py-1 text-[10px] font-semibold italic text-gray-400"
+                className="border border-black/20 bg-white px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-black/40"
               >
                 {t}
               </span>
@@ -404,10 +926,11 @@ function ArtistCard({
       </div>
 
       {/* Footer acciones */}
-      <div className="flex items-center justify-between gap-2 border-t border-gray-100 px-5 py-3">
+      <div className="flex items-center justify-between gap-2 border-t border-black px-5 py-3">
         <button
           onClick={onToggle}
-          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-black hover:text-gray-600"
+          aria-expanded={expanded}
+          className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
         >
           {expanded ? "Ver menos" : "Ver ficha completa"}
           <ChevronDown
@@ -419,54 +942,37 @@ function ArtistCard({
 
         <div className="flex items-center gap-2">
           {/* Contacto rápido */}
-          <a
-            href={`mailto:${artist.contact}`}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-all hover:border-black hover:text-black"
-            title="Contactar"
-          >
+          <IconLink href={`mailto:${artist.contact}`} label={`Contactar con ${artist.name}`}>
             <Mail className="h-3.5 w-3.5" />
-          </a>
+          </IconLink>
           {artist.socialInstagram && (
-            <a
-              href={artist.socialInstagram}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-all hover:border-black hover:text-black"
-              title="Instagram"
-            >
+            <IconLink href={artist.socialInstagram} label="Instagram">
               <Link2 className="h-3.5 w-3.5" />
-            </a>
+            </IconLink>
           )}
           {artist.socialSpotify && (
-            <a
-              href={artist.socialSpotify}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-all hover:border-black hover:text-black"
-              title="Spotify"
-            >
+            <IconLink href={artist.socialSpotify} label="Spotify">
               <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            </IconLink>
           )}
 
-          <span className="h-4 w-px bg-gray-200" />
+          <span className="h-4 w-px bg-black/30" />
 
           <Link
             href={`/promoter/artists/${artist.id}/edit`}
-            className="flex items-center gap-1 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition-all hover:border-black"
+            className="flex items-center gap-1 border border-black bg-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
           >
             <Pencil className="h-3 w-3" />
             Editar
           </Link>
           <button
             onClick={onDelete}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-400 transition-all hover:border-black hover:text-black"
+            aria-label={`Eliminar ${artist.name}`}
             title="Eliminar"
+            className="flex h-8 w-8 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
-          <Link
-            href={`/promoter/artists/${artist.id}`}
-            className="flex items-center gap-1 text-sm font-semibold text-black transition-transform group-hover:translate-x-1"
-          >
-            Ver perfil <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
       </div>
     </article>
@@ -475,148 +981,129 @@ function ArtistCard({
 
 // ── Artist Detail (expandible) ───────────────────────────────────────────────
 
+type DetailTab = "resumen" | "epk" | "roster" | "banda" | "historico" | "traccion"
+
+const DETAIL_TABS: { id: DetailTab; label: string }[] = [
+  { id: "resumen", label: "Resumen" },
+  { id: "epk", label: "EPK" },
+  { id: "roster", label: "Roster" },
+  { id: "banda", label: "Banda" },
+  { id: "historico", label: "Histórico" },
+  { id: "traccion", label: "Tracción" },
+]
+
 function ArtistDetail({ artist }: { artist: PromoterArtist }) {
+  const [tab, setTab] = useState<DetailTab>("resumen")
+
   return (
-    <div className="space-y-5 border-t border-gray-200 bg-gray-50 p-5">
-      {/* Bio */}
-      <div>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-          Biografía
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-gray-800">
-          {artist.bio}
-        </p>
+    <div className="space-y-5 border-t border-black bg-[#F4F1EA] p-5">
+      <div className="flex flex-wrap gap-2">
+        {DETAIL_TABS.map((t) => (
+          <Pill key={t.id} active={tab === t.id} onClick={() => setTab(t.id)}>
+            {t.label}
+          </Pill>
+        ))}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {/* Contacto */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-            Contacto / Manager
-          </p>
-          <a
-            href={`mailto:${artist.contact}`}
-            className="mt-1.5 flex items-center gap-2 text-sm font-bold text-black hover:underline"
-          >
-            <Mail className="h-3.5 w-3.5" />
-            {artist.contact}
-          </a>
-        </div>
-
-        {/* Redes */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-            Redes sociales
-          </p>
-          <div className="mt-1.5 flex items-center gap-2">
-            {artist.socialSpotify && (
-              <a
-                href={artist.socialSpotify}
-                className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black hover:border-black"
-              >
-                <ExternalLink className="h-3 w-3" />
-                Spotify
-              </a>
-            )}
-            {artist.socialInstagram && (
-              <a
-                href={artist.socialInstagram}
-                className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black hover:border-black"
-              >
-                <Link2 className="h-3 w-3" />
-                Instagram
-              </a>
-            )}
-            {!artist.socialSpotify && !artist.socialInstagram && (
-              <p className="text-sm text-gray-400">Sin redes añadidas</p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Historial de eventos */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-4">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-          Contrataciones contigo
-        </p>
-        <div className="mt-3 flex items-center gap-6">
+      {tab === "resumen" && (
+        <>
+          {/* Bio */}
           <div>
-            <p className="text-2xl font-black text-black">
-              {artist.eventsPlayed}
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+              Biografía
             </p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Eventos
+            <p className="mt-2 text-sm leading-relaxed text-black">
+              {artist.bio || "Sin biografía."}
             </p>
           </div>
-          <div>
-            <div className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-black text-black" />
-              <p className="text-2xl font-black text-black">
-                {artist.avgRating.toFixed(1)}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {/* Contacto */}
+            <div className="border border-black bg-white p-4">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                Contacto / Manager
               </p>
+              <a
+                href={`mailto:${artist.contact}`}
+                className="mt-1.5 flex items-center gap-2 font-mono text-sm font-bold text-black transition-colors hover:text-[#FF3B00]"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                {artist.contact}
+              </a>
             </div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Nota media
-            </p>
-          </div>
-          <div>
-            <p className="text-2xl font-black text-black">{artist.fee}</p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Caché
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
 
-// ── Confirm Delete ───────────────────────────────────────────────────────────
+            {/* Redes */}
+            <div className="border border-black bg-white p-4">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                Redes sociales
+              </p>
+              <div className="mt-1.5 flex items-center gap-2">
+                {artist.socialSpotify && (
+                  <a
+                    href={artist.socialSpotify}
+                    className="flex items-center gap-1.5 border border-black bg-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    Spotify
+                  </a>
+                )}
+                {artist.socialInstagram && (
+                  <a
+                    href={artist.socialInstagram}
+                    className="flex items-center gap-1.5 border border-black bg-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
+                  >
+                    <Link2 className="h-3 w-3" />
+                    Instagram
+                  </a>
+                )}
+                {!artist.socialSpotify && !artist.socialInstagram && (
+                  <p className="font-mono text-xs uppercase tracking-widest text-black/50">Sin redes añadidas</p>
+                )}
+              </div>
+            </div>
+          </div>
 
-function ConfirmDeleteModal({
-  artist,
-  onConfirm,
-  onCancel,
-}: {
-  artist: PromoterArtist
-  onConfirm: () => void
-  onCancel: () => void
-}) {
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4"
-      onClick={onCancel}
-    >
-      <div
-        className="w-full max-w-sm overflow-hidden rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-black">
-          <Trash2 className="h-5 w-5 text-white" />
-        </div>
-        <h3 className="mt-4 text-xl font-black text-black">
-          Eliminar artista
-        </h3>
-        <p className="mt-2 text-sm text-gray-500">
-          ¿Estás segura de que quieres eliminar a{" "}
-          <span className="font-bold text-black">{artist.name}</span> de tu
-          cartera? Esta acción no se puede deshacer.
-        </p>
-        <div className="mt-6 flex items-center justify-end gap-2">
-          <button
-            onClick={onCancel}
-            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-black hover:border-black"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={onConfirm}
-            className="rounded-full bg-black px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-gray-800"
-          >
-            Eliminar
-          </button>
-        </div>
-      </div>
+          {/* Historial de eventos */}
+          <div className="border border-black bg-white p-4">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+              Contrataciones contigo
+            </p>
+            <div className="mt-3 flex items-center gap-6">
+              <div>
+                <p className="font-sans text-2xl font-black text-black">
+                  {artist.eventsPlayed}
+                </p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                  Eventos
+                </p>
+              </div>
+              <div>
+                <div className="flex items-center gap-1">
+                  <Star className="h-4 w-4 fill-black text-black" />
+                  <p className="font-sans text-2xl font-black text-black">
+                    {artist.avgRating.toFixed(1)}
+                  </p>
+                </div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                  Nota media
+                </p>
+              </div>
+              <div>
+                <p className="font-sans text-2xl font-black text-black">{artist.fee || "—"}</p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                  Caché
+                </p>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "epk" && <ArtistEpkPanel artistId={artist.id} />}
+      {tab === "roster" && <ArtistRosterPanel artistId={artist.id} />}
+      {tab === "banda" && <ArtistBandMembersPanel artistId={artist.id} />}
+      {tab === "historico" && <ArtistTourHistoryPanel artistId={artist.id} />}
+      {tab === "traccion" && <ArtistTractionPanel artistId={artist.id} />}
     </div>
   )
 }
@@ -633,17 +1120,17 @@ function InlineStat({
   value: string
 }) {
   return (
-    <div className="rounded-2xl border border-gray-100 bg-gray-50 px-3 py-2">
-      <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-gray-500">
+    <div className="border border-black bg-white px-3 py-2">
+      <div className="flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
         <Icon className="h-2.5 w-2.5" />
         {label}
       </div>
-      <p className="mt-0.5 truncate text-xs font-black text-black">{value}</p>
+      <p className="mt-0.5 truncate font-mono text-xs font-black text-black">{value || "—"}</p>
     </div>
   )
 }
 
-// ── Pill button ──────────────────────────────────────────────────────────────
+// ── Controles ────────────────────────────────────────────────────────────────
 
 function Pill({
   active,
@@ -655,15 +1142,61 @@ function Pill({
   children: React.ReactNode
 }) {
   return (
+    <button onClick={onClick} aria-pressed={active} className={editorialTabClass(active)}>
+      {children}
+    </button>
+  )
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  options: { value: string; label: string }[]
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={label}
+      className="border border-black bg-white px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black outline-none focus:bg-[#F4F1EA]"
+    >
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+function ViewToggle({
+  active,
+  onClick,
+  label,
+  icon: Icon,
+}: {
+  active: boolean
+  onClick: () => void
+  label: string
+  icon: React.ElementType
+}) {
+  return (
     <button
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-all ${
-        active
-          ? "border-black bg-black text-white"
-          : "border-gray-200 bg-white text-gray-600 hover:border-black hover:text-black"
+      aria-pressed={active}
+      aria-label={label}
+      title={label}
+      className={`flex h-9 w-9 items-center justify-center border border-black transition-colors ${
+        active ? "bg-black text-white" : "bg-white text-black hover:bg-[#F4F1EA]"
       }`}
     >
-      {children}
+      <Icon className="h-4 w-4" />
     </button>
   )
 }

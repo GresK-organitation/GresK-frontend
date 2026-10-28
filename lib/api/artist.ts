@@ -27,6 +27,18 @@ interface ArtistApiResponse {
   eventsPlayed: number
   avgRating: number
   createdAt: string
+  spotifyLinked: boolean
+  spotifyArtistId: string | null
+  spotifyName: string | null
+}
+
+export interface SpotifyArtistSuggestion {
+  spotifyArtistId: string
+  name: string
+  imageUrl: string | null
+  genres: string[]
+  popularity: number
+  followers: number
 }
 
 function toPromoterArtist(r: ArtistApiResponse): PromoterArtist {
@@ -47,6 +59,9 @@ function toPromoterArtist(r: ArtistApiResponse): PromoterArtist {
     socialInstagram: r.instagramUrl ?? undefined,
     tags: r.tags,
     createdAt: r.createdAt,
+    spotifyLinked: r.spotifyLinked,
+    spotifyArtistId: r.spotifyArtistId ?? undefined,
+    spotifyName: r.spotifyName ?? undefined,
   }
 }
 
@@ -63,9 +78,20 @@ export interface ArtistDraftPayload {
   followers: string
   imageFile: File | null
   tags: string[]
+  spotifyArtistId?: string
+  spotifyName?: string
+  spotifyImageUrl?: string
+  spotifyGenres?: string[]
 }
 
 export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterArtist> {
+  const spotifyUrl = draft.spotifyArtistId
+    ? `https://open.spotify.com/artist/${draft.spotifyArtistId}`
+    : (draft.socialSpotify || null)
+
+  // Si no se sube fichero pero hay imagen de Spotify, enviarla como imageUrl
+  const imageUrl = !draft.imageFile ? (draft.spotifyImageUrl || null) : null
+
   const payload = {
     name: draft.name,
     origin: draft.origin,
@@ -77,7 +103,12 @@ export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterA
     tags: draft.tags,
     contact: draft.contact,
     instagramUrl: draft.socialInstagram || null,
-    spotifyUrl: draft.socialSpotify || null,
+    spotifyUrl,
+    imageUrl,
+    spotifyArtistId: draft.spotifyArtistId || null,
+    spotifyName: draft.spotifyName || null,
+    spotifyImageUrl: draft.spotifyImageUrl || null,
+    spotifyGenres: draft.spotifyGenres?.length ? draft.spotifyGenres : null,
   }
 
   const formData = new FormData()
@@ -114,4 +145,44 @@ export async function getMyArtists(): Promise<PromoterArtist[]> {
 
   const data = await res.json() as ArtistApiResponse[]
   return data.map(toPromoterArtist)
+}
+
+export async function deleteArtist(id: string): Promise<void> {
+  const res = await authedFetch(`/api/v1/artists/${id}`, { method: "DELETE" })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({})) as { error?: string }
+    throw new ApiException(res.status, err.error ?? "Error al eliminar el artista")
+  }
+}
+
+export interface RecentArtist {
+  id: string
+  name: string
+  imageUrl: string | null
+}
+
+/** Artistas usados recientemente por la promotora — sugerencias rápidas para el selector de la ficha de venta. */
+export async function getRecentArtists(): Promise<RecentArtist[]> {
+  const res = await authedFetch("/api/v1/promoters/me/artists/recent")
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({})) as { error?: string }
+    throw new ApiException(res.status, err.error ?? "Error al cargar artistas recientes")
+  }
+
+  return res.json() as Promise<RecentArtist[]>
+}
+
+export async function searchSpotifyArtists(name: string): Promise<SpotifyArtistSuggestion[]> {
+  const res = await authedFetch(
+    `/api/v1/artists/spotify/search?name=${encodeURIComponent(name)}`
+  )
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({})) as { error?: string }
+    throw new ApiException(res.status, err.error ?? "Error al buscar en Spotify")
+  }
+
+  return res.json() as Promise<SpotifyArtistSuggestion[]>
 }
