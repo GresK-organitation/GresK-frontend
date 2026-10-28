@@ -147,6 +147,22 @@ export async function getMyArtists(): Promise<PromoterArtist[]> {
   return data.map(toPromoterArtist)
 }
 
+/** Cambia solo el estado comercial del artista (Disponible, Negociando…). */
+export async function updateArtistStatus(
+  id: string,
+  status: PromoterArtist["status"],
+): Promise<void> {
+  const res = await authedFetch(`/api/v1/artists/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: status.toUpperCase() }),
+  })
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({})) as { error?: string }
+    throw new ApiException(res.status, err.error ?? "Error al cambiar el estado")
+  }
+}
+
 export async function deleteArtist(id: string): Promise<void> {
   const res = await authedFetch(`/api/v1/artists/${id}`, { method: "DELETE" })
 

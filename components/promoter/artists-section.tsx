@@ -22,17 +22,21 @@ import {
   Euro,
   LayoutGrid,
   Rows3,
+  SlidersHorizontal,
+  Copy,
+  Check,
+  Download,
 } from "lucide-react"
 import {
   EDITORIAL_BTN_INVERSE,
   EDITORIAL_CARD,
   EmptyBlock,
-  SectionHeading,
   SkeletonBlock,
   editorialTabClass,
 } from "@/components/ui/editorial"
 import { type PromoterArtist, type ArtistStatus } from "@/lib/mock-data"
-import { deleteArtist, getMyArtists } from "@/lib/api/artist"
+import { deleteArtist, getMyArtists, updateArtistStatus } from "@/lib/api/artist"
+import { buildArtistsCsv, downloadCsv } from "@/lib/artist-csv"
 import { useAuth } from "@/lib/auth-context"
 import {
   FEE_BUCKETS,
@@ -160,6 +164,9 @@ export function ArtistsSection() {
   const [feeFilter, setFeeFilter] = useState("any")
   const [hiredFilter, setHiredFilter] = useState<HiredFilter>("all")
   const [onlyNextEvent, setOnlyNextEvent] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const [sortKey, setSortKey] = useState<SortKey>("name")
   const [sortDir, setSortDir] = useState<SortDir>("asc")
@@ -212,6 +219,37 @@ export function ArtistsSection() {
       pendingTimers.clear()
     }
   }, [])
+
+  // Atajo "/": enfoca el buscador (salvo si ya se está escribiendo en un campo).
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return
+      const el = e.target as HTMLElement | null
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
+      if (!searchRef.current) return
+      e.preventDefault()
+      searchRef.current.focus()
+      searchRef.current.select()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
+  // ── Cambio de estado inline ───────────────────────────────────────────────
+
+  function changeStatus(artist: PromoterArtist, status: ArtistStatus) {
+    if (artist.status === status) return
+    setActionError(null)
+    setArtists((prev) => prev.map((a) => (a.id === artist.id ? { ...a, status } : a)))
+    updateArtistStatus(artist.id, status).catch((e: unknown) => {
+      setArtists((prev) =>
+        prev.map((a) => (a.id === artist.id ? { ...a, status: artist.status } : a)),
+      )
+      setActionError(
+        `No se pudo cambiar el estado de ${artist.name}: ${e instanceof Error ? e.message : "error de red"}`,
+      )
+    })
+  }
 
   // ── Borrado con deshacer ──────────────────────────────────────────────────
 
@@ -309,6 +347,8 @@ export function ArtistsSection() {
     (hiredFilter !== "all" ? 1 : 0) +
     (onlyNextEvent ? 1 : 0)
 
+  const filterCount = activeFilters - (search.trim() ? 1 : 0)
+
   function clearFilters() {
     setSearch("")
     setStatusFilter("all")
@@ -331,20 +371,35 @@ export function ArtistsSection() {
   const toggleExpanded = (id: string) =>
     setExpandedId((cur) => (cur === id ? null : id))
 
+  // La selección solo cuenta artistas visibles: filtrar no deja selecciones ocultas.
+  const selectedArtists = useMemo(
+    () => filtered.filter((a) => selected.has(a.id)),
+    [filtered, selected],
+  )
+  const allSelected = filtered.length > 0 && selectedArtists.length === filtered.length
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function toggleSelectAll() {
+    setSelected(allSelected ? new Set() : new Set(filtered.map((a) => a.id)))
+  }
+
+  function exportSelected() {
+    const date = new Date().toISOString().slice(0, 10)
+    downloadCsv(`artistas-${date}.csv`, buildArtistsCsv(selectedArtists))
+  }
+
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <section>
-      <SectionHeading
-        index="01"
-        title="Tus artistas"
-        note={
-          loadState === "ready"
-            ? `${artists.length} artistas · ${artists.filter((a) => a.status === "confirmed").length} confirmados`
-            : undefined
-        }
-      />
-
       {loadState === "loading" && (
         <div className="space-y-3" aria-busy="true">
           <SkeletonBlock className="h-11" />
@@ -383,130 +438,189 @@ export function ArtistsSection() {
 
       {loadState === "ready" && (artists.length > 0 || pending.length > 0) && (
         <>
-          {/* Controles: búsqueda + filtros */}
+          {/* Controles: buscador + acceso a filtros + vista */}
           <div className="mb-4 space-y-3">
-            <div className="flex items-center gap-2 border border-black bg-white px-3 py-2 focus-within:bg-[#F4F1EA]">
-              <Search className="h-4 w-4 shrink-0 text-black" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="BUSCAR POR NOMBRE, GÉNERO O CIUDAD…"
-                aria-label="Buscar artistas"
-                className="flex-1 bg-transparent font-mono text-sm uppercase tracking-widest text-black outline-none placeholder:text-black/40"
-              />
-              {search && (
-                <button
-                  onClick={() => setSearch("")}
-                  aria-label="Limpiar búsqueda"
-                  className="font-mono text-xs font-bold text-black/50 hover:text-[#FF3B00]"
-                >
-                  [ X ]
-                </button>
-              )}
+            <div className="flex flex-wrap items-stretch gap-2">
+              <div className="flex min-w-0 flex-1 basis-56 items-center gap-2 border border-black bg-white px-3 py-2 focus-within:bg-[#F4F1EA]">
+                <Search className="h-4 w-4 shrink-0 text-black" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setSearch("")
+                      e.currentTarget.blur()
+                    }
+                  }}
+                  placeholder="BUSCAR POR NOMBRE, GÉNERO O CIUDAD…"
+                  aria-label="Buscar artistas"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-sm uppercase tracking-widest text-black outline-none placeholder:text-black/40"
+                />
+                {search ? (
+                  <button
+                    onClick={() => setSearch("")}
+                    aria-label="Limpiar búsqueda"
+                    className="font-mono text-xs font-bold text-black/50 hover:text-[#FF3B00]"
+                  >
+                    [ X ]
+                  </button>
+                ) : (
+                  <kbd
+                    aria-hidden="true"
+                    title='Pulsa "/" para buscar'
+                    className="hidden border border-black/30 px-1.5 font-mono text-[10px] font-bold text-black/40 sm:block"
+                  >
+                    /
+                  </kbd>
+                )}
+              </div>
+
+              <button
+                onClick={() => setFiltersOpen((v) => !v)}
+                aria-expanded={filtersOpen}
+                aria-controls="artist-filters"
+                className={`flex items-center gap-2 border border-black px-3 font-mono text-xs font-bold uppercase tracking-widest transition-colors ${
+                  filtersOpen || filterCount > 0
+                    ? "bg-black text-white"
+                    : "bg-white text-black hover:bg-black hover:text-white"
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Filtros{filterCount > 0 && ` · ${filterCount}`}
+              </button>
+
+              <div className="flex" role="group" aria-label="Tipo de vista">
+                <ViewToggle
+                  active={view === "table"}
+                  onClick={() => changeView("table")}
+                  label="Vista tabla"
+                  icon={Rows3}
+                />
+                <ViewToggle
+                  active={view === "cards"}
+                  onClick={() => changeView("cards")}
+                  label="Vista tarjetas"
+                  icon={LayoutGrid}
+                />
+              </div>
             </div>
 
-            {/* Estado */}
-            <div className="flex flex-wrap items-center gap-2">
-              {(["all", "confirmed", "negotiating", "available", "inactive"] as const).map((s) => (
-                <Pill key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>
-                  {s === "all" ? "Todos" : STATUS_META[s].label}
-                </Pill>
-              ))}
-            </div>
+            {/* Filtros avanzados (plegados por defecto) */}
+            {filtersOpen && (
+              <div id="artist-filters" className="space-y-3 border border-black bg-white p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {(["all", "confirmed", "negotiating", "available", "inactive"] as const).map((s) => (
+                    <Pill key={s} active={statusFilter === s} onClick={() => setStatusFilter(s)}>
+                      {s === "all" ? "Todos" : STATUS_META[s].label}
+                    </Pill>
+                  ))}
+                </div>
 
-            {/* Filtros de decisión */}
-            <div className="flex flex-wrap items-center gap-2">
-              <FilterSelect
-                label="Género"
-                value={genreFilter}
-                onChange={setGenreFilter}
-                options={[
-                  { value: "", label: "Todos los géneros" },
-                  ...availableGenres.map((g) => ({ value: g, label: g })),
-                ]}
-              />
-              <FilterSelect
-                label="Ciudad"
-                value={cityFilter}
-                onChange={setCityFilter}
-                options={[
-                  { value: "", label: "Todas las ciudades" },
-                  ...availableCities.map((c) => ({ value: c, label: c })),
-                ]}
-              />
-              <FilterSelect
-                label="Caché"
-                value={feeFilter}
-                onChange={setFeeFilter}
-                options={FEE_BUCKETS.map((b) => ({ value: b.id, label: b.label }))}
-              />
-              <FilterSelect
-                label="Historial"
-                value={hiredFilter}
-                onChange={(v) => setHiredFilter(v as HiredFilter)}
-                options={[
-                  { value: "all", label: "Todos" },
-                  { value: "hired", label: "Ya contratados" },
-                  { value: "new", label: "Sin contratar" },
-                ]}
-              />
-              <Pill active={onlyNextEvent} onClick={() => setOnlyNextEvent((v) => !v)}>
-                Con próximo evento
-              </Pill>
-            </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <FilterSelect
+                    label="Género"
+                    value={genreFilter}
+                    onChange={setGenreFilter}
+                    options={[
+                      { value: "", label: "Todos los géneros" },
+                      ...availableGenres.map((g) => ({ value: g, label: g })),
+                    ]}
+                  />
+                  <FilterSelect
+                    label="Ciudad"
+                    value={cityFilter}
+                    onChange={setCityFilter}
+                    options={[
+                      { value: "", label: "Todas las ciudades" },
+                      ...availableCities.map((c) => ({ value: c, label: c })),
+                    ]}
+                  />
+                  <FilterSelect
+                    label="Caché"
+                    value={feeFilter}
+                    onChange={setFeeFilter}
+                    options={FEE_BUCKETS.map((b) => ({ value: b.id, label: b.label }))}
+                  />
+                  <FilterSelect
+                    label="Historial"
+                    value={hiredFilter}
+                    onChange={(v) => setHiredFilter(v as HiredFilter)}
+                    options={[
+                      { value: "all", label: "Todos" },
+                      { value: "hired", label: "Ya contratados" },
+                      { value: "new", label: "Sin contratar" },
+                    ]}
+                  />
+                  <Pill active={onlyNextEvent} onClick={() => setOnlyNextEvent((v) => !v)}>
+                    Con próximo evento
+                  </Pill>
+                </div>
+              </div>
+            )}
 
-            {/* Resumen + vista */}
+            {/* Resumen + orden (tarjetas) */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60" aria-live="polite">
-                {filtered.length} de {artists.length} artistas
+                {activeFilters > 0
+                  ? `${filtered.length} de ${artists.length} artistas`
+                  : `${artists.length} artistas · ${artists.filter((a) => a.status === "confirmed").length} confirmados`}
                 {activeFilters > 0 && (
                   <button
                     onClick={clearFilters}
                     className="ml-3 text-black underline decoration-black/30 underline-offset-4 hover:text-[#FF3B00]"
                   >
-                    [ LIMPIAR FILTROS · {activeFilters} ]
+                    [ LIMPIAR · {activeFilters} ]
                   </button>
                 )}
               </p>
-              <div className="flex items-center gap-2">
-                {view === "cards" && (
-                  <FilterSelect
-                    label="Ordenar"
-                    value={`${sortKey}:${sortDir}`}
-                    onChange={(v) => {
-                      const [k, d] = v.split(":") as [SortKey, SortDir]
-                      setSortKey(k)
-                      setSortDir(d)
-                    }}
-                    options={[
-                      { value: "name:asc", label: "Nombre A–Z" },
-                      { value: "status:asc", label: "Estado" },
-                      { value: "fee:desc", label: "Caché ↓" },
-                      { value: "fee:asc", label: "Caché ↑" },
-                      { value: "followers:desc", label: "Seguidores ↓" },
-                      { value: "events:desc", label: "Eventos ↓" },
-                      { value: "rating:desc", label: "Nota ↓" },
-                    ]}
-                  />
-                )}
-                <div className="flex" role="group" aria-label="Tipo de vista">
-                  <ViewToggle
-                    active={view === "table"}
-                    onClick={() => changeView("table")}
-                    label="Vista tabla"
-                    icon={Rows3}
-                  />
-                  <ViewToggle
-                    active={view === "cards"}
-                    onClick={() => changeView("cards")}
-                    label="Vista tarjetas"
-                    icon={LayoutGrid}
-                  />
-                </div>
-              </div>
+              {view === "cards" && (
+                <FilterSelect
+                  label="Ordenar"
+                  value={`${sortKey}:${sortDir}`}
+                  onChange={(v) => {
+                    const [k, d] = v.split(":") as [SortKey, SortDir]
+                    setSortKey(k)
+                    setSortDir(d)
+                  }}
+                  options={[
+                    { value: "name:asc", label: "Nombre A–Z" },
+                    { value: "status:asc", label: "Estado" },
+                    { value: "fee:desc", label: "Caché ↓" },
+                    { value: "fee:asc", label: "Caché ↑" },
+                    { value: "followers:desc", label: "Seguidores ↓" },
+                    { value: "events:desc", label: "Eventos ↓" },
+                    { value: "rating:desc", label: "Nota ↓" },
+                  ]}
+                />
+              )}
             </div>
           </div>
+
+          {selectedArtists.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-2 border-black bg-black px-3 py-2 text-white">
+              <p className="font-mono text-xs font-bold uppercase tracking-widest" aria-live="polite">
+                {selectedArtists.length}{" "}
+                {selectedArtists.length === 1 ? "seleccionado" : "seleccionados"}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={exportSelected}
+                  className="flex items-center gap-1.5 border border-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-white hover:text-black"
+                >
+                  <Download className="h-3 w-3" />
+                  Exportar CSV
+                </button>
+                <button
+                  onClick={() => setSelected(new Set())}
+                  className="font-mono text-[10px] font-bold uppercase tracking-widest text-white/70 hover:text-[#FF3B00]"
+                >
+                  [ QUITAR SELECCIÓN ]
+                </button>
+              </div>
+            </div>
+          )}
 
           {filtered.length === 0 ? (
             <div className="space-y-4">
@@ -529,6 +643,11 @@ export function ArtistsSection() {
               expandedId={expandedId}
               onToggle={toggleExpanded}
               onDelete={requestDelete}
+              onStatusChange={changeStatus}
+              selected={selected}
+              allSelected={allSelected}
+              onSelect={toggleSelect}
+              onSelectAll={toggleSelectAll}
             />
           ) : (
             <div className="space-y-4">
@@ -539,6 +658,9 @@ export function ArtistsSection() {
                   expanded={expandedId === artist.id}
                   onToggle={() => toggleExpanded(artist.id)}
                   onDelete={() => requestDelete(artist)}
+                  onStatusChange={(status) => changeStatus(artist, status)}
+                  selected={selected.has(artist.id)}
+                  onSelect={() => toggleSelect(artist.id)}
                 />
               ))}
             </div>
@@ -604,6 +726,11 @@ function ArtistTable({
   expandedId,
   onToggle,
   onDelete,
+  onStatusChange,
+  selected,
+  allSelected,
+  onSelect,
+  onSelectAll,
 }: {
   artists: PromoterArtist[]
   sortKey: SortKey
@@ -612,12 +739,26 @@ function ArtistTable({
   expandedId: string | null
   onToggle: (id: string) => void
   onDelete: (artist: PromoterArtist) => void
+  onStatusChange: (artist: PromoterArtist, status: ArtistStatus) => void
+  selected: Set<string>
+  allSelected: boolean
+  onSelect: (id: string) => void
+  onSelectAll: () => void
 }) {
   return (
     <div className={`overflow-x-auto ${EDITORIAL_CARD}`}>
-      <table className="w-full min-w-[820px] border-collapse text-left">
+      <table className="w-full min-w-[880px] border-collapse text-left">
         <thead>
           <tr className="border-b-2 border-black bg-[#F4F1EA]">
+            <th scope="col" className="w-10 px-3 py-2">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={onSelectAll}
+                aria-label="Seleccionar todos los artistas visibles"
+                className="h-4 w-4 cursor-pointer accent-black"
+              />
+            </th>
             {COLUMNS.map((col) => {
               const active = sortKey === col.key
               const Icon = active ? (sortDir === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown
@@ -653,6 +794,9 @@ function ArtistTable({
               expanded={expandedId === artist.id}
               onToggle={() => onToggle(artist.id)}
               onDelete={() => onDelete(artist)}
+              onStatusChange={(status) => onStatusChange(artist, status)}
+              selected={selected.has(artist.id)}
+              onSelect={() => onSelect(artist.id)}
             />
           ))}
         </tbody>
@@ -666,17 +810,34 @@ function ArtistRow({
   expanded,
   onToggle,
   onDelete,
+  onStatusChange,
+  selected,
+  onSelect,
 }: {
   artist: PromoterArtist
   expanded: boolean
   onToggle: () => void
   onDelete: () => void
+  onStatusChange: (status: ArtistStatus) => void
+  selected: boolean
+  onSelect: () => void
 }) {
-  const meta = STATUS_META[artist.status]
-
   return (
     <>
-      <tr className={`border-b border-black/20 align-middle ${expanded ? "bg-[#F4F1EA]" : "hover:bg-[#F4F1EA]/60"}`}>
+      <tr
+        className={`border-b border-black/20 align-middle ${
+          selected ? "bg-[#FF3B00]/10" : expanded ? "bg-[#F4F1EA]" : "hover:bg-[#F4F1EA]/60"
+        }`}
+      >
+        <td className="w-10 px-3 py-3">
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={onSelect}
+            aria-label={`Seleccionar a ${artist.name}`}
+            className="h-4 w-4 cursor-pointer accent-black"
+          />
+        </td>
         <td className="px-3 py-3">
           <button
             onClick={onToggle}
@@ -708,9 +869,7 @@ function ArtistRow({
           </button>
         </td>
         <td className="px-3 py-3">
-          <span className={`inline-block border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest ${meta.className}`}>
-            {meta.label}
-          </span>
+          <StatusSelect artist={artist} onChange={onStatusChange} />
           {artist.nextEventId && (
             <span className="mt-1 block font-mono text-[10px] uppercase tracking-widest text-[#FF3B00]">
               Próximo evento
@@ -736,7 +895,8 @@ function ArtistRow({
         </td>
         <td className="px-3 py-3">
           <div className="flex items-center justify-end gap-1.5">
-            <IconLink href={`mailto:${artist.contact}`} label={`Contactar con ${artist.name}`}>
+            <CopyEmailButton email={artist.contact} name={artist.name} />
+            <IconLink href={`mailto:${artist.contact}`} label={`Escribir a ${artist.name}`}>
               <Mail className="h-3.5 w-3.5" />
             </IconLink>
             <IconLink href={`/promoter/artists/${artist.id}/edit`} label={`Editar ${artist.name}`} internal>
@@ -755,12 +915,75 @@ function ArtistRow({
       </tr>
       {expanded && (
         <tr className="border-b border-black">
-          <td colSpan={COLUMNS.length + 1} className="p-0">
+          <td colSpan={COLUMNS.length + 2} className="p-0">
             <ArtistDetail artist={artist} />
           </td>
         </tr>
       )}
     </>
+  )
+}
+
+/** Estado editable: se ve como la etiqueta de siempre, pero es un desplegable. */
+function StatusSelect({
+  artist,
+  onChange,
+}: {
+  artist: PromoterArtist
+  onChange: (status: ArtistStatus) => void
+}) {
+  const meta = STATUS_META[artist.status]
+  return (
+    <span className="relative inline-block">
+      <select
+        value={artist.status}
+        onChange={(e) => onChange(e.target.value as ArtistStatus)}
+        aria-label={`Estado de ${artist.name}`}
+        className={`cursor-pointer appearance-none border py-1 pl-2 pr-6 font-mono text-[10px] font-bold uppercase tracking-widest outline-none focus-visible:outline-2 focus-visible:outline-[#FF3B00] ${meta.className}`}
+      >
+        {(Object.keys(STATUS_META) as ArtistStatus[]).map((s) => (
+          <option key={s} value={s} className="bg-white text-black">
+            {STATUS_META[s].label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2" />
+    </span>
+  )
+}
+
+/** Copia el email al portapapeles y confirma con un icono durante un instante. */
+function CopyEmailButton({ email, name }: { email: string; name: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(email)
+      setState("copied")
+    } catch {
+      setState("failed")
+    }
+    setTimeout(() => setState("idle"), 1800)
+  }
+
+  return (
+    <button
+      onClick={copy}
+      aria-label={`Copiar email de ${name}`}
+      title={state === "copied" ? "Email copiado" : state === "failed" ? "No se pudo copiar" : `Copiar ${email}`}
+      className={`flex h-8 w-8 items-center justify-center border border-black transition-colors ${
+        state === "copied"
+          ? "bg-black text-white"
+          : state === "failed"
+            ? "border-[#FF3B00] text-[#FF3B00]"
+            : "bg-white text-black hover:bg-black hover:text-white"
+      }`}
+    >
+      {state === "copied" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      <span className="sr-only" role="status">
+        {state === "copied" ? "Email copiado" : state === "failed" ? "No se pudo copiar" : ""}
+      </span>
+    </button>
   )
 }
 
@@ -799,16 +1022,20 @@ function ArtistCard({
   expanded,
   onToggle,
   onDelete,
+  onStatusChange,
+  selected,
+  onSelect,
 }: {
   artist: PromoterArtist
   expanded: boolean
   onToggle: () => void
   onDelete: () => void
+  onStatusChange: (status: ArtistStatus) => void
+  selected: boolean
+  onSelect: () => void
 }) {
-  const meta = STATUS_META[artist.status]
-
   return (
-    <article className={`group overflow-hidden ${EDITORIAL_CARD}`}>
+    <article className={`group overflow-hidden ${EDITORIAL_CARD} ${selected ? "outline outline-2 outline-[#FF3B00]" : ""}`}>
       {/* Cabecera siempre visible */}
       <div className="flex flex-col gap-4 p-5 sm:flex-row">
         {/* Foto */}
@@ -832,11 +1059,14 @@ function ArtistCard({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest ${meta.className}`}
-                >
-                  {meta.label}
-                </span>
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={onSelect}
+                  aria-label={`Seleccionar a ${artist.name}`}
+                  className="h-4 w-4 cursor-pointer accent-black"
+                />
+                <StatusSelect artist={artist} onChange={onStatusChange} />
                 {artist.spotifyLinked && (
                   <span className="border border-black/40 bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black/70">
                     Spotify ✓
@@ -942,7 +1172,8 @@ function ArtistCard({
 
         <div className="flex items-center gap-2">
           {/* Contacto rápido */}
-          <IconLink href={`mailto:${artist.contact}`} label={`Contactar con ${artist.name}`}>
+          <CopyEmailButton email={artist.contact} name={artist.name} />
+          <IconLink href={`mailto:${artist.contact}`} label={`Escribir a ${artist.name}`}>
             <Mail className="h-3.5 w-3.5" />
           </IconLink>
           {artist.socialInstagram && (
