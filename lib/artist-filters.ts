@@ -1,3 +1,5 @@
+import type { PromoterArtist } from "@/lib/mock-data"
+
 /**
  * El caché y los seguidores llegan como texto libre ("800–1.200€", "12.4K").
  * Estos helpers los convierten a número para poder ordenar y filtrar mientras
@@ -39,3 +41,44 @@ export const FEE_BUCKETS: { id: string; label: string; test: (r: FeeRange) => bo
 export function originCity(origin: string): string {
   return origin.split(",")[0].trim()
 }
+
+/**
+ * Caché en euros: la lectura numérica que guarda el backend (`feeMin`/`feeMax`) y,
+ * si aún no llega, la que se saca del texto libre.
+ */
+export function feeRangeOf(
+  a: Pick<PromoterArtist, "fee" | "feeMin" | "feeMax">,
+): { min: number; max: number } | null {
+  if (a.feeMin != null) return { min: a.feeMin, max: a.feeMax ?? a.feeMin }
+  return a.fee ? parseFeeRange(a.fee) : null
+}
+
+export type MissingField = "caché" | "foto" | "redes" | "biografía"
+
+/** Datos que faltan en la ficha para poder contratar con criterio. */
+export function missingFields(
+  a: Pick<PromoterArtist, "fee" | "feeMin" | "feeMax" | "imageUrl" | "socialInstagram" | "socialSpotify" | "bio">,
+): MissingField[] {
+  const missing: MissingField[] = []
+  if (!feeRangeOf(a)) missing.push("caché")
+  if (!a.imageUrl) missing.push("foto")
+  if (!a.socialInstagram && !a.socialSpotify) missing.push("redes")
+  if (!a.bio.trim()) missing.push("biografía")
+  return missing
+}
+
+/** "15 nov" (con el año si no es el actual). */
+export function shortDate(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ""
+  const sameYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleDateString("es-ES", {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  })
+}
+
+// "always": en es-ES los números de 4 cifras no se agrupan por defecto ("5000"), pero el resto de la app escribe "5.000".
+export const formatEuros = (n: number) =>
+  `${Math.round(n).toLocaleString("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions)}€`

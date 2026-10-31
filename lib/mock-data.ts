@@ -599,6 +599,15 @@ export const MOCK_REVIEWS: Review[] = [
 
 export type ArtistStatus = "confirmed" | "negotiating" | "available" | "inactive"
 
+export interface ArtistNextGig {
+  kind: "EVENT" | "BOOKING"
+  refId: string
+  title: string
+  city?: string
+  /** Fecha ISO */
+  date: string
+}
+
 export interface PromoterArtist {
   id: string
   name: string
@@ -616,7 +625,21 @@ export interface PromoterArtist {
   socialInstagram?: string
   tags: string[]     // etiquetas libres
   nextEventId?: number
+  /** Caché en euros (lectura numérica de `fee`); null si el texto no contiene cifras. */
+  feeMin?: number | null
+  feeMax?: number | null
+  /** Próximo bolo con la promotora (evento o booking activo). */
+  nextGig?: ArtistNextGig
+  /** Fecha ISO del último bolo ya celebrado. */
+  lastEventDate?: string
+  /** Alertas de documentos por caducar sin leer. */
+  pendingDocAlerts?: number
+  /** Contratos vinculados que aún no están firmados. */
+  openContracts?: number
   createdAt: string
+  spotifyLinked?: boolean
+  spotifyArtistId?: string
+  spotifyName?: string
 }
 
 export const MOCK_PROMOTER_ARTISTS: PromoterArtist[] = [

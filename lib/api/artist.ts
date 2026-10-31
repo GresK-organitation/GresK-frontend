@@ -19,6 +19,8 @@ interface ArtistApiResponse {
   bio: string | null
   status: string
   fee: string | null
+  feeMin: number | null
+  feeMax: number | null
   followers: string | null
   tags: string[]
   contact: string
@@ -30,6 +32,17 @@ interface ArtistApiResponse {
   spotifyLinked: boolean
   spotifyArtistId: string | null
   spotifyName: string | null
+  /** Solo viene en el listado (GET /artists/me). */
+  summary?: {
+    nextKind: "EVENT" | "BOOKING" | null
+    nextRefId: string | null
+    nextTitle: string | null
+    nextCity: string | null
+    nextDate: string | null
+    lastEventDate: string | null
+    pendingDocAlerts: number
+    openContracts: number
+  } | null
 }
 
 export interface SpotifyArtistSuggestion {
@@ -62,6 +75,21 @@ function toPromoterArtist(r: ArtistApiResponse): PromoterArtist {
     spotifyLinked: r.spotifyLinked,
     spotifyArtistId: r.spotifyArtistId ?? undefined,
     spotifyName: r.spotifyName ?? undefined,
+    feeMin: r.feeMin,
+    feeMax: r.feeMax,
+    nextGig:
+      r.summary?.nextKind && r.summary.nextDate
+        ? {
+            kind: r.summary.nextKind,
+            refId: r.summary.nextRefId ?? "",
+            title: r.summary.nextTitle ?? "",
+            city: r.summary.nextCity ?? undefined,
+            date: r.summary.nextDate,
+          }
+        : undefined,
+    lastEventDate: r.summary?.lastEventDate ?? undefined,
+    pendingDocAlerts: r.summary?.pendingDocAlerts ?? 0,
+    openContracts: r.summary?.openContracts ?? 0,
   }
 }
 

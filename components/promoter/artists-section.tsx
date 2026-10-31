@@ -40,9 +40,12 @@ import { buildArtistsCsv, downloadCsv } from "@/lib/artist-csv"
 import { useAuth } from "@/lib/auth-context"
 import {
   FEE_BUCKETS,
+  feeRangeOf,
+  formatEuros,
+  missingFields,
   originCity,
-  parseFeeRange,
   parseFollowers,
+  shortDate,
 } from "@/lib/artist-filters"
 import { ArtistEpkPanel } from "@/components/promoter/artist-epk-panel"
 import { ArtistRosterPanel } from "@/components/promoter/artist-roster-panel"
@@ -81,7 +84,7 @@ const STATUS_ORDER: Record<ArtistStatus, number> = {
 
 // ── Orden ────────────────────────────────────────────────────────────────────
 
-type SortKey = "name" | "status" | "fee" | "followers" | "events" | "rating"
+type SortKey = "name" | "status" | "next" | "fee" | "followers" | "events" | "rating"
 type SortDir = "asc" | "desc"
 type ViewMode = "table" | "cards"
 type HiredFilter = "all" | "hired" | "new"
@@ -90,6 +93,7 @@ type HiredFilter = "all" | "hired" | "new"
 const DEFAULT_DIR: Record<SortKey, SortDir> = {
   name: "asc",
   status: "asc",
+  next: "asc",
   fee: "desc",
   followers: "desc",
   events: "desc",
@@ -103,8 +107,10 @@ function sortValue(a: PromoterArtist, key: SortKey): string | number | null {
       return a.name
     case "status":
       return STATUS_ORDER[a.status]
+    case "next":
+      return a.nextGig ? Date.parse(a.nextGig.date) : null
     case "fee":
-      return parseFeeRange(a.fee)?.min ?? null
+      return feeRangeOf(a)?.min ?? null
     case "followers":
       return a.followers ? parseFollowers(a.followers) : null
     case "events":
@@ -164,6 +170,8 @@ export function ArtistsSection() {
   const [feeFilter, setFeeFilter] = useState("any")
   const [hiredFilter, setHiredFilter] = useState<HiredFilter>("all")
   const [onlyNextEvent, setOnlyNextEvent] = useState(false)
+  const [onlyIncomplete, setOnlyIncomplete] = useState(false)
+  const [onlyPending, setOnlyPending] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const searchRef = useRef<HTMLInputElement>(null)
@@ -300,6 +308,32 @@ export function ArtistsSection() {
     [artists],
   )
 
+  // Cifras de cartera: siempre sobre todos los artistas, no sobre el filtro activo.
+  const kpis = useMemo(() => {
+    const ranges = artists.map((a) => feeRangeOf(a)).filter((r): r is { min: number; max: number } => r !== null)
+    const mids = ranges.map((r) => (r.min + r.max) / 2)
+    const missing = new Map<string, number>()
+    let incomplete = 0
+    for (const a of artists) {
+      const m = missingFields(a)
+      if (m.length > 0) incomplete++
+      m.forEach((f) => missing.set(f, (missing.get(f) ?? 0) + 1))
+    }
+    const topMissing = [...missing.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2)
+    return {
+      total: artists.length,
+      active: artists.filter((a) => a.status !== "inactive").length,
+      confirmed: artists.filter((a) => a.status === "confirmed").length,
+      negotiating: artists.filter((a) => a.status === "negotiating").length,
+      avgFee: mids.length ? mids.reduce((x, y) => x + y, 0) / mids.length : null,
+      minFee: ranges.length ? Math.min(...ranges.map((r) => r.min)) : null,
+      maxFee: ranges.length ? Math.max(...ranges.map((r) => r.max)) : null,
+      noFee: artists.length - ranges.length,
+      incomplete,
+      incompleteHint: topMissing.map(([f, n]) => `${n} sin ${f}`).join(" · "),
+    }
+  }, [artists])
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     const bucket = FEE_BUCKETS.find((b) => b.id === feeFilter) ?? FEE_BUCKETS[0]
@@ -316,12 +350,14 @@ export function ArtistsSection() {
         if (genreFilter && !a.genres.includes(genreFilter)) return false
         if (cityFilter && originCity(a.origin) !== cityFilter) return false
         if (feeFilter !== "any") {
-          const range = parseFeeRange(a.fee)
+          const range = feeRangeOf(a)
           if (!range || !bucket.test(range)) return false
         }
         if (hiredFilter === "hired" && a.eventsPlayed === 0) return false
         if (hiredFilter === "new" && a.eventsPlayed > 0) return false
-        if (onlyNextEvent && !a.nextEventId) return false
+        if (onlyNextEvent && !a.nextGig) return false
+        if (onlyIncomplete && missingFields(a).length === 0) return false
+        if (onlyPending && (a.pendingDocAlerts ?? 0) + (a.openContracts ?? 0) === 0) return false
         return true
       })
       .sort((a, b) => compareArtists(a, b, sortKey, sortDir))
@@ -334,6 +370,8 @@ export function ArtistsSection() {
     feeFilter,
     hiredFilter,
     onlyNextEvent,
+    onlyIncomplete,
+    onlyPending,
     sortKey,
     sortDir,
   ])
@@ -345,7 +383,9 @@ export function ArtistsSection() {
     (cityFilter ? 1 : 0) +
     (feeFilter !== "any" ? 1 : 0) +
     (hiredFilter !== "all" ? 1 : 0) +
-    (onlyNextEvent ? 1 : 0)
+    (onlyNextEvent ? 1 : 0) +
+    (onlyIncomplete ? 1 : 0) +
+    (onlyPending ? 1 : 0)
 
   const filterCount = activeFilters - (search.trim() ? 1 : 0)
 
@@ -357,6 +397,8 @@ export function ArtistsSection() {
     setFeeFilter("any")
     setHiredFilter("all")
     setOnlyNextEvent(false)
+    setOnlyIncomplete(false)
+    setOnlyPending(false)
   }
 
   function toggleSort(key: SortKey) {
@@ -438,6 +480,52 @@ export function ArtistsSection() {
 
       {loadState === "ready" && (artists.length > 0 || pending.length > 0) && (
         <>
+          {/* Pulso de la cartera */}
+          <section
+            aria-label="Resumen de la cartera"
+            className="mb-6 grid grid-cols-2 gap-px border border-black bg-black lg:grid-cols-4"
+          >
+            <Kpi
+              label="Cartera"
+              value={String(kpis.total)}
+              hint={`${kpis.active} activos · ${kpis.confirmed} confirmados`}
+            />
+            <Kpi
+              label="En negociación"
+              value={String(kpis.negotiating)}
+              hint={statusFilter === "negotiating" ? "filtrando · [ quitar ]" : "pulsa para filtrar"}
+              active={statusFilter === "negotiating"}
+              onClick={
+                kpis.negotiating > 0 || statusFilter === "negotiating"
+                  ? () => setStatusFilter((cur) => (cur === "negotiating" ? "all" : "negotiating"))
+                  : undefined
+              }
+            />
+            <Kpi
+              label="Caché medio"
+              value={kpis.avgFee !== null ? formatEuros(kpis.avgFee) : "—"}
+              hint={
+                kpis.minFee !== null && kpis.maxFee !== null
+                  ? `${formatEuros(kpis.minFee)}–${formatEuros(kpis.maxFee)}${kpis.noFee > 0 ? ` · ${kpis.noFee} sin caché` : ""}`
+                  : "sin cachés indicados"
+              }
+            />
+            <Kpi
+              label="Fichas incompletas"
+              value={String(kpis.incomplete)}
+              hint={
+                onlyIncomplete
+                  ? "filtrando · [ quitar ]"
+                  : kpis.incomplete > 0
+                    ? kpis.incompleteHint
+                    : "todo al día"
+              }
+              alert={kpis.incomplete > 0}
+              active={onlyIncomplete}
+              onClick={kpis.incomplete > 0 || onlyIncomplete ? () => setOnlyIncomplete((v) => !v) : undefined}
+            />
+          </section>
+
           {/* Controles: buscador + acceso a filtros + vista */}
           <div className="mb-4 space-y-3">
             <div className="flex flex-wrap items-stretch gap-2">
@@ -554,7 +642,13 @@ export function ArtistsSection() {
                     ]}
                   />
                   <Pill active={onlyNextEvent} onClick={() => setOnlyNextEvent((v) => !v)}>
-                    Con próximo evento
+                    Con próximo bolo
+                  </Pill>
+                  <Pill active={onlyPending} onClick={() => setOnlyPending((v) => !v)}>
+                    Con pendientes
+                  </Pill>
+                  <Pill active={onlyIncomplete} onClick={() => setOnlyIncomplete((v) => !v)}>
+                    Ficha incompleta
                   </Pill>
                 </div>
               </div>
@@ -587,6 +681,7 @@ export function ArtistsSection() {
                   options={[
                     { value: "name:asc", label: "Nombre A–Z" },
                     { value: "status:asc", label: "Estado" },
+                    { value: "next:asc", label: "Próximo bolo" },
                     { value: "fee:desc", label: "Caché ↓" },
                     { value: "fee:asc", label: "Caché ↑" },
                     { value: "followers:desc", label: "Seguidores ↓" },
@@ -712,6 +807,7 @@ export function ArtistsSection() {
 const COLUMNS: { key: SortKey; label: string; className?: string }[] = [
   { key: "name", label: "Artista" },
   { key: "status", label: "Estado" },
+  { key: "next", label: "Próximo bolo" },
   { key: "fee", label: "Caché" },
   { key: "followers", label: "Seguidores" },
   { key: "events", label: "Eventos" },
@@ -747,7 +843,7 @@ function ArtistTable({
 }) {
   return (
     <div className={`overflow-x-auto ${EDITORIAL_CARD}`}>
-      <table className="w-full min-w-[880px] border-collapse text-left">
+      <table className="w-full min-w-[980px] border-collapse text-left">
         <thead>
           <tr className="border-b-2 border-black bg-[#F4F1EA]">
             <th scope="col" className="w-10 px-3 py-2">
@@ -870,11 +966,10 @@ function ArtistRow({
         </td>
         <td className="px-3 py-3">
           <StatusSelect artist={artist} onChange={onStatusChange} />
-          {artist.nextEventId && (
-            <span className="mt-1 block font-mono text-[10px] uppercase tracking-widest text-[#FF3B00]">
-              Próximo evento
-            </span>
-          )}
+          <PendingBadges artist={artist} className="mt-1.5" />
+        </td>
+        <td className="px-3 py-3">
+          <NextGig artist={artist} />
         </td>
         <td className="whitespace-nowrap px-3 py-3 font-mono text-xs font-bold text-black">
           {artist.fee || <Dash />}
@@ -882,7 +977,14 @@ function ArtistRow({
         <td className="whitespace-nowrap px-3 py-3 font-mono text-xs font-bold text-black">
           {artist.followers || <Dash />}
         </td>
-        <td className="px-3 py-3 font-mono text-xs font-bold text-black">{artist.eventsPlayed}</td>
+        <td className="px-3 py-3 font-mono text-xs font-bold text-black">
+          {artist.eventsPlayed}
+          {artist.lastEventDate && (
+            <span className="mt-0.5 block whitespace-nowrap text-[10px] font-normal uppercase tracking-widest text-black/50">
+              último {shortDate(artist.lastEventDate)}
+            </span>
+          )}
+        </td>
         <td className="px-3 py-3">
           {artist.eventsPlayed > 0 ? (
             <span className="flex items-center gap-1 font-mono text-xs font-bold text-black">
@@ -987,6 +1089,91 @@ function CopyEmailButton({ email, name }: { email: string; name: string }) {
   )
 }
 
+function Kpi({
+  label,
+  value,
+  hint,
+  alert,
+  active,
+  onClick,
+}: {
+  label: string
+  value: string
+  hint: string
+  alert?: boolean
+  active?: boolean
+  onClick?: () => void
+}) {
+  const body = (
+    <>
+      <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{label}</p>
+      <p className={`mt-1 font-sans text-3xl font-black leading-none ${alert ? "text-[#FF3B00]" : "text-black"}`}>
+        {value}
+      </p>
+      <p className="mt-1.5 truncate font-mono text-[10px] uppercase tracking-widest text-black/50">{hint}</p>
+    </>
+  )
+  return onClick ? (
+    <button
+      onClick={onClick}
+      aria-pressed={active}
+      className={`p-4 text-left transition-colors hover:bg-[#F4F1EA] ${active ? "bg-[#F4F1EA]" : "bg-white"}`}
+    >
+      {body}
+    </button>
+  ) : (
+    <div className="bg-white p-4">{body}</div>
+  )
+}
+
+/** Próximo bolo con la promotora: fecha y ciudad, con el nombre del evento debajo. */
+function NextGig({ artist }: { artist: PromoterArtist }) {
+  const gig = artist.nextGig
+  if (!gig) return <Dash />
+  return (
+    <div className="min-w-0">
+      <p className="whitespace-nowrap font-mono text-xs font-bold uppercase tracking-widest text-black">
+        {shortDate(gig.date)}
+        {gig.city && <span className="font-normal text-black/60"> · {gig.city}</span>}
+      </p>
+      <p
+        className="mt-0.5 max-w-[11rem] truncate font-mono text-[10px] uppercase tracking-widest text-black/50"
+        title={gig.title}
+      >
+        {gig.kind === "BOOKING" ? "Booking · " : ""}
+        {gig.title}
+      </p>
+    </div>
+  )
+}
+
+/** Pendientes del artista: documentos por caducar (naranja) y contratos sin firmar. */
+function PendingBadges({ artist, className = "" }: { artist: PromoterArtist; className?: string }) {
+  const docs = artist.pendingDocAlerts ?? 0
+  const contracts = artist.openContracts ?? 0
+  if (docs === 0 && contracts === 0) return null
+  return (
+    <span className={`flex flex-wrap items-center gap-1.5 ${className}`}>
+      {docs > 0 && (
+        <span
+          title={`${docs} ${docs === 1 ? "documento por caducar" : "documentos por caducar"}`}
+          className="border border-[#FF3B00] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]"
+        >
+          {docs} {docs === 1 ? "doc" : "docs"}
+        </span>
+      )}
+      {contracts > 0 && (
+        <span
+          title={`${contracts} ${contracts === 1 ? "contrato sin firmar" : "contratos sin firmar"}`}
+          className="border border-black px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black"
+        >
+          {contracts} {contracts === 1 ? "contrato" : "contratos"}
+        </span>
+      )}
+    </span>
+  )
+}
+
 function Dash() {
   return <span className="font-mono text-xs text-black/30" aria-label="Sin dato">—</span>
 }
@@ -1072,12 +1259,13 @@ function ArtistCard({
                     Spotify ✓
                   </span>
                 )}
-                {artist.nextEventId && (
-                  <span className="border border-black/40 bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black/70">
-                    Próximo evento →
-                  </span>
-                )}
+                <PendingBadges artist={artist} />
               </div>
+              {artist.nextGig && (
+                <div className="mt-2">
+                  <NextGig artist={artist} />
+                </div>
+              )}
               <h3 className="mt-1.5 font-sans text-xl font-black uppercase leading-tight tracking-tight text-black">
                 {artist.name}
               </h3>
