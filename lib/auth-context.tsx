@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useContext, useState, useEffect } from "react"
+import { resetSessionExpiredNotice } from "@/lib/api/client"
 
 export type UserRole = "user" | "promoter" | "admin"
 
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   function login(nextRole: UserRole = "user", nextAccountId?: string, nextToken?: string) {
+    resetSessionExpiredNotice()
     localStorage.setItem("gresk_auth", "true")
     localStorage.setItem("gresk_role", nextRole)
     if (nextAccountId) {

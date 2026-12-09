@@ -17,7 +17,7 @@ export default function PromoterPendingPage() {
           </div>
 
           {/* Eyebrow */}
-          <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
+          <p className="text-xs font-bold uppercase tracking-widest text-gray-600">
             Solicitud enviada
           </p>
 
@@ -27,7 +27,7 @@ export default function PromoterPendingPage() {
           </h1>
 
           {/* Cuerpo */}
-          <p className="mx-auto mt-5 max-w-sm text-sm font-medium leading-relaxed text-gray-500">
+          <p className="mx-auto mt-5 max-w-sm text-sm font-medium leading-relaxed text-gray-600">
             Un administrador de GresK revisará tu solicitud en breve.
             Te avisaremos por correo cuando tu cuenta esté activa.
           </p>
@@ -37,7 +37,7 @@ export default function PromoterPendingPage() {
 
           {/* Qué esperar */}
           <div className="mt-8 rounded-3xl border border-gray-200 bg-gray-50 p-6 text-left">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-600">
               Qué sucede ahora
             </p>
             <ul className="mt-4 space-y-3">
@@ -47,7 +47,7 @@ export default function PromoterPendingPage() {
                 "Una vez aprobada, podrás acceder a tu panel",
               ].map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-black text-[10px] font-black text-white">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-black text-[11px] font-black text-white">
                     {i + 1}
                   </span>
                   <span className="text-sm font-medium text-gray-700">{item}</span>

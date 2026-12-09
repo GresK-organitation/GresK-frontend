@@ -1,8 +1,6 @@
 "use client"
 
 import Image from "next/image"
-import { MapPin, Calendar } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
 
 interface EventCardProps {
   title: string
@@ -13,31 +11,26 @@ interface EventCardProps {
 
 export function EventCard({ title, date, venue, imageUrl }: EventCardProps) {
   return (
-    <Card className="group cursor-pointer overflow-hidden border-0 bg-card transition-all hover:bg-secondary">
-      <CardContent className="p-0">
-        <div className="relative aspect-[4/5] w-full overflow-hidden">
-          <Image
-            src={imageUrl}
-            alt={title}
-            fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 p-4">
-            <div className="flex items-center gap-2 text-gold mb-2">
-              <Calendar className="h-3.5 w-3.5" />
-              <span className="text-xs font-bold uppercase tracking-wide">{date}</span>
-            </div>
-            <h3 className="text-lg font-bold leading-tight text-foreground line-clamp-2 text-balance">
-              {title}
-            </h3>
-            <div className="mt-2 flex items-center gap-1.5 text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5" />
-              <span className="text-sm">{venue}</span>
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <article className="group cursor-pointer border border-black bg-white transition-colors hover:bg-[#F4F1EA]">
+      <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-black bg-black/5">
+        <Image
+          src={imageUrl}
+          alt={title}
+          fill
+          className="object-cover grayscale transition-transform duration-500 group-hover:scale-105"
+        />
+        <span className="absolute left-0 top-0 bg-[#FF3B00] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black">
+          {date}
+        </span>
+      </div>
+      <div className="p-4">
+        <h3 className="line-clamp-2 font-sans text-lg font-black uppercase leading-tight tracking-tight text-black">
+          {title}
+        </h3>
+        <p className="mt-2 truncate font-mono text-[11px] font-bold uppercase tracking-widest text-black/50">
+          {"//"} {venue}
+        </p>
+      </div>
+    </article>
   )
 }

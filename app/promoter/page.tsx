@@ -1,806 +1,575 @@
 "use client"
 
-import { useEffect, useMemo, useState, type JSX } from "react"
-import Image from "next/image"
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { Flame } from "lucide-react"
+import { PromoterCalendar } from "@/components/promoter/promoter-calendar"
+import { RiderChecklistModal } from "@/components/promoter/rider-checklist-modal"
+import { DocumentExpiryAlerts } from "@/components/promoter/document-expiry-alerts"
+import { AgendaEntryModal } from "@/components/promoter/agenda-entry-modal"
+import { ActiveShowCard, NextShowCard, pickActiveShows } from "@/components/promoter/next-show-card"
+import { NowList, type NowItem } from "@/components/promoter/now-list"
+import { AgendaToday } from "@/components/promoter/dashboard/agenda-today"
+import { InboxBlock } from "@/components/promoter/dashboard/inbox-block"
+import { PaymentsDue } from "@/components/promoter/dashboard/payments-due"
+import { ShowTimeline } from "@/components/promoter/dashboard/show-timeline"
+import { WeeklySummary } from "@/components/promoter/dashboard/weekly-summary"
+import { CustomizePanel, type DashboardPrefs } from "@/components/promoter/dashboard/customize-panel"
+import { GettingStarted, type StartStep } from "@/components/promoter/dashboard/getting-started"
+import { QuickActions } from "@/components/promoter/quick-actions"
+import { completeAgendaEntry, deleteAgendaEntry } from "@/lib/api/agenda"
+import { approveDraft, linkEmailToEvent } from "@/lib/api/emails"
+import { buildShowHealth, type HealthItem } from "@/lib/dashboard/show-health"
+import { useDashboardData } from "@/lib/dashboard/use-dashboard-data"
+import { errorMessage, toast } from "@/lib/toast"
+import { useLocalPref } from "@/lib/dashboard/use-local-pref"
 import {
-  TrendingUp,
-  Users,
-  Star,
-  Euro,
-  Ticket,
-  Plus,
-  ArrowRight,
-  Calendar,
-  MapPin,
-  Clock,
-  AlertCircle,
-  Eye,
-  BarChart3,
-  Percent,
-  Filter,
-  Pencil,
-  Trash2,
-  Search,
-  CalendarDays,
-} from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
-import { ArtistsSection } from "@/components/promoter/artists-section"
-import {
-  getPromoterDashboard,
-  getPromoterEvents,
-  type PromoterDashboard,
-  type PromoterEvent,
-} from "@/lib/api/promoter"
+  EDITORIAL_CARD,
+  EmptyBlock,
+  EditorialPageTitle,
+  PromoterPage,
+  SectionHeading,
+  SkeletonBlock,
+} from "@/components/ui/editorial"
 
-type PromoterEventStatus = "draft" | "pending-review" | "published" | "live" | "completed" | "cancelled"
+// ── Bloques configurables ────────────────────────────────────────────────────
 
-function toFrontendStatus(backendStatus: string): PromoterEventStatus {
-  const map: Record<string, PromoterEventStatus> = {
-    DRAFT:       "draft",
-    PUBLISHED:   "published",
-    LAST_MINUTE: "live",
-    COMPLETED:   "completed",
-    CANCELLED:   "cancelled",
-  }
-  return map[backendStatus] ?? "draft"
-}
+const BLOCKS = [
+  { id: "ahora", label: "Lo que necesita tu atención" },
+  { id: "resumen", label: "Resumen" },
+  { id: "agenda", label: "Agenda, calendario y bandeja" },
+  { id: "shows", label: "Shows activos" },
+  { id: "pagos", label: "Pagos próximos" },
+  { id: "bringthem", label: "Bring Them" },
+  { id: "docs", label: "Documentación" },
+]
+const DEFAULT_PREFS: DashboardPrefs = { order: BLOCKS.map((b) => b.id), hidden: [] }
+const PREFS_KEY = "gresk_dashboard_prefs_v1"
+const SNOOZE_KEY = "gresk_dashboard_snoozed_v1"
+const START_DISMISSED_KEY = "gresk_getting_started_dismissed_v1"
+const EMPTY_SNOOZE: Record<string, number> = {}
 
-function formatEventDate(isoDate: string): string {
-  try {
-    return new Date(isoDate).toLocaleDateString("es-ES", {
-      day: "numeric", month: "short", year: "numeric",
-    }).toUpperCase()
-  } catch {
-    return isoDate
-  }
-}
+/** Bloques con cabecera numerada (01 /, 02 /…); el resto va sin número. */
+const NUMBERED = new Set(["ahora", "agenda", "shows", "pagos", "docs"])
+const DAY_MS = 86_400_000
 
-// ── Helpers de estado ───────────────────────────────────────────────────────
-
-const STATUS_META: Record<
-  PromoterEventStatus,
-  { label: string; className: string }
-> = {
-  draft: {
-    label: "Borrador",
-    className: "border-gray-300 bg-gray-100 text-gray-700",
-  },
-  "pending-review": {
-    label: "En revisión",
-    className: "border-black bg-white text-black",
-  },
-  published: {
-    label: "Publicado",
-    className: "border-black bg-black text-white",
-  },
-  live: {
-    label: "En vivo",
-    className: "border-black bg-black text-white",
-  },
-  completed: {
-    label: "Finalizado",
-    className: "border-gray-200 bg-gray-50 text-gray-500",
-  },
-  cancelled: {
-    label: "Cancelado",
-    className: "border-gray-300 bg-white text-gray-400",
-  },
+function isTypingTarget(t: EventTarget | null) {
+  const el = t as HTMLElement | null
+  return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)
 }
 
 // ── Página ──────────────────────────────────────────────────────────────────
 
-const EVENTS_PER_PAGE = 3
-
 export default function PromoterHomePage() {
-  const [dashboard, setDashboard] = useState<PromoterDashboard | null>(null)
-  const [events, setEvents] = useState<PromoterEvent[]>([])
-  const [loading, setLoading] = useState(true)
+  const [now] = useState(() => Date.now())
+  const [checklistModal, setChecklistModal] = useState<{ eventId: string; eventTitle: string; hasRider: boolean } | null>(null)
+  const [showAgendaModal, setShowAgendaModal] = useState(false)
+  const [customizing, setCustomizing] = useState(false)
+  const [showSnoozed, setShowSnoozed] = useState(false)
+  const [prefsRaw, setPrefs] = useLocalPref<DashboardPrefs>(PREFS_KEY, DEFAULT_PREFS)
+  const [snoozed, setSnoozed] = useLocalPref<Record<string, number>>(SNOOZE_KEY, EMPTY_SNOOZE)
+  const [startDismissed, setStartDismissed] = useLocalPref<boolean>(START_DISMISSED_KEY, false)
 
-  // ── Filtros historial ──
-  const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState<PromoterEventStatus | "all">("all")
-  const [genreFilter, setGenreFilter] = useState("")
-  const [cityFilter, setCityFilter] = useState("")
-  const [dateFrom, setDateFrom] = useState("")
-  const [dateTo, setDateTo] = useState("")
-  const [sortBy, setSortBy] = useState<"date" | "price" | "revenue">("date")
-  const [eventsPage, setEventsPage] = useState(1)
-
-  useEffect(() => {
-    Promise.all([getPromoterDashboard(), getPromoterEvents()])
-      .then(([dash, evts]) => { setDashboard(dash); setEvents(evts) })
-      .catch(console.error)
-      .finally(() => setLoading(false))
+  // Fecha de hoy (local, evita desfase de timezone UTC vs local)
+  const todayStr = useMemo(() => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
   }, [])
 
-  // Valores únicos para selects derivados de los datos cargados
-  const availableGenres = useMemo(
-    () => Array.from(new Set(events.map((e) => e.genre).filter(Boolean))).sort(),
-    [events],
-  )
-  const availableCities = useMemo(
-    () => Array.from(new Set(events.map((e) => e.city).filter(Boolean) as string[])).sort(),
-    [events],
-  )
+  const data = useDashboardData(todayStr)
+  const { dashboard, shows, events, emails, drafts, pendingRiders, docAlerts, agendaItems, contracts, installments, gmailConnected, artistCount, contractCount } = data
 
-  // ── Historial filtrado ──
-  const history = useMemo(() => {
-    return events
-      .filter((e) => {
-        const s = toFrontendStatus(e.status)
-        if (statusFilter !== "all" && s !== statusFilter) return false
-        if (search.trim() && !e.title.toLowerCase().includes(search.toLowerCase())) return false
-        if (genreFilter && e.genre !== genreFilter) return false
-        if (cityFilter && e.city !== cityFilter) return false
-        if (dateFrom && e.eventDate < dateFrom) return false
-        if (dateTo && e.eventDate > dateTo + "T23:59:59Z") return false
-        return true
-      })
-      .sort((a, b) => {
-        if (sortBy === "price") return b.price - a.price
-        if (sortBy === "revenue") return b.revenue - a.revenue
-        return +new Date(b.eventDate) - +new Date(a.eventDate)
-      })
-  }, [events, statusFilter, search, genreFilter, cityFilter, dateFrom, dateTo, sortBy])
+  const greeting = useMemo(() => {
+    const h = new Date().getHours()
+    if (h < 12) return "Buenos días"
+    if (h < 20) return "Buenas tardes"
+    return "Buenas noches"
+  }, [])
 
-  const totalEventPages = Math.ceil(history.length / EVENTS_PER_PAGE)
-  const pagedHistory = history.slice(
-    (eventsPage - 1) * EVENTS_PER_PAGE,
-    eventsPage * EVENTS_PER_PAGE,
+  const todayLabel = useMemo(
+    () => new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }),
+    [],
   )
 
-  const pendingEvents = events.filter((e) => toFrontendStatus(e.status) === "draft")
+  // Preferencias normalizadas: ignora ids desconocidos y añade al final los bloques nuevos.
+  const prefs = useMemo<DashboardPrefs>(() => {
+    const known = new Set(BLOCKS.map((b) => b.id))
+    const order = prefsRaw.order.filter((id) => known.has(id))
+    for (const b of BLOCKS) if (!order.includes(b.id)) order.push(b.id)
+    return { order, hidden: prefsRaw.hidden.filter((id) => known.has(id)) }
+  }, [prefsRaw])
 
-  function resetFilters() {
-    setSearch(""); setStatusFilter("all"); setGenreFilter("")
-    setCityFilter(""); setDateFrom(""); setDateTo(""); setSortBy("date")
-    setEventsPage(1)
+  // "+ Crear > Nueva tarea" (barra superior) llega aquí con ?nueva-tarea=1: abre el formulario y limpia la URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("nueva-tarea") === "1") {
+      setShowAgendaModal(true)
+      params.delete("nueva-tarea")
+      const qs = params.toString()
+      window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""))
+    }
+  }, [])
+
+  // "+ Crear > Nueva tarea" (barra superior) llega aquí con ?nueva-tarea=1: abre el formulario y limpia la URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("nueva-tarea") === "1") {
+      setShowAgendaModal(true)
+      params.delete("nueva-tarea")
+      const qs = params.toString()
+      window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""))
+    }
+  }, [])
+
+  // ── Atajos de teclado: N = nueva tarea (el atajo "/" lo gestiona el buscador global) ──
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return
+      if (e.key === "n" || e.key === "N") {
+        e.preventDefault()
+        setShowAgendaModal(true)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
+  // ── Acciones ──
+  async function handleCompleteTask(id: string) {
+    try {
+      await completeAgendaEntry(id)
+      data.setAgendaItems((prev) => prev && prev.map((item) => (item.id === id ? { ...item, completed: true } : item)))
+    } catch (err) {
+      toast.error(`No se pudo completar la tarea. ${errorMessage(err, "Inténtalo de nuevo.")}`)
+    }
   }
 
-  const hasActiveFilters =
-    search || statusFilter !== "all" || genreFilter || cityFilter || dateFrom || dateTo
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-6xl px-4 pt-24 pb-16 md:px-8">
-          <p className="text-sm text-gray-500">Cargando dashboard…</p>
-        </main>
-      </div>
-    )
+  async function handleDeleteEntry(id: string) {
+    try {
+      await deleteAgendaEntry(id)
+      data.setAgendaItems((prev) => prev && prev.filter((item) => item.id !== id))
+    } catch (err) {
+      toast.error(`No se pudo eliminar la entrada. ${errorMessage(err, "Inténtalo de nuevo.")}`)
+    }
   }
 
-  return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
+  function snooze(id: string) {
+    const until = new Date()
+    until.setDate(until.getDate() + 1)
+    until.setHours(8, 0, 0, 0)
+    setSnoozed((prev) => {
+      const next: Record<string, number> = {}
+      for (const [k, v] of Object.entries(prev)) if (v > Date.now()) next[k] = v
+      next[id] = until.getTime()
+      return next
+    })
+  }
 
-      <main className="mx-auto max-w-6xl px-4 pt-24 pb-16 md:px-8">
-        {/* Header */}
-        <section className="mb-10 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Panel de promotora
-            </p>
-            <h1 className="mt-1 text-4xl font-black tracking-tight text-black md:text-5xl">
-              Hola, {dashboard?.name ?? ""}
-            </h1>
-            <p className="mt-3 text-base text-gray-500">
-              Gestiona tus eventos, revisa el rendimiento y publica nuevas
-              fechas.
-            </p>
-          </div>
-        </section>
+  // ── Shows activos y su semáforo ──
+  const activeShows = useMemo(() => (shows ? pickActiveShows(shows) : null), [shows])
+  const nextShow = activeShows?.[0] ?? null
+  const otherShows = useMemo(() => activeShows?.slice(1) ?? [], [activeShows])
 
-        {/* ── KPI Stats ────────────────────────────────────── */}
-        <section className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
-            icon={Euro}
-            label="Recaudación total"
-            value={`${(dashboard?.totalRevenue ?? 0).toLocaleString("es-ES")}€`}
-            hint={`${dashboard?.totalEvents ?? 0} eventos`}
-          />
-          <KpiCard
-            icon={Users}
-            label="Asistentes totales"
-            value={(dashboard?.totalAttendees ?? 0).toLocaleString("es-ES")}
-            hint="asistentes totales"
-          />
-          <KpiCard
-            icon={Star}
-            label="Nota media"
-            value={(dashboard?.averageRating ?? 0).toFixed(1)}
-            suffix="/ 5"
-            showStar
-          />
-          <KpiCard
-            icon={Percent}
-            label="Sell-through"
-            value={`${(dashboard?.sellThrough ?? 0).toFixed(0)}%`}
-            hint="% aforo vendido"
-          />
-        </section>
+  const eventOf = (showId: string) => events?.find((e) => e.showId === showId) ?? null
 
-        {/* Secundarias */}
-        <section className="mb-12 grid gap-4 sm:grid-cols-3">
-          <MiniStat
-            icon={Ticket}
-            label="Eventos activos"
-            value={(dashboard?.activeEvents ?? 0).toString()}
-          />
-          <MiniStat
-            icon={AlertCircle}
-            label="Pendientes"
-            value={(dashboard?.pendingEvents ?? 0).toString()}
-          />
-          <MiniStat
-            icon={TrendingUp}
-            label="Ticket medio"
-            value={`${(dashboard?.avgTicketPrice ?? 0).toFixed(0)}€`}
-          />
-        </section>
+  const healthByShow = useMemo(() => {
+    const map: Record<string, HealthItem[]> = {}
+    for (const sh of activeShows ?? []) {
+      map[sh.id] = buildShowHealth(sh, {
+        event: events?.find((e) => e.showId === sh.id) ?? null,
+        contracts: contracts ?? [],
+        installments: installments ?? [],
+        pendingRiders: pendingRiders ?? [],
+        todayStr,
+        now,
+      })
+    }
+    return map
+  }, [activeShows, events, contracts, installments, pendingRiders, todayStr, now])
 
-        {/* ── Crear nuevo evento ───────────────────────────── */}
-        <section className="mb-14">
-          <Link
-            href="/promoter/new-event"
-            className="group relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl border-2 border-dashed border-black bg-white p-8 transition-all hover:bg-gray-50 hover:shadow-xl md:flex-row md:items-center"
-          >
-            <div className="flex items-center gap-5">
-              <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-black text-white transition-transform group-hover:rotate-90">
-                <Plus className="h-7 w-7" />
+  // ── "Ahora": todo lo accionable, agrupado por show ──
+  const nowItems = useMemo<NowItem[]>(() => {
+    const items: NowItem[] = []
+    const showOfEvent = (eventId: string | null | undefined) =>
+      eventId ? (shows ?? []).find((s) => s.linkedMarketplaceEventId === eventId)?.name : undefined
+    const eventOptions = (events ?? []).map((e) => ({ value: e.id, label: e.title }))
+
+    for (const t of data.agendaItems ?? []) {
+      if (t.type === "TASK" && !t.completed && t.source !== "GRESK_EVENT") {
+        items.push({
+          id: `task-${t.id}`,
+          urgency: 1,
+          kind: "Tarea",
+          title: t.title,
+          detail: t.startAt && !t.allDay
+            ? new Date(t.startAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
+            : "Hoy",
+          actionLabel: "COMPLETAR",
+          onAction: () => handleCompleteTask(t.id),
+        })
+      }
+    }
+
+    const unlinked: NonNullable<typeof emails> = []
+    for (const e of emails ?? []) {
+      if (e.processingStatus === "FAILED" || e.processingStatus === "DEAD_LETTER") {
+        items.push({
+          id: `email-${e.id}`,
+          urgency: 0,
+          kind: "La IA no pudo leer este email",
+          title: e.subject,
+          detail: e.fromAddress,
+          actionLabel: "REVISAR",
+          href: `/promoter/emails/${e.id}`,
+          group: showOfEvent(e.eventId),
+        })
+      } else if (e.classification === "CAMBIO") {
+        items.push({
+          id: `email-${e.id}`,
+          urgency: 0,
+          kind: "Cambio recibido",
+          title: e.subject,
+          detail: e.fromAddress,
+          actionLabel: "REVISAR",
+          href: `/promoter/emails/${e.id}`,
+          group: showOfEvent(e.eventId),
+        })
+      } else if (!e.eventId && e.classification && e.classification !== "OTRO") {
+        unlinked.push(e)
+      }
+    }
+    for (const e of unlinked.slice(0, 3)) {
+      items.push({
+        id: `email-${e.id}`,
+        urgency: 1,
+        kind: "Email sin vincular",
+        title: e.subject,
+        detail: e.fromAddress,
+        actionLabel: "ABRIR",
+        href: `/promoter/emails/${e.id}`,
+        select: {
+          placeholder: "Vincular a…",
+          options: eventOptions,
+          onSelect: (eventId) => {
+            linkEmailToEvent(e.id, eventId).then(data.reloadEmails).catch((err) => toast.error(`No se pudo vincular el email. ${errorMessage(err, "Inténtalo de nuevo.")}`))
+          },
+        },
+      })
+    }
+    if (unlinked.length > 3) {
+      items.push({
+        id: "email-unlinked-more",
+        urgency: 2,
+        kind: "Emails sin vincular",
+        title: `${unlinked.length - 3} correos más sin vincular a un evento`,
+        actionLabel: "BANDEJA",
+        href: "/promoter/emails",
+      })
+    }
+
+    for (const d of drafts ?? []) {
+      if (d.status !== "PENDING_REVIEW") continue
+      const src = (emails ?? []).find((e) => e.id === d.emailId)
+      items.push({
+        id: `draft-${d.id}`,
+        urgency: 1,
+        kind: "Borrador por aprobar",
+        title: d.subject || "Respuesta sin asunto",
+        detail: src ? `Para ${src.fromName ?? src.fromAddress}` : undefined,
+        actionLabel: "REVISAR",
+        href: `/promoter/emails/${d.emailId}`,
+        group: showOfEvent(src?.eventId),
+        secondary: {
+          label: "APROBAR",
+          confirm: "Se aprobará y enviará esta respuesta. ¿Continuar?",
+          onAction: () => {
+            approveDraft(d.id).then(data.reloadEmails).catch((err) => toast.error(`No se pudo aprobar el borrador. ${errorMessage(err, "Inténtalo de nuevo.")}`))
+          },
+        },
+      })
+    }
+
+    for (const sh of shows ?? []) {
+      if (sh.status !== "OPCION_HOLD" || !sh.holdWindow) continue
+      const left = new Date(sh.holdWindow.expiresAt).getTime() - now
+      if (sh.holdWindow.expired || left <= 2 * DAY_MS) {
+        items.push({
+          id: `hold-${sh.id}`,
+          urgency: 0,
+          kind: sh.holdWindow.expired ? "Opción vencida" : "Opción por vencer",
+          title: sh.name,
+          detail: sh.holdWindow.expired
+            ? "Confirma o libera la fecha"
+            : `Vence ${new Date(sh.holdWindow.expiresAt).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}`,
+          actionLabel: "ABRIR",
+          href: `/promoter/shows/${sh.id}`,
+          group: sh.name,
+        })
+      }
+    }
+
+    for (const r of pendingRiders ?? []) {
+      const days = (new Date(r.eventDate).getTime() - now) / DAY_MS
+      items.push({
+        id: `rider-${r.eventId}`,
+        urgency: days <= 7 ? 0 : 2,
+        kind: "Rider pendiente",
+        title: r.eventTitle,
+        detail: `${r.unconfirmedRequiredCount} de ${r.totalRequiredCount} sin confirmar`,
+        actionLabel: "CHECKLIST",
+        onAction: () => setChecklistModal({ eventId: r.eventId, eventTitle: r.eventTitle, hasRider: true }),
+        group: showOfEvent(r.eventId),
+      })
+    }
+
+    for (const i of installments ?? []) {
+      if (i.status !== "PENDING") continue
+      const days = Math.round((new Date(`${i.dueDate}T00:00:00`).getTime() - new Date(`${todayStr}T00:00:00`).getTime()) / DAY_MS)
+      if (days > 3) continue
+      items.push({
+        id: `pay-${i.id}`,
+        urgency: days < 0 ? 0 : 1,
+        kind: days < 0 ? "Pago vencido" : "Pago próximo",
+        title: `${i.partyBName ?? i.referenceNumber} · ${i.amount.toLocaleString("es-ES")} €`,
+        detail: days < 0 ? `Vencido hace ${-days} d` : days === 0 ? "Vence hoy" : `Vence en ${days} d`,
+        actionLabel: "VER PAGO",
+        href: `/promoter/contracts/${i.contractId}`,
+        group: showOfEvent(i.linkedEventId),
+      })
+    }
+
+    for (const a of docAlerts ?? []) {
+      const days = Math.ceil((new Date(a.expiryDate).getTime() - now) / DAY_MS)
+      if (days > 30) continue
+      items.push({
+        id: `doc-${a.id}`,
+        urgency: days < 0 ? 0 : 1,
+        kind: days < 0 ? "Documento caducado" : "Documento por caducar",
+        title: `${a.bandMemberName ?? "Miembro"} · ${a.artistName ?? "Artista"}`,
+        detail: `Caduca ${new Date(a.expiryDate).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}`,
+        actionLabel: "VER",
+        href: `/promoter/artists`,
+      })
+    }
+
+    return items
+    // handleCompleteTask / reloadEmails son estables en la práctica; no se listan para no recalcular en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, todayStr, data.agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts])
+
+  const loadingNow = [agendaItems, emails, drafts, shows, pendingRiders, installments, docAlerts].some((x) => x === null)
+  const visibleNow = nowItems.filter((i) => showSnoozed || (snoozed[i.id] ?? 0) <= Date.now())
+  const snoozedCount = nowItems.filter((i) => (snoozed[i.id] ?? 0) > Date.now()).length
+  const attentionCount = visibleNow.filter((i) => i.urgency === 0 && (snoozed[i.id] ?? 0) <= Date.now()).length
+
+  // Cuenta recién creada: sin producciones, contratos ni emails "Todo al día" sería falso; se invita a empezar.
+  const isNewAccount = shows?.length === 0 && contractCount === 0 && emails?.length === 0
+
+  // Primeros pasos: solo se muestran cuando todos los datos se han podido cargar (si no, serían pasos falsos).
+  const startSteps: StartStep[] | null =
+    gmailConnected === null || artistCount === null || contractCount === null || shows === null
+      ? null
+      : [
+          { key: "gmail", title: "Conecta tu Gmail", description: "Los emails de artistas y proveedores se clasifican y se asignan a cada producción solos.", href: "/promoter/emails/settings", cta: "Conectar Gmail", done: gmailConnected },
+          { key: "artist", title: "Añade tu primer artista", description: "Con su ficha podrás reservar fechas, firmar contratos y montar el cartel.", href: "/promoter/artists/new", cta: "Añadir artista", done: artistCount > 0 },
+          { key: "show", title: "Crea tu primera producción", description: "Nombre, fecha y recinto bastan para empezar; el resto se completa después.", href: "/promoter/new-event?new=1", cta: "Crear producción", done: shows.length > 0 },
+          { key: "contract", title: "Crea un contrato", description: "Vincúlalo a una producción y los pagos y avisos se organizan solos.", href: "/promoter/contracts/new", cta: "Crear contrato", done: contractCount > 0 },
+        ]
+  const showStart = !startDismissed && startSteps !== null && startSteps.some((s) => !s.done)
+
+  // ── Render de cada bloque ──
+  function renderBlock(id: string, number: string): React.ReactNode {
+    switch (id) {
+      case "ahora":
+        return (
+          <section id="ahora" key={id} className="mb-14">
+            <SectionHeading
+              index={number}
+              title="Lo que necesita tu atención"
+              note={attentionCount > 0 ? `${attentionCount} ${attentionCount === 1 ? "urgente" : "urgentes"}` : undefined}
+            />
+            {loadingNow && nowItems.length === 0 ? (
+              <SkeletonBlock className="h-32" />
+            ) : (
+              <NowList
+                items={visibleNow}
+                onSnooze={snooze}
+                snoozedCount={snoozedCount}
+                showSnoozed={showSnoozed}
+                onToggleSnoozed={() => setShowSnoozed((v) => !v)}
+                emptyTitle={isNewAccount ? "Aquí verás lo que necesita tu atención" : undefined}
+                emptyDescription={isNewAccount ? "Cuando haya producciones, contratos o emails, lo urgente aparecerá aquí, ordenado." : undefined}
+              />
+            )}
+          </section>
+        )
+
+      case "agenda":
+        return (
+          <section id="hoy" key={id} className="mb-14">
+            <SectionHeading index={number} title="Agenda y bandeja" />
+            <div className="space-y-6">
+              <AgendaToday
+                items={agendaItems}
+                onAdd={() => setShowAgendaModal(true)}
+                onComplete={handleCompleteTask}
+                onDelete={handleDeleteEntry}
+              />
+              <div id="calendario" className={`p-6 md:p-8 ${EDITORIAL_CARD}`}>
+                <PromoterCalendar />
               </div>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                  Empieza ya
-                </p>
-                <h2 className="mt-1 text-3xl font-black text-black md:text-4xl">
-                  Crear nuevo evento
-                </h2>
-                <p className="mt-1 max-w-lg text-sm font-medium text-gray-500">
-                  Publica un nuevo concierto en minutos. Sube foto, define
-                  aforo, precio y deja que GresK haga el resto.
-                </p>
-              </div>
-            </div>
-            <span className="flex shrink-0 items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-bold uppercase tracking-widest text-white transition-transform group-hover:translate-x-1">
-              Crear
-              <ArrowRight className="h-4 w-4" />
-            </span>
-          </Link>
-        </section>
-
-        {/* ── Eventos pendientes ───────────────────────────── */}
-        {pendingEvents.length > 0 && (
-          <section className="mb-14">
-            <div className="mb-6 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-black" />
-              <h2 className="text-xl font-black text-black">
-                Eventos pendientes
-              </h2>
-              <span className="rounded-full bg-black px-2 py-0.5 text-[10px] font-bold text-white">
-                {pendingEvents.length}
-              </span>
-            </div>
-            <div className="space-y-3">
-              {pendingEvents.map((e) => (
-                <PendingEventCard key={e.id} event={e} />
-              ))}
+              <InboxBlock emails={emails} />
             </div>
           </section>
-        )}
+        )
 
-        {/* ── Historial ────────────────────────────────────── */}
-        <section>
-          {/* Header */}
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-black" />
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                  Historial
+      case "resumen":
+        return <WeeklySummary key={id} activeShows={activeShows} events={events} now={now} />
+
+      case "shows":
+        return (
+          <section key={id} className="mb-14">
+            <SectionHeading index={number} title="Shows activos" note={activeShows ? `${activeShows.length} en curso` : undefined} />
+            {activeShows === null ? (
+              <SkeletonBlock className="h-48" />
+            ) : !nextShow ? (
+              <EmptyBlock
+                title="Sin shows activos"
+                description="Cuando confirmes o abras ventas de un show aparecerá aquí."
+                action={{ label: "Crear producción", href: "/promoter/new-event?new=1" }}
+              />
+            ) : (
+              <>
+                {/* 1 arriba y 2 abajo, sin separación y con las filas a la misma altura; en móvil, carrusel horizontal. */}
+                <div className="flex snap-x snap-mandatory overflow-x-auto sm:grid sm:auto-rows-fr sm:grid-cols-2 sm:overflow-visible">
+                  <NextShowCard
+                    show={nextShow}
+                    event={eventOf(nextShow.id)}
+                    pendingRider={null}
+                    health={healthByShow[nextShow.id]}
+                    className="min-w-[85%] snap-start sm:col-span-2 sm:min-w-0"
+                  />
+                  {otherShows.slice(0, 2).map((sh, i) => (
+                    <div
+                      key={sh.id}
+                      className={`-ml-px min-w-[85%] snap-start sm:ml-0 sm:-mt-px sm:min-w-0 ${i === 1 ? "sm:-ml-px" : ""} ${
+                        otherShows.length === 1 ? "sm:col-span-2" : ""
+                      }`}
+                    >
+                      <ActiveShowCard show={sh} event={eventOf(sh.id)} health={healthByShow[sh.id]} />
+                    </div>
+                  ))}
+                </div>
+                <ShowTimeline shows={activeShows} now={now} />
+              </>
+            )}
+          </section>
+        )
+
+      case "pagos":
+        return (
+          <section key={id} className="mb-14">
+            <SectionHeading index={number} title="Pagos pendientes" note="a artistas · vencidos y próximos 14 días" />
+            <PaymentsDue installments={installments} todayStr={todayStr} />
+          </section>
+        )
+
+      case "bringthem":
+        return dashboard?.bringThemLeadsInMyCity ? (
+          <Link
+            key={id}
+            href="/promoter/bring-them"
+            className={`group mb-10 flex items-center justify-between gap-4 p-5 transition-colors hover:bg-black hover:text-white ${EDITORIAL_CARD}`}
+          >
+            <div className="flex items-center gap-3">
+              <Flame className="h-5 w-5 shrink-0" />
+              <div>
+                <p className="font-sans text-sm font-black uppercase tracking-tight">
+                  {dashboard.bringThemLeadsInMyCity}{" "}
+                  {dashboard.bringThemLeadsInMyCity === 1 ? "artista con demanda" : "artistas con demanda"} en tu ciudad
+                </p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest opacity-50">
+                  +{dashboard.bringThemNewVotesLast7Days} votos nuevos esta semana
                 </p>
               </div>
-              <h2 className="mt-1 text-3xl font-black tracking-tight text-black">
-                Tus eventos
-              </h2>
-              <p className="mt-1 text-sm font-medium text-gray-500">
-                {events.length} eventos · {events.filter((e) => toFrontendStatus(e.status) === "published").length} publicados
-              </p>
             </div>
-          </div>
+            <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest group-hover:text-[#FF3B00]">
+              Ver →
+            </span>
+          </Link>
+        ) : null
 
-          {/* Controles: búsqueda + filtros + orden */}
-          <div className="mb-6 space-y-3">
-            {/* Buscador */}
-            <div className="flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 transition-all focus-within:border-black">
-              <Search className="h-4 w-4 shrink-0 text-gray-400" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => { setSearch(e.target.value); setEventsPage(1) }}
-                placeholder="Buscar por título…"
-                className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
-              />
-              {search && (
-                <button
-                  onClick={() => setSearch("")}
-                  className="text-xs font-bold text-gray-400 hover:text-black"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
+      case "docs":
+        return (
+          <section key={id} className="mb-14">
+            <SectionHeading index={number} title="Documentación" />
+            <DocumentExpiryAlerts />
+          </section>
+        )
 
-            {/* Filtros y orden en fila */}
-            <div className="flex flex-wrap items-center gap-2">
-              <Filter className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+      default:
+        return null
+    }
+  }
 
-              {/* Status */}
-              {(["all", "draft", "published", "live", "completed", "cancelled"] as const).map((s) => (
-                <FilterPill
-                  key={s}
-                  active={statusFilter === s}
-                  onClick={() => { setStatusFilter(s); setEventsPage(1) }}
-                >
-                  {s === "all" ? "Todos" : STATUS_META[s as PromoterEventStatus].label}
-                </FilterPill>
-              ))}
+  let counter = 0
+  const rendered = prefs.order
+    .filter((id) => !prefs.hidden.includes(id))
+    .map((id) => renderBlock(id, NUMBERED.has(id) ? String(++counter).padStart(2, "0") : ""))
 
-              {availableGenres.length > 0 && (
-                <>
-                  <span className="h-4 w-px bg-gray-200" />
-                  {/* Género */}
-                  <select
-                    value={genreFilter}
-                    onChange={(e) => { setGenreFilter(e.target.value); setEventsPage(1) }}
-                    className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-black transition-colors hover:border-black focus:outline-none focus:border-black"
-                  >
-                    <option value="">Todos los géneros</option>
-                    {availableGenres.map((g) => (
-                      <option key={g} value={g}>{g}</option>
-                    ))}
-                  </select>
-                </>
-              )}
-
-              {availableCities.length > 0 && (
-                <>
-                  <span className="h-4 w-px bg-gray-200" />
-                  {/* Ciudad */}
-                  <select
-                    value={cityFilter}
-                    onChange={(e) => { setCityFilter(e.target.value); setEventsPage(1) }}
-                    className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-black transition-colors hover:border-black focus:outline-none focus:border-black"
-                  >
-                    <option value="">Todas las ciudades</option>
-                    {availableCities.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
-                </>
-              )}
-
-              <span className="h-4 w-px bg-gray-200" />
-
-              {/* Ordenar */}
-              <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                Ordenar:
-              </span>
-              <FilterPill active={sortBy === "date"} onClick={() => setSortBy("date")}>Fecha</FilterPill>
-              <FilterPill active={sortBy === "price"} onClick={() => setSortBy("price")}>Precio</FilterPill>
-              <FilterPill active={sortBy === "revenue"} onClick={() => setSortBy("revenue")}>Recaudación</FilterPill>
-            </div>
-
-            {/* Rango de fechas */}
-            <div className="flex flex-wrap items-center gap-2">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Fechas:</span>
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => { setDateFrom(e.target.value); setEventsPage(1) }}
-                className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-black transition-colors hover:border-black focus:outline-none focus:border-black"
-              />
-              <span className="text-xs text-gray-400">→</span>
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => { setDateTo(e.target.value); setEventsPage(1) }}
-                className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-bold text-black transition-colors hover:border-black focus:outline-none focus:border-black"
-              />
-              {hasActiveFilters && (
-                <button
-                  onClick={resetFilters}
-                  className="ml-auto rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:border-black hover:text-black"
-                >
-                  Limpiar filtros
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Resultados o panel vacío */}
-          {history.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 py-16 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white">
-                <CalendarDays className="h-5 w-5 text-black" />
-              </div>
-              <p className="mt-4 text-lg font-black text-black">Sin resultados</p>
-              <p className="mt-1 text-sm text-gray-500">
-                {hasActiveFilters
-                  ? "Prueba con otros filtros o limpia la búsqueda."
-                  : "Aún no tienes eventos. Crea el primero."}
-              </p>
-              {hasActiveFilters ? (
-                <button
-                  onClick={resetFilters}
-                  className="mt-5 flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-black hover:border-black"
-                >
-                  Limpiar filtros
-                </button>
-              ) : (
-                <Link
-                  href="/promoter/new-event"
-                  className="mt-5 flex items-center gap-1.5 rounded-full bg-black px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-white hover:bg-gray-800"
-                >
-                  <Plus className="h-3 w-3" />
-                  Crear evento
-                </Link>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="space-y-4">
-                {pagedHistory.map((event) => (
-                  <PromoterEventCard key={event.id} event={event} />
-                ))}
-              </div>
-
-              {/* Paginación */}
-              {totalEventPages > 1 && (
-                <div className="mt-6 flex items-center justify-center gap-2">
-                  <button
-                    onClick={() => setEventsPage((p) => Math.max(1, p - 1))}
-                    disabled={eventsPage === 1}
-                    className="rounded-full border border-gray-200 px-4 py-2 text-xs font-bold uppercase tracking-widest text-black transition-all hover:border-black disabled:opacity-30"
-                  >
-                    ← Anterior
-                  </button>
-                  <span className="text-xs font-bold text-gray-500">
-                    {eventsPage} / {totalEventPages}
-                  </span>
-                  <button
-                    onClick={() => setEventsPage((p) => Math.min(totalEventPages, p + 1))}
-                    disabled={eventsPage === totalEventPages}
-                    className="rounded-full border border-gray-200 px-4 py-2 text-xs font-bold uppercase tracking-widest text-black transition-all hover:border-black disabled:opacity-30"
-                  >
-                    Siguiente →
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </section>
-
-        {/* ── Artistas ─────────────────────────────────────── */}
-        <section className="mt-14">
-          <div className="mb-2 h-px w-full bg-gray-200" />
-          <div className="mt-14">
-
-            {/* CTA Añadir artista */}
-            <div className="mb-10">
-              <p className="mb-4 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                Artistas
-              </p>
-              <Link
-                href="/promoter/artists/new"
-                className="group relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-3xl border-2 border-dashed border-black bg-white p-8 transition-all hover:bg-gray-50 hover:shadow-xl md:flex-row md:items-center"
-              >
-                <div className="flex items-center gap-5">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-black text-white transition-transform group-hover:rotate-90">
-                    <Plus className="h-7 w-7" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                      Artistas
-                    </p>
-                    <h2 className="mt-1 text-3xl font-black text-black md:text-4xl">
-                      Añadir nuevo artista
-                    </h2>
-                    <p className="mt-1 max-w-lg text-sm font-medium text-gray-500">
-                      Añade artistas a tu cartera y asígnalos a eventos en segundos.
-                    </p>
-                  </div>
-                </div>
-                <span className="flex shrink-0 items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-bold uppercase tracking-widest text-white transition-transform group-hover:translate-x-1">
-                  Añadir
-                  <ArrowRight className="h-4 w-4" />
-                </span>
-              </Link>
-            </div>
-
-            <ArtistsSection />
-          </div>
-        </section>
-      </main>
-    </div>
-  )
-}
-
-// ── KPI Card ────────────────────────────────────────────────────────────────
-
-function KpiCard({
-  icon: Icon,
-  label,
-  value,
-  suffix,
-  hint,
-  trend,
-  showStar = false,
-}: {
-  icon: React.ElementType
-  label: string
-  value: string
-  suffix?: string
-  hint?: string
-  trend?: string
-  showStar?: boolean
-}) {
   return (
-    <div className="rounded-3xl border border-gray-200 bg-white p-5 transition-all hover:border-black hover:shadow-lg">
-      <div className="flex items-center justify-between">
-        <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gray-50">
-          <Icon className="h-4 w-4 text-black" />
-        </div>
-        {trend && (
-          <span className="flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-bold text-black">
-            <TrendingUp className="h-2.5 w-2.5" />
-            {trend}
-          </span>
-        )}
-      </div>
-      <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-        {label}
-      </p>
-      <div className="mt-1 flex items-baseline gap-1.5">
-        <span className="text-3xl font-black text-black">{value}</span>
-        {showStar && <Star className="h-4 w-4 fill-black text-black" />}
-        {suffix && (
-          <span className="text-sm font-semibold text-gray-500">{suffix}</span>
-        )}
-      </div>
-      {hint && (
-        <p className="mt-1 text-xs font-medium text-gray-500">{hint}</p>
+    <>
+      <PromoterPage>
+        <EditorialPageTitle
+          eyebrow={todayLabel}
+          title={dashboard?.name ? `${greeting}, ${dashboard.name}` : greeting}
+          description={
+            isNewAccount
+              ? "Bienvenida a GresK. Empieza por los primeros pasos y el panel se irá llenando solo."
+              : loadingNow
+                ? undefined
+                : attentionCount > 0
+                  ? `${attentionCount} ${attentionCount === 1 ? "cosa urgente" : "cosas urgentes"} que revisar hoy.`
+                  : "Nada urgente. Buen momento para planificar."
+          }
+          action={
+            <button
+              onClick={() => setCustomizing((v) => !v)}
+              className="self-start text-sm font-semibold text-black/65 underline underline-offset-4 transition-colors hover:text-black sm:self-auto"
+            >
+              {customizing ? "Cerrar" : "Personalizar inicio"}
+            </button>
+          }
+        />
+        <QuickActions onNewTask={() => setShowAgendaModal(true)} />
+
+        {showStart && startSteps && <GettingStarted steps={startSteps} onDismiss={() => setStartDismissed(true)} />}
+
+        {customizing && <CustomizePanel blocks={BLOCKS} prefs={prefs} onChange={setPrefs} />}
+
+        {rendered}
+      </PromoterPage>
+
+      {/* Checklist modal */}
+      {checklistModal && (
+        <RiderChecklistModal
+          eventId={checklistModal.eventId}
+          eventTitle={checklistModal.eventTitle}
+          hasRider={checklistModal.hasRider}
+          onClose={() => setChecklistModal(null)}
+        />
       )}
-    </div>
+
+      {/* Agenda modal */}
+      {showAgendaModal && (
+        <AgendaEntryModal
+          onClose={() => setShowAgendaModal(false)}
+          onCreated={() => {
+            setShowAgendaModal(false)
+            data.reloadAgenda()
+          }}
+        />
+      )}
+    </>
   )
 }
-
-// ── Mini Stat ───────────────────────────────────────────────────────────────
-
-function MiniStat({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ElementType
-  label: string
-  value: string
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black text-white">
-        <Icon className="h-4 w-4" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-          {label}
-        </p>
-        <p className="text-lg font-black text-black">{value}</p>
-      </div>
-    </div>
-  )
-}
-
-// ── Status Badge ────────────────────────────────────────────────────────────
-
-function StatusBadge({ status }: { status: PromoterEventStatus }) {
-  const meta = STATUS_META[status]
-  return (
-    <span
-      className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${meta.className}`}
-    >
-      {meta.label}
-    </span>
-  )
-}
-
-// ── Pending Event Card ──────────────────────────────────────────────────────
-
-function PendingEventCard({ event }: { event: PromoterEvent }) {
-  const status = toFrontendStatus(event.status)
-  const isDraft = status === "draft"
-  return (
-    <div className="flex flex-col items-start gap-4 rounded-3xl border-2 border-dashed border-black bg-white p-4 transition-all hover:shadow-lg sm:flex-row sm:items-center">
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-gray-100">
-        {event.coverImageUrl && (
-          <Image src={event.coverImageUrl} alt={event.title} fill className="object-cover grayscale" />
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <StatusBadge status={status} />
-        </div>
-        <p className="mt-1 truncate text-base font-black text-black">
-          {event.title}
-        </p>
-        <p className="truncate text-xs font-medium text-gray-500">
-          {event.venue ?? event.city} · {formatEventDate(event.eventDate)}
-        </p>
-      </div>
-      <div className="flex items-center gap-2">
-        <button className="rounded-full bg-black px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white transition-all hover:bg-gray-800">
-          {isDraft ? "Publicar" : "Revisar"}
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// ── Promoter Event Card (historial) ─────────────────────────────────────────
-
-function PromoterEventCard({ event }: { event: PromoterEvent }) {
-  const fillPct = event.totalCapacity > 0 ? (event.ticketsSold / event.totalCapacity) * 100 : 0
-  const status = toFrontendStatus(event.status)
-  const isCompleted = status === "completed"
-
-  return (
-    <article className="group overflow-hidden rounded-3xl border border-gray-200 bg-white transition-all hover:border-black hover:shadow-lg">
-      <div className="flex flex-col lg:flex-row">
-        {/* Imagen */}
-        <div className="relative h-40 w-full shrink-0 bg-gray-100 lg:h-auto lg:w-56">
-          {event.coverImageUrl && (
-            <Image src={event.coverImageUrl} alt={event.title} fill className="object-cover grayscale" />
-          )}
-          <div className="absolute left-3 top-3">
-            <StatusBadge status={status} />
-          </div>
-        </div>
-
-        {/* Info + KPIs */}
-        <div className="flex flex-1 flex-col gap-4 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                {event.genre}
-              </p>
-              <h3 className="mt-0.5 text-xl font-black leading-tight text-black">
-                {event.title}
-              </h3>
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-700">
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-3 w-3 text-black" />
-                  <span className="font-semibold">{formatEventDate(event.eventDate)}</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3 text-black" />
-                  <span className="font-semibold">{event.venue ?? event.city}</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Clock className="h-3 w-3 text-black" />
-                  <span className="font-semibold">{event.price}€</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Barra de venta */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
-              <span className="text-gray-500">
-                {event.ticketsSold.toLocaleString("es-ES")} /{" "}
-                {event.totalCapacity.toLocaleString("es-ES")} entradas
-              </span>
-              <span className="text-black">{Math.round(fillPct)}% vendido</span>
-            </div>
-            <div className="relative h-2 w-full overflow-hidden rounded-full bg-gray-100">
-              <div
-                className="absolute inset-y-0 left-0 bg-black transition-all"
-                style={{ width: `${fillPct}%` }}
-              />
-            </div>
-          </div>
-
-          {/* KPIs inline */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <InlineStat
-              icon={Euro}
-              label="Recaudación"
-              value={`${event.revenue.toLocaleString("es-ES")}€`}
-            />
-            <InlineStat
-              icon={Users}
-              label="Asistentes"
-              value={event.ticketsSold.toLocaleString("es-ES")}
-            />
-            <InlineStat
-              icon={BarChart3}
-              label="Conversión"
-              value={`${event.conversionRate != null ? event.conversionRate.toFixed(0) : Math.round(fillPct)}%`}
-            />
-            <InlineStat
-              icon={Star}
-              label="Valoración"
-              value={event.avgRating > 0 ? `${event.avgRating.toFixed(1)} / 5` : "Sin valorar"}
-            />
-          </div>
-
-          {/* Acciones */}
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
-            <div className="flex items-center gap-2">
-              <button className="flex items-center gap-1 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition-all hover:border-black">
-                <Eye className="h-3 w-3" />
-                Ver público
-              </button>
-              {!isCompleted && (
-                <button className="flex items-center gap-1 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-400 transition-all hover:border-black hover:text-black">
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
-  )
-}
-
-// ── Inline Stat ─────────────────────────────────────────────────────────────
-
-function InlineStat({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ElementType
-  label: string
-  value: string
-}) {
-  return (
-    <div className="rounded-2xl border border-gray-200 bg-gray-50 px-3 py-2">
-      <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-gray-500">
-        <Icon className="h-2.5 w-2.5" />
-        {label}
-      </div>
-      <p className="mt-0.5 text-sm font-black text-black">{value}</p>
-    </div>
-  )
-}
-
-// ── Filter Pill ─────────────────────────────────────────────────────────────
-
-function FilterPill({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean
-  onClick: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-all ${
-        active
-          ? "border-black bg-black text-white"
-          : "border-gray-200 bg-white text-gray-600 hover:border-black hover:text-black"
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-

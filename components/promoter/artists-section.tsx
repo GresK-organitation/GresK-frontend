@@ -38,6 +38,7 @@ import { type PromoterArtist, type ArtistStatus } from "@/lib/mock-data"
 import { deleteArtist, getMyArtists, updateArtistStatus } from "@/lib/api/artist"
 import { buildArtistsCsv, downloadCsv } from "@/lib/artist-csv"
 import { useAuth } from "@/lib/auth-context"
+import { ApiException } from "@/lib/api/client"
 import {
   FEE_BUCKETS,
   feeRangeOf,
@@ -47,6 +48,7 @@ import {
   parseFollowers,
   shortDate,
 } from "@/lib/artist-filters"
+import { ArtistExplorePanel } from "@/components/promoter/artist-explore-panel"
 import { ArtistEpkPanel } from "@/components/promoter/artist-epk-panel"
 import { ArtistRosterPanel } from "@/components/promoter/artist-roster-panel"
 import { ArtistBandMembersPanel } from "@/components/promoter/artist-band-members-panel"
@@ -71,7 +73,7 @@ const STATUS_META: Record<ArtistStatus, { label: string; className: string }> =
     },
     inactive: {
       label: "Inactivo",
-      className: "border-black/20 bg-white text-black/40",
+      className: "border-black/20 bg-white text-black/60",
     },
   }
 
@@ -157,10 +159,11 @@ function initialView(): ViewMode {
 }
 
 export function ArtistsSection() {
-  const { isLoggedIn } = useAuth()
+  const { isLoggedIn, logout } = useAuth()
   const [artists, setArtists] = useState<PromoterArtist[]>([])
   const [loadState, setLoadState] = useState<"loading" | "error" | "ready">("loading")
   const [loadError, setLoadError] = useState("")
+  const [loadStatus, setLoadStatus] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   const [search, setSearch] = useState("")
@@ -193,6 +196,7 @@ export function ArtistsSection() {
       })
       .catch((e: unknown) => {
         setLoadError(e instanceof Error ? e.message : "No se pudieron cargar los artistas")
+        setLoadStatus(e instanceof ApiException ? e.status : null)
         setLoadState("error")
       })
   }, [])
@@ -454,13 +458,34 @@ export function ArtistsSection() {
 
       {loadState === "error" && (
         <div role="alert" className="border-2 border-[#FF3B00] bg-white px-6 py-10 text-center">
-          <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#FF3B00]">
-            No se pudieron cargar tus artistas
-          </p>
-          <p className="mx-auto mt-2 max-w-sm font-mono text-xs text-black/60">{loadError}</p>
-          <button onClick={retry} className={`${EDITORIAL_BTN_INVERSE} mt-5`}>
-            [ REINTENTAR ]
-          </button>
+          {loadStatus === 401 || loadStatus === 403 ? (
+            <>
+              <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#FF3B00]">
+                {loadStatus === 401 ? "Tu sesión ha caducado" : "Esta cuenta no es de promotora"}
+              </p>
+              <p className="mx-auto mt-2 max-w-sm font-mono text-xs text-black/60">
+                {loadStatus === 401
+                  ? "Vuelve a iniciar sesión para ver tus artistas."
+                  : "Los artistas solo están disponibles para cuentas de promotora. Cierra sesión y entra con una cuenta de promotora."}
+              </p>
+              <button
+                onClick={logout}
+                className={`${EDITORIAL_BTN_INVERSE} mt-5`}
+              >
+                Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#FF3B00]">
+                No se pudieron cargar tus artistas
+              </p>
+              <p className="mx-auto mt-2 max-w-sm font-mono text-xs text-black/60">{loadError}</p>
+              <button onClick={retry} className={`${EDITORIAL_BTN_INVERSE} mt-5`}>
+                Reintentar
+              </button>
+            </>
+          )}
         </div>
       )}
 
@@ -472,7 +497,7 @@ export function ArtistsSection() {
           />
           <div className="text-center">
             <Link href="/promoter/artists/new" className={EDITORIAL_BTN_INVERSE}>
-              [ + AÑADIR ARTISTA ]
+              + Añadir artista
             </Link>
           </div>
         </div>
@@ -493,7 +518,7 @@ export function ArtistsSection() {
             <Kpi
               label="En negociación"
               value={String(kpis.negotiating)}
-              hint={statusFilter === "negotiating" ? "filtrando · [ quitar ]" : "pulsa para filtrar"}
+              hint={statusFilter === "negotiating" ? "filtrando · quitar" : "pulsa para filtrar"}
               active={statusFilter === "negotiating"}
               onClick={
                 kpis.negotiating > 0 || statusFilter === "negotiating"
@@ -515,7 +540,7 @@ export function ArtistsSection() {
               value={String(kpis.incomplete)}
               hint={
                 onlyIncomplete
-                  ? "filtrando · [ quitar ]"
+                  ? "filtrando · quitar"
                   : kpis.incomplete > 0
                     ? kpis.incompleteHint
                     : "todo al día"
@@ -544,13 +569,13 @@ export function ArtistsSection() {
                   }}
                   placeholder="BUSCAR POR NOMBRE, GÉNERO O CIUDAD…"
                   aria-label="Buscar artistas"
-                  className="min-w-0 flex-1 bg-transparent font-mono text-sm uppercase tracking-widest text-black outline-none placeholder:text-black/40"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-sm uppercase tracking-widest text-black outline-none placeholder:text-black/60"
                 />
                 {search ? (
                   <button
                     onClick={() => setSearch("")}
                     aria-label="Limpiar búsqueda"
-                    className="font-mono text-xs font-bold text-black/50 hover:text-[#FF3B00]"
+                    className="font-mono text-xs font-bold text-black/65 hover:text-[#FF3B00]"
                   >
                     [ X ]
                   </button>
@@ -558,7 +583,7 @@ export function ArtistsSection() {
                   <kbd
                     aria-hidden="true"
                     title='Pulsa "/" para buscar'
-                    className="hidden border border-black/30 px-1.5 font-mono text-[10px] font-bold text-black/40 sm:block"
+                    className="hidden border border-black/30 px-1.5 font-mono text-[11px] font-bold text-black/60 sm:block"
                   >
                     /
                   </kbd>
@@ -656,7 +681,7 @@ export function ArtistsSection() {
 
             {/* Resumen + orden (tarjetas) */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60" aria-live="polite">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60" aria-live="polite">
                 {activeFilters > 0
                   ? `${filtered.length} de ${artists.length} artistas`
                   : `${artists.length} artistas · ${artists.filter((a) => a.status === "confirmed").length} confirmados`}
@@ -665,7 +690,7 @@ export function ArtistsSection() {
                     onClick={clearFilters}
                     className="ml-3 text-black underline decoration-black/30 underline-offset-4 hover:text-[#FF3B00]"
                   >
-                    [ LIMPIAR · {activeFilters} ]
+                    Limpiar · {activeFilters}
                   </button>
                 )}
               </p>
@@ -702,16 +727,16 @@ export function ArtistsSection() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={exportSelected}
-                  className="flex items-center gap-1.5 border border-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-white hover:text-black"
+                  className="flex items-center gap-1.5 border border-white px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest transition-colors hover:bg-white hover:text-black"
                 >
                   <Download className="h-3 w-3" />
                   Exportar CSV
                 </button>
                 <button
                   onClick={() => setSelected(new Set())}
-                  className="font-mono text-[10px] font-bold uppercase tracking-widest text-white/70 hover:text-[#FF3B00]"
+                  className="font-mono text-[11px] font-bold uppercase tracking-widest text-white/70 hover:text-[#FF3B00]"
                 >
-                  [ QUITAR SELECCIÓN ]
+                  Quitar selección
                 </button>
               </div>
             </div>
@@ -725,7 +750,7 @@ export function ArtistsSection() {
               />
               <div className="text-center">
                 <button onClick={clearFilters} className={EDITORIAL_BTN_INVERSE}>
-                  [ LIMPIAR FILTROS ]
+                  Limpiar filtros
                 </button>
               </div>
             </div>
@@ -781,7 +806,7 @@ export function ArtistsSection() {
               onClick={() => undoDelete(a)}
               className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00] hover:text-white"
             >
-              [ DESHACER ]
+              Deshacer
             </button>
           </div>
         ))}
@@ -867,8 +892,8 @@ function ArtistTable({
                 >
                   <button
                     onClick={() => onSort(col.key)}
-                    className={`flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:text-[#FF3B00] ${
-                      active ? "text-black" : "text-black/50"
+                    className={`flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-[#FF3B00] ${
+                      active ? "text-black" : "text-black/65"
                     }`}
                   >
                     {col.label}
@@ -877,7 +902,7 @@ function ArtistTable({
                 </th>
               )
             })}
-            <th scope="col" className="px-3 py-2 text-right font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+            <th scope="col" className="px-3 py-2 text-right font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
               Acciones
             </th>
           </tr>
@@ -946,7 +971,7 @@ function ArtistRow({
                 <Image src={artist.imageUrl} alt="" fill className="object-cover grayscale" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center">
-                  <Music2 className="h-4 w-4 text-black/30" />
+                  <Music2 className="h-4 w-4 text-black/55" />
                 </span>
               )}
             </span>
@@ -954,7 +979,7 @@ function ArtistRow({
               <span className="block truncate font-sans text-sm font-black uppercase leading-tight tracking-tight text-black">
                 {artist.name}
               </span>
-              <span className="mt-0.5 block truncate font-mono text-[10px] uppercase tracking-widest text-black/60">
+              <span className="mt-0.5 block truncate font-mono text-[11px] uppercase tracking-widest text-black/60">
                 {artist.origin}
                 {artist.genres.length > 0 && ` · ${artist.genres.slice(0, 2).join(" / ")}`}
               </span>
@@ -980,7 +1005,7 @@ function ArtistRow({
         <td className="px-3 py-3 font-mono text-xs font-bold text-black">
           {artist.eventsPlayed}
           {artist.lastEventDate && (
-            <span className="mt-0.5 block whitespace-nowrap text-[10px] font-normal uppercase tracking-widest text-black/50">
+            <span className="mt-0.5 block whitespace-nowrap text-[11px] font-normal uppercase tracking-widest text-black/65">
               último {shortDate(artist.lastEventDate)}
             </span>
           )}
@@ -1041,7 +1066,7 @@ function StatusSelect({
         value={artist.status}
         onChange={(e) => onChange(e.target.value as ArtistStatus)}
         aria-label={`Estado de ${artist.name}`}
-        className={`cursor-pointer appearance-none border py-1 pl-2 pr-6 font-mono text-[10px] font-bold uppercase tracking-widest outline-none focus-visible:outline-2 focus-visible:outline-[#FF3B00] ${meta.className}`}
+        className={`cursor-pointer appearance-none border py-1 pl-2 pr-6 font-mono text-[11px] font-bold uppercase tracking-widest outline-none focus-visible:outline-2 focus-visible:outline-[#FF3B00] ${meta.className}`}
       >
         {(Object.keys(STATUS_META) as ArtistStatus[]).map((s) => (
           <option key={s} value={s} className="bg-white text-black">
@@ -1106,11 +1131,11 @@ function Kpi({
 }) {
   const body = (
     <>
-      <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{label}</p>
+      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{label}</p>
       <p className={`mt-1 font-sans text-3xl font-black leading-none ${alert ? "text-[#FF3B00]" : "text-black"}`}>
         {value}
       </p>
-      <p className="mt-1.5 truncate font-mono text-[10px] uppercase tracking-widest text-black/50">{hint}</p>
+      <p className="mt-1.5 truncate font-mono text-[11px] uppercase tracking-widest text-black/65">{hint}</p>
     </>
   )
   return onClick ? (
@@ -1137,7 +1162,7 @@ function NextGig({ artist }: { artist: PromoterArtist }) {
         {gig.city && <span className="font-normal text-black/60"> · {gig.city}</span>}
       </p>
       <p
-        className="mt-0.5 max-w-[11rem] truncate font-mono text-[10px] uppercase tracking-widest text-black/50"
+        className="mt-0.5 max-w-[11rem] truncate font-mono text-[11px] uppercase tracking-widest text-black/65"
         title={gig.title}
       >
         {gig.kind === "BOOKING" ? "Booking · " : ""}
@@ -1157,7 +1182,7 @@ function PendingBadges({ artist, className = "" }: { artist: PromoterArtist; cla
       {docs > 0 && (
         <span
           title={`${docs} ${docs === 1 ? "documento por caducar" : "documentos por caducar"}`}
-          className="border border-[#FF3B00] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]"
+          className="border border-[#FF3B00] px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]"
         >
           {docs} {docs === 1 ? "doc" : "docs"}
         </span>
@@ -1165,7 +1190,7 @@ function PendingBadges({ artist, className = "" }: { artist: PromoterArtist; cla
       {contracts > 0 && (
         <span
           title={`${contracts} ${contracts === 1 ? "contrato sin firmar" : "contratos sin firmar"}`}
-          className="border border-black px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black"
+          className="border border-black px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black"
         >
           {contracts} {contracts === 1 ? "contrato" : "contratos"}
         </span>
@@ -1175,7 +1200,7 @@ function PendingBadges({ artist, className = "" }: { artist: PromoterArtist; cla
 }
 
 function Dash() {
-  return <span className="font-mono text-xs text-black/30" aria-label="Sin dato">—</span>
+  return <span className="font-mono text-xs text-black/55" aria-label="Sin dato">—</span>
 }
 
 function IconLink({
@@ -1236,7 +1261,7 @@ function ArtistCard({
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              <Music2 className="h-8 w-8 text-black/30" />
+              <Music2 className="h-8 w-8 text-black/55" />
             </div>
           )}
         </div>
@@ -1255,7 +1280,7 @@ function ArtistCard({
                 />
                 <StatusSelect artist={artist} onChange={onStatusChange} />
                 {artist.spotifyLinked && (
-                  <span className="border border-black/40 bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black/70">
+                  <span className="border border-black/40 bg-white px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/70">
                     Spotify ✓
                   </span>
                 )}
@@ -1283,7 +1308,7 @@ function ArtistCard({
 
             {/* Rating */}
             <div className="shrink-0 text-right">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                 Nota
               </p>
               <div className="flex items-center gap-1">
@@ -1315,7 +1340,7 @@ function ArtistCard({
             {artist.genres.map((g) => (
               <span
                 key={g}
-                className="border border-black bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black"
+                className="border border-black bg-white px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black"
               >
                 {g}
               </span>
@@ -1323,7 +1348,7 @@ function ArtistCard({
             {artist.tags.map((t) => (
               <span
                 key={t}
-                className="border border-black/20 bg-white px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-black/40"
+                className="border border-black/20 bg-white px-2 py-1 font-mono text-[11px] uppercase tracking-widest text-black/60"
               >
                 {t}
               </span>
@@ -1379,7 +1404,7 @@ function ArtistCard({
 
           <Link
             href={`/promoter/artists/${artist.id}/edit`}
-            className="flex items-center gap-1 border border-black bg-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
+            className="flex items-center gap-1 border border-black bg-white px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
           >
             <Pencil className="h-3 w-3" />
             Editar
@@ -1400,7 +1425,7 @@ function ArtistCard({
 
 // ── Artist Detail (expandible) ───────────────────────────────────────────────
 
-type DetailTab = "resumen" | "epk" | "roster" | "banda" | "historico" | "traccion"
+type DetailTab = "resumen" | "epk" | "roster" | "banda" | "historico" | "traccion" | "explora"
 
 const DETAIL_TABS: { id: DetailTab; label: string }[] = [
   { id: "resumen", label: "Resumen" },
@@ -1409,6 +1434,7 @@ const DETAIL_TABS: { id: DetailTab; label: string }[] = [
   { id: "banda", label: "Banda" },
   { id: "historico", label: "Histórico" },
   { id: "traccion", label: "Tracción" },
+  { id: "explora", label: "Explora" },
 ]
 
 function ArtistDetail({ artist }: { artist: PromoterArtist }) {
@@ -1428,7 +1454,7 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
         <>
           {/* Bio */}
           <div>
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
               Biografía
             </p>
             <p className="mt-2 text-sm leading-relaxed text-black">
@@ -1439,7 +1465,7 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
           <div className="grid gap-4 sm:grid-cols-2">
             {/* Contacto */}
             <div className="border border-black bg-white p-4">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                 Contacto / Manager
               </p>
               <a
@@ -1453,14 +1479,14 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
 
             {/* Redes */}
             <div className="border border-black bg-white p-4">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                 Redes sociales
               </p>
               <div className="mt-1.5 flex items-center gap-2">
                 {artist.socialSpotify && (
                   <a
                     href={artist.socialSpotify}
-                    className="flex items-center gap-1.5 border border-black bg-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
+                    className="flex items-center gap-1.5 border border-black bg-white px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
                   >
                     <ExternalLink className="h-3 w-3" />
                     Spotify
@@ -1469,14 +1495,14 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
                 {artist.socialInstagram && (
                   <a
                     href={artist.socialInstagram}
-                    className="flex items-center gap-1.5 border border-black bg-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
+                    className="flex items-center gap-1.5 border border-black bg-white px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
                   >
                     <Link2 className="h-3 w-3" />
                     Instagram
                   </a>
                 )}
                 {!artist.socialSpotify && !artist.socialInstagram && (
-                  <p className="font-mono text-xs uppercase tracking-widest text-black/50">Sin redes añadidas</p>
+                  <p className="font-mono text-xs uppercase tracking-widest text-black/65">Sin redes añadidas</p>
                 )}
               </div>
             </div>
@@ -1484,7 +1510,7 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
 
           {/* Historial de eventos */}
           <div className="border border-black bg-white p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
               Contrataciones contigo
             </p>
             <div className="mt-3 flex items-center gap-6">
@@ -1492,7 +1518,7 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
                 <p className="font-sans text-2xl font-black text-black">
                   {artist.eventsPlayed}
                 </p>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                   Eventos
                 </p>
               </div>
@@ -1503,13 +1529,13 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
                     {artist.avgRating.toFixed(1)}
                   </p>
                 </div>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                   Nota media
                 </p>
               </div>
               <div>
                 <p className="font-sans text-2xl font-black text-black">{artist.fee || "—"}</p>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                   Caché
                 </p>
               </div>
@@ -1523,6 +1549,7 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
       {tab === "banda" && <ArtistBandMembersPanel artistId={artist.id} />}
       {tab === "historico" && <ArtistTourHistoryPanel artistId={artist.id} />}
       {tab === "traccion" && <ArtistTractionPanel artistId={artist.id} />}
+      {tab === "explora" && <ArtistExplorePanel artistId={artist.id} />}
     </div>
   )
 }
@@ -1540,7 +1567,7 @@ function InlineStat({
 }) {
   return (
     <div className="border border-black bg-white px-3 py-2">
-      <div className="flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
+      <div className="flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">
         <Icon className="h-2.5 w-2.5" />
         {label}
       </div>

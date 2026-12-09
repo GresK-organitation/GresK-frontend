@@ -23,15 +23,15 @@ export function SectionHeader({
           {title}
         </h2>
         {subtitle && (
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
+          <p className="text-sm text-gray-500">{subtitle}</p>
         )}
       </div>
       {showViewAll && (
-        <Button 
-          variant="ghost" 
-          size="sm" 
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={onViewAllClick}
-          className="text-muted-foreground hover:text-foreground group"
+          className="text-gray-500 hover:text-foreground group"
         >
           Ver todo
           <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-0.5" />

@@ -31,3 +31,50 @@ export async function getTicketQrImage(ticketId: string): Promise<string> {
   const blob = await res.blob()
   return URL.createObjectURL(blob)
 }
+
+/**
+ * Escanea una entrada en puerta (promotor autenticado). 409 significa que la
+ * entrada ya se usó — es un caso normal de operación, no un error grave.
+ */
+export async function scanTicket(ticketId: string): Promise<void> {
+  const res = await authedFetch(`/api/v1/tickets/${ticketId}/scan`, { method: "POST" })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al escanear la entrada")
+  }
+}
+
+// ── Acceso en puerta (promotora) ─────────────────────────────────────────────
+
+export interface AccessSlot {
+  from: string    // ISO-8601, inicio de la franja de 15 min
+  count: number
+}
+
+export interface AccessScan {
+  ticketId: string
+  at: string      // ISO-8601
+}
+
+export interface EventAccessStats {
+  eventId: string
+  capacity: number
+  /** Entradas no canceladas. */
+  sold: number
+  /** Entradas ya escaneadas en puerta. */
+  scanned: number
+  now: string
+  /** Últimas 12 franjas de 15 min (3 h), de más antigua a más reciente. */
+  slots: AccessSlot[]
+  /** Últimos escaneos, el más reciente primero. */
+  recent: AccessScan[]
+}
+
+export async function getEventAccessStats(eventId: string): Promise<EventAccessStats> {
+  const res = await authedFetch(`/api/v1/events/${eventId}/access-stats`)
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al cargar el acceso en puerta")
+  }
+  return res.json()
+}

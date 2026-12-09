@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@mapbox/search-js-react": "^1.5.1",
@@ -19,8 +20,11 @@
     "@radix-ui/react-separator": "^1.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tabs": "^1.1.13",
+    "@radix-ui/react-tooltip": "^1.2.16",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "framer-motion": "^13.1.1",
+    "jsqr": "^1.4.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.8.0",
     "mapbox-gl": "^3.22.0",
@@ -29,6 +33,7 @@
     "react-dom": "19.2.4",
     "react-leaflet": "^5.0.0",
     "react-map-gl": "^8.1.1",
+    "recharts": "^3.10.1",
     "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {

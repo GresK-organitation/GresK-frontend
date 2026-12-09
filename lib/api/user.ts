@@ -14,11 +14,13 @@ export interface DashboardEvent {
 }
 
 export interface DashboardMusic {
-  trackName:  string   // campo real del backend
-  artistName: string   // campo real del backend
-  spotifyUrl: string
-  imageUrl:   string
-  genre:      string
+  trackName:     string
+  artistName:    string
+  spotifyUrl:    string
+  imageUrl:      string
+  genre:         string
+  label?:        string   // PLAYING_THIS_WEEK | NEW_RELEASE | TRENDING_THIS_WEEK | NUEVO_ARTISTA
+  isGresKArtist?: boolean
 }
 
 export interface UserDashboardResponse {
@@ -30,6 +32,7 @@ export interface UserDashboardResponse {
   musicGenres: string[]
   events:      DashboardEvent[]
   music:       DashboardMusic[]
+  isPrivate?:  boolean         // no confirmado en el contrato del dashboard — ver PUT /users/me/privacy
 }
 
 export interface UpdateUserProfilePayload {

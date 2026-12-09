@@ -1,11 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, Suspense } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useParams } from "next/navigation"
+import { useParams, useSearchParams } from "next/navigation"
 import {
-  ArrowLeft,
   Calendar,
   Clock,
   MapPin,
@@ -20,15 +19,37 @@ import {
   AlertTriangle,
   Flame,
 } from "lucide-react"
-import { getEvent, purchaseTicket, type EventResponse } from "@/lib/api/events"
+import { getEvent, purchaseTicket, formatGenres, type EventResponse } from "@/lib/api/events"
 import { Navbar } from "@/components/dashboard/navbar"
+import { EditorialShell, EditorialBackLink, EmptyBlock, SectionHeading, EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
 
-export default function LastMinuteDetailPage() {
+// ── Page wrapper (Suspense required for useSearchParams en App Router) ─────
+
+export default function LastMinuteDetailPageWrapper() {
+  return (
+    <Suspense
+      fallback={
+        <EditorialShell>
+          <EmptyBlock title="[ CARGANDO… ]" />
+        </EditorialShell>
+      }
+    >
+      <LastMinuteDetailPage />
+    </Suspense>
+  )
+}
+
+function LastMinuteDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { isLoggedIn, role } = useAuth()
   const router = useRouter()
+  const searchParams = useSearchParams()
+
+  // Atribución de recomendaciones de creadores (Tastemakers): si se llegó vía
+  // un enlace de recomendación (?rec=<id>), se propaga hasta la compra.
+  const recommendationId = searchParams.get("rec") ?? undefined
 
   const [event,     setEvent]     = useState<EventResponse | null>(null)
   const [loading,   setLoading]   = useState(true)
@@ -52,7 +73,7 @@ export default function LastMinuteDetailPage() {
     setBuying(true)
     setBuyError(null)
     try {
-      const ticket = await purchaseTicket(event.id)
+      const ticket = await purchaseTicket(event.id, recommendationId)
       router.push(`/tickets/${ticket.id}?eventId=${event.id}`)
     } catch (e) {
       setBuyError(e instanceof Error ? e.message : "Error al procesar la compra")
@@ -93,29 +114,18 @@ export default function LastMinuteDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-2xl px-4 pt-32 text-center md:px-8">
-          <p className="text-sm font-bold text-gray-500">Cargando…</p>
-        </main>
-      </div>
+      <EditorialShell>
+        <EmptyBlock title="[ CARGANDO… ]" />
+      </EditorialShell>
     )
   }
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-2xl px-4 pt-32 text-center md:px-8">
-          <h1 className="text-3xl font-black text-black">Flash deal no encontrado</h1>
-          <Link
-            href="/feed"
-            className="mt-4 inline-block text-sm font-bold uppercase tracking-widest text-black underline"
-          >
-            Volver al feed
-          </Link>
-        </main>
-      </div>
+      <EditorialShell>
+        <EditorialBackLink href="/feed" label="VOLVER AL FEED" />
+        <EmptyBlock title="[ FLASH DEAL NO ENCONTRADO ]" />
+      </EditorialShell>
     )
   }
 
@@ -143,36 +153,30 @@ export default function LastMinuteDetailPage() {
     : "—"
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#F4F1EA]">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 pt-24 pb-16 md:px-8">
+      <main className="mx-auto max-w-6xl px-4 pt-24 pb-32 md:px-8">
         {/* Back */}
-        <Link
-          href="/feed"
-          className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 transition-colors hover:text-black"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al feed
-        </Link>
+        <EditorialBackLink href="/feed" label="VOLVER AL FEED" />
 
         {/* Flash deal banner */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-black bg-black p-4 text-white">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-black bg-black p-4 text-white">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
-              <Flame className="h-5 w-5 text-white" />
+            <div className="flex h-10 w-10 items-center justify-center bg-[#FF3B00]">
+              <Flame className="h-5 w-5 text-black" />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">
-                Flash Deal · GresK
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                [ FLASH DEAL · GRESK ]
               </p>
-              <p className="text-sm font-black">Oferta relámpago exclusiva</p>
+              <p className="font-sans text-sm font-black uppercase">Oferta relámpago exclusiva</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white">
+            <span className="flex items-center gap-1 border border-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
               <Zap className="h-3 w-3" />
-              Entrega al instante
+              ENTREGA AL INSTANTE
             </span>
           </div>
         </div>
@@ -180,7 +184,7 @@ export default function LastMinuteDetailPage() {
         {/* Hero */}
         <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           {/* Cover */}
-          <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-gray-200 bg-gray-50">
+          <div className="relative aspect-square w-full overflow-hidden border border-black bg-black/5">
             {event.coverImageUrl ? (
               <Image
                 src={event.coverImageUrl}
@@ -190,106 +194,106 @@ export default function LastMinuteDetailPage() {
                 priority
               />
             ) : (
-              <div className="flex h-full items-center justify-center bg-gray-100">
-                <p className="text-sm font-bold text-gray-400">Sin imagen</p>
+              <div className="flex h-full items-center justify-center bg-black/5">
+                <p className="font-mono text-xs font-bold uppercase tracking-widest text-black/40">[ SIN IMAGEN ]</p>
               </div>
             )}
 
             {/* Discount badge */}
             {hasDiscount && (
-              <div className="absolute left-4 top-4 flex h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-black bg-white">
-                <span className="text-2xl font-black leading-none text-black">
+              <div className="absolute left-0 top-0 flex flex-col items-center justify-center border-b border-r border-black bg-[#FF3B00] px-4 py-3">
+                <span className="font-mono text-2xl font-black leading-none text-black">
                   -{discountPct}%
                 </span>
-                <span className="text-[9px] font-bold uppercase tracking-widest text-black">
-                  Descuento
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black">
+                  DESCUENTO
                 </span>
               </div>
             )}
 
             {/* Actions */}
-            <div className="absolute bottom-4 right-4 flex items-center gap-2">
+            <div className="absolute bottom-0 right-0 flex items-center">
               <button
                 onClick={() => setLiked(!liked)}
                 aria-label="Guardar"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-black transition-all hover:border-black hover:shadow-lg"
+                className="flex h-10 w-10 items-center justify-center border-l border-t border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
               >
-                <Heart className={`h-4 w-4 ${liked ? "fill-black" : ""}`} />
+                <Heart className={`h-4 w-4 ${liked ? "fill-[#FF3B00] text-[#FF3B00]" : ""}`} />
               </button>
               <button
                 aria-label="Compartir"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-black transition-all hover:border-black hover:shadow-lg"
+                className="flex h-10 w-10 items-center justify-center border-l border-t border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
               >
                 <Share2 className="h-4 w-4" />
               </button>
             </div>
 
             {/* Price badge */}
-            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-white px-3 py-1.5">
+            <div className="absolute bottom-0 left-0 flex items-center gap-2 border-r border-t border-black bg-white px-3 py-2">
               {hasDiscount && (
-                <span className="text-xs font-bold text-gray-400 line-through">
+                <span className="font-mono text-xs font-bold text-black/40 line-through">
                   {originalPrice.toFixed(2)}€
                 </span>
               )}
-              <span className="text-sm font-black text-black">{flashPrice.toFixed(2)}€</span>
+              <span className="font-mono text-sm font-black text-black">{flashPrice.toFixed(2)}€</span>
             </div>
           </div>
 
           {/* Info */}
           <div className="flex flex-col">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Última hora
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/50">
+              {"//"} ÚLTIMA HORA
             </p>
-            <h1 className="mt-1 text-5xl font-black uppercase leading-[0.9] tracking-tight text-black md:text-6xl lg:text-7xl">
+            <h1 className="mt-1 font-sans text-4xl font-black uppercase leading-[0.9] tracking-tight text-black md:text-5xl lg:text-6xl">
               {event.title}
             </h1>
             {event.place && (
-              <p className="mt-4 text-lg font-bold text-gray-700">{event.place}</p>
+              <p className="mt-4 font-mono text-sm font-bold uppercase tracking-widest text-black/60">{event.place}</p>
             )}
-            <div className="mt-2 flex items-center gap-2 text-base font-bold text-black">
+            <div className="mt-2 flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-black">
               <Calendar className="h-4 w-4" />
               <span>{dateStr} · {timeStr}</span>
             </div>
 
             {/* Chips */}
             <div className="mt-5 flex flex-wrap gap-2">
-              {event.genre && (
-                <Chip icon={<Tag className="h-3 w-3" />}>{event.genre}</Chip>
+              {event.genres.length > 0 && (
+                <Chip icon={<Tag className="h-3 w-3" />}>{formatGenres(event.genres)}</Chip>
               )}
-              {event.artistName && (
-                <Chip icon={<Eye className="h-3 w-3" />}>{event.artistName}</Chip>
+              {event.artists[0] && (
+                <Chip icon={<Eye className="h-3 w-3" />}>{event.artists[0].name}</Chip>
               )}
             </div>
 
             {/* Countdown */}
-            <div className="mt-6 rounded-3xl border-2 border-black bg-white p-5">
+            <div className="mt-6 border-2 border-black bg-white p-5">
               <div className="flex items-center gap-2">
-                <Timer className="h-4 w-4 text-black" />
-                <p className="text-[10px] font-bold uppercase tracking-widest text-black">
-                  {timeLeft.expired ? "Evento comenzado" : "Comienza en"}
+                <Timer className="h-4 w-4 text-[#FF3B00]" />
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black">
+                  {timeLeft.expired ? "// EVENTO COMENZADO" : "// COMIENZA EN"}
                 </p>
               </div>
               <div className="mt-3 flex items-end gap-2">
                 <TimeBox value={timeLeft.h} label="Horas" />
-                <span className="pb-5 text-3xl font-black text-gray-300">:</span>
+                <span className="pb-5 font-mono text-3xl font-black text-black/30">:</span>
                 <TimeBox value={timeLeft.m} label="Min" />
-                <span className="pb-5 text-3xl font-black text-gray-300">:</span>
+                <span className="pb-5 font-mono text-3xl font-black text-black/30">:</span>
                 <TimeBox value={timeLeft.s} label="Seg" />
               </div>
 
               {/* Spots progress */}
               {event.totalCapacity != null && event.availableCapacity != null && (
                 <div className="mt-5 space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
-                    <span className={isCritical ? "text-black" : "text-gray-500"}>
+                  <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest">
+                    <span className={isCritical ? "text-[#FF3B00]" : "text-black/50"}>
                       {isCritical && <AlertTriangle className="mr-1 inline h-3 w-3" />}
                       {event.availableCapacity} plazas disponibles
                     </span>
-                    <span className="text-gray-500">{Math.round(soldPct)}% vendido</span>
+                    <span className="text-black/50">{Math.round(soldPct)}% vendido</span>
                   </div>
-                  <div className="relative h-2 w-full overflow-hidden rounded-full bg-gray-100">
+                  <div className="relative h-2 w-full overflow-hidden border border-black bg-white">
                     <div
-                      className="absolute inset-y-0 left-0 bg-black transition-all"
+                      className={`absolute inset-y-0 left-0 transition-all ${isCritical ? "bg-[#FF3B00]" : "bg-black"}`}
                       style={{ width: `${soldPct}%` }}
                     />
                   </div>
@@ -298,23 +302,23 @@ export default function LastMinuteDetailPage() {
             </div>
 
             {/* Price + CTA */}
-            <div className="mt-4 flex flex-col gap-4 rounded-3xl border border-gray-200 bg-gray-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-4 flex flex-col gap-4 border border-black bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                  {hasDiscount ? "Precio flash" : "Precio"}
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                  {hasDiscount ? "PRECIO FLASH" : "PRECIO"}
                 </p>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-4xl font-black text-black">
+                  <span className="font-mono text-4xl font-black text-black">
                     {flashPrice.toFixed(2)}€
                   </span>
                   {hasDiscount && (
-                    <span className="text-lg font-bold text-gray-400 line-through">
+                    <span className="font-mono text-lg font-bold text-black/40 line-through">
                       {originalPrice.toFixed(2)}€
                     </span>
                   )}
                 </div>
                 {hasDiscount && savings > 0 && (
-                  <p className="mt-0.5 text-xs font-bold uppercase tracking-widest text-black">
+                  <p className="mt-0.5 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
                     Ahorras {savings.toFixed(2)}€
                   </p>
                 )}
@@ -322,33 +326,33 @@ export default function LastMinuteDetailPage() {
               <button
                 onClick={handleBuy}
                 disabled={buying || timeLeft.expired}
-                className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-black px-8 py-4 text-sm font-bold uppercase tracking-widest text-white transition-all hover:bg-gray-800 disabled:opacity-50"
+                className={`${EDITORIAL_BTN_INVERSE} shrink-0 px-8 py-4`}
               >
-                {buying ? "Procesando…" : timeLeft.expired ? "Evento finalizado" : "Comprar ahora"}
+                {buying ? "[ PROCESANDO… ]" : timeLeft.expired ? "[ EVENTO FINALIZADO ]" : "[ COMPRAR AHORA ]"}
                 <Zap className="h-4 w-4" />
               </button>
             </div>
 
             {/* Aviso: no logueado */}
             {authWarn && (
-              <div className="mt-3 flex items-start gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-black" />
+              <div className="mt-3 flex items-start gap-3 border border-black bg-white p-4">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B00]" />
                 <div className="flex-1">
-                  <p className="text-xs font-bold text-black">
+                  <p className="font-mono text-xs font-bold uppercase tracking-widest text-black">
                     Debes iniciar sesión o crear una cuenta para comprar tus entradas
                   </p>
                   <div className="mt-2 flex gap-2">
                     <button
                       onClick={() => { setAuthWarn(false); router.push("/") }}
-                      className="rounded-full bg-black px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-white hover:bg-gray-800"
+                      className="border-2 border-black bg-black px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#FF3B00] hover:text-black"
                     >
-                      Iniciar sesión
+                      [ INICIAR SESIÓN ]
                     </button>
                     <button
                       onClick={() => setAuthWarn(false)}
-                      className="rounded-full border border-gray-300 px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black hover:border-black"
+                      className="border-2 border-black bg-white px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
                     >
-                      Cancelar
+                      [ CANCELAR ]
                     </button>
                   </div>
                 </div>
@@ -357,7 +361,7 @@ export default function LastMinuteDetailPage() {
 
             {/* Error de compra */}
             {buyError && (
-              <p className="mt-2 text-xs font-bold text-black">
+              <p className="mt-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
                 {buyError}
               </p>
             )}
@@ -368,15 +372,15 @@ export default function LastMinuteDetailPage() {
         <section className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           {/* Descripción */}
           <div>
-            <h2 className="text-2xl font-black text-black">Sobre la noche</h2>
-            <p className="mt-4 text-base leading-relaxed text-gray-700">
+            <SectionHeading index="01" title="Sobre la noche" />
+            <p className="font-sans text-base leading-relaxed text-black">
               {event.description ?? "Sin descripción disponible."}
             </p>
           </div>
 
           {/* Sidebar info práctica */}
           <aside className="space-y-3">
-            <h2 className="text-2xl font-black text-black">Detalles</h2>
+            <SectionHeading index="02" title="Detalles" />
             {event.street && event.city && (
               <DetailItem
                 icon={<MapPin className="h-4 w-4" />}
@@ -394,11 +398,11 @@ export default function LastMinuteDetailPage() {
               label="Fecha"
               value={dateStr}
             />
-            {event.genre && (
+            {event.genres.length > 0 && (
               <DetailItem
                 icon={<Tag className="h-4 w-4" />}
                 label="Género"
-                value={event.genre}
+                value={formatGenres(event.genres, event.genres.length)}
               />
             )}
           </aside>
@@ -406,8 +410,8 @@ export default function LastMinuteDetailPage() {
 
         {/* Por qué confiar en el flash deal */}
         <section className="mt-16">
-          <h2 className="text-2xl font-black text-black">Por qué comprar aquí</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <SectionHeading index="03" title="Por qué comprar aquí" />
+          <div className="grid gap-3 sm:grid-cols-3">
             <TrustItem
               icon={<ShieldCheck className="h-5 w-5" />}
               title="Entrada verificada"
@@ -438,7 +442,7 @@ export default function LastMinuteDetailPage() {
 
 function Chip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <span className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-black">
+    <span className="flex items-center gap-1.5 border border-black bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black">
       {icon}
       {children}
     </span>
@@ -450,10 +454,10 @@ function Chip({ icon, children }: { icon: React.ReactNode; children: React.React
 function TimeBox({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-black text-2xl font-black tabular-nums text-white">
+      <div className="flex h-14 w-14 items-center justify-center bg-black font-mono text-2xl font-black tabular-nums text-white">
         {String(value).padStart(2, "0")}
       </div>
-      <span className="mt-1 text-[9px] font-bold uppercase tracking-widest text-gray-500">
+      <span className="mt-1 font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
         {label}
       </span>
     </div>
@@ -464,12 +468,12 @@ function TimeBox({ value, label }: { value: number; label: string }) {
 
 function DetailItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4 transition-all hover:border-black">
-      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+    <div className="border border-black bg-white p-4 transition-colors hover:bg-[#F4F1EA]">
+      <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
         {icon}
         {label}
       </div>
-      <p className="mt-1 text-sm font-bold text-black">{value}</p>
+      <p className="mt-1 font-sans text-sm font-black uppercase text-black">{value}</p>
     </div>
   )
 }
@@ -478,12 +482,12 @@ function DetailItem({ icon, label, value }: { icon: React.ReactNode; label: stri
 
 function TrustItem({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <div className="rounded-3xl border border-gray-200 bg-white p-5 transition-all hover:border-black hover:shadow-lg">
-      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-black text-white">
+    <div className="border border-black bg-white p-5 transition-colors hover:bg-[#F4F1EA]">
+      <div className="flex h-10 w-10 items-center justify-center bg-black text-white">
         {icon}
       </div>
-      <p className="mt-3 text-sm font-black text-black">{title}</p>
-      <p className="mt-1 text-xs leading-relaxed text-gray-500">{description}</p>
+      <p className="mt-3 font-sans text-sm font-black uppercase text-black">{title}</p>
+      <p className="mt-1 font-mono text-[11px] leading-relaxed text-black/60">{description}</p>
     </div>
   )
 }

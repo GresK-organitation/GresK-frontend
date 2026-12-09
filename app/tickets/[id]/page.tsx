@@ -12,23 +12,10 @@ import {
 } from "lucide-react"
 import { Navbar } from "@/components/dashboard/navbar"
 import { getTicketQrImage } from "@/lib/api/tickets"
-import { getEvent, type EventResponse } from "@/lib/api/events"
+import { getEvent, formatGenres, type EventResponse } from "@/lib/api/events"
+import { fmtDate, fmtTime } from "@/hooks/use-enriched-tickets"
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-
-const ES_MONTHS = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"]
-
-function fmtDate(iso: string | null | undefined): string {
-  if (!iso) return "—"
-  const d = new Date(iso)
-  return `${String(d.getUTCDate()).padStart(2,"0")} ${ES_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
-}
-
-function fmtTime(iso: string | null | undefined): string {
-  if (!iso) return "—"
-  const d = new Date(iso)
-  return `${String(d.getUTCHours()).padStart(2,"0")}:${String(d.getUTCMinutes()).padStart(2,"0")}`
-}
 
 // ── Page wrapper (Suspense required for useSearchParams in App Router) ─────
 
@@ -105,7 +92,7 @@ function TicketQrPage() {
   const venue  = event ? (event.place ?? event.city ?? "—") : "—"
   const date   = event ? fmtDate(event.eventDate) : "—"
   const time   = event ? fmtTime(event.eventDate) : "—"
-  const genre  = event?.genre ?? null
+  const genre  = event ? formatGenres(event.genres) || null : null
   const shortId = id.substring(0, 8).toUpperCase()
 
   // ── Render ─────────────────────────────────────────────────────────────
@@ -265,7 +252,7 @@ function TicketQrPage() {
           }`}
         >
           <Link
-            href="/my-events"
+            href="/my-tickets/entradas"
             className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-black underline underline-offset-4 hover:text-gray-600"
           >
             Ver todas mis entradas

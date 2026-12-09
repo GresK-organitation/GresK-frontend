@@ -1,15 +1,18 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { createArtist } from "@/lib/api/artist"
-import Image from "next/image"
-import Link from "next/link"
+import { createArtist, searchSpotifyArtists, type SpotifyArtistSuggestion } from "@/lib/api/artist"
+import {
+  EDITORIAL_BTN_INVERSE,
+  EDITORIAL_CARD,
+  EditorialBackLink,
+  EditorialPageTitle,
+  PromoterPage,
+} from "@/components/ui/editorial"
 import { useRouter } from "next/navigation"
 import {
-  ChevronLeft,
   Plus,
   Check,
-  ArrowRight,
   MapPin,
   Users,
   Euro,
@@ -21,11 +24,11 @@ import {
   Tag,
   Mail,
   Link2,
-  ExternalLink,
+  Search,
   Star,
-  Pencil,
   Upload,
   Trash2,
+  CheckCircle2,
 } from "lucide-react"
 
 // ── Ciudades para selector de origen ────────────────────────────────────────
@@ -81,8 +84,6 @@ const TAG_SUGGESTIONS = [
   "experiencia", "versátil", "exclusividad",
 ]
 
-type Step = 1 | 2 | 3 | 4
-
 interface ArtistDraft {
   name: string
   origin: string
@@ -97,20 +98,19 @@ interface ArtistDraft {
   imageFile: File | null
   imagePreview: string | null
   tags: string[]
-}
-
-const STEP_LABELS: Record<Step, string> = {
-  1: "Identidad",
-  2: "Info profesional",
-  3: "Contacto y redes",
-  4: "Revisar y guardar",
+  spotifyArtistId: string
+  spotifyName: string
+  spotifyImageUrl: string
+  spotifyGenres: string[]
 }
 
 // ── Página ───────────────────────────────────────────────────────────────────
+// Un solo formulario, todos los apartados visibles a la vez (colapsables) — no hay
+// pasos. El artista se crea con una única llamada al guardar (no hay endpoints de
+// guardado parcial por apartado, a diferencia del show).
 
 export default function NewArtistPage() {
   const router = useRouter()
-  const [step, setStep] = useState<Step>(1)
   const [draft, setDraft] = useState<ArtistDraft>({
     name: "",
     origin: "",
@@ -125,6 +125,10 @@ export default function NewArtistPage() {
     imageFile: null,
     imagePreview: null,
     tags: [],
+    spotifyArtistId: "",
+    spotifyName: "",
+    spotifyImageUrl: "",
+    spotifyGenres: [],
   })
 
   const update = <K extends keyof ArtistDraft>(k: K, v: ArtistDraft[K]) =>
@@ -133,130 +137,192 @@ export default function NewArtistPage() {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
-  const progress = (step / 4) * 100
-  const goBack = () => step > 1 && setStep((step - 1) as Step)
-  const goNext = () => step < 4 && setStep((step + 1) as Step)
+  const identityComplete = draft.name.trim().length > 0 && draft.genres.length > 0
+  const professionalComplete = draft.bio.trim().length > 0 && draft.status !== ""
+  const contactComplete = draft.contact.trim().length > 0
+  const canSave = identityComplete && professionalComplete && contactComplete
 
-  const handleSave = async () => {
-    if (saving) return
+  async function handleSave() {
+    if (!canSave || saving) return
     setSaving(true)
     setSaveError(null)
     try {
       await createArtist(draft)
-      router.push("/promoter")
+      router.push("/promoter/artists")
     } catch {
       setSaveError("Error al guardar el artista. Inténtalo de nuevo.")
       setSaving(false)
     }
   }
 
-  const stepValid: Record<Step, boolean> = {
-    1: draft.name.trim().length > 0 && draft.genres.length > 0,
-    2: draft.bio.trim().length > 0 && draft.status !== "",
-    3: draft.contact.trim().length > 0,
-    4: true,
-  }
-
   return (
-    <div className="min-h-screen bg-white">
-      {/* Header sticky */}
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center gap-4 px-6 py-5">
-          {step > 1 ? (
-            <button
-              onClick={goBack}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 transition-colors hover:border-black"
-            >
-              <ChevronLeft className="h-5 w-5 text-black" />
-            </button>
-          ) : (
-            <Link
-              href="/promoter"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 transition-colors hover:border-black"
-            >
-              <ChevronLeft className="h-5 w-5 text-black" />
-            </Link>
-          )}
-          <div className="flex-1">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
-              <div
-                className="h-full bg-black transition-all duration-500"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <p className="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Paso {step} de 4 · {STEP_LABELS[step]}
-            </p>
-          </div>
+    <PromoterPage>
+        <EditorialBackLink href="/promoter/artists" label="ARTISTAS" />
+        <EditorialPageTitle eyebrow="Nuevo artista" title={draft.name || "Sin nombre"} />
+
+        <p className="mb-6 font-mono text-xs text-black/60">
+          Rellena cada apartado — todos son visibles a la vez, sin pasos. Guarda el artista cuando lo tengas completo.
+        </p>
+
+        <div className="space-y-5">
+          <IdentitySection draft={draft} update={update} complete={identityComplete} />
+          <ProfessionalSection draft={draft} update={update} complete={professionalComplete} />
+          <ContactSection draft={draft} update={update} complete={contactComplete} />
+          <PreviewSection draft={draft} />
+        </div>
+
+        {/* CTA final */}
+        <div className="mt-8 flex flex-col gap-2 border-t-2 border-black pt-6">
           <button
-            onClick={() => router.push("/promoter")}
-            className="text-sm font-semibold text-gray-500 hover:text-black"
+            onClick={handleSave}
+            disabled={!canSave || saving}
+            className={`h-14 w-full ${EDITORIAL_BTN_INVERSE}`}
           >
-            Guardar y salir
+            {saving ? "Guardando…" : "Guardar artista"} <Zap className="h-4 w-4" />
           </button>
-        </div>
-      </header>
-
-      {/* Contenido */}
-      <main className="mx-auto max-w-3xl px-6 pb-32 pt-10">
-        {step === 1 && <Step1Identity draft={draft} update={update} />}
-        {step === 2 && <Step2Professional draft={draft} update={update} />}
-        {step === 3 && <Step3Contact draft={draft} update={update} />}
-        {step === 4 && <Step4Review draft={draft} onEdit={setStep} />}
-      </main>
-
-      {/* Footer CTA */}
-      <div className="fixed bottom-0 left-0 right-0 border-t border-gray-200 bg-white p-6">
-        <div className="mx-auto flex max-w-3xl items-center gap-3">
-          {step > 1 && (
-            <button
-              onClick={goBack}
-              className="flex h-14 items-center justify-center rounded-full border border-gray-300 bg-white px-6 text-sm font-bold uppercase tracking-widest text-black transition-all hover:border-black"
-            >
-              Atrás
-            </button>
+          {saveError && (
+            <p className="text-center font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">{saveError}</p>
           )}
-          {step < 4 ? (
-            <button
-              onClick={goNext}
-              disabled={!stepValid[step]}
-              className={`flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-sm font-bold uppercase tracking-widest transition-all ${
-                stepValid[step]
-                  ? "bg-black text-white hover:bg-gray-800"
-                  : "cursor-not-allowed bg-gray-200 text-gray-400"
-              }`}
-            >
-              Siguiente <ArrowRight className="h-4 w-4" />
-            </button>
-          ) : (
-            <div className="flex flex-1 flex-col gap-2">
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-black text-sm font-bold uppercase tracking-widest text-white transition-all hover:bg-gray-800 disabled:opacity-50"
-              >
-                {saving ? "Guardando…" : "Guardar artista"} <Zap className="h-4 w-4" />
-              </button>
-              {saveError && (
-                <p className="text-center text-xs text-red-600">{saveError}</p>
-              )}
-            </div>
+          {!canSave && !saveError && (
+            <p className="text-center font-mono text-[11px] text-black/65">
+              Completa nombre, géneros, biografía, estado y contacto para poder guardar.
+            </p>
           )}
         </div>
-      </div>
-    </div>
+    </PromoterPage>
   )
 }
 
-// ── Paso 1: Identidad ────────────────────────────────────────────────────────
+// ── Envoltorio de apartado colapsable — mismo patrón que /promoter/new-event ─
 
-function Step1Identity({
-  draft, update,
+function SectionCard({
+  title,
+  subtitle,
+  icon: Icon,
+  complete,
+  defaultOpen = true,
+  children,
+}: {
+  title: string
+  subtitle: string
+  icon: React.ElementType
+  complete: boolean
+  defaultOpen?: boolean
+  children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <section className={`p-6 ${EDITORIAL_CARD}`}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between gap-3 text-left"
+      >
+        <div className="flex items-center gap-3">
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center border border-black ${complete ? "bg-black text-white" : "bg-white text-black"}`}>
+            {complete ? <CheckCircle2 className="h-5 w-5" /> : <Icon className="h-4 w-4" />}
+          </div>
+          <div>
+            <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">{title}</h2>
+            <p className="font-mono text-[11px] text-black/60">{subtitle}</p>
+          </div>
+        </div>
+        <span className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          {open ? "OCULTAR" : "MOSTRAR"}
+        </span>
+      </button>
+      {open && <div className="mt-5">{children}</div>}
+    </section>
+  )
+}
+
+// ── Mapeo géneros Spotify → enums GresK ─────────────────────────────────────
+
+const SPOTIFY_GENRE_MAP: [RegExp, string][] = [
+  [/latin jazz/i,            "LATIN_JAZZ"],
+  [/classical|cl[aá]sica/i,  "CLASSICAL"],
+  [/flamenco/i,              "FLAMENCO"],
+  [/reggaet[oó]n/i,          "REGGAETON"],
+  [/hip.?hop|rap/i,          "HIP_HOP"],
+  [/r&b|rhythm.?and.?blues/i,"R_AND_B"],
+  [/trap/i,                  "TRAP"],
+  [/metal/i,                 "METAL"],
+  [/punk/i,                  "PUNK"],
+  [/jazz/i,                  "JAZZ"],
+  [/house/i,                 "HOUSE"],
+  [/techno/i,                "TECHNO"],
+  [/electr|edm|synth/i,      "ELECTRONIC"],
+  [/indie/i,                 "INDIE"],
+  [/pop/i,                   "POP"],
+  [/rock/i,                  "ROCK"],
+]
+
+function mapSpotifyGenres(spotifyGenres: string[]): string[] {
+  const result = new Set<string>()
+  for (const g of spotifyGenres) {
+    for (const [re, val] of SPOTIFY_GENRE_MAP) {
+      if (re.test(g)) { result.add(val); break }
+    }
+  }
+  return Array.from(result)
+}
+
+// ── Apartado: Identidad ──────────────────────────────────────────────────────
+
+function IdentitySection({
+  draft, update, complete,
 }: {
   draft: ArtistDraft
   update: <K extends keyof ArtistDraft>(k: K, v: ArtistDraft[K]) => void
+  complete: boolean
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [spotifyQuery, setSpotifyQuery] = useState("")
+  const [spotifyResults, setSpotifyResults] = useState<SpotifyArtistSuggestion[]>([])
+  const [spotifyLoading, setSpotifyLoading] = useState(false)
+  const [spotifyError, setSpotifyError] = useState<string | null>(null)
+
+  const isLinked = draft.spotifyArtistId !== ""
+
+  async function handleSpotifySearch() {
+    const q = spotifyQuery.trim()
+    if (!q) return
+    setSpotifyLoading(true)
+    setSpotifyError(null)
+    setSpotifyResults([])
+    try {
+      const results = await searchSpotifyArtists(q)
+      setSpotifyResults(results)
+      if (results.length === 0) setSpotifyError("Sin resultados en Spotify.")
+    } catch {
+      setSpotifyError("Error al conectar con Spotify. Inténtalo de nuevo.")
+    } finally {
+      setSpotifyLoading(false)
+    }
+  }
+
+  function handleSpotifySelect(s: SpotifyArtistSuggestion) {
+    update("spotifyArtistId", s.spotifyArtistId)
+    update("spotifyName", s.name)
+    update("spotifyImageUrl", s.imageUrl ?? "")
+    update("spotifyGenres", s.genres)
+    // Auto-relleno: nombre (si vacío) y géneros mapeados
+    if (!draft.name.trim()) update("name", s.name)
+    const mapped = mapSpotifyGenres(s.genres)
+    if (mapped.length > 0) update("genres", mapped)
+    // Imagen: usar la de Spotify como preview si no hay fichero propio
+    if (!draft.imageFile && s.imageUrl) update("imagePreview", s.imageUrl)
+    setSpotifyResults([])
+    setSpotifyQuery("")
+  }
+
+  function handleSpotifyUnlink() {
+    update("spotifyArtistId", "")
+    update("spotifyName", "")
+    update("spotifyImageUrl", "")
+    update("spotifyGenres", [])
+    // Si el preview viene de Spotify (no hay File), limpiarlo también
+    if (!draft.imageFile) update("imagePreview", null)
+  }
 
   const toggleGenre = (value: string) =>
     update("genres", draft.genres.includes(value)
@@ -266,52 +332,173 @@ function Step1Identity({
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
-    // Revocar preview anterior para evitar memory leaks
-    if (draft.imagePreview) URL.revokeObjectURL(draft.imagePreview)
+    if (draft.imagePreview && draft.imageFile) URL.revokeObjectURL(draft.imagePreview)
     update("imageFile", file)
     update("imagePreview", URL.createObjectURL(file))
   }
 
   function clearImage() {
-    if (draft.imagePreview) URL.revokeObjectURL(draft.imagePreview)
+    if (draft.imageFile) URL.revokeObjectURL(draft.imagePreview ?? "")
     update("imageFile", null)
-    update("imagePreview", null)
+    // Si hay imagen de Spotify, restaurarla; si no, limpiar
+    update("imagePreview", draft.spotifyImageUrl || null)
     if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
   return (
-    <div>
-      <h1 className="text-4xl font-black tracking-tight text-black md:text-5xl">
-        ¿Quién es el<br />artista?
-      </h1>
-      <p className="mt-3 text-base text-gray-500">
-        Nombre, foto y géneros que lo definen.
-      </p>
+    <SectionCard
+      title="Identidad"
+      subtitle="Búscalo en Spotify o rellena los datos a mano"
+      icon={Music2}
+      complete={complete}
+    >
+      {/* Buscador Spotify */}
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <Label>Buscar en Spotify</Label>
+          {isLinked && (
+            <span className="bg-black px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-widest text-white">
+              Vinculado
+            </span>
+          )}
+        </div>
+
+        {isLinked ? (
+          <div className="overflow-hidden border border-black bg-white">
+            <div className="flex items-center gap-4 p-4">
+              {draft.spotifyImageUrl ? (
+                <img
+                  src={draft.spotifyImageUrl}
+                  alt={draft.spotifyName}
+                  className="h-14 w-14 shrink-0 object-cover grayscale"
+                />
+              ) : (
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-black bg-[#F4F1EA]">
+                  <Music2 className="h-6 w-6 text-black/60" />
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-sans text-sm font-black uppercase tracking-tight text-black">{draft.spotifyName}</p>
+                {draft.spotifyGenres.length > 0 && (
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-black/60">
+                    {draft.spotifyGenres.slice(0, 3).join(" · ")}
+                  </p>
+                )}
+                <p className="mt-1 font-mono text-[11px] text-black/65">
+                  Nombre, géneros e imagen pre-rellenados
+                </p>
+              </div>
+              <button
+                onClick={handleSpotifyUnlink}
+                className="flex h-8 w-8 shrink-0 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
+                title="Desvincular"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="flex gap-2">
+              <div className="flex flex-1 items-center gap-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
+                <Search className="h-4 w-4 shrink-0 text-black/60" />
+                <input
+                  type="text"
+                  value={spotifyQuery}
+                  onChange={(e) => setSpotifyQuery(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleSpotifySearch() } }}
+                  placeholder="Nombre del artista en Spotify…"
+                  className="flex-1 bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/55"
+                />
+              </div>
+              <button
+                onClick={handleSpotifySearch}
+                disabled={!spotifyQuery.trim() || spotifyLoading}
+                className="flex h-14 shrink-0 items-center justify-center border border-black bg-black px-5 font-mono text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#FF3B00] hover:text-black disabled:border-black/20 disabled:bg-black/10 disabled:text-black/30"
+              >
+                {spotifyLoading ? "…" : "Buscar"}
+              </button>
+            </div>
+
+            {spotifyError && (
+              <p className="mt-3 font-mono text-[11px] text-black/60">{spotifyError}</p>
+            )}
+
+            {spotifyResults.length > 0 && (
+              <div className="mt-3 space-y-2">
+                {spotifyResults.map((s) => (
+                  <button
+                    key={s.spotifyArtistId}
+                    onClick={() => handleSpotifySelect(s)}
+                    className="flex w-full items-center gap-3 border border-black bg-white p-3 text-left transition-colors hover:bg-[#F4F1EA]"
+                  >
+                    {s.imageUrl ? (
+                      <img
+                        src={s.imageUrl}
+                        alt={s.name}
+                        className="h-12 w-12 shrink-0 object-cover grayscale"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-black bg-[#F4F1EA]">
+                        <Music2 className="h-5 w-5 text-black/60" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-sans text-sm font-black uppercase tracking-tight text-black">{s.name}</p>
+                      <div className="mt-0.5 flex items-center gap-3 font-mono text-[11px] text-black/60">
+                        {s.genres.length > 0 && <span>{s.genres.slice(0, 2).join(" · ")}</span>}
+                        <span className="flex items-center gap-0.5">
+                          <Users className="h-2.5 w-2.5" />
+                          {s.followers.toLocaleString("es-ES")}
+                        </span>
+                        <span className="flex items-center gap-0.5">
+                          <Star className="h-2.5 w-2.5" />
+                          {s.popularity}
+                        </span>
+                      </div>
+                    </div>
+                    <Check className="h-4 w-4 shrink-0 text-black/55" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Separador */}
+      <div className="mt-8 flex items-center gap-3">
+        <span className="h-px flex-1 bg-black/20" />
+        <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
+          {isLinked ? "Ajusta si es necesario" : "o rellena manualmente"}
+        </span>
+        <span className="h-px flex-1 bg-black/20" />
+      </div>
 
       {/* Nombre + origen */}
-      <div className="mt-10 space-y-4">
+      <div className="mt-6 space-y-4">
         <div>
           <Label>Nombre artístico</Label>
-          <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
+          <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <input
               type="text"
               value={draft.name}
               onChange={(e) => update("name", e.target.value)}
               placeholder="Ej: Noa Vidal"
               maxLength={60}
-              className="w-full bg-transparent text-lg font-black text-black placeholder:text-gray-300 focus:outline-none"
+              className="w-full bg-transparent font-sans text-lg font-black uppercase text-black outline-none placeholder:text-black/55"
             />
           </div>
         </div>
         <div>
           <Label>Ciudad / Origen</Label>
-          <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black hover:border-black">
+          <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 shrink-0 text-gray-400" />
+              <MapPin className="h-4 w-4 shrink-0 text-black/60" />
               <select
                 value={draft.origin}
                 onChange={(e) => update("origin", e.target.value)}
-                className="flex-1 bg-transparent text-sm font-semibold text-black focus:outline-none"
+                className="flex-1 bg-transparent font-mono text-sm text-black outline-none"
               >
                 <option value="" disabled>Selecciona una ciudad…</option>
                 {CITIES.map((c) => (
@@ -323,9 +510,14 @@ function Step1Identity({
         </div>
       </div>
 
-      {/* Foto — dropzone idéntico a Step3Poster de new-event */}
+      {/* Foto */}
       <div className="mt-8">
-        <Label>Foto del artista</Label>
+        <div className="mb-2 flex items-center justify-between">
+          <Label>Foto del artista</Label>
+          {isLinked && draft.spotifyImageUrl && !draft.imageFile && (
+            <span className="font-mono text-[11px] text-black/65">Desde Spotify</span>
+          )}
+        </div>
         <input
           ref={fileInputRef}
           type="file"
@@ -334,7 +526,7 @@ function Step1Identity({
           className="hidden"
         />
         {draft.imagePreview ? (
-          <div className="mt-2 overflow-hidden rounded-3xl border border-gray-200 bg-white">
+          <div className="mt-2 overflow-hidden border border-black bg-white">
             <div className="relative aspect-[4/5] w-full sm:aspect-video">
               <img
                 src={draft.imagePreview}
@@ -345,14 +537,14 @@ function Step1Identity({
             <div className="flex items-center justify-between gap-2 p-4">
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-black transition-all hover:border-black"
+                className="flex items-center gap-1.5 border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
               >
                 <Upload className="h-3 w-3" />
-                Reemplazar
+                {draft.imageFile ? "Reemplazar" : "Subir foto propia"}
               </button>
               <button
                 onClick={clearImage}
-                className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-gray-500 transition-all hover:border-black hover:text-black"
+                className="flex items-center gap-1.5 border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black/60 transition-colors hover:bg-black hover:text-white"
               >
                 <Trash2 className="h-3 w-3" />
                 Eliminar
@@ -362,26 +554,26 @@ function Step1Identity({
         ) : (
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="mt-2 flex w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-gray-300 bg-white py-14 transition-all hover:border-black hover:bg-gray-50"
+            className="mt-2 flex w-full flex-col items-center justify-center gap-3 border-2 border-dashed border-black bg-white py-14 transition-colors hover:bg-[#F4F1EA]"
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100">
+            <div className="flex h-14 w-14 items-center justify-center border border-black bg-[#F4F1EA]">
               <Camera className="h-6 w-6 text-black" />
             </div>
-            <p className="text-sm font-bold text-black">
+            <p className="font-mono text-sm font-bold text-black">
               Haz click para subir la foto
             </p>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               JPG, PNG · Recomendado 800×800px
             </p>
           </button>
         )}
       </div>
 
-      {/* Géneros — mismos {label, value} que new-event */}
+      {/* Géneros */}
       <div className="mt-8">
         <div className="mb-2 flex items-center justify-between">
           <Label>Géneros musicales</Label>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
             {draft.genres.length} seleccionados
           </span>
         </div>
@@ -392,10 +584,10 @@ function Step1Identity({
               <button
                 key={value}
                 onClick={() => toggleGenre(value)}
-                className={`flex items-center justify-between rounded-full border px-4 py-2.5 text-sm font-semibold transition-all ${
+                className={`flex items-center justify-between border px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-widest transition-colors ${
                   sel
                     ? "border-black bg-black text-white"
-                    : "border-gray-300 bg-white text-black hover:border-black"
+                    : "border-black bg-white text-black hover:bg-black hover:text-white"
                 }`}
               >
                 <span>{label}</span>
@@ -405,17 +597,18 @@ function Step1Identity({
           })}
         </div>
       </div>
-    </div>
+    </SectionCard>
   )
 }
 
-// ── Paso 2: Info profesional ─────────────────────────────────────────────────
+// ── Apartado: Perfil profesional ─────────────────────────────────────────────
 
-function Step2Professional({
-  draft, update,
+function ProfessionalSection({
+  draft, update, complete,
 }: {
   draft: ArtistDraft
   update: <K extends keyof ArtistDraft>(k: K, v: ArtistDraft[K]) => void
+  complete: boolean
 }) {
   const [tagInput, setTagInput] = useState("")
 
@@ -427,26 +620,24 @@ function Step2Professional({
   }
 
   return (
-    <div>
-      <h1 className="text-4xl font-black tracking-tight text-black md:text-5xl">
-        Perfil<br />profesional
-      </h1>
-      <p className="mt-3 text-base text-gray-500">
-        Biografía, estado, caché y etiquetas para tu equipo.
-      </p>
-
+    <SectionCard
+      title="Perfil profesional"
+      subtitle="Biografía, estado, caché y etiquetas para tu equipo"
+      icon={Star}
+      complete={complete}
+    >
       {/* Biografía */}
-      <div className="mt-10">
+      <div>
         <Label>Biografía</Label>
-        <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
+        <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
           <textarea
             value={draft.bio}
             onChange={(e) => update("bio", e.target.value.slice(0, 600))}
             placeholder="Cuarteto barcelonés que mezcla… su tercer LP llega este otoño…"
             rows={5}
-            className="w-full resize-none bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+            className="w-full resize-none bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/55"
           />
-          <p className="mt-1 text-right text-[10px] font-semibold text-gray-400">
+          <p className="mt-1 text-right font-mono text-[11px] text-black/65">
             {draft.bio.length}/600
           </p>
         </div>
@@ -460,15 +651,15 @@ function Step2Professional({
             <button
               key={s.value}
               onClick={() => update("status", s.value)}
-              className={`flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
+              className={`flex items-center justify-between border p-4 text-left transition-colors ${
                 draft.status === s.value
                   ? "border-black bg-black text-white"
-                  : "border-gray-200 bg-white text-black hover:border-black"
+                  : "border-black bg-white text-black hover:bg-[#F4F1EA]"
               }`}
             >
               <div>
-                <p className="text-sm font-black">{s.label}</p>
-                <p className={`text-xs ${draft.status === s.value ? "text-white/70" : "text-gray-500"}`}>
+                <p className="font-sans text-sm font-black uppercase tracking-tight">{s.label}</p>
+                <p className={`font-mono text-[11px] ${draft.status === s.value ? "text-white/70" : "text-black/60"}`}>
                   {s.hint}
                 </p>
               </div>
@@ -482,30 +673,30 @@ function Step2Professional({
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <div>
           <Label>Caché aproximado</Label>
-          <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
+          <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <div className="flex items-center gap-2">
-              <Euro className="h-4 w-4 text-gray-400" />
+              <Euro className="h-4 w-4 text-black/60" />
               <input
                 type="text"
                 value={draft.fee}
                 onChange={(e) => update("fee", e.target.value)}
                 placeholder="500–1.500€"
-                className="flex-1 bg-transparent text-sm font-black text-black placeholder:text-gray-400 focus:outline-none"
+                className="flex-1 bg-transparent font-mono font-mono text-sm font-bold text-black outline-none placeholder:text-black/55"
               />
             </div>
           </div>
         </div>
         <div>
           <Label>Seguidores (aprox.)</Label>
-          <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
+          <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-gray-400" />
+              <Users className="h-4 w-4 text-black/60" />
               <input
                 type="text"
                 value={draft.followers}
                 onChange={(e) => update("followers", e.target.value)}
                 placeholder="12.4K"
-                className="flex-1 bg-transparent text-sm font-black text-black placeholder:text-gray-400 focus:outline-none"
+                className="flex-1 bg-transparent font-mono font-mono text-sm font-bold text-black outline-none placeholder:text-black/55"
               />
             </div>
           </div>
@@ -515,19 +706,19 @@ function Step2Professional({
       {/* Tags */}
       <div className="mt-8">
         <Label>Etiquetas internas</Label>
-        <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
+        <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
           <div className="flex items-center gap-2">
-            <Tag className="h-4 w-4 text-gray-400" />
+            <Tag className="h-4 w-4 text-black/60" />
             <input
               type="text"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTag() } }}
               placeholder="Ej: rider sencillo, versátil…"
-              className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+              className="flex-1 bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/55"
             />
             <button onClick={addTag} disabled={!tagInput.trim()}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-white disabled:bg-gray-200 disabled:text-gray-400"
+              className="flex h-8 w-8 items-center justify-center border border-black bg-black text-white transition-colors hover:bg-[#FF3B00] hover:text-black disabled:border-black/20 disabled:bg-black/10 disabled:text-black/30"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -535,7 +726,7 @@ function Step2Professional({
           {draft.tags.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {draft.tags.map((t) => (
-                <span key={t} className="flex items-center gap-1.5 rounded-full bg-black px-3 py-1.5 text-xs font-bold text-white">
+                <span key={t} className="flex items-center gap-1.5 border border-black bg-black px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-white">
                   {t}
                   <button onClick={() => update("tags", draft.tags.filter((x) => x !== t))}>
                     <X className="h-3 w-3" />
@@ -549,119 +740,119 @@ function Step2Professional({
         <div className="mt-3 flex flex-wrap gap-2">
           {TAG_SUGGESTIONS.filter((t) => !draft.tags.includes(t)).map((t) => (
             <button key={t} onClick={() => update("tags", [...draft.tags, t])}
-              className="rounded-full border border-dashed border-gray-300 bg-white px-2.5 py-1 text-[10px] font-bold text-gray-500 hover:border-black hover:text-black"
+              className="border border-dashed border-black/50 bg-white px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:border-black hover:text-black"
             >
               + {t}
             </button>
           ))}
         </div>
       </div>
-    </div>
+    </SectionCard>
   )
 }
 
-// ── Paso 3: Contacto + redes ─────────────────────────────────────────────────
+// ── Apartado: Contacto y redes ───────────────────────────────────────────────
 
-function Step3Contact({
-  draft, update,
+function ContactSection({
+  draft, update, complete,
 }: {
   draft: ArtistDraft
   update: <K extends keyof ArtistDraft>(k: K, v: ArtistDraft[K]) => void
+  complete: boolean
 }) {
   return (
-    <div>
-      <h1 className="text-4xl font-black tracking-tight text-black md:text-5xl">
-        Contacto<br />y redes
-      </h1>
-      <p className="mt-3 text-base text-gray-500">
-        Email de contacto o manager y enlaces a sus plataformas.
-      </p>
-
+    <SectionCard
+      title="Contacto y redes"
+      subtitle="Email de contacto o manager y enlace a Instagram"
+      icon={Mail}
+      complete={complete}
+    >
       {/* Email */}
-      <div className="mt-10">
+      <div>
         <Label>Email de contacto / Manager *</Label>
-        <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
+        <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
           <div className="flex items-center gap-2">
-            <Mail className="h-4 w-4 text-gray-400" />
+            <Mail className="h-4 w-4 text-black/60" />
             <input
               type="email"
               value={draft.contact}
               onChange={(e) => update("contact", e.target.value)}
               placeholder="manager@artista.com"
-              className="flex-1 bg-transparent text-sm font-semibold text-black placeholder:text-gray-400 focus:outline-none"
+              className="flex-1 bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/55"
             />
           </div>
         </div>
       </div>
 
-      {/* Redes */}
-      <div className="mt-8 space-y-4">
-        <Label>Redes sociales (opcional)</Label>
-        <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
+      {/* Instagram */}
+      <div className="mt-8">
+        <Label>Instagram (opcional)</Label>
+        <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
           <div className="flex items-center gap-2">
-            <Link2 className="h-4 w-4 text-gray-400" />
+            <Link2 className="h-4 w-4 text-black/60" />
             <input
               type="url"
               value={draft.socialInstagram}
               onChange={(e) => update("socialInstagram", e.target.value)}
               placeholder="https://instagram.com/artista"
-              className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
-            />
-          </div>
-        </div>
-        <div className="rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
-          <div className="flex items-center gap-2">
-            <ExternalLink className="h-4 w-4 text-gray-400" />
-            <input
-              type="url"
-              value={draft.socialSpotify}
-              onChange={(e) => update("socialSpotify", e.target.value)}
-              placeholder="https://open.spotify.com/artist/…"
-              className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+              className="flex-1 bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/55"
             />
           </div>
         </div>
       </div>
 
+      {/* Resumen Spotify si ya está vinculado desde Identidad */}
+      {draft.spotifyArtistId && (
+        <div className={`mt-8 flex items-center gap-3 p-4 ${EDITORIAL_CARD}`}>
+          {draft.spotifyImageUrl ? (
+            <img
+              src={draft.spotifyImageUrl}
+              alt={draft.spotifyName}
+              className="h-10 w-10 shrink-0 object-cover grayscale"
+            />
+          ) : (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-black bg-[#F4F1EA]">
+              <Music2 className="h-4 w-4 text-black/60" />
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+              Spotify vinculado
+            </p>
+            <p className="truncate font-sans text-sm font-black uppercase tracking-tight text-black">{draft.spotifyName}</p>
+          </div>
+          <span className="bg-black px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-widest text-white">
+            ✓
+          </span>
+        </div>
+      )}
+
       {/* Info de privacidad */}
-      <div className="mt-8 rounded-3xl border border-gray-200 bg-gray-50 p-5">
-        <p className="text-xs font-medium leading-relaxed text-gray-500">
+      <div className={`mt-8 p-5 ${EDITORIAL_CARD}`}>
+        <p className="font-mono text-[11px] leading-relaxed text-black/60">
           <span className="font-bold text-black">Solo tú verás esta información.</span>{" "}
           Los datos de contacto y el caché son privados y no se muestran al público en GresK.
         </p>
       </div>
-    </div>
+    </SectionCard>
   )
 }
 
-// ── Paso 4: Revisión ─────────────────────────────────────────────────────────
+// ── Apartado: Vista previa ───────────────────────────────────────────────────
 
-function Step4Review({
-  draft, onEdit,
-}: {
-  draft: ArtistDraft
-  onEdit: (s: Step) => void
-}) {
+function PreviewSection({ draft }: { draft: ArtistDraft }) {
   const genreLabels = draft.genres
     .map((v) => GENRES.find((g) => g.value === v)?.label ?? v)
 
   return (
-    <div>
-      <div className="mb-2 flex items-center gap-2">
-        <Sparkles className="h-4 w-4 text-black" />
-        <span className="text-[10px] font-bold uppercase tracking-widest text-black">
-          Última revisión
-        </span>
-      </div>
-      <h1 className="text-3xl font-black tracking-tight text-black md:text-4xl">
-        Así quedará<br />el artista
-      </h1>
-      <p className="mt-3 text-base text-gray-500">
-        Revisa antes de guardar.
-      </p>
-
-      {/* Preview card */}
-      <div className="mt-10 overflow-hidden rounded-3xl border border-gray-200 bg-white">
+    <SectionCard
+      title="Vista previa"
+      subtitle="Así quedará el artista antes de guardar"
+      icon={Sparkles}
+      complete
+      defaultOpen={false}
+    >
+      <div className={`overflow-hidden ${EDITORIAL_CARD}`}>
         {draft.imagePreview ? (
           <div className="relative aspect-[16/9] w-full">
             <img
@@ -671,7 +862,7 @@ function Step4Review({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-6">
-              <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">
+              <h2 className="font-sans text-3xl font-black uppercase leading-tight tracking-tight text-white md:text-4xl">
                 {draft.name || "Sin nombre"}
               </h2>
               {draft.origin && (
@@ -683,8 +874,8 @@ function Step4Review({
             </div>
           </div>
         ) : (
-          <div className="flex h-40 items-center justify-center bg-gray-50">
-            <p className="text-sm font-bold text-gray-400">Sin foto</p>
+          <div className="flex h-40 items-center justify-center bg-[#F4F1EA]">
+            <p className="font-mono text-xs font-bold uppercase tracking-widest text-black/65">Sin foto</p>
           </div>
         )}
 
@@ -692,40 +883,18 @@ function Step4Review({
           {genreLabels.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {genreLabels.map((g) => (
-                <span key={g} className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[10px] font-bold text-gray-700">
+                <span key={g} className="border border-black bg-white px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black">
                   {g}
                 </span>
               ))}
             </div>
           )}
           {draft.bio && (
-            <p className="text-sm leading-relaxed text-gray-600">{draft.bio}</p>
+            <p className="text-sm leading-relaxed text-black/80">{draft.bio}</p>
           )}
         </div>
       </div>
-
-      {/* Resumen editable */}
-      <div className="mt-8 space-y-3">
-        <SummaryRow
-          icon={Music2}
-          label="Identidad"
-          value={`${draft.name || "—"} · ${draft.genres.length} géneros`}
-          onEdit={() => onEdit(1)}
-        />
-        <SummaryRow
-          icon={Star}
-          label="Perfil profesional"
-          value={`${draft.status} · ${draft.fee || "Sin caché"} · ${draft.tags.length} etiquetas`}
-          onEdit={() => onEdit(2)}
-        />
-        <SummaryRow
-          icon={Mail}
-          label="Contacto y redes"
-          value={draft.contact || "—"}
-          onEdit={() => onEdit(3)}
-        />
-      </div>
-    </div>
+    </SectionCard>
   )
 }
 
@@ -733,32 +902,8 @@ function Step4Review({
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+    <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
       {children}
     </label>
-  )
-}
-
-function SummaryRow({
-  icon: Icon, label, value, onEdit,
-}: {
-  icon: React.ElementType
-  label: string
-  value: string
-  onEdit: () => void
-}) {
-  return (
-    <div className="flex items-center gap-4 rounded-3xl border border-gray-200 bg-white p-4 transition-all hover:border-black">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gray-50">
-        <Icon className="h-4 w-4 text-black" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</p>
-        <p className="mt-0.5 truncate text-sm font-bold text-black">{value}</p>
-      </div>
-      <button onClick={onEdit} className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black transition-all hover:border-black">
-        <Pencil className="inline h-3 w-3" /> Editar
-      </button>
-    </div>
   )
 }

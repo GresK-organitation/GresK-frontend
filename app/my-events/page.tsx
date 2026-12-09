@@ -8,7 +8,6 @@ import {
   MapPin,
   Star,
   ArrowRight,
-  ChevronLeft,
   ChevronDown,
   Mic2,
   Volume2,
@@ -20,14 +19,21 @@ import {
   Pencil,
   Share2,
   Download,
-  Filter,
   X,
   Award,
   TrendingUp,
-  Zap,
-  Plus,
 } from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
+import {
+  EDITORIAL_BTN,
+  EDITORIAL_BTN_INVERSE,
+  EditorialBackLink,
+  EditorialShell,
+  EmptyBlock,
+  SectionHeading,
+  SkeletonBlock,
+  editorialTabClass,
+} from "@/components/ui/editorial"
+import { YearInNights } from "@/components/profile/year-in-nights"
 import {
   getUserAttendedEvents,
   updateReview,
@@ -233,69 +239,37 @@ export default function MyEventsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-4xl px-4 pt-32 text-center md:px-8">
-          <p className="text-sm font-bold uppercase tracking-widest text-gray-400">
-            Cargando historial…
-          </p>
-        </main>
-      </div>
+      <EditorialShell>
+        <EditorialBackLink href="/perfil" label="Perfil" />
+        <SkeletonBlock className="h-64" />
+      </EditorialShell>
     )
   }
 
+  const hasPending = pending.length > 0
+  const historyIdx = hasPending ? "04" : "03"
+  const venuesIdx = hasPending ? "05" : "04"
+
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
+    <EditorialShell>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <EditorialBackLink href="/perfil" label="Perfil" className="" />
+        <button onClick={() => alert("Exportando historial…")} className={`${EDITORIAL_BTN} !px-3 !py-1.5 !text-[10px]`}>
+          [ Exportar ]
+        </button>
+      </div>
 
-      <main className="mx-auto max-w-4xl px-4 pt-24 pb-16 md:px-8">
-        {/* Volver al Feed */}
-        <Link
-          href="/feed"
-          className="mb-8 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500 hover:text-black transition-colors"
-        >
-          <ChevronLeft className="h-3.5 w-3.5" />
-          Volver al Feed
-        </Link>
-
-        {/* Header */}
-        <section className="mb-10 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Historial
-            </p>
-            <h1 className="mt-1 text-4xl font-black tracking-tight text-black md:text-5xl">
-              Mis eventos
-            </h1>
-            <p className="mt-3 text-base text-gray-500">
-              Todos los eventos a los que has asistido y tus valoraciones.
-            </p>
-          </div>
-          <button
-            onClick={() => alert("Exportando historial…")}
-            className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-black transition-all hover:border-black hover:shadow-lg"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Exportar historial
-          </button>
-        </section>
-
-        {/* Stats */}
-        <section className="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      {/* Resumen */}
+      <section className="mb-10">
+        <SectionHeading compact index="01" title="Resumen" />
+        <div className="grid grid-cols-2 gap-px border border-black bg-black sm:grid-cols-4">
           <StatCard label="Asistidos" value={totalEvents.toString()} suffix="eventos" />
-          <StatCard
-            label="Nota media"
-            value={avgRating.toFixed(1)}
-            suffix="/ 5"
-            showStar
-          />
-          <StatCard label="Puntos ganados" value={totalPoints.toString()} suffix="pts" />
+          <StatCard label="Nota media" value={avgRating.toFixed(1)} suffix="/ 5" />
+          <StatCard label="Puntos" value={totalPoints.toString()} suffix="pts" />
           <StatCard label="Género top" value={insights?.favGenre ?? "—"} suffix="" />
-        </section>
-
-        {/* Insights personales */}
+        </div>
         {insights && (
-          <section className="mb-10 grid gap-4 sm:grid-cols-3">
+          <div className="mt-4 grid gap-px border border-black bg-black sm:grid-cols-3">
             <InsightCard
               icon={TrendingUp}
               label="Más exigente con"
@@ -314,60 +288,44 @@ export default function MyEventsPage() {
               value={`${reviewed.length} reviews`}
               hint="Con comentario y fotos"
             />
-          </section>
+          </div>
         )}
+      </section>
 
-        {/* Pendientes de valorar */}
-        {pending.length > 0 && (
-          <section className="mb-10">
-            <div className="mb-4 flex items-center gap-2">
-              <Zap className="h-4 w-4 text-black" />
-              <h2 className="text-xl font-black text-black">Pendientes de valorar</h2>
-              <span className="rounded-full bg-black px-2 py-0.5 text-[10px] font-bold text-white">
-                {pending.length}
-              </span>
-            </div>
-            <div className="space-y-3">
-              {pending.map((e) => (
-                <PendingCard key={e.id} event={e} fmtDate={fmtDateDisplay} />
-              ))}
-            </div>
-          </section>
-        )}
+      <YearInNights index="02" />
 
-        {/* Filtros + orden */}
-        <section className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-black text-black">Historial de asistencia</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setFiltersOpen((v) => !v)}
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-all ${
-                filtersOpen || genreFilter !== "all" || yearFilter !== "all"
-                  ? "border-black bg-black text-white"
-                  : "border-gray-200 bg-white text-gray-600 hover:border-black hover:text-black"
-              }`}
-            >
-              <Filter className="h-3 w-3" />
-              Filtros
-            </button>
-            <SortButton active={sort === "recent"} onClick={() => setSort("recent")}>
-              Recientes
-            </SortButton>
-            <SortButton active={sort === "rating"} onClick={() => setSort("rating")}>
-              Mejor nota
-            </SortButton>
-            <SortButton active={sort === "points"} onClick={() => setSort("points")}>
-              Más puntos
-            </SortButton>
+      {/* Pendientes de valorar */}
+      {hasPending && (
+        <section className="mb-10">
+          <SectionHeading compact index="03" title="Por valorar" note={`${pending.length} pendiente${pending.length === 1 ? "" : "s"} · +50 pts cada una`} />
+          <div className="space-y-3">
+            {pending.map((e) => (
+              <PendingCard key={e.id} event={e} fmtDate={fmtDateDisplay} />
+            ))}
           </div>
         </section>
+      )}
+
+      {/* Historial: filtros + orden */}
+      <SectionHeading compact index={historyIdx} title="Historial de asistencia" />
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <button
+          onClick={() => setFiltersOpen((v) => !v)}
+          className={editorialTabClass(filtersOpen || genreFilter !== "all" || yearFilter !== "all")}
+        >
+          [ Filtros ]
+        </button>
+        <SortButton active={sort === "recent"} onClick={() => setSort("recent")}>Recientes</SortButton>
+        <SortButton active={sort === "rating"} onClick={() => setSort("rating")}>Mejor nota</SortButton>
+        <SortButton active={sort === "points"} onClick={() => setSort("points")}>Más puntos</SortButton>
+      </div>
 
         {/* Panel de filtros */}
         {filtersOpen && (
-          <section className="mb-6 rounded-3xl border border-gray-200 bg-gray-50 p-5">
+          <section className="mb-6 border border-black bg-white p-5">
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
                   Género
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -382,7 +340,7 @@ export default function MyEventsPage() {
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
                   Año
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -403,20 +361,10 @@ export default function MyEventsPage() {
         {/* Timeline agrupada */}
         <section>
           {allEvents.length === 0 ? (
-            <div className="rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 p-12 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white">
-                <Calendar className="h-5 w-5 text-black" />
-              </div>
-              <p className="mt-4 text-lg font-black text-black">Sin eventos</p>
-              <p className="mt-1 text-sm text-gray-500">
-                Compra una entrada para empezar tu historial.
-              </p>
-              <Link
-                href="/feed"
-                className="mt-5 inline-flex items-center gap-1 rounded-full bg-black px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-gray-800"
-              >
-                <Plus className="h-3 w-3" />
-                Descubrir eventos
+            <div className="space-y-4">
+              <EmptyBlock title="Sin eventos" description="Compra una entrada para empezar tu historial." />
+              <Link href="/feed" className={`${EDITORIAL_BTN_INVERSE} w-full`}>
+                [ Descubrir eventos -&gt; ]
               </Link>
             </div>
           ) : grouped.length === 0 ? (
@@ -425,13 +373,9 @@ export default function MyEventsPage() {
             <div className="space-y-10">
               {grouped.map(([month, events]) => (
                 <div key={month}>
-                  <div className="mb-4 flex items-center gap-3">
-                    <div className="h-px flex-1 bg-gray-200" />
-                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                      {month}
-                    </h3>
-                    <div className="h-px flex-1 bg-gray-200" />
-                  </div>
+                  <h3 className="mb-4 border-b border-black pb-1 font-mono text-xs font-bold uppercase tracking-[0.2em] text-black">
+                    <span className="text-[#FF3B00]">{"//"}</span> {month}
+                  </h3>
                   <div className="space-y-4">
                     {events.map((event) => (
                       <AttendedCard
@@ -449,45 +393,27 @@ export default function MyEventsPage() {
           )}
         </section>
 
-        {/* Mapa de venues visitados */}
-        {uniqueVenues.length > 0 && (
-          <section className="mt-16">
-            <div className="mb-6">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                Tu mapa
-              </p>
-              <h2 className="mt-1 text-2xl font-black text-black">Salas visitadas</h2>
-            </div>
-            <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-gray-50 p-6">
-              <div
-                className="absolute inset-0 opacity-40"
-                style={{
-                  backgroundImage: "radial-gradient(circle, #D4D4D8 1px, transparent 1px)",
-                  backgroundSize: "16px 16px",
-                }}
-              />
-              <div className="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {uniqueVenues.map(([venue, visits]) => (
-                  <div
-                    key={venue}
-                    className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black">
-                      <MapPin className="h-4 w-4 text-white" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-black">{venue}</p>
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-500">
-                        {visits} visita{visits > 1 ? "s" : ""}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+      {/* Salas visitadas */}
+      {uniqueVenues.length > 0 && (
+        <section className="mt-16">
+          <SectionHeading compact index={venuesIdx} title="Salas visitadas" />
+          <div className="grid gap-px border border-black bg-black sm:grid-cols-2 lg:grid-cols-3">
+            {uniqueVenues.map(([venue, visits]) => (
+              <div key={venue} className="flex items-center gap-3 bg-white p-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-black">
+                  <MapPin className="h-4 w-4 text-white" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-sans text-sm font-black uppercase text-black">{venue}</p>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                    {visits} visita{visits > 1 ? "s" : ""}
+                  </p>
+                </div>
               </div>
-            </div>
-          </section>
-        )}
-      </main>
+            ))}
+          </div>
+        </section>
+      )}
 
       {editing && (
         <EditReviewModal
@@ -499,24 +425,19 @@ export default function MyEventsPage() {
       {shareEvent && (
         <ShareReviewModal event={shareEvent} onClose={() => setShareEvent(null)} />
       )}
-    </div>
+    </EditorialShell>
   )
 }
 
 // ── Stat Card ────────────────────────────────────────────────────────────────
 
-function StatCard({
-  label, value, suffix, showStar = false,
-}: {
-  label: string; value: string; suffix: string; showStar?: boolean
-}) {
+function StatCard({ label, value, suffix }: { label: string; value: string; suffix: string }) {
   return (
-    <div className="rounded-3xl border border-gray-200 bg-white p-5 transition-all hover:shadow-lg">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</p>
+    <div className="bg-white p-4">
+      <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{label}</p>
       <div className="mt-2 flex items-baseline gap-1.5">
-        <span className="truncate text-3xl font-black text-black">{value}</span>
-        {showStar && <Star className="h-4 w-4 fill-black text-black" />}
-        {suffix && <span className="text-sm font-semibold text-gray-500">{suffix}</span>}
+        <span className="truncate font-sans text-3xl font-black uppercase tracking-tighter text-black">{value}</span>
+        {suffix && <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{suffix}</span>}
       </div>
     </div>
   )
@@ -530,13 +451,13 @@ function InsightCard({
   icon: React.ElementType; label: string; value: string; hint: string
 }) {
   return (
-    <div className="rounded-3xl border border-gray-200 bg-white p-5 transition-all hover:border-black hover:shadow-lg">
+    <div className="bg-white p-4">
       <div className="flex items-center gap-2">
-        <Icon className="h-3.5 w-3.5 text-black" />
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</p>
+        <Icon className="h-3.5 w-3.5 text-[#FF3B00]" />
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{label}</p>
       </div>
-      <p className="mt-2 truncate text-lg font-black text-black">{value}</p>
-      <p className="text-xs font-medium text-gray-500">{hint}</p>
+      <p className="mt-2 truncate font-sans text-lg font-black uppercase text-black">{value}</p>
+      <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{hint}</p>
     </div>
   )
 }
@@ -547,14 +468,7 @@ function Chip({ active, onClick, children }: {
   active: boolean; onClick: () => void; children: React.ReactNode
 }) {
   return (
-    <button
-      onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-all ${
-        active
-          ? "border-black bg-black text-white"
-          : "border-gray-200 bg-white text-gray-600 hover:border-black hover:text-black"
-      }`}
-    >
+    <button onClick={onClick} className={editorialTabClass(active)}>
       {children}
     </button>
   )
@@ -566,14 +480,7 @@ function SortButton({ active, onClick, children }: {
   active: boolean; onClick: () => void; children: React.ReactNode
 }) {
   return (
-    <button
-      onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-all ${
-        active
-          ? "border-black bg-black text-white"
-          : "border-gray-200 bg-white text-gray-600 hover:border-black hover:text-black"
-      }`}
-    >
+    <button onClick={onClick} className={editorialTabClass(active)}>
       {children}
     </button>
   )
@@ -587,27 +494,29 @@ function PendingCard({
   event: AttendedEvent; fmtDate: (d: string) => string
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-3xl border-2 border-dashed border-black bg-white p-4 transition-all hover:shadow-lg">
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-2 border-dashed border-black bg-white p-4 transition-colors hover:bg-[#F4F1EA]">
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden border border-black">
         {event.imageUrl ? (
           <Image src={event.imageUrl} alt={event.title} fill className="object-cover grayscale" />
         ) : (
-          <div className="h-full w-full bg-gray-100" />
+          <div className="h-full w-full bg-black/5" />
         )}
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+      <div className="min-w-0 flex-1 basis-40">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
           {fmtDate(event.date)}
         </p>
-        <p className="truncate text-sm font-black text-black">{event.title}</p>
-        <p className="truncate text-xs font-medium text-gray-500">{event.venue}</p>
+        <p className="line-clamp-2 font-sans text-sm font-black uppercase tracking-tight text-black">{event.title}</p>
+        {event.venue && (
+          <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-black/50">{"//"} {event.venue}</p>
+        )}
       </div>
       <Link
         href={`/my-events/${event.id}/review`}
-        className="flex shrink-0 items-center gap-1.5 rounded-full bg-black px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-white transition-all hover:bg-gray-800"
+        className="flex w-full shrink-0 items-center justify-center gap-1.5 border-2 border-black bg-black px-3 py-2 sm:w-auto font-mono text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#FF3B00] hover:text-black"
       >
-        Valorar
-        <span className="rounded-full bg-white px-1.5 py-0.5 text-[9px] font-black text-black">
+        [ VALORAR ]
+        <span className="bg-white px-1.5 py-0.5 text-[9px] font-black text-black">
           +50 pts
         </span>
       </Link>
@@ -619,27 +528,14 @@ function PendingCard({
 
 function EmptyState({ onReset }: { onReset: () => void }) {
   return (
-    <div className="rounded-3xl border-2 border-dashed border-gray-200 bg-gray-50 p-12 text-center">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white">
-        <Calendar className="h-5 w-5 text-black" />
-      </div>
-      <p className="mt-4 text-lg font-black text-black">Sin resultados</p>
-      <p className="mt-1 text-sm text-gray-500">
-        Prueba a cambiar los filtros o descubre nuevos eventos.
-      </p>
-      <div className="mt-5 flex items-center justify-center gap-2">
-        <button
-          onClick={onReset}
-          className="rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-black hover:border-black"
-        >
-          Limpiar filtros
+    <div className="space-y-4">
+      <EmptyBlock title="Sin resultados" description="Prueba a cambiar los filtros o descubre nuevos eventos." />
+      <div className="flex gap-2">
+        <button onClick={onReset} className={`${EDITORIAL_BTN} flex-1`}>
+          [ Limpiar filtros ]
         </button>
-        <Link
-          href="/feed"
-          className="flex items-center gap-1 rounded-full bg-black px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-gray-800"
-        >
-          <Plus className="h-3 w-3" />
-          Descubrir eventos
+        <Link href="/feed" className={`${EDITORIAL_BTN_INVERSE} flex-1`}>
+          [ Descubrir ]
         </Link>
       </div>
     </div>
@@ -661,22 +557,22 @@ function AttendedCard({
   const diffLabel = diff > 0.2 ? "Por encima" : diff < -0.2 ? "Por debajo" : "En línea"
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-gray-200 bg-white transition-all hover:shadow-lg hover:border-black">
+    <article className="group border border-black bg-white transition-colors hover:bg-[#F4F1EA]">
       <div className="flex flex-col sm:flex-row">
-        <div className="relative h-40 w-full shrink-0 sm:h-auto sm:w-48">
+        <div className="relative h-40 w-full shrink-0 border-b border-black bg-black/5 sm:h-auto sm:w-48 sm:border-b-0 sm:border-r">
           {event.imageUrl ? (
             <Image src={event.imageUrl} alt={event.title} fill className="object-cover grayscale" />
           ) : (
-            <div className="h-full w-full bg-gray-100" />
+            <div className="h-full w-full bg-black/5" />
           )}
-          <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-black">
-            Asistido
+          <span className="absolute left-0 top-0 bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black">
+            ASISTIDO
           </span>
-          <div className="absolute right-3 top-3 flex flex-col items-end gap-1.5">
+          <div className="absolute right-0 top-0 flex flex-col items-end gap-1.5">
             {event.photoUrl && (
-              <span className="flex items-center gap-1 rounded-full bg-black px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white">
+              <span className="flex items-center gap-1 bg-black px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
                 <Camera className="h-3 w-3" />
-                Foto
+                FOTO
               </span>
             )}
           </div>
@@ -685,63 +581,63 @@ function AttendedCard({
         <div className="flex flex-1 flex-col gap-3 p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                {event.genre}
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                {"//"} {event.genre}
               </p>
-              <h3 className="mt-0.5 text-xl font-black leading-tight text-black">
+              <h3 className="mt-1 font-sans text-xl font-black uppercase leading-tight tracking-tight text-black">
                 {event.title}
               </h3>
             </div>
-            <div className="shrink-0 text-right">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                Tu nota
+            <div className="shrink-0 border border-black px-3 py-2 text-right">
+              <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
+                TU NOTA
               </p>
               <div className="mt-0.5 flex items-center justify-end gap-1">
-                <Star className="h-4 w-4 fill-black text-black" />
-                <span className="text-lg font-black text-black">{event.userRating}</span>
+                <Star className="h-4 w-4 fill-[#FF3B00] text-[#FF3B00]" />
+                <span className="font-mono text-lg font-black text-black">{event.userRating}</span>
               </div>
             </div>
           </div>
 
-          <div className="space-y-1.5 text-sm text-gray-700">
+          <div className="space-y-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
             <p className="flex items-center gap-2">
               <Calendar className="h-3.5 w-3.5 shrink-0 text-black" />
-              <span className="font-medium">{fmtDate(event.date)}</span>
+              <span>{fmtDate(event.date)}</span>
             </p>
             <p className="flex items-center gap-2">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-black" />
-              <span className="font-medium">{event.venue}</span>
+              <span>{event.venue}</span>
             </p>
           </div>
 
           <ComparatorBar userValue={event.userRating} communityValue={event.communityAvg} />
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-black">
+            <span className="flex items-center gap-1 bg-black px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
               <SparklesIcon className="h-3 w-3" />
               +{event.pointsEarned} pts
             </span>
-            <span className="rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-gray-600">
+            <span className="border border-black bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black">
               {diffLabel}
             </span>
           </div>
 
-          <div className="mt-auto flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-black pt-3">
             <button
               onClick={() => setOpen((v) => !v)}
-              className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-gray-600"
+              className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
               aria-expanded={open}
             >
-              {open ? "Ocultar" : "Ver mi valoración"}
+              {open ? "[ OCULTAR ]" : "[ VER MI VALORACIÓN ]"}
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
               />
             </button>
             <Link
-              href={`/events/${event.eventId}`}
-              className="flex items-center gap-1 text-sm font-semibold text-black transition-transform group-hover:translate-x-1"
+              href={`/my-events/recap/${event.eventId}`}
+              className="flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
             >
-              Ver evento <ArrowRight className="h-4 w-4" />
+              [ VER EVENTO <ArrowRight className="h-4 w-4" /> ]
             </Link>
           </div>
         </div>
@@ -769,17 +665,17 @@ function ComparatorBar({ userValue, communityValue }: {
   const commPct = (communityValue / 5) * 100
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest">
-        <span className="text-black">Tú {userValue.toFixed(1)}</span>
-        <span className="text-gray-500">Comunidad {communityValue.toFixed(1)}</span>
+      <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest">
+        <span className="text-black">TÚ {userValue.toFixed(1)}</span>
+        <span className="text-black/50">COMUNIDAD {communityValue.toFixed(1)}</span>
       </div>
-      <div className="relative h-2 w-full rounded-full bg-gray-100">
+      <div className="relative h-2 w-full border border-black bg-white">
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-black"
+          className="absolute inset-y-0 left-0 bg-black"
           style={{ width: `${userPct}%` }}
         />
         <div
-          className="absolute top-1/2 h-3 w-0.5 -translate-y-1/2 bg-gray-500"
+          className="absolute top-1/2 h-4 w-0.5 -translate-y-1/2 bg-[#FF3B00]"
           style={{ left: `${commPct}%` }}
         />
       </div>
@@ -793,22 +689,22 @@ function ReviewDetails({ event, onEdit, onShare }: {
   event: AttendedEvent; onEdit: () => void; onShare: () => void
 }) {
   return (
-    <div className="border-t border-gray-200 bg-gray-50 p-5">
+    <div className="border-t border-black bg-[#F4F1EA] p-5">
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
           Tu valoración detallada
         </p>
         <div className="flex items-center gap-2">
           <button
             onClick={onShare}
-            className="flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-black hover:border-black"
+            className={`${EDITORIAL_BTN} !px-2.5 !py-1 !text-[10px]`}
           >
             <Share2 className="h-3 w-3" />
             Compartir
           </button>
           <button
             onClick={onEdit}
-            className="flex items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-black hover:border-black"
+            className={`${EDITORIAL_BTN} !px-2.5 !py-1 !text-[10px]`}
           >
             <Pencil className="h-3 w-3" />
             Editar
@@ -820,11 +716,11 @@ function ReviewDetails({ event, onEdit, onShare }: {
         {CATEGORY_META.map(({ key, label, icon: Icon }) => (
           <div
             key={key}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-3 py-2.5"
+            className="flex items-center justify-between gap-3 border border-black bg-white px-3 py-2.5"
           >
             <div className="flex items-center gap-2">
               <Icon className="h-3.5 w-3.5 text-black" />
-              <span className="text-xs font-semibold text-black">{label}</span>
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-black">{label}</span>
             </div>
             <StarRow value={event.ratings[key]} />
           </div>
@@ -832,11 +728,11 @@ function ReviewDetails({ event, onEdit, onShare }: {
       </div>
 
       {event.comment && (
-        <div className="mt-4 rounded-2xl border border-gray-200 bg-white p-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+        <div className="mt-4 border border-black bg-white p-4">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
             Tu comentario
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-gray-800">
+          <p className="mt-1.5 font-mono text-sm leading-relaxed text-black">
             &ldquo;{event.comment}&rdquo;
           </p>
         </div>
@@ -844,10 +740,10 @@ function ReviewDetails({ event, onEdit, onShare }: {
 
       {event.photoUrl && (
         <div className="mt-4">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+          <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
             Tu foto
           </p>
-          <div className="relative h-40 w-full overflow-hidden rounded-2xl border border-gray-200 sm:w-64">
+          <div className="relative h-40 w-full overflow-hidden border border-black sm:w-64">
             <Image
               src={event.photoUrl}
               alt={`Foto de ${event.title}`}
@@ -870,7 +766,7 @@ function StarRow({ value }: { value: number }) {
         <Star
           key={i}
           className={`h-3.5 w-3.5 ${
-            i <= value ? "fill-black text-black" : "fill-gray-200 text-gray-200"
+            i <= value ? "fill-black text-black" : "fill-black/10 text-black/10"
           }`}
         />
       ))}
@@ -925,30 +821,30 @@ function EditReviewModal({
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl"
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto border-2 border-black bg-[#F4F1EA] p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white hover:border-black"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center border border-black bg-white hover:bg-black hover:text-white"
         >
           <X className="h-4 w-4 text-black" />
         </button>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-          Editar valoración
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+          {"//"} Editar valoración
         </p>
-        <h3 className="mt-1 text-2xl font-black text-black">{event.title}</h3>
-        <p className="mt-1 text-sm text-gray-500">{event.venue}</p>
+        <h3 className="mt-1 font-sans text-2xl font-black uppercase leading-tight tracking-tight text-black">{event.title}</h3>
+        <p className="mt-1 font-mono text-xs font-bold uppercase tracking-widest text-black/50">{event.venue}</p>
 
         <div className="mt-6 space-y-2.5">
           {CATEGORY_META.map(({ key, label, icon: Icon }) => (
             <div
               key={key}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-3 py-2.5"
+              className="flex items-center justify-between gap-3 border border-black bg-white px-3 py-2.5"
             >
               <div className="flex items-center gap-2">
                 <Icon className="h-3.5 w-3.5 text-black" />
-                <span className="text-xs font-semibold text-black">{label}</span>
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-black">{label}</span>
               </div>
               <InteractiveStarRow
                 value={ratings[key]}
@@ -959,7 +855,7 @@ function EditReviewModal({
         </div>
 
         <div className="mt-5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+          <label className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
             Comentario
           </label>
           <textarea
@@ -967,25 +863,18 @@ function EditReviewModal({
             onChange={(e) => setComment(e.target.value.slice(0, 300))}
             placeholder="¿Qué fue lo mejor de la noche?"
             rows={4}
-            className="mt-2 w-full resize-none rounded-2xl border border-gray-200 bg-white p-3 text-sm text-black placeholder:text-gray-400 focus:border-black focus:outline-none"
+            className="mt-2 w-full resize-none border border-black bg-white p-3 font-mono text-sm text-black outline-none placeholder:text-black/30 focus:bg-[#F4F1EA]"
           />
-          <p className="mt-1 text-right text-[10px] font-semibold text-gray-400">
+          <p className="mt-1 text-right font-mono text-[10px] font-bold text-black/40">
             {comment.length}/300
           </p>
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-2">
-          <button
-            onClick={onClose}
-            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-black hover:border-black"
-          >
+          <button onClick={onClose} className={EDITORIAL_BTN}>
             Cancelar
           </button>
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="rounded-full bg-black px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-gray-800 disabled:opacity-50"
-          >
+          <button onClick={handleSave} disabled={saving} className={EDITORIAL_BTN_INVERSE}>
             {saving ? "Guardando…" : "Guardar cambios"}
           </button>
         </div>
@@ -1003,7 +892,7 @@ function InteractiveStarRow({ value, onChange }: {
         <button key={i} onClick={() => onChange(i)} type="button">
           <Star
             className={`h-4 w-4 transition-colors ${
-              i <= value ? "fill-black text-black" : "fill-gray-200 text-gray-200"
+              i <= value ? "fill-black text-black" : "fill-black/10 text-black/10"
             }`}
           />
         </button>
@@ -1023,12 +912,12 @@ function ShareReviewModal({ event, onClose }: {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-2xl"
+        className="relative w-full max-w-sm overflow-hidden border-2 border-black bg-[#F4F1EA]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/40 bg-black/40 backdrop-blur hover:border-white"
+          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center border border-white/60 bg-black/60 hover:bg-[#FF3B00]"
         >
           <X className="h-4 w-4 text-white" />
         </button>
@@ -1043,11 +932,11 @@ function ShareReviewModal({ event, onClose }: {
           )}
           <div className="relative flex h-full flex-col justify-between p-6 text-white">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-white/70">
-                GresK · Review
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-white/70">
+                {"//"} GresK · Review
               </p>
-              <h3 className="mt-2 text-3xl font-black leading-tight">{event.title}</h3>
-              <p className="mt-1 text-sm font-medium text-white/80">{event.venue}</p>
+              <h3 className="mt-2 font-sans text-3xl font-black uppercase leading-[0.9] tracking-tighter">{event.title}</h3>
+              <p className="mt-1 font-mono text-xs font-bold uppercase tracking-widest text-white/80">{event.venue}</p>
             </div>
             <div>
               <div className="flex items-center gap-1">
@@ -1067,23 +956,17 @@ function ShareReviewModal({ event, onClose }: {
                   &ldquo;{event.comment}&rdquo;
                 </p>
               )}
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-white/60">
+              <p className="mt-4 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
                 gresk.app
               </p>
             </div>
           </div>
         </div>
         <div className="flex items-center justify-between gap-2 p-4">
-          <button
-            onClick={onClose}
-            className="rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-black hover:border-black"
-          >
+          <button onClick={onClose} className={EDITORIAL_BTN}>
             Cerrar
           </button>
-          <button
-            onClick={() => alert("Imagen descargada")}
-            className="flex items-center gap-1.5 rounded-full bg-black px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-gray-800"
-          >
+          <button onClick={() => alert("Imagen descargada")} className={EDITORIAL_BTN_INVERSE}>
             <Download className="h-3 w-3" />
             Descargar
           </button>

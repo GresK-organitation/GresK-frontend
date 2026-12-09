@@ -2,21 +2,22 @@
 
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import Link from "next/link"
 import {
-  ArrowLeft,
   Star,
   Mic2,
   Volume2,
   Users,
   Building2,
   ListMusic,
-  Camera,
-  Zap,
-  Trophy,
   Check,
 } from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
+import {
+  EditorialBackLink,
+  EditorialShell,
+  EmptyBlock,
+  SectionHeading,
+  SkeletonBlock,
+} from "@/components/ui/editorial"
 import {
   getUserAttendedEvents,
   submitReview,
@@ -35,7 +36,6 @@ const CATEGORIES: { key: RatingsKey; label: string; icon: React.ElementType }[] 
 
 const BASE_POINTS   = 50
 const BONUS_COMPLETE = 25
-const BONUS_PHOTO   = 20
 
 const ES_MONTHS_SHORT = [
   "ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC",
@@ -60,7 +60,6 @@ export default function ReviewPage() {
     artista: 0, sonido: 0, ambiente: 0, sala: 0, repertorio: 0,
   })
   const [comment,   setComment]   = useState("")
-  const [photo,     setPhoto]     = useState<string | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -81,37 +80,26 @@ export default function ReviewPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-2xl px-4 pt-32 text-center md:px-8">
-          <p className="text-sm font-bold uppercase tracking-widest text-gray-400">Cargando…</p>
-        </main>
-      </div>
+      <EditorialShell>
+        <EditorialBackLink href="/my-events" label="Mis eventos" />
+        <SkeletonBlock className="h-64" />
+      </EditorialShell>
     )
   }
 
   if (notFound || !event) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-2xl px-4 pt-32 text-center md:px-8">
-          <h1 className="text-3xl font-black text-black">Evento no encontrado</h1>
-          <Link
-            href="/my-events"
-            className="mt-4 inline-block text-sm font-bold uppercase tracking-widest text-black underline"
-          >
-            Volver a mis eventos
-          </Link>
-        </main>
-      </div>
+      <EditorialShell>
+        <EditorialBackLink href="/my-events" label="Mis eventos" />
+        <EmptyBlock title="Evento no encontrado" description="Puede que ya lo hayas valorado." />
+      </EditorialShell>
     )
   }
 
   const allRated    = Object.values(ratings).every((r) => r > 0)
   const hasComment  = comment.trim().length > 0
   const completeBonus = allRated && hasComment ? BONUS_COMPLETE : 0
-  const photoBonus  = photo ? BONUS_PHOTO : 0
-  const totalPoints = BASE_POINTS + completeBonus + photoBonus
+  const totalPoints = BASE_POINTS + completeBonus
 
   async function handleSubmit() {
     if (!allRated || submitting) return
@@ -127,7 +115,6 @@ export default function ReviewPage() {
         venueRating:    ratings.sala,
         setlistRating:  ratings.repertorio,
         comment: comment.trim() || undefined,
-        photoUrl: photo ?? undefined,
       })
       setSubmitted(true)
       setTimeout(() => router.push("/my-events"), 1800)
@@ -140,186 +127,122 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
+    <EditorialShell>
+      <div className="mx-auto max-w-2xl">
+        <EditorialBackLink href="/my-events" label="Mis eventos" />
 
-      <main className="mx-auto max-w-2xl px-4 pt-24 pb-16 md:px-8">
-        {/* Back */}
-        <Link
-          href="/my-events"
-          className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 transition-colors hover:text-black"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Mis eventos
-        </Link>
-
-        {/* Header */}
-        <section className="mb-8">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-            Post-Concert Review
-          </p>
-          <h1 className="mt-1 text-4xl font-black leading-tight tracking-tight text-black md:text-5xl">
-            ¿Cómo fue la
+        {/* Cabecera */}
+        <section className="mb-8 border-b-2 border-black pb-6">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/50">{"//"} Valoración</p>
+          <h1 className="mt-1 font-sans text-4xl font-black uppercase leading-[0.9] tracking-tighter text-black sm:text-6xl">
+            ¿Cómo fue
             <br />
-            experiencia?
+            la noche<span className="text-[#FF3B00]">?</span>
           </h1>
-          <p className="mt-3 text-sm font-medium text-gray-500">
-            <span className="font-bold text-black">{event.title}</span>
+          <p className="mt-4 font-mono text-xs font-bold uppercase tracking-widest text-black/60">
+            <span className="text-black">{event.title}</span>
             {event.venue && <> · {event.venue}</>}
             {event.date && <> · {fmtDate(event.date)}</>}
           </p>
         </section>
 
-        {/* Ratings */}
-        <section className="mb-8 space-y-3">
-          {CATEGORIES.map(({ key, label, icon: Icon }) => (
-            <div
-              key={key}
-              className="flex items-center justify-between gap-4 rounded-3xl border border-gray-200 bg-white p-4 transition-all hover:border-black"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gray-50">
-                  <Icon className="h-4 w-4 text-black" />
+        {/* Valoraciones */}
+        <section className="mb-8">
+          <SectionHeading compact index="01" title="Tu nota" />
+          <div className="grid gap-px border border-black bg-black">
+            {CATEGORIES.map(({ key, label, icon: Icon }) => (
+              <div key={key} className="flex items-center justify-between gap-4 bg-white p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center bg-black">
+                    <Icon className="h-4 w-4 text-white" />
+                  </div>
+                  <span className="font-sans text-sm font-black uppercase tracking-tight text-black">{label}</span>
                 </div>
-                <span className="text-sm font-bold text-black">{label}</span>
+                <InteractiveStars
+                  value={ratings[key]}
+                  onChange={(v) => setRatings({ ...ratings, [key]: v })}
+                />
               </div>
-              <InteractiveStars
-                value={ratings[key]}
-                onChange={(v) => setRatings({ ...ratings, [key]: v })}
-              />
-            </div>
-          ))}
+            ))}
+          </div>
         </section>
 
         {/* Comentario */}
         <section className="mb-8">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-            Cuéntanos más{" "}
-            <span className="text-gray-400 normal-case tracking-normal">(opcional)</span>
-          </label>
-          <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
+          <SectionHeading compact index="02" title="Cuéntanos más" note="Opcional" />
+          <div className="border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value.slice(0, 300))}
               placeholder="¿Qué fue lo mejor de la noche?"
               rows={4}
-              className="w-full resize-none bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+              aria-label="Comentario"
+              className="w-full resize-none bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/30"
             />
-            <div className="mt-2 flex items-center justify-between">
+            <div className="mt-2 flex items-center justify-between border-t border-black pt-2">
               {hasComment && allRated ? (
-                <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-black">
+                <span className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
                   <Check className="h-3 w-3" />
                   +{BONUS_COMPLETE} pts bonus
                 </span>
               ) : (
-                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/40">
                   Feedback completo +{BONUS_COMPLETE} pts
                 </span>
               )}
-              <span className="text-[10px] font-semibold text-gray-400">
-                {comment.length}/300
-              </span>
+              <span className="font-mono text-[10px] font-bold text-black/40">{comment.length}/300</span>
             </div>
           </div>
         </section>
 
-        {/* Foto */}
-        <section className="mb-8">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-            Añade una foto{" "}
-            <span className="text-gray-400 normal-case tracking-normal">(opcional)</span>
-          </label>
-          <button
-            type="button"
-            onClick={() => setPhoto(photo ? null : "https://example.com/photo-placeholder")}
-            className={`mt-2 flex w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed p-8 transition-all ${
-              photo
-                ? "border-black bg-gray-50"
-                : "border-gray-300 bg-white hover:border-black hover:bg-gray-50"
-            }`}
-          >
-            <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${photo ? "bg-black" : "bg-gray-100"}`}>
-              {photo ? (
-                <Check className="h-5 w-5 text-white" />
-              ) : (
-                <Camera className="h-5 w-5 text-black" />
-              )}
-            </div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-black">
-              {photo ? "Foto añadida" : `+${BONUS_PHOTO} pts por foto validada`}
+        {/* Recompensa */}
+        <section className="mb-8 border-2 border-black bg-black p-5 text-white">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-white/60">{"//"} Recompensa</p>
+          <p className="mt-1 font-sans text-3xl font-black uppercase leading-none tracking-tighter">
+            +{totalPoints} <span className="text-[#FF3B00]">pts</span>
+          </p>
+          {completeBonus > 0 && (
+            <p className="mt-2 font-mono text-[11px] font-bold uppercase tracking-widest text-white/70">
+              Feedback completo: <span className="text-white">+{completeBonus} pts extra</span>
             </p>
-          </button>
+          )}
         </section>
 
-        {/* Rewards card */}
-        <section className="mb-8 overflow-hidden rounded-3xl border border-gray-200 bg-black p-5 text-white">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">
-                Recompensa
-              </p>
-              <p className="mt-1 text-xl font-black">
-                Al enviar ganarás +{totalPoints} pts
-              </p>
-              {completeBonus > 0 && (
-                <p className="mt-1 text-xs font-medium text-white/70">
-                  Feedback completo:{" "}
-                  <span className="font-bold text-white">+{completeBonus} pts extra</span>
-                </p>
-              )}
-              {photoBonus > 0 && (
-                <p className="text-xs font-medium text-white/70">
-                  Foto validada:{" "}
-                  <span className="font-bold text-white">+{photoBonus} pts extra</span>
-                </p>
-              )}
-            </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/10">
-              <Trophy className="h-5 w-5 text-white" />
-            </div>
-          </div>
-        </section>
-
-        {/* Error */}
         {submitError && (
-          <p className="mb-4 rounded-2xl border border-gray-200 bg-gray-50 p-3 text-center text-sm font-medium text-black">
+          <p role="alert" className="mb-4 border-2 border-[#FF3B00] bg-white p-3 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
             {submitError}
           </p>
         )}
 
-        {/* Submit */}
+        {/* Enviar */}
         <button
           type="button"
           onClick={handleSubmit}
           disabled={!allRated || submitted || submitting}
-          className={`flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-bold uppercase tracking-widest transition-all ${
-            submitted
-              ? "bg-black text-white"
-              : allRated
-                ? "bg-black text-white hover:bg-gray-800 disabled:opacity-70"
-                : "cursor-not-allowed bg-gray-200 text-gray-400"
+          className={`flex w-full items-center justify-center gap-2 border-2 border-black px-6 py-4 font-mono text-sm font-bold uppercase tracking-widest transition-colors ${
+            allRated || submitted
+              ? "bg-[#FF3B00] text-black hover:bg-black hover:text-white disabled:opacity-70"
+              : "cursor-not-allowed bg-white text-black/30"
           }`}
         >
           {submitted ? (
             <>
               <Check className="h-4 w-4" />
-              Valoración enviada
+              [ Valoración enviada ]
             </>
           ) : submitting ? (
             "Enviando…"
           ) : (
-            <>
-              Enviar valoración y ganar puntos
-              <Zap className="h-4 w-4" />
-            </>
+            "[ Enviar y ganar puntos -> ]"
           )}
         </button>
-
-        <p className="mt-4 text-center text-[10px] font-bold uppercase tracking-widest text-gray-400">
-          Gracias por formar parte de la comunidad GresK
-        </p>
-      </main>
-    </div>
+        {!allRated && (
+          <p className="mt-3 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-black/40">
+            Puntúa las 5 categorías para enviar
+          </p>
+        )}
+      </div>
+    </EditorialShell>
   )
 }
 
@@ -344,7 +267,7 @@ function InteractiveStars({ value, onChange }: {
         >
           <Star
             className={`h-5 w-5 transition-colors ${
-              i <= display ? "fill-black text-black" : "fill-gray-200 text-gray-200"
+              i <= display ? "fill-black text-black" : "fill-black/10 text-black/10"
             }`}
           />
         </button>

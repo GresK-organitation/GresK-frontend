@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
 import {
   Dialog,
@@ -31,6 +32,16 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
 
         <LoginForm onClose={onClose} />
 
+        <p className="mt-4 text-center text-xs font-medium text-gray-500">
+          ¿No tienes cuenta?{" "}
+          <Link
+            href="/registro"
+            onClick={onClose}
+            className="font-bold text-black underline underline-offset-2 hover:text-gray-700"
+          >
+            Regístrate
+          </Link>
+        </p>
       </DialogContent>
     </Dialog>
   )

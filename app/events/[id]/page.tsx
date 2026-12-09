@@ -1,11 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useParams, useRouter } from "next/navigation"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 import {
-  ArrowLeft,
   ArrowRight,
   Calendar,
   Clock,
@@ -20,21 +19,37 @@ import {
   Zap,
   CheckCircle,
   AlertCircle,
+  ListMusic,
+  ArrowUp,
+  Sparkle,
 } from "lucide-react"
 import { MOCK_EVENTS } from "@/lib/mock-data"
 import { Navbar } from "@/components/dashboard/navbar"
+import { EditorialShell, EditorialBackLink, EmptyBlock, SectionHeading, EDITORIAL_BTN, EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 import { useAuth } from "@/lib/auth-context"
 import {
   getEvent,
   purchaseTicket,
+  formatGenres,
   type TicketPurchaseResponse,
   type EventResponse,
 } from "@/lib/api/events"
 import { getEventReviews, type ReviewResponse } from "@/lib/api/reviews"
+import { ReviewHighlightCard } from "@/components/tendencias/review-highlight-card"
+import {
+  getSetlist,
+  proposeSong,
+  upvoteSong,
+  confirmSetlist,
+  type SetlistResponse,
+} from "@/lib/api/setlists"
+import { redeemEarlyAccess } from "@/lib/api/passport"
+import { ApiException } from "@/lib/api/client"
 
 // ── UUID detection ────────────────────────────────────────────────────────────
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const NUMERIC_RE = /^\d+$/
 
 // ── Helpers de formato ────────────────────────────────────────────────────────
 
@@ -59,12 +74,34 @@ function fmtPrice(amount: number | null | undefined, currency: string | null | u
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default function EventDetailPage() {
+// ── Page wrapper (Suspense required for useSearchParams en App Router) ─────
+
+export default function EventDetailPageWrapper() {
+  return (
+    <Suspense
+      fallback={
+        <EditorialShell>
+          <EmptyBlock title="[ CARGANDO EVENTO… ]" />
+        </EditorialShell>
+      }
+    >
+      <EventDetailPage />
+    </Suspense>
+  )
+}
+
+function EventDetailPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { isLoggedIn, role } = useAuth()
 
-  const isUuid = typeof id === "string" && UUID_RE.test(id)
+  // Atribución de recomendaciones de creadores (Tastemakers): si se llegó vía
+  // un enlace de recomendación (?rec=<id>), se propaga hasta la compra.
+  const recommendationId = searchParams.get("rec") ?? undefined
+
+  // Tratar como backend cualquier ID que no sea numérico puro (UUIDs y slugs tipo "event-seed-1")
+  const isUuid = typeof id === "string" && !NUMERIC_RE.test(id)
 
   // Backend event state (only used when id is a UUID)
   const [backendEvent, setBackendEvent] = useState<EventResponse | null>(null)
@@ -73,14 +110,29 @@ export default function EventDetailPage() {
   // Reviews (loaded from API for UUID events)
   const [apiReviews, setApiReviews] = useState<ReviewResponse[]>([])
 
+  // Setlist colaborativo (loaded from API for UUID events)
+  const [setlist, setSetlist] = useState<SetlistResponse | null>(null)
+  const [setlistError, setSetlistError] = useState<string | null>(null)
+  const [songArtist, setSongArtist] = useState("")
+  const [songTrack, setSongTrack] = useState("")
+  const [proposing, setProposing] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [votingSongId, setVotingSongId] = useState<string | null>(null)
+
   // UI state
   const [liked, setLiked] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [showAllReviews, setShowAllReviews] = useState(false)
 
   // Purchase state
   const [purchaseState, setPurchaseState] = useState<"idle" | "loading" | "success" | "error">("idle")
   const [purchasedTicket, setPurchasedTicket] = useState<TicketPurchaseResponse | null>(null)
   const [purchaseError, setPurchaseError] = useState<string | null>(null)
+
+  // Early Access (Pasaporte Digital)
+  const [earlyAccessHidden, setEarlyAccessHidden] = useState(false)
+  const [earlyAccessState, setEarlyAccessState] = useState<"idle" | "loading" | "success" | "error">("idle")
+  const [earlyAccessMessage, setEarlyAccessMessage] = useState<string | null>(null)
 
   useEffect(() => {
     if (!isUuid) return
@@ -91,6 +143,9 @@ export default function EventDetailPage() {
     getEventReviews(id)
       .then(setApiReviews)
       .catch(() => setApiReviews([]))
+    getSetlist(id)
+      .then(setSetlist)
+      .catch(() => setSetlist(null))
   }, [id, isUuid])
 
   // Resolve mock event for numeric IDs
@@ -99,27 +154,19 @@ export default function EventDetailPage() {
   // Loading state for backend events
   if (isUuid && loadingEvent) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-2xl px-4 pt-32 text-center md:px-8">
-          <p className="text-sm font-bold uppercase tracking-widest text-gray-400">Cargando evento…</p>
-        </main>
-      </div>
+      <EditorialShell>
+        <EmptyBlock title="[ CARGANDO EVENTO… ]" />
+      </EditorialShell>
     )
   }
 
   // Not found
   if ((isUuid && !backendEvent) || (!isUuid && !mockEvent)) {
     return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-2xl px-4 pt-32 text-center md:px-8">
-          <h1 className="text-3xl font-black text-black">Evento no encontrado</h1>
-          <Link href="/feed" className="mt-4 inline-block text-sm font-bold uppercase tracking-widest text-black underline">
-            Volver al feed
-          </Link>
-        </main>
-      </div>
+      <EditorialShell>
+        <EditorialBackLink href="/feed" label="VOLVER AL FEED" />
+        <EmptyBlock title="[ EVENTO NO ENCONTRADO ]" />
+      </EditorialShell>
     )
   }
 
@@ -130,14 +177,16 @@ export default function EventDetailPage() {
   const venue        = isUuid ? (backendEvent!.place ?? backendEvent!.city ?? "—") : mockEvent!.venue
   const date         = isUuid ? fmtDate(backendEvent!.eventDate) : mockEvent!.date
   const time         = isUuid ? fmtTime(backendEvent!.eventDate) : mockEvent!.time
-  const priceDisplay = isUuid
+  const isFlashDeal   = isUuid && backendEvent!.flashDealApplied === true
+  const originalPrice = isUuid ? fmtPrice(backendEvent!.amount, backendEvent!.currency) : null
+  const priceDisplay  = isUuid
     ? fmtPrice(
         backendEvent!.discountedAmount ?? backendEvent!.amount,
         backendEvent!.currency,
       )
     : mockEvent!.price
   const imageUrl     = isUuid ? (backendEvent!.coverImageUrl ?? "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800&q=80") : mockEvent!.imageUrl
-  const genre        = isUuid ? (backendEvent!.genre ?? "—") : mockEvent!.genre
+  const genre        = isUuid ? (formatGenres(backendEvent!.genres, backendEvent!.genres.length) || "—") : mockEvent!.genre
   const description  = isUuid ? null : mockEvent!.description
   const address      = isUuid ? (backendEvent!.street ?? "—") : mockEvent!.address
   const capacity     = isUuid
@@ -164,7 +213,7 @@ export default function EventDetailPage() {
     setPurchaseState("loading")
     setPurchaseError(null)
     try {
-      const ticket = await purchaseTicket(displayId)
+      const ticket = await purchaseTicket(displayId, recommendationId)
       setPurchasedTicket(ticket)
       setPurchaseState("success")
       // Redirigir a la página del QR, pasando el eventId para cargar datos del evento
@@ -175,41 +224,119 @@ export default function EventDetailPage() {
     }
   }
 
+  // ── Early Access handler ──────────────────────────────────────────────────
+
+  async function handleRedeemEarlyAccess() {
+    if (!isLoggedIn) {
+      setEarlyAccessState("error")
+      setEarlyAccessMessage("Inicia sesión para canjear el acceso anticipado.")
+      return
+    }
+    setEarlyAccessState("loading")
+    setEarlyAccessMessage(null)
+    try {
+      await redeemEarlyAccess(displayId)
+      setEarlyAccessState("success")
+      setEarlyAccessMessage("¡Acceso anticipado canjeado!")
+    } catch (e) {
+      if (e instanceof ApiException) {
+        if (e.status === 404) {
+          setEarlyAccessHidden(true)
+          return
+        }
+        if (e.status === 403) {
+          setEarlyAccessMessage(e.message || "Necesitas un nivel de pasaporte superior para canjear este acceso.")
+        } else if (e.status === 409) {
+          setEarlyAccessMessage("Ya has canjeado el acceso anticipado para este evento.")
+        } else if (e.status === 422) {
+          setEarlyAccessMessage("El cupo de acceso anticipado se ha agotado.")
+        } else {
+          setEarlyAccessMessage(e.message || "No se pudo canjear el acceso anticipado.")
+        }
+      } else {
+        setEarlyAccessMessage("No se pudo canjear el acceso anticipado.")
+      }
+      setEarlyAccessState("error")
+    }
+  }
+
+  // ── Setlist handlers ──────────────────────────────────────────────────────
+
+  async function handleProposeSong(e: React.FormEvent) {
+    e.preventDefault()
+    if (!songArtist.trim() || !songTrack.trim()) return
+    setProposing(true)
+    setSetlistError(null)
+    try {
+      const updated = await proposeSong(displayId, {
+        artist: songArtist.trim(),
+        track: songTrack.trim(),
+      })
+      setSetlist(updated)
+      setSongArtist("")
+      setSongTrack("")
+    } catch (err: unknown) {
+      setSetlistError(err instanceof Error ? err.message : "No se pudo proponer la canción.")
+    } finally {
+      setProposing(false)
+    }
+  }
+
+  async function handleUpvote(songId: string) {
+    setVotingSongId(songId)
+    setSetlistError(null)
+    try {
+      const updated = await upvoteSong(displayId, songId)
+      setSetlist(updated)
+    } catch (err: unknown) {
+      setSetlistError(err instanceof Error ? err.message : "No se pudo votar la canción.")
+    } finally {
+      setVotingSongId(null)
+    }
+  }
+
+  async function handleConfirmSetlist() {
+    setConfirming(true)
+    setSetlistError(null)
+    try {
+      const updated = await confirmSetlist(displayId)
+      setSetlist(updated)
+    } catch (err: unknown) {
+      setSetlistError(err instanceof Error ? err.message : "No se pudo confirmar el setlist.")
+    } finally {
+      setConfirming(false)
+    }
+  }
+
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#F4F1EA]">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 pt-24 pb-16 md:px-8">
+      <main className="mx-auto max-w-6xl px-4 pt-24 pb-32 md:px-8">
         {/* Back */}
-        <Link
-          href="/feed"
-          className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 transition-colors hover:text-black"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al feed
-        </Link>
+        <EditorialBackLink href="/feed" label="VOLVER AL FEED" />
 
         {/* Hero */}
         <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           {/* Cover */}
-          <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-gray-200 bg-gray-50">
+          <div className="relative aspect-square w-full overflow-hidden border border-black bg-black/5">
             <Image src={imageUrl} alt={title} fill className="object-cover grayscale" priority />
-            <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-black">
+            <span className="absolute left-0 top-0 bg-[#FF3B00] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black">
               {genre.split("/")[0].trim()}
             </span>
-            <div className="absolute bottom-4 right-4 flex items-center gap-2">
+            <div className="absolute bottom-0 right-0 flex items-center">
               <button
                 onClick={() => setLiked(!liked)}
                 aria-label="Guardar"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-black transition-all hover:border-black hover:shadow-lg"
+                className="flex h-10 w-10 items-center justify-center border-l border-t border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
               >
-                <Heart className={`h-4 w-4 transition-all ${liked ? "fill-black" : ""}`} />
+                <Heart className={`h-4 w-4 transition-all ${liked ? "fill-[#FF3B00] text-[#FF3B00]" : ""}`} />
               </button>
               <button
                 aria-label="Compartir"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-black transition-all hover:border-black hover:shadow-lg"
+                className="flex h-10 w-10 items-center justify-center border-l border-t border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
               >
                 <Share2 className="h-4 w-4" />
               </button>
@@ -218,12 +345,12 @@ export default function EventDetailPage() {
 
           {/* Info */}
           <div className="flex flex-col">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Evento</p>
-            <h1 className="mt-1 text-5xl font-black uppercase leading-[0.9] tracking-tight text-black md:text-6xl lg:text-7xl">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/50">{"//"} EVENTO</p>
+            <h1 className="mt-1 font-sans text-4xl font-black uppercase leading-[0.9] tracking-tight text-black md:text-5xl lg:text-6xl">
               {title}
             </h1>
-            <p className="mt-4 text-lg font-bold text-gray-700">{venue}</p>
-            <div className="mt-2 flex items-center gap-2 text-base font-bold text-black">
+            <p className="mt-4 font-mono text-sm font-bold uppercase tracking-widest text-black/60">{venue}</p>
+            <div className="mt-2 flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-black">
               <Calendar className="h-4 w-4" />
               <span>{date} · {time}</span>
             </div>
@@ -232,63 +359,113 @@ export default function EventDetailPage() {
               <Chip icon={<Tag className="h-3 w-3" />}>{genre}</Chip>
               <Chip icon={<MapPin className="h-3 w-3" />}>{venue.split(",")[0]}</Chip>
               {reviews.length > 0 && (
-                <Chip icon={<Star className="h-3 w-3 fill-black" />}>
+                <Chip icon={<Star className="h-3 w-3 fill-[#FF3B00] text-[#FF3B00]" />}>
                   {avgRating.toFixed(1)} · {reviews.length} reviews
                 </Chip>
               )}
             </div>
 
+            {/* Flash Deal banner */}
+            {isFlashDeal && (
+              <div className="mt-6 flex items-center gap-3 border border-black bg-black px-5 py-4">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#FF3B00]">
+                  <Zap className="h-4 w-4 text-black" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                    [ FLASH DEAL ACTIVO ]
+                  </p>
+                  <p className="font-sans text-sm font-bold text-white">
+                    Descuento por tiempo limitado — ¡no lo dejes escapar!
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Price + Buy */}
-            <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-gray-200 bg-gray-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-4 flex flex-col gap-4 border border-black bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Precio</p>
-                <p className="mt-1 text-3xl font-black text-black">{priceDisplay}</p>
-                <p className="mt-0.5 text-xs font-medium text-gray-500">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">PRECIO</p>
+                {isFlashDeal && originalPrice ? (
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <p className="font-mono text-3xl font-black text-black">{priceDisplay}</p>
+                    <p className="font-mono text-lg font-bold text-black/40 line-through">{originalPrice}</p>
+                  </div>
+                ) : (
+                  <p className="mt-1 font-mono text-3xl font-black text-black">{priceDisplay}</p>
+                )}
+                <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
                   Venta oficial. Sin sorpresas de última hora.
                 </p>
               </div>
               <button
                 onClick={handleBuy}
                 disabled={purchaseState === "loading" || purchaseState === "success"}
-                className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-black px-8 py-4 text-sm font-bold uppercase tracking-widest text-white transition-all hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                className={`${EDITORIAL_BTN_INVERSE} shrink-0 px-8 py-4 disabled:cursor-not-allowed`}
               >
                 {purchaseState === "loading"
-                  ? "Procesando…"
+                  ? "[ PROCESANDO… ]"
                   : purchaseState === "success"
-                  ? "¡Comprado!"
-                  : "Comprar"}
+                  ? "[ ¡COMPRADO! ]"
+                  : "[ COMPRAR ]"}
                 {purchaseState !== "loading" && <Zap className="h-4 w-4" />}
               </button>
             </div>
 
             {/* Purchase feedback */}
             {purchaseState === "success" && purchasedTicket && (
-              <div className="mt-4 flex items-start gap-3 rounded-3xl border border-gray-200 bg-gray-50 p-5">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-black" />
+              <div className="mt-4 flex items-start gap-3 border border-black bg-white p-5">
+                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF3B00]" />
                 <div>
-                  <p className="text-sm font-black text-black">¡Tu entrada está lista!</p>
-                  <p className="mt-0.5 text-xs text-gray-500">
+                  <p className="font-sans text-sm font-black uppercase text-black">¡Tu entrada está lista!</p>
+                  <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
                     Ticket ID: {purchasedTicket.id.substring(0, 8)}…
                   </p>
                   <Link
                     href="/my-events"
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-black underline"
+                    className="mt-2 inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]"
                   >
-                    Ver mis entradas <ArrowRight className="h-3 w-3" />
+                    [ VER MIS ENTRADAS <ArrowRight className="h-3 w-3" /> ]
                   </Link>
                 </div>
               </div>
             )}
 
             {(purchaseState === "error" || (!isLoggedIn && purchaseError)) && purchaseError && (
-              <div className="mt-4 flex items-start gap-3 rounded-3xl border border-gray-200 bg-gray-50 p-5">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-gray-500" />
-                <p className="text-sm font-medium text-gray-700">{purchaseError}</p>
+              <div className="mt-4 flex items-start gap-3 border border-black bg-white p-5">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF3B00]" />
+                <p className="font-mono text-xs font-bold uppercase tracking-widest text-black">{purchaseError}</p>
               </div>
             )}
 
-            <p className="mt-4 text-xs font-medium leading-relaxed text-gray-500">
-              <span className="font-bold text-black">GresK</span> protege a fans y artistas de la reventa ilegal.
+            {/* Early Access (Pasaporte Digital) */}
+            {isUuid && !earlyAccessHidden && (
+              <div className="mt-4 flex flex-col gap-3 border border-dashed border-black bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                    <Sparkle className="h-3 w-3" /> {"//"} PASAPORTE DIGITAL
+                  </p>
+                  <p className="mt-1 font-sans text-sm font-bold text-black">Acceso anticipado para fans con nivel</p>
+                  {earlyAccessMessage && (
+                    <p className="mt-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{earlyAccessMessage}</p>
+                  )}
+                </div>
+                <button
+                  onClick={handleRedeemEarlyAccess}
+                  disabled={earlyAccessState === "loading" || earlyAccessState === "success"}
+                  className={`${EDITORIAL_BTN} shrink-0`}
+                >
+                  {earlyAccessState === "loading"
+                    ? "[ CANJEANDO… ]"
+                    : earlyAccessState === "success"
+                    ? "[ ¡CANJEADO! ]"
+                    : "[ CANJEAR EARLY ACCESS ]"}
+                </button>
+              </div>
+            )}
+
+            <p className="mt-4 font-mono text-[11px] leading-relaxed text-black/60">
+              <span className="font-bold text-black">GRESK</span> protege a fans y artistas de la reventa ilegal.
               Tus entradas se guardan de forma segura en la app.
             </p>
           </div>
@@ -297,16 +474,16 @@ export default function EventDetailPage() {
         {/* Descripción */}
         {description && (
           <section className="mt-16">
-            <h2 className="text-2xl font-black text-black">Información</h2>
-            <div className="mt-4 max-w-3xl">
-              <p className={`text-base leading-relaxed text-gray-700 ${expanded ? "" : "line-clamp-4"}`}>
+            <SectionHeading index="01" title="Información" />
+            <div className="max-w-3xl">
+              <p className={`font-sans text-base leading-relaxed text-black ${expanded ? "" : "line-clamp-4"}`}>
                 {description}
               </p>
               <button
                 onClick={() => setExpanded(!expanded)}
-                className="mt-3 flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-black hover:text-gray-600"
+                className="mt-3 flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]"
               >
-                {expanded ? "Leer menos" : "Leer más"}
+                {expanded ? "[ LEER MENOS ]" : "[ LEER MÁS ]"}
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} />
               </button>
             </div>
@@ -315,8 +492,8 @@ export default function EventDetailPage() {
 
         {/* Detalles */}
         <section className="mt-12">
-          <h2 className="text-2xl font-black text-black">Detalles</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <SectionHeading index="02" title="Detalles" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <DetailItem icon={<Clock className="h-4 w-4" />} label="Hora" value={time} />
             <DetailItem icon={<MapPin className="h-4 w-4" />} label="Dirección" value={address} />
             <DetailItem icon={<Tag className="h-4 w-4" />} label="Género" value={genre} />
@@ -326,32 +503,162 @@ export default function EventDetailPage() {
           </div>
         </section>
 
+        {/* Setlist colaborativo */}
+        {isUuid && setlist && (
+          <section className="mt-16">
+            <div className="mb-6 flex items-end justify-between gap-4 border-b-2 border-black pb-3">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-black/50">{"//"} COMUNIDAD</p>
+                <h2 className="mt-1 flex items-center gap-2 font-sans text-2xl font-black uppercase tracking-tight text-black">
+                  <ListMusic className="h-5 w-5" />
+                  <span><span className="text-[#FF3B00]">03</span> / Setlist colaborativo</span>
+                </h2>
+              </div>
+              <span
+                className={`px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest ${
+                  setlist.status === "CONFIRMED"
+                    ? "bg-black text-white"
+                    : "border border-black bg-white text-black"
+                }`}
+              >
+                {setlist.status === "CONFIRMED" ? "CONFIRMADO" : "BORRADOR"}
+              </span>
+            </div>
+
+            {setlist.songs.length === 0 ? (
+              <p className="font-mono text-xs font-bold uppercase tracking-widest text-black/50">
+                Aún no hay canciones propuestas. ¡Sé el primero en proponer una!
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {setlist.songs.map((s) => (
+                  <li
+                    key={s.songId}
+                    className="flex items-center justify-between gap-3 border border-black bg-white p-4 transition-colors hover:bg-[#F4F1EA]"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-sans text-sm font-black uppercase text-black">{s.track}</p>
+                      <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                        {s.artist} · propuesta por {s.proposedBy}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => handleUpvote(s.songId)}
+                      disabled={
+                        s.upvotedByCurrentUser ||
+                        setlist.status === "CONFIRMED" ||
+                        votingSongId === s.songId ||
+                        !isLoggedIn
+                      }
+                      aria-label="Votar canción"
+                      className="flex shrink-0 items-center gap-1.5 border border-black px-3 py-1.5 font-mono text-xs font-bold text-black transition-colors hover:bg-black hover:text-white disabled:opacity-50"
+                    >
+                      <ArrowUp className={`h-3.5 w-3.5 ${s.upvotedByCurrentUser ? "text-[#FF3B00]" : ""}`} />
+                      {s.upvotes}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {setlist.status === "DRAFT" && (
+              <form
+                onSubmit={handleProposeSong}
+                className="mt-5 flex flex-col gap-3 border border-black bg-white p-5 sm:flex-row sm:items-end"
+              >
+                <div className="flex-1">
+                  <label className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                    Artista
+                  </label>
+                  <input
+                    value={songArtist}
+                    onChange={(e) => setSongArtist(e.target.value)}
+                    placeholder="Nombre del artista"
+                    className="mt-1 w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
+                  />
+                </div>
+                <div className="flex-1">
+                  <label className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                    Canción
+                  </label>
+                  <input
+                    value={songTrack}
+                    onChange={(e) => setSongTrack(e.target.value)}
+                    placeholder="Título de la canción"
+                    className="mt-1 w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={proposing || !isLoggedIn || !songArtist.trim() || !songTrack.trim()}
+                  className={`${EDITORIAL_BTN_INVERSE} shrink-0`}
+                >
+                  {proposing ? "[ PROPONIENDO… ]" : "[ PROPONER ]"}
+                </button>
+              </form>
+            )}
+
+            {!isLoggedIn && setlist.status === "DRAFT" && (
+              <p className="mt-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                Inicia sesión para proponer o votar canciones
+              </p>
+            )}
+
+            {setlistError && (
+              <p className="mt-3 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">{setlistError}</p>
+            )}
+
+            {role === "promoter" && setlist.status === "DRAFT" && (
+              <button
+                onClick={handleConfirmSetlist}
+                disabled={confirming || setlist.songs.length === 0}
+                className={`${EDITORIAL_BTN} mt-4`}
+              >
+                {confirming ? "[ CONFIRMANDO… ]" : "[ CONFIRMAR SETLIST ]"}
+              </button>
+            )}
+          </section>
+        )}
+
         {/* Reviews */}
         {reviews.length > 0 && (
           <section className="mt-16">
-            <div className="mb-6 flex items-end justify-between gap-4">
+            <div className="mb-6 flex items-end justify-between gap-4 border-b-2 border-black pb-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Comunidad</p>
-                <h2 className="mt-1 text-2xl font-black text-black">Lo que dicen los fans</h2>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-black/50">{"//"} COMUNIDAD</p>
+                <h2 className="mt-1 font-sans text-2xl font-black uppercase tracking-tight text-black">
+                  <span className="text-[#FF3B00]">04</span> / Lo que dicen los fans
+                </h2>
               </div>
-              <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2">
-                <Star className="h-4 w-4 fill-black text-black" />
-                <span className="text-lg font-black text-black">{avgRating.toFixed(1)}</span>
-                <span className="text-xs font-semibold text-gray-500">/ 5 · {reviews.length} reviews</span>
+              <div className="flex items-center gap-2 border border-black bg-white px-3 py-2">
+                <Star className="h-4 w-4 fill-[#FF3B00] text-[#FF3B00]" />
+                <span className="font-mono text-lg font-black text-black">{avgRating.toFixed(1)}</span>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">/ 5 · {reviews.length} reviews</span>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              {reviews.slice(0, 4).map((r) => (
-                <ReviewCard key={r.id} review={r} />
+              {(showAllReviews ? reviews : reviews.slice(0, 4)).map((r) => (
+                <ReviewHighlightCard key={r.reviewId} review={r} isLoggedIn={isLoggedIn} />
               ))}
             </div>
+            {reviews.length > 4 && (
+              <div className="mt-6 flex justify-center">
+                <button
+                  onClick={() => setShowAllReviews(!showAllReviews)}
+                  className={EDITORIAL_BTN}
+                >
+                  {showAllReviews ? "[ VER MENOS ]" : `[ VER TODAS (${reviews.length}) ]`}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showAllReviews ? "rotate-180" : ""}`} />
+                </button>
+              </div>
+            )}
           </section>
         )}
 
         {/* Aviso legal */}
-        <section className="mt-12 rounded-3xl border border-gray-200 bg-gray-50 p-5">
-          <p className="text-xs font-medium leading-relaxed text-gray-600">
-            <span className="font-bold uppercase tracking-widest text-black">Aviso · </span>
+        <section className="mt-12 border border-black bg-white p-5">
+          <p className="font-mono text-[11px] leading-relaxed text-black/70">
+            <span className="font-bold uppercase tracking-widest text-black">{"//"} AVISO · </span>
             Para mayores de 18 años (necesario traer DNI). El acceso podrá denegarse si no se
             cumplen las condiciones de entrada.
           </p>
@@ -365,7 +672,7 @@ export default function EventDetailPage() {
 
 function Chip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <span className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-black">
+    <span className="flex items-center gap-1.5 border border-black bg-white px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black">
       {icon}{children}
     </span>
   )
@@ -373,41 +680,12 @@ function Chip({ icon, children }: { icon: React.ReactNode; children: React.React
 
 function DetailItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4 transition-all hover:border-black">
-      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+    <div className="border border-black bg-white p-4 transition-colors hover:bg-[#F4F1EA]">
+      <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
         {icon}{label}
       </div>
-      <p className="mt-1 text-sm font-bold text-black">{value}</p>
+      <p className="mt-1 font-sans text-sm font-black uppercase text-black">{value}</p>
     </div>
   )
 }
 
-function ReviewCard({ review }: { review: ReviewResponse }) {
-  const avatar = review.reviewId.substring(0, 1).toUpperCase()
-  const date   = new Date(review.createdAt).toLocaleDateString("es-ES", {
-    day: "numeric", month: "short", year: "numeric",
-  })
-  return (
-    <div className="rounded-3xl border border-gray-200 bg-white p-5 transition-all hover:border-black hover:shadow-lg">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black text-sm font-black text-white">
-            {avatar}
-          </div>
-          <div>
-            <p className="text-sm font-bold text-black">Fan GresK</p>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-500">{date}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-1">
-          {[1,2,3,4,5].map((i) => (
-            <Star key={i} className={`h-3.5 w-3.5 ${i <= review.overallRating ? "fill-black text-black" : "fill-gray-200 text-gray-200"}`} />
-          ))}
-        </div>
-      </div>
-      {review.comment && (
-        <p className="mt-3 text-sm leading-relaxed text-gray-700">&ldquo;{review.comment}&rdquo;</p>
-      )}
-    </div>
-  )
-}

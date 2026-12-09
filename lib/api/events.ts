@@ -1,4 +1,5 @@
 import { authedFetch, ApiException } from "./client"
+import type { PassportLevel } from "./passport"
 
 // ── Paginación ────────────────────────────────────────────────────────────────
 
@@ -13,19 +14,29 @@ interface PageResponse<T> {
 
 export interface CreateEventPayload {
   title: string
-  genre: string          // enum MusicGenre: "ROCK", "INDIE", …
+  genres: string[]       // enum MusicGenre: "ROCK", "INDIE", …
   price: number
   currency: string       // "EUR"
   totalCapacity: number
   eventDate: string      // ISO-8601 con timezone: "2026-05-29T22:00:00Z"
   revealAt?: string
-  street: string
-  city: string
-  country: string
-  venue?: string         // nombre de la sala
-  latitude: number
-  longitude: number
-  artistId?: string      // UUID del Artist del promotor (opcional)
+  venueId: string        // recinto del catálogo — la dirección se resuelve desde él
+  artistIds?: string[]   // UUIDs de Artist del promotor (opcional)
+  flashDealEnabled?: boolean
+  flashDealHoursThreshold?: number  // horas antes del evento para activar el descuento (min 1)
+  flashDealDiscountPercent?: number // porcentaje de descuento (1–99)
+}
+
+export interface FlashDealPayload {
+  flashDealEnabled: boolean
+  flashDealHoursThreshold: number | null
+  flashDealDiscountPercent: number | null
+}
+
+export interface ArtistSummary {
+  id: string
+  name: string
+  imageUrl: string | null
 }
 
 export interface EventResponse {
@@ -33,7 +44,7 @@ export interface EventResponse {
   title: string
   promoterId: string
   status: string
-  genre: string
+  genres: string[]
   description: string | null
   amount: number
   discountedAmount: number | null
@@ -43,16 +54,37 @@ export interface EventResponse {
   eventDate: string
   revealAt: string | null
   createdAt: string
+  venueId: string | null
   street: string | null
   city: string | null
   country: string | null
   place: string | null
+  /** Nombre de la sala tal y como lo envía el backend (`place` se rellena a partir de él). */
+  venue?: string | null
   latitude: number | null
   longitude: number | null
   coverImageUrl: string | null
-  artistId: string | null
-  artistName: string | null
-  artistImageUrl: string | null
+  artists: ArtistSummary[]
+  flashDealEnabled: boolean | null
+  flashDealHoursThreshold: number | null
+  flashDealDiscountPercent: number | null
+  flashDealApplied: boolean | null
+  earlyAccessEnabled: boolean | null
+  earlyAccessMinLevel: string | null
+  earlyAccessQuota: number | null
+}
+
+/** El backend envía la sala como `venue`; el resto de la app lee `place`. */
+function withPlace<T extends EventResponse>(e: T): T {
+  return e.place ? e : { ...e, place: e.venue ?? null }
+}
+
+/** Un evento puede tener varios géneros — junta los primeros para mostrar en una línea. */
+export function formatGenres(genres: string[] | null | undefined, max = 2): string {
+  if (!genres || genres.length === 0) return ""
+  const shown = genres.slice(0, max).join(" · ")
+  const rest = genres.length - max
+  return rest > 0 ? `${shown} +${rest}` : shown
 }
 
 // ── Crear evento (DRAFT) ─────────────────────────────────────────────────────
@@ -76,8 +108,46 @@ export async function createEvent(payload: CreateEventPayload, coverImage?: File
     const body = await res.json().catch(() => ({ error: "Error desconocido" }))
     throw new ApiException(res.status, body.error ?? "Error al crear el evento")
   }
-  return res.json()
+  return withPlace(await res.json())
 }
+// ── Editar evento (completar ficha tras open-sales de un Show) ───────────────
+
+export interface UpdateEventPayload {
+  title?: string
+  description?: string
+  genres?: string[]
+  venueId?: string        // omitido = no tocar el recinto
+  eventDate?: string      // ISO-8601; omitido = no tocar la fecha
+  price?: number
+  totalCapacity?: number
+  artistIds?: string[]
+}
+
+export async function updateEvent(
+  id: string,
+  payload: UpdateEventPayload,
+  coverImage?: File,
+): Promise<EventResponse> {
+  const formData = new FormData()
+  formData.append(
+    "data",
+    new Blob([JSON.stringify(payload)], { type: "application/json" })
+  )
+  if (coverImage) {
+    formData.append("coverImage", coverImage)
+  }
+
+  const res = await authedFetch(`/api/v1/events/${id}`, {
+    method: "PUT",
+    body: formData,
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al actualizar el evento")
+  }
+  return withPlace(await res.json())
+}
+
 // ── Publicar evento ──────────────────────────────────────────────────────────
 
 export async function publishEvent(id: string): Promise<EventResponse> {
@@ -86,7 +156,7 @@ export async function publishEvent(id: string): Promise<EventResponse> {
     const body = await res.json().catch(() => ({ error: "Error desconocido" }))
     throw new ApiException(res.status, body.error ?? "Error al publicar el evento")
   }
-  return res.json()
+  return withPlace(await res.json())
 }
 
 // ── Obtener evento por ID ─────────────────────────────────────────────────────
@@ -97,7 +167,7 @@ export async function getEvent(id: string): Promise<EventResponse> {
     const body = await res.json().catch(() => ({ error: "Error desconocido" }))
     throw new ApiException(res.status, body.error ?? "Evento no encontrado")
   }
-  return res.json()
+  return withPlace(await res.json())
 }
 
 // ── Eventos de última hora ───────────────────────────────────────────────────
@@ -108,7 +178,7 @@ export async function getLastMinuteEvents(): Promise<EventResponse[]> {
     const body = await res.json().catch(() => ({ error: "Error desconocido" }))
     throw new ApiException(res.status, body.error ?? "Error al cargar eventos de última hora")
   }
-  return res.json()
+  return ((await res.json()) as EventResponse[]).map(withPlace)
 }
 
 // ── Listar todos los eventos ─────────────────────────────────────────────────
@@ -121,6 +191,8 @@ export async function getEvents(params?: {
   minPrice?: number
   maxPrice?: number
   artistName?: string
+  /** Texto libre: título, artista, sala o ciudad. */
+  q?: string
   page?: number
   size?: number
 }): Promise<EventResponse[]> {
@@ -132,6 +204,7 @@ export async function getEvents(params?: {
   if (params?.minPrice != null) qs.set("minPrice", String(params.minPrice))
   if (params?.maxPrice != null) qs.set("maxPrice", String(params.maxPrice))
   if (params?.artistName) qs.set("artistName", params.artistName)
+  if (params?.q) qs.set("q", params.q)
   qs.set("page", String(params?.page ?? 0))
   qs.set("size", String(params?.size ?? 50))
 
@@ -141,7 +214,97 @@ export async function getEvents(params?: {
     throw new ApiException(res.status, body.error ?? "Error al cargar eventos")
   }
   const page: PageResponse<EventResponse> = await res.json()
-  return page.content
+  return page.content.map(withPlace)
+}
+
+// ── Flash Deal ───────────────────────────────────────────────────────────────
+
+export async function updateFlashDeal(id: string, payload: FlashDealPayload): Promise<EventResponse> {
+  const res = await authedFetch(`/api/v1/events/${id}/flash-deal`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al actualizar el Flash Deal")
+  }
+  return withPlace(await res.json())
+}
+
+// ── Early Access (Pasaporte Digital) ─────────────────────────────────────────
+
+export interface EarlyAccessPayload {
+  enabled: boolean
+  minLevel: PassportLevel
+  quota: number
+}
+
+export async function updateEarlyAccess(id: string, payload: EarlyAccessPayload): Promise<EventResponse> {
+  const res = await authedFetch(`/api/v1/events/${id}/early-access`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al configurar el Early Access")
+  }
+  return withPlace(await res.json())
+}
+
+// ── Calendar ─────────────────────────────────────────────────────────────────
+
+export interface CalendarEventResponse {
+  id: string
+  title: string
+  eventDate: string
+  status: string
+  soldPercentage: number
+  genre: string
+  city: string | null
+  venue: string | null
+}
+
+export interface CalendarEventsResponse {
+  events: CalendarEventResponse[]
+  totalCount: number
+}
+
+export interface HeatmapDayResponse {
+  date: string
+  eventCount: number
+  avgOccupationPercentage: number
+}
+
+export interface HeatmapResponse {
+  year: number
+  month: number
+  days: HeatmapDayResponse[]
+}
+
+export async function getCalendarEvents(
+  from: string,
+  to: string
+): Promise<CalendarEventsResponse> {
+  const res = await authedFetch(`/api/v1/events/calendar?from=${from}&to=${to}`)
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al cargar el calendario")
+  }
+  return res.json()
+}
+
+export async function getCalendarHeatmap(
+  year: number,
+  month: number
+): Promise<HeatmapResponse> {
+  const res = await authedFetch(
+    `/api/v1/events/calendar/heatmap?year=${year}&month=${month}`
+  )
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al cargar el heatmap")
+  }
+  return res.json()
 }
 
 // ── Ticket purchase ───────────────────────────────────────────────────────────
@@ -154,10 +317,19 @@ export interface TicketPurchaseResponse {
   purchasedAt: string  // ISO-8601
 }
 
-export async function purchaseTicket(eventId: string): Promise<TicketPurchaseResponse> {
+/**
+ * `recommendationId` es opaco y no bloqueante: si viene de una recomendación de
+ * un tastemaker (feed, perfil de creador, widget embebido) se propaga para dar
+ * atribución, pero si el id no existe, no está publicada o no corresponde a
+ * este evento, la compra se completa igual sin registrar atribución.
+ */
+export async function purchaseTicket(
+  eventId: string,
+  recommendationId?: string,
+): Promise<TicketPurchaseResponse> {
   const res = await authedFetch("/api/v1/tickets", {
     method: "POST",
-    body: JSON.stringify({ eventId }),
+    body: JSON.stringify(recommendationId ? { eventId, recommendationId } : { eventId }),
   })
   if (!res.ok) {
     if (res.status === 409) {
@@ -165,6 +337,35 @@ export async function purchaseTicket(eventId: string): Promise<TicketPurchaseRes
     }
     const body = await res.json().catch(() => ({ error: "Error desconocido" }))
     throw new ApiException(res.status, body.error ?? "Error al comprar el ticket")
+  }
+  return res.json()
+}
+
+// ── Ventas por día (promotora) ───────────────────────────────────────────────
+
+export interface SalesDayPoint {
+  date: string        // YYYY-MM-DD (Europe/Madrid)
+  sold: number
+  cumulative: number
+}
+
+export interface EventSalesTimeline {
+  eventId: string
+  capacity: number
+  totalSold: number
+  /** Precio actual del evento: los tickets no guardan el precio pagado, la recaudación por día es aproximada. */
+  unitPrice: number
+  currency: string
+  eventDate: string | null
+  /** Desde la primera venta hasta hoy, con los días sin ventas a 0. Vacío si aún no hay ventas. */
+  days: SalesDayPoint[]
+}
+
+export async function getEventSalesTimeline(eventId: string): Promise<EventSalesTimeline> {
+  const res = await authedFetch(`/api/v1/events/${eventId}/sales-timeline`)
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({})) as { error?: string }
+    throw new ApiException(res.status, err.error ?? "Error al cargar las ventas por día")
   }
   return res.json()
 }

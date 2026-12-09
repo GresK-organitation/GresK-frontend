@@ -74,8 +74,48 @@ GresK-frontend/
 | `/my-events` | Usuario | Historial de asistencia |
 | `/my-events/[id]/review` | Usuario | Formulario valoración |
 | `/promoter` | Promotora | Dashboard KPIs + gestión |
-| `/promoter/new-event` | Promotora | Crear evento (multi-step) |
+| `/promoter/new-event` | Promotora | Crear show — un solo formulario editorial con apartados colapsables (01 datos básicos, 02 recinto/aforo, ficha de venta pública con cartel, 04 rider técnico, 05 simulador P&L) y panel lateral "Vínculos"; recupera el borrador en curso en este navegador. Reenvía nombre/fecha/recinto a la ficha ya creada con `lib/promoter/listing-sync.ts` (el backend no lo hace). Plan de mejora y auditoría de vínculos: `docs/PLAN_PRODUCCIONES.md` |
+| `/promoter/productions` | Promotora | Listado unificado: cifras de cartera, segmentos Próximas/En venta/Pasadas/Todas y una tarjeta por concierto con carril de etapa, alertas y una acción primaria (resto en `[ … ]`); combina el Show con su Event (ventas, flash deal). `/promoter/shows` y `/promoter/events` redirigen aquí — siguen existiendo solo como alias |
+| `/promoter/shows/[id]` | Promotora | Ficha de show: hold/confirm/abrir venta/…, simulador, bitácora |
+| `/promoter/events/[id]/quote` | Promotora | Cotización del Event vinculado a una producción |
+| `/promoter/venues` | Promotora | Listado de recintos reutilizables |
+| `/promoter/venues/[id]` | Promotora | Ficha técnica: aforos, curfew, evacuación, licencia, carga/descarga |
 | `/promoter/artists/new` | Promotora | Crear artista (multi-step) |
+
+### Show, Venue y Event
+
+Un `Show` (`lib/api/shows.ts`) es la producción operativa de un concierto:
+recinto+aforo elegido, simulador de viabilidad (P&L, no persiste los
+`costLineItems` — guardarlos en el formulario) y una máquina de estados
+`BORRADOR → OPCION_HOLD → CONFIRMADO → EN_VENTA → EN_EJECUCION → FINALIZADO →
+LIQUIDADO` (`CANCELADO` desde cualquier estado previo a `EN_EJECUCION`).
+
+La ficha de venta pública (precio, aforo a la venta, género, ubicación,
+descripción, cartel) ya **no** se rellena tras `open-sales` — se guarda en
+cualquier momento antes de `EN_VENTA` con `setShowListingDraft` (`PUT
+/api/v1/shows/{id}/listing`), que crea o actualiza el `Event` vinculado en
+`DRAFT` (`show.linkedMarketplaceEventId`). `open-sales` ahora solo publica ese
+`Event` ya existente — falla con 422 si el promotor no ha completado antes la
+ficha. Editar la ficha después de creada sigue siendo posible desde
+`/promoter/shows/[id]` (misma llamada) o directamente sobre el `Event` con
+`PUT /api/v1/events/{id}` (`updateEvent` en `lib/api/events.ts`, patch parcial:
+un campo omitido no se borra).
+
+`Show` y `Event` siguen siendo dos aggregates separados en el backend (y dos
+rutas de detalle separadas en el frontend) — eso no cambió. Lo que se unificó
+fue la **vista de listado**: `/promoter/productions` sustituye a los antiguos
+`/promoter/shows` y `/promoter/events` (ambos ahora redirigen ahí) con una
+tarjeta por concierto que combina el estado del Show con el del Event
+vinculado (ventas, flash deal) cuando existe. El menú lateral
+(`components/promoter/promoter-shell.tsx`) tiene un único ítem "Producciones"
+que además se marca activo en `/promoter/shows/*` y `/promoter/events/*` vía
+`matchPrefixes`, porque esas fichas de detalle siguen viviendo en sus rutas
+originales.
+
+Un `Venue` (`lib/api/venues.ts`) es la ficha técnica del recinto (aforos
+modulares, curfew, plan de evacuación, licencia, carga/descarga), registrada
+una vez y reutilizada en varios shows como una foto fija (`show.venueBooking`)
+— editar el recinto después no afecta a shows ya confirmados.
 
 ---
 
@@ -98,6 +138,26 @@ const { id } = useParams<{ id: string }>()
 const [step, setStep] = useState(1)
 const TOTAL_STEPS = 5
 // Cada step renderiza su sección, back/next en pie
+```
+Sigue vigente en `/promoter/artists/new`.
+
+### Formularios de apartados colapsables (sin pasos)
+Alternativa cuando el usuario necesita ver todo el formulario a la vez en vez
+de navegar paso a paso (`/promoter/new-event`): cada apartado es su propia
+sección con `open`/`setOpen` local (mismo patrón que ya usaba
+`SimulatorSection` en `/promoter/shows/[id]`) y se guarda de forma
+independiente contra su propio endpoint — no hay "siguiente" ni validación
+bloqueante entre apartados, solo un estado `disabled` mientras falte una
+dependencia (p.ej. el recinto no se puede elegir hasta que el show tenga id).
+No usa `components/ui/accordion.tsx` (shadcn) porque su dependencia
+`@radix-ui/react-accordion` no está instalada en este proyecto — antes de
+usar cualquier componente de `components/ui/`, comprobar que el paquete de
+Radix que envuelve esté en `package.json`/`node_modules`, no solo que el
+archivo exista.
+```tsx
+const [open, setOpen] = useState(true)
+// <button onClick={() => setOpen(o => !o)}>{open ? "Ocultar" : "Mostrar"}</button>
+// {open && <div>...</div>}
 ```
 
 ### Navegación programática

@@ -3,20 +3,26 @@ import { authedFetch, ApiException } from "./client"
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
 export interface ReviewResponse {
-  reviewId:       string
-  eventId:        string
-  ticketId:       string
-  artistRating:   number
-  soundRating:    number
-  ambienceRating: number
-  venueRating:    number
-  setlistRating:  number
-  overallRating:  number
-  comment:        string | null
-  photoUrl:       string | null
-  pointsAwarded:  number
-  status:         string
-  createdAt:      string
+  reviewId:            string
+  eventId:             string
+  ticketId:            string
+  artistRating:        number
+  soundRating:         number
+  ambienceRating:      number
+  venueRating:         number
+  setlistRating:       number
+  overallRating:       number
+  comment:             string | null
+  photoUrl:            string | null
+  pointsAwarded:       number
+  status:              string
+  createdAt:           string
+  likeCount:           number
+  likedByCurrentUser:  boolean
+  authorName?:         string | null
+  authorId?:           string | null
+  /** Calculado por el backend — no se envía en el body de creación/edición. */
+  attendanceVerification: "TICKET_VERIFIED" | "UNVERIFIED"
 }
 
 export interface AttendedEventResponse {
@@ -39,6 +45,16 @@ export interface AttendedEventResponse {
   photoUrl:          string | null
   pointsAwarded:     number
   communityAvgRating: number
+}
+
+/** Reseña de alguien a quien sigues, con autor y evento ya resueltos. */
+export interface FollowingReviewResponse {
+  review: ReviewResponse
+  authorId: string
+  authorName: string | null
+  eventTitle: string | null
+  /** Referencia cruda de la portada (identificador de Cloudinary); usar `photoUrl()`. */
+  eventCoverImage: string | null
 }
 
 export interface EventRatingStatsResponse {
@@ -129,11 +145,38 @@ export async function getEventStats(eventId: string): Promise<EventRatingStatsRe
   return res.json()
 }
 
+export async function getFollowingReviews(page = 0, size = 20): Promise<FollowingReviewResponse[]> {
+  const res = await authedFetch(`/api/v1/reviews/following?page=${page}&size=${size}`)
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al cargar reseñas de tus seguidos")
+  }
+  return res.json()
+}
+
 export async function getUserAttendedEvents(): Promise<AttendedEventResponse[]> {
   const res = await authedFetch("/api/v1/users/me/events")
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: "Error desconocido" }))
     throw new ApiException(res.status, body.error ?? "Error al cargar historial de eventos")
+  }
+  return res.json()
+}
+
+export async function addReviewLike(reviewId: string): Promise<ReviewResponse> {
+  const res = await authedFetch(`/api/v1/reviews/${reviewId}/likes`, { method: "POST" })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al dar like")
+  }
+  return res.json()
+}
+
+export async function removeReviewLike(reviewId: string): Promise<ReviewResponse> {
+  const res = await authedFetch(`/api/v1/reviews/${reviewId}/likes`, { method: "DELETE" })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al quitar el like")
   }
   return res.json()
 }

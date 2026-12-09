@@ -476,10 +476,10 @@ function ResultsStep() {
 
 function ResultCard({ result }: { result: typeof RESULTS[0] }) {
   return (
-    <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white hover:shadow-lg transition-all">
+    <div className="border border-black bg-white transition-colors hover:bg-[#F4F1EA]">
       <div className="flex flex-col sm:flex-row">
         {/* Imagen */}
-        <div className="relative h-40 w-full shrink-0 sm:h-auto sm:w-48">
+        <div className="relative h-40 w-full shrink-0 border-b border-black bg-black/5 sm:h-auto sm:w-48 sm:border-b-0 sm:border-r">
           <Image
             src={result.imageUrl}
             alt={result.title}
@@ -487,7 +487,7 @@ function ResultCard({ result }: { result: typeof RESULTS[0] }) {
             className="object-cover grayscale"
           />
           {result.type && (
-            <span className="absolute left-3 top-3 rounded-full bg-black px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white">
+            <span className="absolute left-0 top-0 bg-black px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
               {result.type}
             </span>
           )}
@@ -497,44 +497,47 @@ function ResultCard({ result }: { result: typeof RESULTS[0] }) {
         <div className="flex flex-1 flex-col gap-3 p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                {result.genre}
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                {"//"} {result.genre}
               </p>
-              <h3 className="mt-0.5 text-xl font-black text-black leading-tight">
+              <h3 className="mt-1 font-sans text-xl font-black uppercase leading-tight tracking-tight text-black">
                 {result.title}
               </h3>
             </div>
-            <div className="shrink-0 text-right">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                Match
+            <div className="shrink-0 border border-black px-3 py-2 text-right">
+              <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
+                MATCH
               </p>
-              <p className="text-lg font-black text-black">{result.match}%</p>
+              <p className="font-mono text-lg font-black text-[#FF3B00]">{result.match}%</p>
             </div>
           </div>
 
-          <div className="space-y-1.5 text-sm text-gray-700">
+          <div className="space-y-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
             <p className="flex items-center gap-2">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-black" />
-              <span className="font-medium">{result.venue}</span>
+              <span>{result.venue}</span>
             </p>
             <p className="flex items-center gap-2">
               <Calendar className="h-3.5 w-3.5 shrink-0 text-black" />
-              <span className="font-medium">{result.date}</span>
-              <Clock className="h-3.5 w-3.5 shrink-0 text-black ml-1" />
-              <span className="font-medium">{result.time}</span>
+              <span>{result.date}</span>
+              <Clock className="ml-1 h-3.5 w-3.5 shrink-0 text-black" />
+              <span>{result.time}</span>
             </p>
           </div>
 
-          <div className="mt-auto flex items-center justify-between pt-2">
-            <span className="text-2xl font-black text-black">{result.price}</span>
+          <div className="mt-auto flex items-center justify-between border-t border-black pt-3">
+            <span className="font-mono text-2xl font-black text-black">{result.price}</span>
             <div className="flex items-center gap-2">
-              <button className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 hover:border-black transition-colors">
-                <Heart className="h-4 w-4 text-black" />
+              <button
+                aria-label="Guardar"
+                className="flex h-10 w-10 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
+              >
+                <Heart className="h-4 w-4" />
               </button>
-              <Button className="rounded-full bg-black text-white font-bold hover:bg-gray-800">
-                <Ticket className="mr-1.5 h-3.5 w-3.5" />
-                {result.cta}
-              </Button>
+              <button className="inline-flex items-center gap-2 border-2 border-black bg-black px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#FF3B00] hover:text-black">
+                <Ticket className="h-3.5 w-3.5" />
+                [ {result.cta} ]
+              </button>
             </div>
           </div>
         </div>
