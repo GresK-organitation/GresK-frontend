@@ -1,5 +1,7 @@
 import { PromoterShell } from "@/components/promoter/promoter-shell"
 
+export const dynamic = "force-dynamic"
+
 export default function PromoterLayout({
   children,
 }: {
