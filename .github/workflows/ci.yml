@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, tests y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Los errores anteriores a la CI están congelados en eslint-suppressions.json
+      - run: npm run lint
+
+      # Falla por componentes de components/ui sin sus dependencias: no bloquea hasta
+      # la Fase 19, que los corrige y quita este continue-on-error.
+      - run: npm run typecheck
+        continue-on-error: true
+
+      - run: npm test
+
+      - run: npm run build

@@ -1,8 +1,12 @@
+# GresK Frontend
+
+[![CI](https://github.com/GresK-organitation/GresK-frontend/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/GresK-organitation/GresK-frontend/actions/workflows/ci.yml)
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Puesta en marcha
 
-Node 20.9 o superior (`.nvmrc`) y npm.
+Node 24 (`.nvmrc`) y npm. Los tests usan el soporte de TypeScript de Node, que no existe en la 20.
 
 ```bash
 npm ci
@@ -17,6 +21,9 @@ Verificación antes de subir cambios:
 ```bash
 npm run lint && npm run typecheck && npm test && npm run build
 ```
+
+Los errores de ESLint anteriores a la CI están congelados en `eslint-suppressions.json`: uno nuevo rompe `npm run lint`.
+Al corregir uno, actualiza el fichero con `npx eslint --prune-suppressions`.
 
 ## Docker
 
