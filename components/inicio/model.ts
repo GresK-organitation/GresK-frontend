@@ -53,10 +53,32 @@ export interface ReviewGroup {
   community: boolean
 }
 
+export interface Photo {
+  id: string
+  url: string
+  entryId: string
+  authorId: string
+  authorName: string
+  /** Es tuya: no se puede reportar. */
+  own?: boolean
+}
+
+/** Las fotos de una entrada del diario. */
+export interface PhotoSet {
+  entryId: string
+  eventId: string | null
+  title: string
+  place: string | null
+  notes: string | null
+  createdAt: string
+  photos: Photo[]
+}
+
 export type FeedItem =
   | { kind: "review"; key: string; at: string; group: ReviewGroup }
   | { kind: "creator"; key: string; at: string; recommendation: RecommendationResponse }
   | { kind: "chronicles"; key: string; at: string; chronicles: Chronicle[] }
+  | { kind: "photos"; key: string; at: string; set: PhotoSet }
 
 export const isRecent = (iso: string) => Date.now() - new Date(iso).getTime() <= RECENT_MS
 
@@ -109,6 +131,27 @@ export function groupByEvent(reviews: FriendReview[], community = false): Review
 /** "La noche de tu gente": el concierto con la reseña con texto más reciente de los últimos 30 días. */
 export function pickNight(groups: ReviewGroup[]): ReviewGroup | null {
   return groups.find((g) => g.reviews.some((r) => r.review.comment?.trim() && isRecent(r.review.createdAt))) ?? null
+}
+
+/** Solo fotos (los vídeos se ven en las historias), de la entrada más nueva a la más antigua. */
+export function photoSets(journal: FollowingJournalEntry[]): PhotoSet[] {
+  return journal
+    .map(({ entry, authorName }) => ({
+      entryId: entry.entryId,
+      eventId: entry.eventId,
+      title: entry.artistName ?? entry.venueName ?? "Concierto",
+      place: entry.artistName ? entry.venueName : entry.city,
+      notes: entry.notes?.trim() || null,
+      createdAt: entry.createdAt,
+      photos: [...entry.media]
+        .filter((m) => m.mediaType === "PHOTO" && m.url)
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+        .map((m) => ({
+          id: m.mediaId, url: m.url, entryId: entry.entryId, authorId: entry.userId, authorName: authorName ?? "Fan GresK",
+        })),
+    }))
+    .filter((s) => s.photos.length > 0)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
 export function buildPeople(params: {
@@ -172,7 +215,7 @@ export function buildPeople(params: {
 
 type Kind = FeedItem["kind"]
 /** Nunca más de dos formatos iguales seguidos mientras queden de otros tipos. */
-const PATTERN: Kind[] = ["review", "creator", "review", "chronicles"]
+const PATTERN: Kind[] = ["review", "photos", "creator", "review", "chronicles"]
 
 /**
  * Mezcla las colas siguiendo el patrón. Si a una le toca, está vacía y aún tiene páginas, se para ahí
@@ -184,7 +227,7 @@ export function mixFeed(
   limit: number,
 ): { items: FeedItem[]; needs: Kind | null; ended: boolean } {
   const items: FeedItem[] = []
-  const used: Record<Kind, number> = { review: 0, creator: 0, chronicles: 0 }
+  const used: Record<Kind, number> = { review: 0, creator: 0, chronicles: 0, photos: 0 }
   const exhausted = (k: Kind) => used[k] >= queues[k].length && !hasMore[k]
   const allDone = () => PATTERN.every(exhausted)
 

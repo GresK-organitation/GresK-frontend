@@ -239,6 +239,13 @@ export async function getFollowingJournal(): Promise<FollowingJournalEntry[]> {
   return res.json()
 }
 
+/** Fotos y vídeos de un concierto: los tuyos y los que comparte la gente que sigues. */
+export async function getEventJournal(eventId: string): Promise<FollowingJournalEntry[]> {
+  const res = await authedFetch(`/api/v1/journal/events/${eventId}`)
+  if (!res.ok) throw new ApiException(res.status, "Error al cargar las fotos del concierto")
+  return res.json()
+}
+
 export async function reportJournalEntry(entryId: string): Promise<void> {
   const res = await authedFetch(`/api/v1/journal/entries/${entryId}/reports`, { method: "POST" })
   if (!res.ok) throw new ApiException(res.status, "No se pudo enviar el reporte")

@@ -145,6 +145,10 @@ Hecho: historias (reseñas y fotos/vídeos públicos del diario, reportar), recu
 
 No hecho: analítica de uso. Siguen para la fase 2: reseñas de la comunidad con una petición por concierto, dos peticiones por recomendación de creador y fotos de crónicas. "Visto" y "última visita" se guardan en el navegador.
 
+## Fotos en las reseñas (14-12-2026)
+
+Al valorar un concierto se pueden subir hasta 10 fotos; se guardan como entrada del diario unida al evento, privada salvo que se marque "Que las vean mis seguidores". En Inicio, la primera foto de alguien de tu gente sustituye al cartel en la reseña y en "La noche de tu gente"; las fotos sin reseña salen como bloque propio. Se pueden reportar. Sin hacer: elegir concierto en el formulario del diario (`/journal/new`), vídeos en el feed (solo en historias) y añadir fotos a una valoración ya enviada.
+
 ## Fases
 
 ### Fase 0: maqueta

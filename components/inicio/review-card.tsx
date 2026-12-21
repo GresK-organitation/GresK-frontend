@@ -5,7 +5,8 @@ import { useState } from "react"
 import { EditorialPhoto } from "@/components/ui/editorial-photo"
 import { addReviewLike, removeReviewLike, type ReviewResponse } from "@/lib/api/reviews"
 import { photoUrl } from "@/lib/utils/image"
-import { ago, average, namesLabel, rating, type FriendReview, type ReviewGroup } from "./model"
+import { ago, average, namesLabel, rating, type FriendReview, type Photo, type ReviewGroup } from "./model"
+import { PhotoViewer, Thumbnails } from "./photos"
 
 const CATEGORIES = [
   ["Artista", "artistRating"],
@@ -15,22 +16,29 @@ const CATEGORIES = [
   ["Repertorio", "setlistRating"],
 ] as const
 
+const COVER = "relative flex w-full items-end overflow-hidden bg-[#2b2b2b] p-4"
+
 const profileHref = (r: FriendReview) => `/perfil/${r.authorId}?name=${encodeURIComponent(r.authorName)}`
 
 /** Una reseña grande como cita; si hay más del mismo concierto, se despliegan debajo. */
-export function ReviewCard({ group, onVote }: {
+export function ReviewCard({ group, photos, onVote, onReported }: {
   group: ReviewGroup
+  /** Fotos de tu gente en este concierto: la primera sustituye al cartel. */
+  photos: Photo[]
+  onReported: (entryId: string) => void
   onVote: (updated: ReviewResponse) => void
 }) {
   const [notes, setNotes] = useState(false)
   const [others, setOthers] = useState(false)
   const [voting, setVoting] = useState(false)
+  const [viewing, setViewing] = useState<number | null>(null)
   const [voteError, setVoteError] = useState(false)
 
   const main = group.reviews.find((r) => r.review.comment?.trim()) ?? group.reviews[0]
   const rest = group.reviews.filter((r) => r !== main)
   const { review } = main
-  const cover = photoUrl(group.cover, { w: 900, ar: "4:3" })
+  const photo = photos[0]
+  const cover = photoUrl(photo?.url ?? group.cover, { w: 900, ar: photo ? "4:5" : "4:3" })
 
   async function vote() {
     setVoting(true)
@@ -44,17 +52,33 @@ export function ReviewCard({ group, onVote }: {
     }
   }
 
+  const hero = (
+    <>
+      <EditorialPhoto src={cover} />
+      <span className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" aria-hidden />
+      <span className="relative font-sans text-[28px] font-black leading-[1.08] tracking-tight text-white">
+        {review.comment?.trim() ? <span className="line-clamp-4">“{review.comment}”</span> : group.title}
+      </span>
+    </>
+  )
+
   return (
     <article className="-mx-4 bg-black text-white md:mx-0">
-      <Link href={`/events/${group.eventId}`} className="relative flex min-h-64 items-end overflow-hidden bg-[#2b2b2b] p-4">
-        <EditorialPhoto src={cover} />
-        <span className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/10" aria-hidden />
-        <span className="relative font-sans text-[28px] font-black leading-[1.08] tracking-tight text-white">
-          {review.comment?.trim() ? <span className="line-clamp-4">“{review.comment}”</span> : group.title}
-        </span>
-      </Link>
+      {photo ? (
+        <button type="button" onClick={() => setViewing(0)} aria-label={`Ver foto de ${photo.authorName}`} className={`${COVER} aspect-[4/5] text-left`}>
+          {hero}
+          <span className="absolute left-3 top-3 bg-black/75 px-2 py-1 font-mono text-[11px] uppercase text-white">
+            Foto de {photo.authorName.split(" ")[0]}
+          </span>
+        </button>
+      ) : (
+        <Link href={`/events/${group.eventId}`} className={`${COVER} min-h-64`}>
+          {hero}
+        </Link>
+      )}
 
       <div className="flex flex-col gap-3.5 px-4 pb-5 pt-3">
+        <Thumbnails photos={photos} from={1} onOpen={setViewing} />
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="font-sans text-[15px]">
@@ -127,6 +151,7 @@ export function ReviewCard({ group, onVote }: {
           </>
         )}
       </div>
+      <PhotoViewer photos={photos} start={viewing} onClose={() => setViewing(null)} onReported={onReported} />
     </article>
   )
 }

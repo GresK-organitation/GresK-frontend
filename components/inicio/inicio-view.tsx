@@ -9,7 +9,8 @@ import type { ReviewResponse } from "@/lib/api/reviews"
 import { useAuth } from "@/lib/auth-context"
 import { CreatorCard } from "./creator-card"
 import { HeroCarousel } from "./hero-carousel"
-import { buildPeople, groupByEvent, mixFeed, pickNight, type FeedItem, type FriendReview } from "./model"
+import { buildPeople, groupByEvent, mixFeed, photoSets, pickNight, type FeedItem, type FriendReview, type Photo } from "./model"
+import { PhotoCard } from "./photo-card"
 import { ReviewCard } from "./review-card"
 import { SeCuentaPortada, SeCuentaTrio } from "./se-cuenta"
 import { Stories } from "./stories"
@@ -64,6 +65,22 @@ export function InicioView() {
       kind: "creator", key: `c-${recommendation.id}`, at: recommendation.publishedAt ?? "", recommendation,
     }))
 
+    // Las fotos de un concierto reseñado van en su reseña; el resto, como bloque propio.
+    const sets = photoSets(data.journal)
+    const photosByEvent = new Map<string, Photo[]>()
+    for (const set of sets) {
+      if (set.eventId && friendEvents.has(set.eventId)) {
+        photosByEvent.set(set.eventId, [...(photosByEvent.get(set.eventId) ?? []), ...set.photos])
+      }
+    }
+    // La primera foto del concierto destacado ya se ve en el recuadro: debajo salen las demás.
+    const nightPhotos = night ? photosByEvent.get(night.eventId) ?? [] : []
+    const photos: FeedItem[] = sets
+      .filter((s) => !s.eventId || !friendEvents.has(s.eventId) || s.eventId === night?.eventId)
+      .map((s) => ({ ...s, photos: s.photos.filter((p) => p.id !== nightPhotos[0]?.id) }))
+      .filter((s) => s.photos.length > 0)
+      .map((set) => ({ kind: "photos", key: `p-${set.entryId}`, at: set.createdAt, set }))
+
     const more = data.chronicles.rows.slice(3)
     const trios: FeedItem[] = []
     for (let i = 0; i < more.length; i += 3) {
@@ -74,11 +91,12 @@ export function InicioView() {
     }
 
     const mixed = mixFeed(
-      { review: reviews, creator: creators, chronicles: trios },
+      { review: reviews, creator: creators, chronicles: trios, photos },
       {
         review: data.reviews.hasMore || !data.community.loaded,
         creator: data.creators.hasMore,
         chronicles: data.chronicles.hasMore,
+        photos: false,
       },
       data.reveal,
     )
@@ -86,12 +104,12 @@ export function InicioView() {
     const last = data.lastVisit
     const fresh = last ? mixed.items.filter((i) => i.at > last) : mixed.items
     const old = last ? mixed.items.filter((i) => i.at <= last) : []
-    return { ...mixed, night, fresh, old }
+    return { ...mixed, night, fresh, old, photosByEvent }
   }, [data])
 
   const needs = feed?.needs ?? null
   useEffect(() => {
-    if (needs && !fetching) fetchMore(needs)
+    if (needs && needs !== "photos" && !fetching) fetchMore(needs)
   }, [needs, fetching, fetchMore])
 
   // El centinela se vuelve a observar tras cada tanda: un observer solo avisa al cambiar la intersección.
@@ -112,6 +130,8 @@ export function InicioView() {
     <Fragment key={item.key}>
       {item.kind === "review" ? (
         <ReviewCard
+          photos={feed?.photosByEvent.get(item.group.eventId) ?? []}
+          onReported={dropEntry}
           group={{ ...item.group, reviews: item.group.reviews.map(withVotes) }}
           onVote={(updated) =>
             setVotes((v) => {
@@ -121,6 +141,8 @@ export function InicioView() {
             })
           }
         />
+      ) : item.kind === "photos" ? (
+        <PhotoCard set={item.set} onReported={dropEntry} />
       ) : item.kind === "creator" ? (
         <CreatorCard recommendation={item.recommendation} />
       ) : (
@@ -165,7 +187,11 @@ export function InicioView() {
           {isLoggedIn ? (
             <>
               <Stories people={people} owner={accountId ?? ""} onReported={dropEntry} />
-              <HeroCarousel night={feed.night} info={feed.night ? data.events.get(feed.night.eventId) : undefined} />
+              <HeroCarousel
+                night={feed.night}
+                info={feed.night ? data.events.get(feed.night.eventId) : undefined}
+                photo={feed.night ? feed.photosByEvent.get(feed.night.eventId)?.[0] : undefined}
+              />
             </>
           ) : (
             <section className="flex flex-col gap-3.5 border-2 border-black bg-black p-5 text-white">

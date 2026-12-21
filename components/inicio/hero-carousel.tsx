@@ -4,18 +4,23 @@ import Link from "next/link"
 import { useRef, useState } from "react"
 import { EditorialPhoto } from "@/components/ui/editorial-photo"
 import { photoUrl } from "@/lib/utils/image"
-import { average, namesLabel, rating, shortDate, type EventInfo, type ReviewGroup } from "./model"
+import { average, namesLabel, rating, shortDate, type EventInfo, type Photo, type ReviewGroup } from "./model"
 
 const CARD = "flex w-full shrink-0 snap-center flex-col border-2 border-black bg-black text-white"
 
 /** Recuadros que se deslizan entre sí: la noche de tu gente (si la hay) y encontrar gente. */
-export function HeroCarousel({ night, info }: { night: ReviewGroup | null; info: EventInfo | undefined }) {
+export function HeroCarousel({ night, info, photo }: {
+  night: ReviewGroup | null
+  info: EventInfo | undefined
+  /** Foto de alguien de tu gente en ese concierto; si no hay, el cartel del evento. */
+  photo?: Photo
+}) {
   const track = useRef<HTMLDivElement>(null)
   const [slide, setSlide] = useState(0)
   const labels = night ? ["La noche de tu gente", "Encuentra a tu gente"] : ["Encuentra a tu gente"]
 
   const quoted = night?.reviews.find((r) => r.review.comment?.trim())
-  const cover = photoUrl(night?.cover, { w: 900, ar: "16:9" })
+  const cover = photoUrl(photo?.url ?? night?.cover, { w: 900, ar: "16:9" })
   const where = [info?.place, shortDate(info?.date ?? null)].filter(Boolean).join(" · ")
 
   return (
@@ -29,6 +34,11 @@ export function HeroCarousel({ night, info }: { night: ReviewGroup | null; info:
           <article className={CARD}>
             <div className="relative h-44 overflow-hidden bg-[#2b2b2b]">
               <EditorialPhoto src={cover} eager />
+              {photo && (
+                <span className="absolute bottom-3 left-3 bg-black/75 px-2 py-1 font-mono text-[11px] uppercase text-white">
+                  Foto de {photo.authorName.split(" ")[0]}
+                </span>
+              )}
               <span className="absolute left-3 top-3 bg-[#FF3B00] px-2 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black">
                 La noche de tu gente
               </span>

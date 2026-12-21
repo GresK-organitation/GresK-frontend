@@ -45,6 +45,8 @@ export interface AttendedEventResponse {
   photoUrl:          string | null
   pointsAwarded:     number
   communityAvgRating: number
+  /** La entrada se escaneó en la puerta. Un backend anterior no lo envía. */
+  checkedIn?:         boolean
 }
 
 /** Reseña de alguien a quien sigues, con autor y evento ya resueltos. */

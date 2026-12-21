@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import {
   Star,
@@ -21,8 +21,11 @@ import {
 import {
   getUserAttendedEvents,
   submitReview,
+  updateReview,
   type AttendedEventResponse,
 } from "@/lib/api/reviews"
+import { createJournalEntry, uploadJournalMedia } from "@/lib/api/journal"
+import { ConcertPhotos } from "@/components/journal/concert-photos"
 
 type RatingsKey = "artista" | "sonido" | "ambiente" | "sala" | "repertorio"
 
@@ -61,6 +64,11 @@ export default function ReviewPage() {
   })
   const [comment,   setComment]   = useState("")
   const [submitted, setSubmitted] = useState(false)
+  const [photos,    setPhotos]    = useState<File[]>([])
+  const [shared,    setShared]    = useState(false)
+  const [photosFailed, setPhotosFailed] = useState(false)
+  // La entrada del diario se crea una sola vez, aunque haya que reintentar la subida.
+  const entryId = useRef<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -68,10 +76,18 @@ export default function ReviewPage() {
     getUserAttendedEvents()
       .then((list) => {
         const found = list.find((e) => e.ticketId === ticketId)
-        if (!found || !found.pending) {
+        if (!found) {
           setNotFound(true)
-        } else {
-          setEvent(found)
+          return
+        }
+        setEvent(found)
+        // Ya valorado: la misma pantalla sirve para cambiar la nota y el comentario.
+        if (!found.pending) {
+          setRatings({
+            artista: found.artistRating, sonido: found.soundRating, ambiente: found.ambienceRating,
+            sala: found.venueRating, repertorio: found.setlistRating,
+          })
+          setComment(found.comment ?? "")
         }
       })
       .catch(() => setNotFound(true))
@@ -91,11 +107,13 @@ export default function ReviewPage() {
     return (
       <EditorialShell>
         <EditorialBackLink href="/my-events" label="Mis eventos" />
-        <EmptyBlock title="Evento no encontrado" description="Puede que ya lo hayas valorado." />
+        <EmptyBlock title="Evento no encontrado" description="No encontramos una entrada tuya para este concierto." />
       </EditorialShell>
     )
   }
 
+  const reviewId    = event.pending ? null : event.reviewId
+  const sheetUrl    = `/events/${event.eventId}`
   const allRated    = Object.values(ratings).every((r) => r > 0)
   const hasComment  = comment.trim().length > 0
   const completeBonus = allRated && hasComment ? BONUS_COMPLETE : 0
@@ -106,24 +124,63 @@ export default function ReviewPage() {
     setSubmitting(true)
     setSubmitError(null)
     try {
-      await submitReview({
-        ticketId: event!.ticketId,
-        eventId:  event!.eventId,
+      const review = {
         artistRating:   ratings.artista,
         soundRating:    ratings.sonido,
         ambienceRating: ratings.ambiente,
         venueRating:    ratings.sala,
         setlistRating:  ratings.repertorio,
         comment: comment.trim() || undefined,
-      })
+      }
+      if (reviewId) {
+        await updateReview(reviewId, { ...review, photoUrl: event!.photoUrl ?? undefined })
+        router.replace(sheetUrl)
+        return
+      }
+      await submitReview({ ticketId: event!.ticketId, eventId: event!.eventId, ...review })
       setSubmitted(true)
-      setTimeout(() => router.push("/my-events"), 1800)
+      await uploadPhotos()
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error al enviar la valoración"
       setSubmitError(msg)
     } finally {
       setSubmitting(false)
     }
+  }
+
+  /** Las fotos se guardan como entrada del diario unida al concierto. */
+  async function uploadPhotos() {
+    setPhotosFailed(false)
+    let pending = photos
+    try {
+      if (pending.length > 0) {
+        entryId.current ??= (
+          await createJournalEntry({
+            eventId: event!.eventId,
+            artistName: event!.title.slice(0, 150),
+            date: event!.date ?? new Date().toISOString().slice(0, 10),
+            datePrecision: "EXACT_DATE",
+            venueName: event!.venue,
+            visibility: shared ? "PUBLIC" : "PRIVATE",
+          })
+        ).entryId
+        for (const file of photos) {
+          await uploadJournalMedia(entryId.current, "PHOTO", file)
+          pending = pending.slice(1)
+        }
+      }
+      setTimeout(() => router.replace(sheetUrl), 1800)
+    } catch {
+      // Solo quedan por subir las que faltan.
+      setPhotos(pending)
+      setPhotosFailed(true)
+    }
+  }
+
+  async function retryPhotos() {
+    setSubmitting(true)
+    await uploadPhotos()
+    setSubmitting(false)
   }
 
   return (
@@ -180,7 +237,9 @@ export default function ReviewPage() {
               className="w-full resize-none bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/30"
             />
             <div className="mt-2 flex items-center justify-between border-t border-black pt-2">
-              {hasComment && allRated ? (
+              {reviewId ? (
+                <span />
+              ) : hasComment && allRated ? (
                 <span className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
                   <Check className="h-3 w-3" />
                   +{BONUS_COMPLETE} pts bonus
@@ -195,8 +254,21 @@ export default function ReviewPage() {
           </div>
         </section>
 
+        {/* Fotos: al editar se añaden desde la ficha del concierto */}
+        {!reviewId && <section className="mb-8">
+          <SectionHeading compact index="03" title="Tus fotos" note="Opcional" />
+          <ConcertPhotos
+            files={photos}
+            onChange={setPhotos}
+            shared={shared}
+            onSharedChange={setShared}
+            lockShared={photosFailed}
+            disabled={submitting || (submitted && !photosFailed)}
+          />
+        </section>}
+
         {/* Recompensa */}
-        <section className="mb-8 border-2 border-black bg-black p-5 text-white">
+        {!reviewId && <section className="mb-8 border-2 border-black bg-black p-5 text-white">
           <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-white/60">{"//"} Recompensa</p>
           <p className="mt-1 font-sans text-3xl font-black uppercase leading-none tracking-tighter">
             +{totalPoints} <span className="text-[#FF3B00]">pts</span>
@@ -206,12 +278,28 @@ export default function ReviewPage() {
               Feedback completo: <span className="text-white">+{completeBonus} pts extra</span>
             </p>
           )}
-        </section>
+        </section>}
 
         {submitError && (
           <p role="alert" className="mb-4 border-2 border-[#FF3B00] bg-white p-3 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
             {submitError}
           </p>
+        )}
+
+        {photosFailed && (
+          <div role="alert" className="mb-4 border-2 border-[#FF3B00] bg-white p-4">
+            <p className="font-sans text-sm text-black">
+              Tu valoración está enviada, pero {photos.length === 1 ? "queda 1 foto" : `quedan ${photos.length} fotos`} sin subir.
+            </p>
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={retryPhotos} disabled={submitting} className="min-h-11 flex-1 bg-black font-sans text-sm font-bold text-white disabled:opacity-60">
+                {submitting ? "Subiendo…" : "Reintentar"}
+              </button>
+              <button type="button" onClick={() => router.replace(sheetUrl)} className="min-h-11 flex-1 border border-black font-sans text-sm font-bold text-black">
+                Seguir sin ellas
+              </button>
+            </div>
+          </div>
         )}
 
         {/* Enviar */}
@@ -225,13 +313,15 @@ export default function ReviewPage() {
               : "cursor-not-allowed bg-white text-black/30"
           }`}
         >
-          {submitted ? (
+          {submitted && !submitting ? (
             <>
               <Check className="h-4 w-4" />
               [ Valoración enviada ]
             </>
+          ) : reviewId ? (
+            submitting ? "Guardando…" : "[ Guardar cambios ]"
           ) : submitting ? (
-            "Enviando…"
+            photos.length > 0 ? "Enviando y subiendo fotos…" : "Enviando…"
           ) : (
             "[ Enviar y ganar puntos -> ]"
           )}
