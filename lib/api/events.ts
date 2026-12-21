@@ -27,10 +27,13 @@ export interface CreateEventPayload {
   flashDealDiscountPercent?: number // porcentaje de descuento (1–99)
 }
 
-export interface FlashDealPayload {
-  flashDealEnabled: boolean
-  flashDealHoursThreshold: number | null
-  flashDealDiscountPercent: number | null
+export interface DiscountPayload {
+  /** Precio rebajado: mayor que 0 y menor que el original. */
+  price: number
+  /** Horas antes del evento en que empieza; null = ya, o al abrir la venta si sigue en borrador. */
+  startsHoursBefore: number | null
+  /** Cuánto dura; null = hasta que se quite. */
+  durationHours: number | null
 }
 
 export interface ArtistSummary {
@@ -69,6 +72,9 @@ export interface EventResponse {
   flashDealHoursThreshold: number | null
   flashDealDiscountPercent: number | null
   flashDealApplied: boolean | null
+  flashDealPrice: number | null
+  flashDealDurationHours: number | null
+  flashDealEndsAt: string | null
   earlyAccessEnabled: boolean | null
   earlyAccessMinLevel: string | null
   earlyAccessQuota: number | null
@@ -217,16 +223,26 @@ export async function getEvents(params?: {
   return page.content.map(withPlace)
 }
 
-// ── Flash Deal ───────────────────────────────────────────────────────────────
+// ── Descuento ────────────────────────────────────────────────────────────────
 
-export async function updateFlashDeal(id: string, payload: FlashDealPayload): Promise<EventResponse> {
-  const res = await authedFetch(`/api/v1/events/${id}/flash-deal`, {
+export async function setDiscount(id: string, payload: DiscountPayload): Promise<EventResponse> {
+  const res = await authedFetch(`/api/v1/events/${id}/discount`, {
     method: "PUT",
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al actualizar el Flash Deal")
+    throw new ApiException(res.status, body.error ?? "Error al guardar el descuento")
+  }
+  return withPlace(await res.json())
+}
+
+/** Quita el descuento, activo o programado, y vuelve al precio original. */
+export async function removeDiscount(id: string): Promise<EventResponse> {
+  const res = await authedFetch(`/api/v1/events/${id}/discount`, { method: "DELETE" })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
+    throw new ApiException(res.status, body.error ?? "Error al quitar el descuento")
   }
   return withPlace(await res.json())
 }
@@ -353,12 +369,16 @@ export interface EventSalesTimeline {
   eventId: string
   capacity: number
   totalSold: number
-  /** Precio actual del evento: los tickets no guardan el precio pagado, la recaudación por día es aproximada. */
+  /** Precio original del evento. Lo cobrado de verdad está en `revenue` y `prices`. */
   unitPrice: number
   currency: string
   eventDate: string | null
   /** Desde la primera venta hasta hoy, con los días sin ventas a 0. Vacío si aún no hay ventas. */
   days: SalesDayPoint[]
+  /** Suma de lo que se pagó por cada entrada. */
+  revenue: number
+  /** Ventas agrupadas por precio pagado, en orden de primera venta. */
+  prices: { price: number; firstSoldOn: string; sold: number; revenue: number }[]
 }
 
 export async function getEventSalesTimeline(eventId: string): Promise<EventSalesTimeline> {

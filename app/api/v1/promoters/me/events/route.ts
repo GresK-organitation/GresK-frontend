@@ -14,7 +14,8 @@ export async function GET() {
     totalCapacity: e.totalCapacity,
     ticketsSold: e.totalCapacity - e.availableCapacity,
     revenue: (e.totalCapacity - e.availableCapacity) * e.amount,
-    price: e.amount,
+    price: e.discountedAmount ?? e.amount,
+    basePrice: e.amount,
     genre: e.genres[0] ?? "",
     coverImageUrl: e.coverImageUrl,
     conversionRate: null,
@@ -22,6 +23,8 @@ export async function GET() {
     flashDealEnabled: e.flashDealEnabled,
     flashDealHoursThreshold: e.flashDealHoursThreshold,
     flashDealDiscountPercent: e.flashDealDiscountPercent,
+    flashDealApplied: e.flashDealApplied,
+    flashDealPrice: e.discountedAmount,
   }))
 
   return NextResponse.json(result)

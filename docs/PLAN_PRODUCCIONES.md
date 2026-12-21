@@ -33,7 +33,7 @@ Tira de 4 cifras (rejilla `gap-px`, estilo `/my-events`): **Próximas 30 días**
 - Línea de cartel: `CABEZA +2` (vía `event.artists`, hoy solo en el detalle del evento).
 - Métricas de venta solo desde `EN_VENTA`; valoración solo `FINALIZADO+`.
 - **Una acción primaria** según etapa (`[ CONFIRMAR -> ]`, `[ COMPLETAR FICHA -> ]`, `[ ABRIR VENTA -> ]`,
-  `[ LIQUIDAR -> ]`) y el resto en menú `[ … ]` (duplicar, ficha pública, cotización, flash deal).
+  `[ LIQUIDAR -> ]`) y el resto en menú `[ … ]` (duplicar, ficha pública, cotización).
 - **Chips de alerta** en naranja (`#FF3B00`): `OPCIÓN CADUCA EN 6 H`, `SIN RECINTO`, `SIN FICHA`,
   `RIDER SIN VINCULAR`, `CONTRATO SIN FIRMAR`. Reutilizar `show-health.ts`.
 

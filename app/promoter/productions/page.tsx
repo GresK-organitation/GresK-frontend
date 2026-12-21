@@ -10,10 +10,6 @@ import {
   MapPin,
   Users,
   Rocket,
-  Zap,
-  Clock,
-  Tag,
-  X,
   Search,
   Copy,
   AlertTriangle,
@@ -22,8 +18,7 @@ import { errorMessage, toast } from "@/lib/toast"
 import { SavedViews, type SavedView } from "@/components/promoter/saved-views"
 import { getShows, duplicateShow, cancelShow, SHOW_DRAFT_STORAGE_KEY, type ShowResponse, type ShowStatus } from "@/lib/api/shows"
 import { getPromoterEvents, type PromoterEvent } from "@/lib/api/promoter"
-import { updateFlashDeal } from "@/lib/api/events"
-import { statusClasses } from "@/lib/status-colors"
+import { PriceControl, pricingFrom } from "@/components/promoter/price-control"
 import { DuplicateShowModal } from "@/components/promoter/duplicate-show-modal"
 import {
   EDITORIAL_BTN,
@@ -67,10 +62,15 @@ const EVENT_STATUS_LABEL: Record<string, string> = {
   DRAFT: "Ficha en borrador",
   PUBLISHED: "Ficha publicada",
   LAST_MINUTE: "Ficha en vivo",
+  FINISHED: "Ficha finalizada",
   COMPLETED: "Ficha finalizada",
   CANCELLED: "Ficha cancelada",
   SOLD_OUT: "Entradas agotadas",
 }
+
+/** Con rebajas la recaudación puede llevar céntimos: "2283,50 €", pero "2283 €" si es redonda. */
+const formatEuros = (n: number) =>
+  n.toLocaleString("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })
 
 /** Etapa efectiva: la del Show o, en eventos huérfanos, la equivalente a su ficha. */
 function effectiveStatus(p: Production): ShowStatus {
@@ -79,6 +79,7 @@ function effectiveStatus(p: Production): ShowStatus {
     case "PUBLISHED":
     case "LAST_MINUTE":
     case "SOLD_OUT": return "EN_VENTA"
+    case "FINISHED":
     case "COMPLETED": return "FINALIZADO"
     case "CANCELLED": return "CANCELADO"
     default: return "BORRADOR"
@@ -328,7 +329,7 @@ export default function ProductionsPage() {
           value={loading ? "—" : kpis.sold.toLocaleString("es-ES")}
           hint={kpis.cap > 0 ? `${Math.round((kpis.sold / kpis.cap) * 100)}% de ${kpis.cap.toLocaleString("es-ES")}` : "sin venta abierta"}
         />
-        <Kpi label="Recaudación" value={loading ? "—" : `${kpis.revenue.toLocaleString("es-ES")}€`} hint="todas las fichas" />
+        <Kpi label="Recaudación" value={loading ? "—" : formatEuros(kpis.revenue)} hint="todas las fichas" />
         <Kpi
           label="Requieren atención"
           value={loading ? "—" : String(kpis.attention)}
@@ -463,7 +464,6 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
   const router = useRouter()
   const [event, setEvent] = useState(production.event)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [showFlashModal, setShowFlashModal] = useState(false)
   const [showDuplicateModal, setShowDuplicateModal] = useState(false)
   const [duplicateError, setDuplicateError] = useState<string | null>(null)
 
@@ -485,7 +485,6 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
   const venue = show?.venueBooking?.venueName ?? event?.venue ?? event?.city ?? null
   const capacity = show?.venueBooking?.confirmedCapacity ?? event?.totalCapacity ?? null
   const fillPct = event && event.totalCapacity > 0 ? (event.ticketsSold / event.totalCapacity) * 100 : 0
-  const eventIsFinished = event?.status === "COMPLETED" || event?.status === "CANCELLED"
   const showSales = !!event && ["EN_VENTA", "EN_EJECUCION", "FINALIZADO", "LIQUIDADO"].includes(status)
   const action = primaryAction({ ...production, event }, isOverdue({ ...production, event }, now))
   const daysTo = date ? Math.ceil((new Date(date).getTime() - now) / 86_400_000) : null
@@ -494,13 +493,6 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
 
   return (
     <>
-      {showFlashModal && event && (
-        <FlashDealModal
-          event={event}
-          onClose={() => setShowFlashModal(false)}
-          onSaved={(updated) => { setEvent(updated); setShowFlashModal(false) }}
-        />
-      )}
       {showDuplicateModal && show && (
         <DuplicateShowModal
           defaultName={`${show.name} (copia)`}
@@ -551,7 +543,6 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
                       <span className="font-semibold">{capacity.toLocaleString("es-ES")} pax</span>
                     </span>
                   )}
-                  {event && <span className="font-semibold">{event.price}€</span>}
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -598,17 +589,6 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
                         )}
                         {event && <li><MenuLink href={`/events/${event.id}`}>Ver ficha pública</MenuLink></li>}
                         {event && <li><MenuLink href={`/promoter/events/${event.id}/quote`}>Cotización</MenuLink></li>}
-                        {event && !eventIsFinished && (
-                          <li>
-                            <button
-                              onClick={() => { setMenuOpen(false); setShowFlashModal(true) }}
-                              className="flex w-full items-center gap-2 px-3 py-2 text-left font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:bg-black hover:text-white"
-                            >
-                              <Zap className={`h-3 w-3 ${event.flashDealEnabled ? "text-[#FF3B00]" : ""}`} />
-                              Flash Deal{event.flashDealEnabled ? " · activo" : ""}
-                            </button>
-                          </li>
-                        )}
                       </ul>
                     </>
                   )}
@@ -631,6 +611,10 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
               ))}
             </div>
 
+            {event && event.basePrice > 0 && !["FINALIZADO", "LIQUIDADO", "CANCELADO"].includes(status) && (
+              <PriceControl event={event} onSaved={(e) => setEvent({ ...event, ...pricingFrom(e) })} />
+            )}
+
             {showSales && event && (
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <div className="min-w-[200px] flex-1">
@@ -644,7 +628,7 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
                     <div className="absolute inset-y-0 left-0 bg-black transition-all" style={{ width: `${Math.min(100, fillPct)}%` }} />
                   </div>
                 </div>
-                <p className="font-mono text-sm font-black text-black">{event.revenue.toLocaleString("es-ES")}€</p>
+                <p className="font-mono text-sm font-black text-black">{formatEuros(event.revenue)}</p>
                 {["FINALIZADO", "LIQUIDADO"].includes(status) && event.avgRating > 0 && (
                   <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black">★ {event.avgRating.toFixed(1)} / 5</p>
                 )}
@@ -664,163 +648,5 @@ function MenuLink({ href, children }: { href: string; children: React.ReactNode 
     <Link href={href} className="block px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:bg-black hover:text-white">
       {children}
     </Link>
-  )
-}
-
-// ── Flash Deal Modal ──────────────────────────────────────────────────────────
-
-function FlashDealModal({
-  event,
-  onClose,
-  onSaved,
-}: {
-  event: PromoterEvent
-  onClose: () => void
-  onSaved: (updated: PromoterEvent) => void
-}) {
-  const [enabled, setEnabled] = useState(event.flashDealEnabled ?? false)
-  const [hours, setHours] = useState(String(event.flashDealHoursThreshold ?? ""))
-  const [percent, setPercent] = useState(String(event.flashDealDiscountPercent ?? ""))
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const isValid =
-    !enabled ||
-    (hours.trim().length > 0 &&
-      parseInt(hours) >= 1 &&
-      percent.trim().length > 0 &&
-      parseInt(percent) >= 1 &&
-      parseInt(percent) <= 99)
-
-  async function handleSave() {
-    setSaving(true)
-    setError(null)
-    try {
-      await updateFlashDeal(event.id, {
-        flashDealEnabled: enabled,
-        flashDealHoursThreshold: enabled ? parseInt(hours) : null,
-        flashDealDiscountPercent: enabled ? parseInt(percent) : null,
-      })
-      onSaved({
-        ...event,
-        flashDealEnabled: enabled,
-        flashDealHoursThreshold: enabled ? parseInt(hours) : null,
-        flashDealDiscountPercent: enabled ? parseInt(percent) : null,
-      })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al guardar")
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-md border-2 border-black bg-white p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-black" />
-            <h2 className="font-sans text-xl font-black uppercase tracking-tight text-black">Flash Deal</h2>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="flex h-8 w-8 items-center justify-center border-2 border-black transition-colors hover:bg-black hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <p className="mt-1 truncate font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{event.title}</p>
-
-        <div className="mt-5 flex items-center justify-between border border-black bg-[#F4F1EA] p-4">
-          <div>
-            <p className="text-sm font-bold text-black">Activar Flash Deal</p>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-black/65">Descuento automático antes del evento</p>
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setEnabled(false)}
-              className={editorialTabClass(!enabled)}
-            >
-              No
-            </button>
-            <button
-              type="button"
-              onClick={() => setEnabled(true)}
-              className={editorialTabClass(enabled)}
-            >
-              Sí
-            </button>
-          </div>
-        </div>
-
-        {enabled && (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Horas antes del evento</label>
-              <div className="mt-1.5 flex items-center gap-2 border border-black bg-white p-3 focus-within:bg-[#F4F1EA]">
-                <Clock className="h-4 w-4 text-black" />
-                <input
-                  type="number"
-                  min="1"
-                  value={hours}
-                  onChange={(e) => setHours(e.target.value)}
-                  placeholder="48"
-                  className="flex-1 bg-transparent text-lg font-black text-black placeholder:text-black/55 focus:outline-none"
-                />
-                <span className="font-mono text-sm font-bold text-black/65">h</span>
-              </div>
-            </div>
-            <div>
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Descuento</label>
-              <div className="mt-1.5 flex items-center gap-2 border border-black bg-white p-3 focus-within:bg-[#F4F1EA]">
-                <Tag className="h-4 w-4 text-black" />
-                <input
-                  type="number"
-                  min="1"
-                  max="99"
-                  value={percent}
-                  onChange={(e) => setPercent(e.target.value)}
-                  placeholder="20"
-                  className="flex-1 bg-transparent text-lg font-black text-black placeholder:text-black/55 focus:outline-none"
-                />
-                <span className="font-mono text-sm font-bold text-black/65">%</span>
-              </div>
-            </div>
-
-            {event.price > 0 && percent && (
-              <div className="col-span-full border border-black/20 bg-[#F4F1EA] px-4 py-3">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Precio resultante</p>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-black">
-                    {(event.price * (1 - parseInt(percent) / 100)).toFixed(2)}€
-                  </span>
-                  <span className="font-mono text-sm text-black/60 line-through">{event.price.toFixed(2)}€</span>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {error && <p className={`mt-4 text-center text-xs font-bold ${statusClasses("error").text}`}>{error}</p>}
-
-        <div className="mt-6 flex gap-3">
-          <button
-            onClick={onClose}
-            className={`flex-1 ${EDITORIAL_BTN}`}
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={!isValid || saving}
-            className={`flex-1 ${EDITORIAL_BTN_INVERSE}`}
-          >
-            {saving ? "Guardando…" : "Guardar"}
-          </button>
-        </div>
-      </div>
-    </div>
   )
 }

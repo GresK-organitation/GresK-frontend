@@ -48,11 +48,12 @@ export interface PromoterEvent {
   eventDate:      string   // ISO-8601
   venue:          string | null
   city:           string | null
-  status:         string   // "DRAFT" | "PUBLISHED" | "CANCELLED" | "COMPLETED" | "LAST_MINUTE"
+  status:         string   // "DRAFT" | "PUBLISHED" | "SOLD_OUT" | "CANCELLED" | "FINISHED" | "COMPLETED" | "LAST_MINUTE"
   totalCapacity:  number
   ticketsSold:    number
   revenue:        number
-  price:          number
+  price:          number   // el que se cobra ahora mismo
+  basePrice:      number   // el original, sin descuento
   genre:          string
   coverImageUrl:  string | null
   conversionRate:          number | null
@@ -60,6 +61,10 @@ export interface PromoterEvent {
   flashDealEnabled?:       boolean | null
   flashDealHoursThreshold?: number | null
   flashDealDiscountPercent?: number | null
+  flashDealApplied?:       boolean | null
+  flashDealPrice?:         number | null
+  flashDealDurationHours?: number | null
+  flashDealEndsAt?:        string | null
 }
 
 // ── API calls ────────────────────────────────────────────────────────────────
