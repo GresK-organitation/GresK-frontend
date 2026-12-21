@@ -17,6 +17,7 @@ import {
   type DiscoveryArtistFilters,
   type DiscoveryArtistSummaryResponse,
 } from "@/lib/api/discovery"
+import { totalPages as pagesOf } from "@/lib/api/page"
 
 type Mode = "mix" | "nuevos" | "semana"
 
@@ -133,7 +134,7 @@ export function DescubreView({
         const fits = (a: DiscoveryArtistSummaryResponse) => a.genres.some((g) => favoriteGenres.includes(g))
         const ordered = [...res.content].sort((a, b) => Number(fits(b)) - Number(fits(a)))
         setArtists((prev) => (wasLoadMore ? [...prev, ...ordered] : ordered))
-        setTotalPages(res.totalPages)
+        setTotalPages(pagesOf(res))
       })
       .catch(() => setError("No se han podido cargar los artistas."))
       .finally(() => {

@@ -15,6 +15,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "No autenticado" }, { status: 401 })
   }
 
-  const { content, totalElements, totalPages } = store.surpriseMe(userId)
-  return NextResponse.json({ content, totalElements, page: 0, size: content.length, totalPages })
+  const { content, total } = store.surpriseMe(userId)
+  return NextResponse.json({ content, page: 0, size: content.length, total })
 }

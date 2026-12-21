@@ -7,6 +7,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const page = parseInt(searchParams.get("page") ?? "0")
   const size = parseInt(searchParams.get("size") ?? "20")
 
-  const { content, totalElements, totalPages } = store.getFollowers(id, page, size)
-  return NextResponse.json({ content, totalElements, page, size, totalPages })
+  const { content, total } = store.getFollowers(id, page, size)
+  return NextResponse.json({ content, page, size, total })
 }

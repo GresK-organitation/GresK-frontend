@@ -6,6 +6,7 @@ import { useDiscoveryLog } from "@/hooks/use-discovery-log"
 import { getMyJournalEntries, type JournalEntryResponse } from "@/lib/api/journal"
 import { getUserAttendedEvents } from "@/lib/api/reviews"
 import { buildPoster, type Poster, type PosterJournalEntry, type PosterShow } from "@/lib/profile/poster"
+import { totalPages as pagesOf } from "@/lib/api/page"
 
 const JOURNAL_PAGE_SIZE = 100
 const JOURNAL_MAX_PAGES = 5
@@ -21,7 +22,7 @@ async function loadJournal(): Promise<JournalEntryResponse[]> {
   for (let page = 0; page < JOURNAL_MAX_PAGES; page++) {
     const res = await getMyJournalEntries({ page, size: JOURNAL_PAGE_SIZE })
     all.push(...res.content)
-    if (page + 1 >= res.totalPages) break
+    if (page + 1 >= pagesOf(res)) break
   }
   return all
 }

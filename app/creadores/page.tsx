@@ -75,7 +75,7 @@ export default function CreadoresPage() {
 
   useEffect(() => {
     setFollowedLoading(true)
-    getFollowedTastemakers(0, 200)
+    getFollowedTastemakers()
       .then((ids) => Promise.all(ids.map((tid) => getTastemaker(tid).catch(() => null))))
       .then((list) => setFollowed(list.filter((t): t is TastemakerResponse => t !== null)))
       .catch(() => setFollowed([]))

@@ -15,8 +15,8 @@ export async function GET(request: Request) {
   const page = parseInt(searchParams.get("page") ?? "0")
   const size = parseInt(searchParams.get("size") ?? "20")
 
-  const { content, totalElements, totalPages } = store.getFollowingLists(userId, page, size)
+  const { content, total } = store.getFollowingLists(userId, page, size)
   const withItems = content.map((l) => ({ ...l, items: store.getItemsForList(l.listId) }))
 
-  return NextResponse.json({ content: withItems, totalElements, page, size, totalPages })
+  return NextResponse.json({ content: withItems, page, size, total })
 }

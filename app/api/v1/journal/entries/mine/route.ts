@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const dateFrom = searchParams.get("dateFrom")
   const dateTo = searchParams.get("dateTo")
 
-  const { content, totalElements, totalPages } = store.listJournalEntriesByUser(
+  const { content, total } = store.listJournalEntriesByUser(
     userId,
     { artistId, genre, dateFrom, dateTo },
     page,
@@ -27,5 +27,5 @@ export async function GET(request: Request) {
   )
   const withMedia = content.map((e) => ({ ...e, media: store.getMediaForEntry(e.entryId) }))
 
-  return NextResponse.json({ content: withMedia, totalElements, page, size, totalPages })
+  return NextResponse.json({ content: withMedia, page, size, total })
 }

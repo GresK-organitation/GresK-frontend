@@ -4,7 +4,7 @@ import { store } from "@/lib/mock-server-store"
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
 
-  const { content, totalElements, totalPages } = store.discoveryArtists({
+  const { content, total } = store.discoveryArtists({
     sizeTiers: searchParams.getAll("sizeTiers"),
     city: searchParams.get("city"),
     country: searchParams.get("country"),
@@ -24,5 +24,5 @@ export async function GET(request: Request) {
   const page = parseInt(searchParams.get("page") ?? "0")
   const size = parseInt(searchParams.get("size") ?? "20")
 
-  return NextResponse.json({ content, totalElements, page, size, totalPages })
+  return NextResponse.json({ content, page, size, total })
 }

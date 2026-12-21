@@ -2113,7 +2113,7 @@ export const store = {
     filters: { artistId?: string | null; genre?: string | null; dateFrom?: string | null; dateTo?: string | null },
     page: number,
     size: number
-  ): { content: MockJournalEntry[]; totalElements: number; totalPages: number } {
+  ): { content: MockJournalEntry[]; total: number } {
     let results = g._mockJournalEntries!.filter((e) => e.userId === userId)
     if (filters.artistId) results = results.filter((e) => e.artistId === filters.artistId)
     if (filters.genre) results = results.filter((e) => e.genre === filters.genre)
@@ -2121,10 +2121,9 @@ export const store = {
     if (filters.dateTo) results = results.filter((e) => e.date <= filters.dateTo!)
     results = [...results].sort((a, b) => b.date.localeCompare(a.date))
 
-    const totalElements = results.length
-    const totalPages = Math.max(1, Math.ceil(totalElements / size))
+    const total = results.length
     const content = results.slice(page * size, page * size + size)
-    return { content, totalElements, totalPages }
+    return { content, total }
   },
 
   addJournalMedia(m: MockJournalMedia) { g._mockJournalMedia!.push(m) },
@@ -2224,18 +2223,16 @@ export const store = {
 
   listMyLists(ownerId: string, page: number, size: number) {
     const results = g._mockCuratedLists!.filter((l) => l.ownerId === ownerId)
-    const totalElements = results.length
-    const totalPages = Math.max(1, Math.ceil(totalElements / size))
+    const total = results.length
     const content = results.slice(page * size, page * size + size)
-    return { content, totalElements, totalPages }
+    return { content, total }
   },
 
   listDiscoverLists(excludeOwnerId: string, page: number, size: number) {
     const results = g._mockCuratedLists!.filter((l) => l.visibility === "PUBLIC" && l.ownerId !== excludeOwnerId)
-    const totalElements = results.length
-    const totalPages = Math.max(1, Math.ceil(totalElements / size))
+    const total = results.length
     const content = results.slice(page * size, page * size + size)
-    return { content, totalElements, totalPages }
+    return { content, total }
   },
 
   addListItem(
@@ -2303,19 +2300,17 @@ export const store = {
 
   getFollowers(listId: string, page: number, size: number) {
     const results = g._mockListFollows!.filter((f) => f.listId === listId).map((f) => f.userId)
-    const totalElements = results.length
-    const totalPages = Math.max(1, Math.ceil(totalElements / size))
+    const total = results.length
     const content = results.slice(page * size, page * size + size)
-    return { content, totalElements, totalPages }
+    return { content, total }
   },
 
   getFollowingLists(userId: string, page: number, size: number) {
     const followedListIds = new Set(g._mockListFollows!.filter((f) => f.userId === userId).map((f) => f.listId))
     const results = g._mockCuratedLists!.filter((l) => followedListIds.has(l.listId))
-    const totalElements = results.length
-    const totalPages = Math.max(1, Math.ceil(totalElements / size))
+    const total = results.length
     const content = results.slice(page * size, page * size + size)
-    return { content, totalElements, totalPages }
+    return { content, total }
   },
 
   // ── Tendencias: Feed Sources ─────────────────────────────────────────────
@@ -2364,10 +2359,9 @@ export const store = {
     const results = g._mockChronicles!
       .filter((c) => !c.hidden && approvedIds.has(c.feedSourceId))
       .sort((a, b) => b.originalPublishedAt.localeCompare(a.originalPublishedAt))
-    const totalElements = results.length
-    const totalPages = Math.max(1, Math.ceil(totalElements / size))
+    const total = results.length
     const content = results.slice(page * size, page * size + size)
-    return { content, totalElements, totalPages }
+    return { content, total }
   },
 
   hideChronicle(id: string): boolean {
@@ -2618,12 +2612,11 @@ export const store = {
       return b.greskScore - a.greskScore
     })
 
-    const totalElements = results.length
-    const totalPages = Math.max(1, Math.ceil(totalElements / filters.size))
+    const total = results.length
     const content = results
       .slice(filters.page * filters.size, filters.page * filters.size + filters.size)
       .map((a) => this.discoverySummary(a))
-    return { content, totalElements, totalPages }
+    return { content, total }
   },
 
   discoveryDetail(artistId: string) {
@@ -2737,10 +2730,9 @@ export const store = {
 
   beforeAnyone(page: number, size: number) {
     const results = g._mockArtists!.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    const totalElements = results.length
-    const totalPages = Math.max(1, Math.ceil(totalElements / size))
+    const total = results.length
     const content = results.slice(page * size, page * size + size).map((a) => this.discoverySummary(a))
-    return { content, totalElements, totalPages }
+    return { content, total }
   },
 
   surpriseMe(userId: string) {
@@ -2771,7 +2763,7 @@ export const store = {
     if (!dna) {
       // Usuario sin ADN musical calculado: selección estable sin priorizar por proximidad de fecha/ciudad.
       const content = candidates.slice(0, 20).map((a) => this.discoverySummary(a))
-      return { content, totalElements: candidates.length, totalPages: 1 }
+      return { content, total: candidates.length }
     }
 
     const withUpcomingThisMonth = candidates.filter((a) => {
@@ -2781,7 +2773,7 @@ export const store = {
     const ordered = withUpcomingThisMonth.length > 0 ? withUpcomingThisMonth : candidates
 
     const content = ordered.slice(0, 20).map((a) => this.discoverySummary(a))
-    return { content, totalElements: ordered.length, totalPages: 1 }
+    return { content, total: ordered.length }
   },
 }
 

@@ -35,7 +35,7 @@ export default function TastemakerProfilePage() {
     Promise.all([
       getTastemaker(id).catch(() => null),
       getTastemakerRecommendations(id).catch(() => []),
-      isLoggedIn ? getFollowedTastemakers(0, 200).catch(() => []) : Promise.resolve<string[]>([]),
+      isLoggedIn ? getFollowedTastemakers().catch(() => []) : Promise.resolve<string[]>([]),
     ])
       .then(([t, recs, followed]) => {
         if (cancelled) return

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { ApiException } from "@/lib/api/client"
 import { getDiscoveryArtists, type DiscoveryArtistFilters, type DiscoveryArtistSummaryResponse } from "@/lib/api/discovery"
 import { getEvents, type EventResponse } from "@/lib/api/events"
+import { totalPages as pagesOf } from "@/lib/api/page"
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -48,10 +49,10 @@ export function useArtistPages(filters: DiscoveryArtistFilters, favoriteGenres: 
           const ordered = [...res.content].sort((a, b) => Number(fits(b)) - Number(fits(a)))
           const previous = nextPage === 0 ? [] : (pageCache.get(key)?.artists ?? [])
           const all = [...previous, ...ordered]
-          pageCache.set(key, { artists: all, page: nextPage, totalPages: res.totalPages, at: Date.now() })
+          pageCache.set(key, { artists: all, page: nextPage, totalPages: pagesOf(res), at: Date.now() })
           setArtists(all)
           setPage(nextPage)
-          setTotalPages(res.totalPages)
+          setTotalPages(pagesOf(res))
           setLoading(false)
         })
         .catch((e) => {

@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import type { PageResponse } from "./page"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -24,16 +25,6 @@ export interface CuratedListResponse {
   items: CuratedListItem[]
   createdAt: string
   updatedAt: string
-}
-
-// Paginación propia del módulo — mismos nombres de campo que lib/api/journal.ts
-// (totalElements/totalPages), distinta de lib/api/events.ts.
-export interface ListPageResponse<T> {
-  content: T[]
-  totalElements: number
-  page: number
-  size: number
-  totalPages: number
 }
 
 // ── Request shapes ────────────────────────────────────────────────────────────
@@ -99,7 +90,7 @@ export async function getCuratedList(id: string): Promise<CuratedListResponse> {
   return res.json()
 }
 
-export async function getMyLists(page = 0, size = 20): Promise<ListPageResponse<CuratedListResponse>> {
+export async function getMyLists(page = 0, size = 20): Promise<PageResponse<CuratedListResponse>> {
   const res = await authedFetch(`/api/v1/lists/mine?page=${page}&size=${size}`)
   if (!res.ok) {
     throw await apiError(res, "Error al cargar tus listas")
@@ -107,7 +98,7 @@ export async function getMyLists(page = 0, size = 20): Promise<ListPageResponse<
   return res.json()
 }
 
-export async function getDiscoverLists(page = 0, size = 20): Promise<ListPageResponse<CuratedListResponse>> {
+export async function getDiscoverLists(page = 0, size = 20): Promise<PageResponse<CuratedListResponse>> {
   const res = await authedFetch(`/api/v1/lists/discover?page=${page}&size=${size}`)
   if (!res.ok) {
     throw await apiError(res, "Error al cargar las listas públicas")
@@ -161,7 +152,7 @@ export async function unfollowList(listId: string): Promise<void> {
   }
 }
 
-export async function getListFollowers(listId: string, page = 0, size = 20): Promise<ListPageResponse<string>> {
+export async function getListFollowers(listId: string, page = 0, size = 20): Promise<PageResponse<string>> {
   const res = await authedFetch(`/api/v1/lists/${listId}/followers?page=${page}&size=${size}`)
   if (!res.ok) {
     throw await apiError(res, "Error al cargar los seguidores")
@@ -169,7 +160,7 @@ export async function getListFollowers(listId: string, page = 0, size = 20): Pro
   return res.json()
 }
 
-export async function getFollowingLists(page = 0, size = 20): Promise<ListPageResponse<CuratedListResponse>> {
+export async function getFollowingLists(page = 0, size = 20): Promise<PageResponse<CuratedListResponse>> {
   const res = await authedFetch(`/api/v1/users/me/following-lists?page=${page}&size=${size}`)
   if (!res.ok) {
     throw await apiError(res, "Error al cargar las listas que sigues")

@@ -6,6 +6,7 @@ import { BookOpen, ChevronLeft, ChevronRight, Plus, Upload } from "lucide-react"
 import { Navbar } from "@/components/dashboard/navbar"
 import { JournalEntryCard, GENRE_LABELS } from "@/components/journal/journal-entry-card"
 import { getMyJournalEntries, type JournalEntryResponse, type MusicGenre } from "@/lib/api/journal"
+import { totalPages as pagesOf } from "@/lib/api/page"
 
 const GENRE_FILTERS = Object.entries(GENRE_LABELS).map(([value, label]) => ({
   value: value as MusicGenre,
@@ -21,7 +22,7 @@ export default function JournalPage() {
   const [genre, setGenre] = useState<MusicGenre | null>(null)
   const [page, setPage] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
-  const [totalElements, setTotalElements] = useState(0)
+  const [total, setTotal] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -31,8 +32,8 @@ export default function JournalPage() {
       .then((res) => {
         if (cancelled) return
         setEntries(res.content)
-        setTotalPages(res.totalPages)
-        setTotalElements(res.totalElements)
+        setTotalPages(pagesOf(res))
+        setTotal(res.total)
       })
       .catch(() => {
         if (!cancelled) setError("Error al cargar tu diario.")
@@ -55,7 +56,7 @@ export default function JournalPage() {
               <BookOpen className="h-3 w-3" /> Diario musical
             </p>
             <h1 className="mt-1 text-3xl font-black md:text-4xl">Tu historial de conciertos</h1>
-            <p className="mt-1 text-sm font-medium text-gray-500">{totalElements} entradas</p>
+            <p className="mt-1 text-sm font-medium text-gray-500">{total} entradas</p>
           </div>
           <div className="flex gap-2">
             <Link

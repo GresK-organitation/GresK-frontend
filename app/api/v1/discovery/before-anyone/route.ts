@@ -6,6 +6,6 @@ export async function GET(request: Request) {
   const page = parseInt(searchParams.get("page") ?? "0")
   const size = parseInt(searchParams.get("size") ?? "20")
 
-  const { content, totalElements, totalPages } = store.beforeAnyone(page, size)
-  return NextResponse.json({ content, totalElements, page, size, totalPages })
+  const { content, total } = store.beforeAnyone(page, size)
+  return NextResponse.json({ content, page, size, total })
 }

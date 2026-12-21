@@ -131,11 +131,18 @@ export async function getTastemakerFollowers(id: string, page = 0, size = 20): P
   return res.json()
 }
 
-/** IDs de tastemaker en bruto — resuelve con getTastemaker() para mostrar tarjetas. */
-export async function getFollowedTastemakers(page = 0, size = 20): Promise<string[]> {
-  const res = await authedFetch(`/api/v1/users/me/followed-tastemakers?page=${page}&size=${size}`)
-  if (!res.ok) await readError(res, "Error al cargar los creadores que sigues")
-  return res.json()
+/** IDs de todos los creadores que sigues (hasta 500) — resuelve con getTastemaker() para mostrar tarjetas. */
+export async function getFollowedTastemakers(): Promise<string[]> {
+  const size = 100
+  const all: string[] = []
+  for (let page = 0; page < 5; page++) {
+    const res = await authedFetch(`/api/v1/users/me/followed-tastemakers?page=${page}&size=${size}`)
+    if (!res.ok) await readError(res, "Error al cargar los creadores que sigues")
+    const ids: string[] = await res.json()
+    all.push(...ids)
+    if (ids.length < size) break
+  }
+  return all
 }
 
 // ── Recomendaciones ──────────────────────────────────────────────────────────

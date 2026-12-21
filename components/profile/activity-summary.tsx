@@ -95,7 +95,7 @@ export function ActivitySummary({
       .then((res) => {
         if (cancelled) return
         setEntry(res.content[0] ?? null)
-        setEntryCount(res.totalElements)
+        setEntryCount(res.total)
       })
       .catch(() => {})
       .finally(() => {

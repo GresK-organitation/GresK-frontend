@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import type { PageResponse } from "./page"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -23,16 +24,6 @@ export interface JournalMedia {
   url: string
   displayOrder: number
   durationSeconds: number | null
-}
-
-// Paginación propia del módulo — el backend de Journal/Lists usa nombres de campo
-// distintos de lib/api/events.ts (totalElements/totalPages en vez de total).
-export interface JournalPageResponse<T> {
-  content: T[]
-  totalElements: number
-  page: number
-  size: number
-  totalPages: number
 }
 
 // ── Response shapes ───────────────────────────────────────────────────────────
@@ -159,10 +150,10 @@ export async function getJournalEntry(id: string): Promise<JournalEntryResponse>
 }
 
 // Nota: a diferencia de lib/api/events.ts (que devuelve solo `.content`), aquí devolvemos
-// el JournalPageResponse completo porque la UI de listado necesita totalPages/totalElements.
+// la página completa porque la UI de listado necesita el total.
 export async function getMyJournalEntries(
   filters: JournalEntryFilters = {},
-): Promise<JournalPageResponse<JournalEntryResponse>> {
+): Promise<PageResponse<JournalEntryResponse>> {
   const qs = new URLSearchParams()
   qs.set("page", String(filters.page ?? 0))
   qs.set("size", String(filters.size ?? 20))

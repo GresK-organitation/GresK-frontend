@@ -57,7 +57,7 @@ export default function CuratedListDetailPage() {
     try {
       const [l, followers] = await Promise.all([getCuratedList(id), getListFollowers(id, 0, 100)])
       setList(l)
-      setFollowerCount(followers.totalElements)
+      setFollowerCount(followers.total)
       setIsFollowing(accountId ? followers.content.includes(accountId) : false)
       await resolveItems(l.items)
     } catch {

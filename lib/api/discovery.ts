@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import type { PageResponse } from "./page"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -123,14 +124,6 @@ export interface ArtistConnection {
   coReviewCount: number
 }
 
-export interface DiscoveryPageResponse<T> {
-  content: T[]
-  totalElements: number
-  page: number
-  size: number
-  totalPages: number
-}
-
 export interface NearbyLinkedTrack {
   trackTitle: string
   previewUrl: string | null
@@ -222,7 +215,7 @@ function buildDiscoveryQuery(filters: DiscoveryArtistFilters): string {
 
 export async function getDiscoveryArtists(
   filters: DiscoveryArtistFilters = {},
-): Promise<DiscoveryPageResponse<DiscoveryArtistSummaryResponse>> {
+): Promise<PageResponse<DiscoveryArtistSummaryResponse>> {
   const res = await authedFetch(`/api/v1/discovery/artists?${buildDiscoveryQuery(filters)}`)
   if (!res.ok) {
     throw await apiError(res, "Error al cargar los artistas")
@@ -370,7 +363,7 @@ export async function getArtistConnections(artistId: string): Promise<ArtistConn
 export async function getBeforeAnyone(
   page = 0,
   size = 20,
-): Promise<DiscoveryPageResponse<DiscoveryArtistSummaryResponse>> {
+): Promise<PageResponse<DiscoveryArtistSummaryResponse>> {
   const res = await authedFetch(`/api/v1/discovery/before-anyone?page=${page}&size=${size}`)
   if (!res.ok) {
     throw await apiError(res, "Error al cargar novedades")
@@ -378,7 +371,7 @@ export async function getBeforeAnyone(
   return res.json()
 }
 
-export async function getSurpriseMe(): Promise<DiscoveryPageResponse<DiscoveryArtistSummaryResponse>> {
+export async function getSurpriseMe(): Promise<PageResponse<DiscoveryArtistSummaryResponse>> {
   const res = await authedFetch("/api/v1/discovery/surprise-me")
   if (!res.ok) {
     throw await apiError(res, "Error al generar la sorpresa")

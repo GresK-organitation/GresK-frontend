@@ -1,14 +1,8 @@
 import { authedFetch, apiError } from "./client"
 import type { PassportLevel } from "./passport"
+import type { PageResponse } from "./page"
 
 // ── Paginación ────────────────────────────────────────────────────────────────
-
-interface PageResponse<T> {
-  content: T[]
-  total: number
-  page: number
-  size: number
-}
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
