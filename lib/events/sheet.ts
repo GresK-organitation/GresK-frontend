@@ -19,11 +19,13 @@ export function hasEnded(event: EventState, now: number): boolean {
   return !!event.eventDate && new Date(event.eventDate).getTime() + RUNNING_MS < now
 }
 
-export type SaleState = "onSale" | "hasTicket" | "soldOut" | "cancelled" | "notYet"
+export type SaleState = "onSale" | "hasTicket" | "soldOut" | "cancelled" | "started" | "notYet"
 
-export function saleState(event: EventState, hasTicket: boolean): SaleState {
+export function saleState(event: EventState, hasTicket: boolean, now: number): SaleState {
   if (event.status === "CANCELLED") return "cancelled"
   if (hasTicket) return "hasTicket"
+  // La venta se cierra a la hora de inicio, igual que en el servidor.
+  if (event.status !== "DRAFT" && event.eventDate && new Date(event.eventDate).getTime() <= now) return "started"
   if (event.status === "SOLD_OUT" || event.availableCapacity === 0) return "soldOut"
   return event.status === "PUBLISHED" ? "onSale" : "notYet"
 }

@@ -15,11 +15,19 @@ test("la ficha de terminado llega 8 h después de empezar o al cerrarse", () => 
 })
 
 test("estado de la venta", () => {
-  assert.equal(saleState(event("PUBLISHED"), false), "onSale")
-  assert.equal(saleState(event("SOLD_OUT"), true), "hasTicket")
-  assert.equal(saleState(event("CANCELLED"), true), "cancelled")
-  assert.equal(saleState(event("PUBLISHED", null, 0), false), "soldOut")
-  assert.equal(saleState(event("DRAFT"), false), "notYet")
+  const before = at(20, 20)
+  assert.equal(saleState(event("PUBLISHED"), false, before), "onSale")
+  assert.equal(saleState(event("SOLD_OUT"), true, before), "hasTicket")
+  assert.equal(saleState(event("CANCELLED"), true, before), "cancelled")
+  assert.equal(saleState(event("PUBLISHED", null, 0), false, before), "soldOut")
+  assert.equal(saleState(event("DRAFT"), false, before), "notYet")
+})
+
+test("la venta se cierra a la hora de inicio", () => {
+  assert.equal(saleState(event("PUBLISHED"), false, at(20, 21)), "started")
+  assert.equal(saleState(event("PUBLISHED"), true, at(20, 22)), "hasTicket")
+  assert.equal(saleState(event("CANCELLED"), false, at(20, 22)), "cancelled")
+  assert.equal(saleState(event("DRAFT"), false, at(20, 22)), "notYet")
 })
 
 test("cuenta atrás por días naturales", () => {

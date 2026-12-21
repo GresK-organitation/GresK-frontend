@@ -11,6 +11,7 @@ import { useNow } from "@/hooks/use-enriched-tickets"
 import { ApiException } from "@/lib/api/client"
 import { getEvent, type EventResponse } from "@/lib/api/events"
 import { getUserTickets } from "@/lib/api/tickets"
+import { isSold } from "@/lib/tickets/status"
 import { useAuth } from "@/lib/auth-context"
 import { hasEnded } from "@/lib/events/sheet"
 
@@ -52,7 +53,7 @@ function EventSheet({ id }: { id: string }) {
   useEffect(() => {
     if (!isLoggedIn || role !== "user") return
     getUserTickets()
-      .then((tickets) => setTicketId(tickets.find((t) => t.eventId === id && t.status !== "CANCELLED")?.id ?? null))
+      .then((tickets) => setTicketId(tickets.find((t) => t.eventId === id && isSold(t))?.id ?? null))
       .catch(() => {})
   }, [id, isLoggedIn, role])
 

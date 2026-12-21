@@ -8,7 +8,7 @@ import { Poster } from "@/components/explora/feed-card"
 import { useNow } from "@/hooks/use-enriched-tickets"
 import { useAuth } from "@/lib/auth-context"
 import { ApiException } from "@/lib/api/client"
-import { formatGenres, purchaseTicket, type EventResponse } from "@/lib/api/events"
+import { formatGenres, purchaseTicket, purchasedTicketHref, type EventResponse } from "@/lib/api/events"
 import { redeemEarlyAccess } from "@/lib/api/passport"
 import { countdown, localTime, longDate, saleState } from "@/lib/events/sheet"
 import { untilLabel } from "@/lib/utils/night"
@@ -37,7 +37,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
   const buyRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
-  const state = saleState(event, !!ticketId)
+  const state = saleState(event, !!ticketId, now)
   const left = countdown(event.eventDate, now)
   const headliner = event.artists[0]
   const place = event.place ?? event.city
@@ -71,7 +71,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
     setError(null)
     try {
       const ticket = await purchaseTicket(event.id, recommendationId)
-      router.push(`/tickets/${ticket.id}?eventId=${ticket.eventId}`)
+      router.push(purchasedTicketHref(ticket))
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo completar la compra.")
       buyRef.current?.scrollIntoView({ block: "center" })
@@ -153,6 +153,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
                     <Link href="/explora" className={SHEET_BTN}>Ver otros conciertos</Link>
                   </>
                 )}
+                {state === "started" && <Closed title="Ya ha empezado" note="Venta cerrada" />}
                 {state === "notYet" && <Closed title="Aún no a la venta" note={null} />}
                 {error && <p role="alert" className="font-sans text-sm font-bold text-[#c42e00]">{error}</p>}
               </div>

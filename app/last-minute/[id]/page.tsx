@@ -19,7 +19,7 @@ import {
   AlertTriangle,
   Flame,
 } from "lucide-react"
-import { getEvent, purchaseTicket, formatGenres, type EventResponse } from "@/lib/api/events"
+import { getEvent, purchaseTicket, purchasedTicketHref, formatGenres, type EventResponse } from "@/lib/api/events"
 import { Navbar } from "@/components/dashboard/navbar"
 import { EditorialShell, EditorialBackLink, EmptyBlock, SectionHeading, EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 import { useAuth } from "@/lib/auth-context"
@@ -74,7 +74,7 @@ function LastMinuteDetailPage() {
     setBuyError(null)
     try {
       const ticket = await purchaseTicket(event.id, recommendationId)
-      router.push(`/tickets/${ticket.id}?eventId=${event.id}`)
+      router.push(purchasedTicketHref(ticket))
     } catch (e) {
       setBuyError(e instanceof Error ? e.message : "Error al procesar la compra")
     } finally {
@@ -328,7 +328,7 @@ function LastMinuteDetailPage() {
                 disabled={buying || timeLeft.expired}
                 className={`${EDITORIAL_BTN_INVERSE} shrink-0 px-8 py-4`}
               >
-                {buying ? "[ PROCESANDO… ]" : timeLeft.expired ? "[ EVENTO FINALIZADO ]" : "[ COMPRAR AHORA ]"}
+                {buying ? "[ PROCESANDO… ]" : timeLeft.expired ? "[ VENTA CERRADA ]" : "[ COMPRAR AHORA ]"}
                 <Zap className="h-4 w-4" />
               </button>
             </div>

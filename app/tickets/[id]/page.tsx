@@ -9,8 +9,10 @@ import {
   CheckCircle,
   Download,
   Share2,
+  XCircle,
 } from "lucide-react"
 import { Navbar } from "@/components/dashboard/navbar"
+import { ApiException } from "@/lib/api/client"
 import { getTicketQrImage } from "@/lib/api/tickets"
 import { getEvent, formatGenres, type EventResponse } from "@/lib/api/events"
 import { fmtDate, fmtTime } from "@/hooks/use-enriched-tickets"
@@ -42,10 +44,12 @@ function TicketQrPage() {
   const { id } = useParams<{ id: string }>()
   const searchParams = useSearchParams()
   const eventId = searchParams.get("eventId")
+  const simulatedPayment = searchParams.get("pago") === "simulado"
 
   const [qrUrl, setQrUrl]       = useState<string | null>(null)
   const [event, setEvent]       = useState<EventResponse | null>(null)
   const [qrError, setQrError]   = useState(false)
+  const [invalid, setInvalid]   = useState<string | null>(null)   // sin pagar o cancelada
   const [loading, setLoading]   = useState(true)
   const [appeared, setAppeared] = useState(false)
 
@@ -68,8 +72,10 @@ function TicketQrPage() {
         blobRef.current = url
         setQrUrl(url)
         setEvent(ev)
-      } catch {
-        if (!cancelled) setQrError(true)
+      } catch (e) {
+        if (cancelled) return
+        setQrError(true)
+        if (e instanceof ApiException && e.status === 409) setInvalid(e.message)
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -119,14 +125,19 @@ function TicketQrPage() {
           }`}
         >
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-black bg-black">
-            <CheckCircle className="h-8 w-8 text-white" />
+            {invalid ? <XCircle className="h-8 w-8 text-white" /> : <CheckCircle className="h-8 w-8 text-white" />}
           </div>
           <h1 className="text-3xl font-black uppercase tracking-tight text-black">
-            ¡Entrada confirmada!
+            {invalid ? "Entrada no válida" : "¡Entrada confirmada!"}
           </h1>
           <p className="mt-2 text-sm font-medium text-gray-500">
-            Guarda este QR — lo necesitarás en la puerta del recinto.
+            {invalid ?? "Guarda este QR — lo necesitarás en la puerta del recinto."}
           </p>
+          {simulatedPayment && !invalid && (
+            <p role="status" className="mt-4 rounded-full border border-black px-4 py-2 text-xs font-bold text-black">
+              Pago simulado (demo)
+            </p>
+          )}
         </div>
 
         {/* Ticket card */}
@@ -161,7 +172,7 @@ function TicketQrPage() {
                 <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
                   QR no disponible
                 </p>
-                <p className="text-[10px] text-gray-400">Muestra el ID de ticket en taquilla</p>
+                {!invalid && <p className="text-[10px] text-gray-400">Muestra el ID de ticket en taquilla</p>}
               </div>
             ) : (
               <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">

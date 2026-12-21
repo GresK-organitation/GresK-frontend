@@ -18,7 +18,7 @@ import { TicketCard } from "@/components/tickets/ticket-card"
 import { fmtDate, fmtTime, splitTickets, useEnrichedTickets, whenLabel } from "@/hooks/use-enriched-tickets"
 
 export default function MisEntradasPage() {
-  const { tickets, loading, error } = useEnrichedTickets()
+  const { tickets, others, loading, error } = useEnrichedTickets()
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming")
 
   const now = Date.now()
@@ -52,7 +52,7 @@ export default function MisEntradasPage() {
 
       {!loading && error && <EmptyBlock title="No se pudieron cargar tus entradas" />}
 
-      {!loading && !error && tickets.length === 0 && (
+      {!loading && !error && tickets.length + others.length === 0 && (
         <div>
           <EmptyBlock title="Aún no tienes entradas" description="Compra la primera y aparecerá aquí, lista para entrar." />
           <Link href="/descubre" className={`${EDITORIAL_BTN_INVERSE} mt-3 min-h-11 w-full`}>
@@ -121,6 +121,17 @@ export default function MisEntradasPage() {
           <div className="space-y-3">
             {visibleList.map(({ ticket, event }) => (
               <TicketCard key={ticket.id} ticket={ticket} event={event} past={activeTab === "past"} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {!loading && !error && others.length > 0 && (
+        <section className={visibleList.length > 0 ? "mt-12" : undefined}>
+          <SectionHeading index={idx()} title="No valen para entrar" compact />
+          <div className="space-y-3">
+            {others.map(({ ticket, event }) => (
+              <TicketCard key={ticket.id} ticket={ticket} event={event} />
             ))}
           </div>
         </section>

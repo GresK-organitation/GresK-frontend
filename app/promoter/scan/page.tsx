@@ -5,6 +5,7 @@ import Link from "next/link"
 import jsQR from "jsqr"
 import { CheckCircle2, XCircle, AlertTriangle, Camera, KeyRound, Phone, Mail } from "lucide-react"
 import { scanTicket } from "@/lib/api/tickets"
+import { scanRejection, type ScanRejection } from "@/lib/tickets/status"
 import { getShows, type ShowResponse } from "@/lib/api/shows"
 import { getEvent, type EventResponse } from "@/lib/api/events"
 import { getVenueProfile, type VenueProfileResponse } from "@/lib/api/venues"
@@ -25,7 +26,7 @@ import {
 
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
 
-type ScanKind = "success" | "already-used" | "not-found" | "forbidden" | "error"
+type ScanKind = "success" | ScanRejection
 
 interface ScanOutcome {
   kind: ScanKind
@@ -45,8 +46,9 @@ function extractTicketId(decodedText: string): string {
 const OUTCOME_META: Record<ScanKind, { label: string; hint: string; ok: boolean; icon: typeof CheckCircle2 }> = {
   "success":      { label: "Entrada válida", hint: "Puede pasar.", ok: true, icon: CheckCircle2 },
   "already-used": { label: "Entrada ya usada", hint: "Esta entrada ya entró antes.", ok: false, icon: AlertTriangle },
-  "not-found":    { label: "Entrada no encontrada", hint: "El código no existe.", ok: false, icon: XCircle },
-  "forbidden":    { label: "Entrada de otro evento", hint: "No es de ninguno de tus eventos.", ok: false, icon: XCircle },
+  "not-found":    { label: "Entrada no encontrada", hint: "El código no existe o no es de ninguno de tus eventos.", ok: false, icon: XCircle },
+  "cancelled":    { label: "Entrada cancelada", hint: "Ya no vale para entrar.", ok: false, icon: XCircle },
+  "pending":      { label: "Entrada sin pagar", hint: "El pago no se ha completado.", ok: false, icon: XCircle },
   "error":        { label: "No se pudo comprobar", hint: "Inténtalo de nuevo.", ok: false, icon: XCircle },
 }
 
@@ -166,10 +168,7 @@ function ScannerBlock({ eventId }: { eventId: string }) {
       result = { kind: "success", ticketId }
     } catch (e) {
       if (e instanceof ApiException) {
-        if (e.status === 409) result = { kind: "already-used", ticketId }
-        else if (e.status === 404) result = { kind: "not-found", ticketId }
-        else if (e.status === 403) result = { kind: "forbidden", ticketId }
-        else result = { kind: "error", ticketId, message: e.message }
+        result = { kind: scanRejection(e.status, e.code), ticketId, message: e.message }
       } else {
         result = { kind: "error", ticketId, message: "Error de red al escanear la entrada." }
       }

@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { getUserTickets, type TicketResponse } from "@/lib/api/tickets"
 import { getEvent, type EventResponse } from "@/lib/api/events"
+import { isSold, ticketNotice } from "@/lib/tickets/status"
 
 export interface EnrichedTicket {
   ticket: TicketResponse
@@ -83,7 +84,7 @@ let cache: { at: number; data: EnrichedTicket[] } | null = null
 let inflight: Promise<EnrichedTicket[]> | null = null
 
 async function fetchEnriched(): Promise<EnrichedTicket[]> {
-  const raw = await getUserTickets()
+  const raw = (await getUserTickets()).filter((t) => isSold(t) || ticketNotice(t))
   return Promise.all(
     raw.map(async (ticket) => {
       const event = await getEvent(ticket.eventId).catch(() => null)
@@ -105,9 +106,12 @@ function loadEnriched(): Promise<EnrichedTicket[]> {
   return inflight
 }
 
-/** Entradas del usuario con los datos de su evento. `enabled=false` no hace ninguna petición. */
+/**
+ * Entradas del usuario con los datos de su evento. `tickets` son las que valen; `others`, las pendientes
+ * de pago y las canceladas. `enabled=false` no hace ninguna petición.
+ */
 export function useEnrichedTickets(enabled = true) {
-  const [tickets, setTickets] = useState<EnrichedTicket[]>(() => cache?.data ?? [])
+  const [all, setAll] = useState<EnrichedTicket[]>(() => cache?.data ?? [])
   const [loading, setLoading] = useState(enabled && !cache)
   const [error, setError] = useState(false)
 
@@ -115,7 +119,7 @@ export function useEnrichedTickets(enabled = true) {
     if (!enabled) return
     let cancelled = false
     loadEnriched()
-      .then((data) => !cancelled && setTickets(data))
+      .then((data) => !cancelled && setAll(data))
       .catch(() => !cancelled && setError(true))
       .finally(() => !cancelled && setLoading(false))
     return () => {
@@ -123,5 +127,7 @@ export function useEnrichedTickets(enabled = true) {
     }
   }, [enabled])
 
-  return { tickets, loading, error }
+  const tickets = useMemo(() => all.filter(({ ticket }) => isSold(ticket)), [all])
+  const others = useMemo(() => all.filter(({ ticket }) => !isSold(ticket)), [all])
+  return { tickets, others, loading, error }
 }

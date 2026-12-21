@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, ApiException, apiError } from "./client"
 import type { PassportLevel } from "./passport"
 
 // ── Paginación ────────────────────────────────────────────────────────────────
@@ -331,6 +331,14 @@ export interface TicketPurchaseResponse {
   status: string       // "PURCHASED"
   qrCode: string
   purchasedAt: string  // ISO-8601
+  /** `SIMULATED` = demo: no se ha cobrado nada. */
+  paymentMode: "SIMULATED" | "LIVE"
+}
+
+/** Pantalla de confirmación de la compra. */
+export function purchasedTicketHref(ticket: TicketPurchaseResponse): string {
+  const demo = ticket.paymentMode === "SIMULATED" ? "&pago=simulado" : ""
+  return `/tickets/${ticket.id}?eventId=${ticket.eventId}${demo}`
 }
 
 /**
@@ -347,13 +355,7 @@ export async function purchaseTicket(
     method: "POST",
     body: JSON.stringify(recommendationId ? { eventId, recommendationId } : { eventId }),
   })
-  if (!res.ok) {
-    if (res.status === 409) {
-      throw new ApiException(409, "Ya has adquirido una entrada para este evento")
-    }
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al comprar el ticket")
-  }
+  if (!res.ok) throw await apiError(res, "No se pudo completar la compra.")
   return res.json()
 }
 

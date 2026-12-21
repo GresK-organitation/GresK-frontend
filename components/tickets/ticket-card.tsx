@@ -2,16 +2,21 @@ import Link from "next/link"
 import Image from "next/image"
 import { QrCode, Ticket } from "lucide-react"
 import { fmtDate, fmtTime, type EnrichedTicket } from "@/hooks/use-enriched-tickets"
+import { ticketNotice } from "@/lib/tickets/status"
 
-/** Toda la tarjeta es el objetivo táctil (no solo un botón pequeño). */
+/**
+ * Toda la tarjeta es el objetivo táctil (no solo un botón pequeño). La pendiente de pago y la cancelada
+ * no tienen QR que enseñar: llevan su aviso y abren la ficha del concierto.
+ */
 export function TicketCard({ ticket, event, past = false }: EnrichedTicket & { past?: boolean }) {
   const title    = event?.title ?? "Evento"
   const venue    = event ? (event.place ?? event.city ?? "—") : "—"
   const imageUrl = event?.coverImageUrl ?? null
+  const notice   = ticketNotice(ticket)
 
   return (
     <Link
-      href={`/tickets/${ticket.id}?eventId=${ticket.eventId}`}
+      href={notice ? `/events/${ticket.eventId}` : `/tickets/${ticket.id}?eventId=${ticket.eventId}`}
       className={`group flex min-h-24 items-stretch border border-black bg-white transition-colors hover:bg-[#F4F1EA] ${
         past ? "opacity-70" : ""
       }`}
@@ -34,11 +39,12 @@ export function TicketCard({ ticket, event, past = false }: EnrichedTicket & { p
           {fmtDate(event?.eventDate)} · {fmtTime(event?.eventDate)}
         </p>
         <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-black/50">{venue}</p>
+        {notice && <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">{notice}</p>}
       </div>
 
       <div className="flex w-14 shrink-0 flex-col items-center justify-center gap-1 border-l border-black bg-black text-white transition-colors group-hover:bg-[#FF3B00] group-hover:text-black">
-        <QrCode className="h-5 w-5" />
-        <span className="font-mono text-[9px] font-bold uppercase tracking-widest">{past ? "Ver" : "QR"}</span>
+        {!notice && <QrCode className="h-5 w-5" />}
+        <span className="font-mono text-[9px] font-bold uppercase tracking-widest">{past || notice ? "Ver" : "QR"}</span>
       </div>
     </Link>
   )

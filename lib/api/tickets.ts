@@ -1,14 +1,15 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, ApiException, apiError } from "./client"
 
 export interface TicketResponse {
   id: string
   eventId: string
-  status: string       // "PURCHASED"
-  qrCode: string
+  status: "PENDING_PAYMENT" | "PURCHASED" | "USED" | "CANCELLED"
+  /** `null` mientras no se paga. */
+  qrCode: string | null
   purchasedAt: string  // ISO-8601
 }
 
-/** Lista todas las entradas del usuario autenticado. */
+/** Lista todas las entradas del usuario autenticado, también las pendientes de pago y las canceladas. */
 export async function getUserTickets(): Promise<TicketResponse[]> {
   const res = await authedFetch("/api/v1/users/me/tickets")
   if (!res.ok) {
@@ -26,7 +27,7 @@ export async function getUserTickets(): Promise<TicketResponse[]> {
 export async function getTicketQrImage(ticketId: string): Promise<string> {
   const res = await authedFetch(`/api/v1/tickets/${ticketId}/qr`)
   if (!res.ok) {
-    throw new ApiException(res.status, "No se pudo cargar el código QR")
+    throw await apiError(res, "No se pudo cargar el código QR")
   }
   const blob = await res.blob()
   return URL.createObjectURL(blob)
@@ -34,13 +35,13 @@ export async function getTicketQrImage(ticketId: string): Promise<string> {
 
 /**
  * Escanea una entrada en puerta (promotor autenticado). 409 significa que la
- * entrada ya se usó — es un caso normal de operación, no un error grave.
+ * entrada ya se usó, está cancelada o no se ha pagado (`code` dice cuál): es un caso normal, no un
+ * error grave. 404 es que no existe o es de otra promotora.
  */
 export async function scanTicket(ticketId: string): Promise<void> {
   const res = await authedFetch(`/api/v1/tickets/${ticketId}/scan`, { method: "POST" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al escanear la entrada")
+    throw await apiError(res, "Error al escanear la entrada")
   }
 }
 

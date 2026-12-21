@@ -6,10 +6,21 @@ export const API_BASE_URL =
  * Distinguible de los errores de red (TypeError) para manejarlos por separado.
  */
 export class ApiException extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(
+    public readonly status: number,
+    message: string,
+    /** Código estable del error (`TICKETS_SOLD_OUT`…), si el backend lo manda. */
+    public readonly code?: string,
+  ) {
     super(friendlyMessage(status, message))
     this.name = "ApiException"
   }
+}
+
+/** Error de una respuesta no-OK: entiende ProblemDetail (`detail`, `code`) y el formato antiguo (`error`). */
+export async function apiError(res: Response, fallback: string): Promise<ApiException> {
+  const body = await res.json().catch(() => null)
+  return new ApiException(res.status, body?.detail ?? body?.error ?? fallback, body?.code)
 }
 
 /**
