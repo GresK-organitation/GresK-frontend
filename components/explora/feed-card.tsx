@@ -39,12 +39,12 @@ export function liveLine(date: string, venue: string | null | undefined): string
 }
 
 /** Imagen a sangre o, sin ella, un póster tipográfico con las iniciales. */
-export function Poster({ image, name, width }: { image: string | null; name: string; width: number }) {
+export function Poster({ image, name, width, eager }: { image: string | null; name: string; width: number; eager?: boolean }) {
   const src = photoUrl(image, { w: width, ar: "4:5" })
   const [failed, setFailed] = useState(false)
 
   if (src && !failed) {
-    return <Image src={src} alt="" fill className="object-cover grayscale" onError={() => setFailed(true)} />
+    return <Image src={src} alt="" fill loading={eager ? "eager" : undefined} className="object-cover grayscale" onError={() => setFailed(true)} />
   }
   const initials = name
     .split(/\s+/)

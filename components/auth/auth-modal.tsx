@@ -18,9 +18,11 @@ import { authService } from "@/lib/auth-service"
 interface AuthModalProps {
   open: boolean
   onClose: () => void
+  /** Deja al fan donde estaba (p. ej. comprando una entrada) en vez de llevarlo a su inicio. */
+  stay?: boolean
 }
 
-export function AuthModal({ open, onClose }: AuthModalProps) {
+export function AuthModal({ open, onClose, stay = false }: AuthModalProps) {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="border border-gray-200 bg-white shadow-xl sm:max-w-sm sm:rounded-3xl">
@@ -30,7 +32,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           </DialogTitle>
         </DialogHeader>
 
-        <LoginForm onClose={onClose} />
+        <LoginForm onClose={onClose} stay={stay} />
 
         <p className="mt-4 text-center text-xs font-medium text-gray-500">
           ¿No tienes cuenta?{" "}
@@ -89,7 +91,7 @@ function FormField({
 
 // ── Formulario de login ──────────────────────────────────────────────────────
 
-function LoginForm({ onClose }: { onClose: () => void }) {
+function LoginForm({ onClose, stay }: { onClose: () => void; stay: boolean }) {
   const router = useRouter()
   const { login } = useAuth()
   const [email, setEmail] = useState("")
@@ -106,7 +108,7 @@ function LoginForm({ onClose }: { onClose: () => void }) {
       const result = await loginUser(email, password)
       login(result.role, result.accountId, result.token)
       onClose()
-      router.push(authService.getRedirectPath(result.role))
+      if (!stay || result.role !== "user") router.push(authService.getRedirectPath(result.role))
     } catch (err) {
       if (err instanceof ApiException && err.status === 401) {
         setErrorMsg("Email o contraseña incorrectos")
