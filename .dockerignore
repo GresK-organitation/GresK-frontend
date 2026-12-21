@@ -1,0 +1,10 @@
+.git
+.claude
+.idea
+.next
+node_modules
+.env*
+data
+docs
+*.tsbuildinfo
+.DS_Store
