@@ -65,8 +65,8 @@ export function PaymentInstallmentsPanel({ contractId }: PaymentInstallmentsPane
   async function handleCancel(id: string) {
     try {
       setActionId(id)
-      const updated = await cancelInstallment(id)
-      setInstallments((prev) => prev.map((i) => (i.id === id ? updated : i)))
+      await cancelInstallment(id)
+      setInstallments((prev) => prev.map((i) => (i.id === id ? { ...i, status: "CANCELLED" } : i)))
     } catch {
       // no-op
     } finally {

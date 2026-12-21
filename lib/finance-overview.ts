@@ -4,14 +4,13 @@ import {
   getContractInstallments,
   getEventInvoices,
   getEventPnl,
-  getEventSupplierInvoices,
   getSettlements,
   type EventPnlResponse,
   type InvoiceResponse,
   type PaymentInstallmentResponse,
   type SettlementResponse,
-  type SupplierInvoiceResponse,
 } from "@/lib/api/finance"
+import { getExpensesSummary, type ProductionExpenses } from "@/lib/api/expenses"
 import type { PromoterEvent } from "@/lib/api/promoter"
 
 // No existe un endpoint agregado de finanzas: se compone en cliente con una
@@ -25,6 +24,8 @@ export type EventHealth = "profit" | "risk" | "loss" | "no-plan"
 
 export interface EventFinanceRow {
   event: PromoterEvent
+  /** Gastos de su producción, o la página del evento si no tiene una. */
+  href: string
   pnl: EventPnlResponse | null
   totalCosts: number | null
   margin: number | null // 0–1 sobre ingresos brutos del P&L
@@ -51,11 +52,10 @@ export interface CashFlowEntry {
 }
 
 export type AttentionKind =
-  | "supplier-review"
-  | "supplier-disputed"
-  | "supplier-deviation"
-  | "supplier-overdue"
-  | "supplier-due-soon"
+  | "expenses-review"
+  | "expenses-missing"
+  | "payment-overdue"
+  | "payment-due-soon"
   | "invoice-overdue"
   | "no-plan"
   | "break-even"
@@ -126,18 +126,17 @@ export async function loadFinanceOverview(
     .sort((a, b) => +new Date(b.eventDate) - +new Date(a.eventDate))
   const events = candidates.slice(0, MAX_EVENTS)
 
-  const [perEvent, settlements, installments] = await Promise.all([
+  const [perEvent, settlements, installments, productions] = await Promise.all([
     Promise.all(
       events.map(async (event) => {
-        const [pnl, invoices, supplier] = await Promise.all([
+        const [pnl, invoices] = await Promise.all([
           getEventPnl(event.id).catch((e: unknown) => {
             if (e instanceof ApiException && e.status === 404) return null
             return null
           }),
           getEventInvoices(event.id).catch((): InvoiceResponse[] => []),
-          getEventSupplierInvoices(event.id).catch((): SupplierInvoiceResponse[] => []),
         ])
-        return { event, pnl, invoices, supplier }
+        return { event, pnl, invoices }
       }),
     ),
     getSettlements().catch((): SettlementResponse[] => []),
@@ -153,7 +152,13 @@ export async function loadFinanceOverview(
       )
       .then((nested) => nested.flat())
       .catch(() => [] as { i: PaymentInstallmentResponse; ref: string; party: string | null }[]),
+    getExpensesSummary().catch((): ProductionExpenses[] => []),
   ])
+  const showByEvent = new Map(productions.filter((p) => p.production.eventId).map((p) => [p.production.eventId, p.production.id]))
+  const hrefOf = (eventId: string) => {
+    const showId = showByEvent.get(eventId)
+    return showId ? `/promoter/shows/${showId}?tab=gastos` : `/promoter/finance/${eventId}`
+  }
 
   const rows: EventFinanceRow[] = []
   const attention: AttentionItem[] = []
@@ -165,18 +170,18 @@ export async function loadFinanceOverview(
   let payable = 0
   let eventsWithPlan = 0
 
-  for (const { event, pnl, invoices, supplier } of perEvent) {
+  for (const { event, pnl, invoices } of perEvent) {
+    const href = hrefOf(event.id)
     const costs = pnl ? pnl.totalFixedCosts + pnl.totalVariableCosts : null
     rows.push({
       event,
+      href,
       pnl,
       totalCosts: costs,
       margin: pnl && pnl.grossRevenue > 0 ? pnl.netProfit / pnl.grossRevenue : null,
       health: healthOf(pnl),
       breakEven: breakEvenOf(event, pnl, now),
     })
-
-    const href = `/promoter/finance/${event.id}`
 
     const be = rows[rows.length - 1].breakEven
     if (be?.upcoming && !be.covered) {
@@ -202,7 +207,7 @@ export async function loadFinanceOverview(
         id: `no-plan-${event.id}`,
         kind: "no-plan",
         title: event.title,
-        detail: "Vende entradas pero no tiene plan de costes",
+        detail: "Vende entradas pero no tiene gastos apuntados",
         href,
       })
     }
@@ -230,46 +235,48 @@ export async function loadFinanceOverview(
         })
       }
     }
+  }
 
-    for (const s of supplier) {
-      if (s.status === "PAID") continue
-      payable += s.amount + s.taxAmount
-      const days = daysUntil(s.dueDate, now)
+  // Gastos de todas las producciones, tengan o no evento público.
+  const contractsInRegister = new Set<string>()
+  for (const { production, totals, open } of productions) {
+    const href = `/promoter/shows/${production.id}?tab=gastos`
+    payable += totals.pending
+    const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+    if (totals.toReview > 0) {
+      attention.push({ id: `rev-${production.id}`, kind: "expenses-review", title: production.name, detail: count(totals.toReview, "gasto por revisar", "gastos por revisar"), href })
+    }
+    // Antes del concierto es normal que falten facturas; solo avisa cuando ya bloquean el cierre.
+    if (totals.missing > 0 && production.status === "FINALIZADO") {
+      attention.push({ id: `mis-${production.id}`, kind: "expenses-missing", title: production.name, detail: count(totals.missing, "gasto sin factura", "gastos sin factura"), href })
+    }
+    for (const e of open) {
+      if (e.fromContract) contractsInRegister.add(e.id)
+      if (!e.nextPayment || !e.dueDate) continue
+      const days = daysUntil(e.dueDate, now)
       cashFlow.push({
-        id: `cf-sup-${s.id}`,
-        date: s.dueDate,
+        id: `cf-exp-${e.id}`,
+        date: e.dueDate,
         direction: "out",
-        amount: s.amount + s.taxAmount,
-        label: s.supplierName,
-        detail: `Proveedor · ${event.title}`,
-        overdue: days < 0,
+        amount: e.nextPayment.amount,
+        label: e.beneficiary,
+        detail: production.name,
+        overdue: e.overdue,
         href,
       })
-      const title = `${s.supplierName} · ${event.title}`
-      if (s.status === "PENDING_REVIEW") {
-        attention.push({ id: `rev-${s.id}`, kind: "supplier-review", title, detail: "Factura de proveedor pendiente de validar", href })
-      } else if (s.status === "DISPUTED") {
-        attention.push({ id: `dis-${s.id}`, kind: "supplier-disputed", title, detail: "Factura en disputa", href })
-      }
-      if (s.deviationExceedsThreshold) {
-        attention.push({
-          id: `dev-${s.id}`,
-          kind: "supplier-deviation",
-          title,
-          detail: `Desviación sobre presupuesto${s.deviationPercentage != null ? ` (${s.deviationPercentage.toFixed(0)}%)` : ""}`,
-          href,
-        })
-      }
-      if (days < 0) {
-        attention.push({ id: `ovd-${s.id}`, kind: "supplier-overdue", title, detail: `Vencida hace ${-days} d`, href })
+      const title = `${e.beneficiary} · ${production.name}`
+      if (e.overdue) {
+        attention.push({ id: `ovd-${e.id}`, kind: "payment-overdue", title, detail: `Pago vencido hace ${Math.max(1, -days - 1)} d`, href })
       } else if (days <= DUE_SOON_DAYS) {
-        attention.push({ id: `soon-${s.id}`, kind: "supplier-due-soon", title, detail: days === 0 ? "Vence hoy" : `Vence en ${days} d`, href })
+        attention.push({ id: `soon-${e.id}`, kind: "payment-due-soon", title, detail: days < 0 ? "Vence hoy" : `Vence en ${days + 1} d`, href })
       }
     }
   }
 
   for (const { i, ref, party } of installments) {
-    if (i.status !== "PENDING") continue
+    // Los artistas de una producción ya salen en sus gastos, con impuestos.
+    if (i.status !== "PENDING" || contractsInRegister.has(i.linkedContractId ?? "")) continue
+    payable += i.amount
     cashFlow.push({
       id: `cf-ins-${i.id}`,
       date: i.dueDate,
@@ -284,6 +291,7 @@ export async function loadFinanceOverview(
   cashFlow.sort((a, b) => +new Date(a.date) - +new Date(b.date))
 
   for (const st of settlements) {
+    if (contractsInRegister.has(st.linkedContractId)) continue
     if (st.status === "DRAFT" || st.status === "APPROVED") {
       attention.push({
         id: `set-${st.id}`,

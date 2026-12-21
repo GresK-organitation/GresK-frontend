@@ -33,14 +33,14 @@ const STATUS_LABEL: Record<SettlementStatus, string> = {
   DRAFT: "Borrador",
   APPROVED: "Aprobada",
   PAID: "Pagada",
-  VOID: "Anulada",
+  VOIDED: "Anulada",
 }
 
 const STATUS_STYLE: Record<SettlementStatus, string> = {
   DRAFT: "border border-black/40 bg-white text-black/60",
   APPROVED: "border border-black bg-white text-black",
   PAID: "border border-black bg-black text-white",
-  VOID: "border border-[#FF3B00] bg-white text-[#FF3B00]",
+  VOIDED: "border border-[#FF3B00] bg-white text-[#FF3B00]",
 }
 
 function formatMoney(amount: number | null, currency = "EUR") {

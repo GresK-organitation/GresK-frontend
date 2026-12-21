@@ -21,7 +21,7 @@ const STEP_BY_STATUS: Partial<Record<ShowStatus, Step>> = {
   CONFIRMADO: { kind: "openSales", label: "Abrir venta", title: "Siguiente paso: abrir la venta", hint: "Publica la ficha para que el público pueda comprar entradas." },
   EN_VENTA: { kind: "start", label: "Iniciar directo", title: "Siguiente paso: el día del show", hint: "Activa el control de acceso y el aforo en directo." },
   EN_EJECUCION: { kind: "finish", label: "Finalizar show", title: "Siguiente paso: cerrar el show", hint: "Termina el directo cuando acabe el evento." },
-  FINALIZADO: { kind: "settle", label: "Liquidar", title: "Siguiente paso: liquidar", hint: "Registra ingresos y costes reales para cerrar las cuentas." },
+  FINALIZADO: { kind: "settle", label: "Ir al cierre", title: "Siguiente paso: cerrar las cuentas", hint: "Revisa las facturas que faltan y comprueba cuánto has ganado." },
 }
 
 const OVERDUE_STATUSES: ShowStatus[] = ["BORRADOR", "OPCION_HOLD", "CONFIRMADO", "EN_VENTA"]
@@ -87,14 +87,14 @@ export function NextStepCard({
             <h2 className="text-xl font-extrabold text-black">
               {show.status === "LIQUIDADO" ? "Producción liquidada" : "Producción cancelada"}
             </h2>
-            <p className="mt-1 text-sm text-black/70">No quedan pasos pendientes. Puedes duplicarla para empezar otra.</p>
+            <p className="mt-1 text-sm text-black/70">{show.status === "LIQUIDADO" ? "Si queda algún pago, está en Gastos. " : ""}Puedes duplicarla para empezar otra.</p>
           </>
         ) : overdue ? (
           <>
             <h2 className="text-xl font-extrabold text-black">La fecha ya pasó. ¿Se celebró?</h2>
             <p className="mt-1 text-sm text-black/70">
               {show.status === "EN_VENTA"
-                ? "Ciérrala para que cuente en tus cifras y puedas liquidarla."
+                ? "Ciérrala para que cuente en tus cifras y puedas hacer cuentas."
                 : "Esta producción no llegó a abrir venta: lo normal es descartarla."}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">

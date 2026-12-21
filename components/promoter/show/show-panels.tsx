@@ -48,20 +48,12 @@ function PanelHeader({ title, note, children }: { title: string; note?: string; 
 
 export function SummaryTiles({ overview, onOpen }: { overview: ShowOverview; onOpen: (tab: ShowTabId) => void }) {
   const signed = overview.contracts.filter((c) => c.status === "SIGNED").length
-  const pending = overview.installments.filter((i) => i.status === "PENDING")
-  const pendingTotal = pending.reduce((n, i) => n + i.amount, 0)
-  const today = new Date(new Date().toDateString()).getTime()
   const rider = overview.rider
   const tiles: { tab: ShowTabId; label: string; value: string; hint: string; alert?: boolean }[] = [
     {
       tab: "contratos", label: "Contratos", value: String(overview.contracts.length),
       hint: overview.contracts.length === 0 ? "ninguno todavía" : `${signed} firmado${signed === 1 ? "" : "s"}`,
       alert: overview.contracts.length > 0 && signed === 0,
-    },
-    {
-      tab: "pagos", label: "Pagos pendientes", value: pending.length ? money(pendingTotal, pending[0].currency) : "0 €",
-      hint: `${pending.length} plazo${pending.length === 1 ? "" : "s"}`,
-      alert: pending.some((i) => new Date(`${i.dueDate}T00:00:00`).getTime() < today),
     },
     {
       tab: "tecnica", label: "Rider", value: rider ? `${rider.requiredTotal - rider.requiredUnconfirmed}/${rider.requiredTotal}` : "—",
@@ -71,7 +63,7 @@ export function SummaryTiles({ overview, onOpen }: { overview: ShowOverview; onO
     { tab: "tareas", label: "Tareas abiertas", value: String(overview.tasks.length), hint: "pendientes" },
   ]
   return (
-    <section className="mb-6 grid grid-cols-2 gap-px border border-black bg-black sm:grid-cols-3 lg:grid-cols-5">
+    <section className="mb-6 grid grid-cols-2 gap-px border border-black bg-black lg:grid-cols-4">
       {tiles.map((t) => (
         <button key={t.label} onClick={() => onOpen(t.tab)} className="bg-white p-4 text-left transition-colors hover:bg-[#F4F1EA]">
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{t.label}</p>
@@ -234,53 +226,6 @@ export function TechnicalPanel({ show, overview }: { show: ShowResponse; overvie
       {checklist && eventId && (
         <RiderChecklistModal eventId={eventId} eventTitle={show.name} hasRider={!!rider} onClose={() => setChecklist(false)} />
       )}
-    </div>
-  )
-}
-
-// ── Pagos y costes ────────────────────────────────────────────────────────────
-
-const INSTALLMENT_STATUS: Record<string, string> = { PENDING: "Pendiente", PAID: "Pagado", CANCELLED: "Anulado" }
-const PURPOSE: Record<string, string> = { DEPOSIT: "Anticipo", BALANCE: "Saldo", AD_HOC: "Pago" }
-
-export function PaymentsPanel({ show, overview, simulator }: { show: ShowResponse; overview: ShowOverview; simulator: React.ReactNode }) {
-  const eventId = show.linkedMarketplaceEventId
-  const today = new Date(new Date().toDateString()).getTime()
-  return (
-    <div className="space-y-8">
-      <div>
-        <PanelHeader title="Pagos a artistas" note="Plazos de los contratos de esta producción.">
-          {eventId && <Link href={`/promoter/finance/${eventId}`} className={EDITORIAL_BTN}>Ver costes y facturas</Link>}
-        </PanelHeader>
-        {overview.installments.length === 0 ? (
-          <EmptyBlock title="Sin pagos" description="Aparecen cuando un contrato de esta producción tiene plazos de pago." />
-        ) : (
-          <ul className={`divide-y divide-black/15 ${EDITORIAL_CARD}`}>
-            {overview.installments.map((i) => {
-              const late = i.status === "PENDING" && new Date(`${i.dueDate}T00:00:00`).getTime() < today
-              return (
-                <li key={i.id}>
-                  <Link
-                    href={`/promoter/contracts/${i.contractId}`}
-                    className={`flex flex-wrap items-center justify-between gap-3 border-l-4 px-5 py-4 hover:bg-[#F4F1EA] ${late ? "border-[#FF3B00]" : "border-transparent"}`}
-                  >
-                    <div>
-                      <p className="text-sm font-bold text-black">{PURPOSE[i.purpose] ?? i.purpose} · {money(i.amount, i.currency)}</p>
-                      <p className={`text-xs ${late ? "font-semibold text-[#FF3B00]" : "text-black/65"}`}>
-                        {late ? "Vencido el " : "Vence el "}{dayLabel(i.dueDate)}
-                      </p>
-                    </div>
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
-                      {INSTALLMENT_STATUS[i.status] ?? i.status}
-                    </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
-      {simulator}
     </div>
   )
 }

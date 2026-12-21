@@ -21,7 +21,7 @@ export type SettlementDealType =
   | "DOOR_SPLIT"
   | "GUARANTEED_MIN_PLUS_PERCENTAGE"
 
-export type SettlementStatus = "DRAFT" | "APPROVED" | "PAID" | "VOID"
+export type SettlementStatus = "DRAFT" | "APPROVED" | "PAID" | "VOIDED"
 
 export type InstallmentStatus = "PENDING" | "PAID" | "CANCELLED"
 
@@ -241,7 +241,7 @@ export async function approveSettlement(settlementId: string): Promise<Settlemen
   return res.json()
 }
 
-export async function voidSettlement(settlementId: string): Promise<SettlementResponse> {
+export async function voidSettlement(settlementId: string): Promise<void> {
   const res = await authedFetch(`/api/v1/finance/settlements/${settlementId}/void`, {
     method: "POST",
   })
@@ -249,7 +249,6 @@ export async function voidSettlement(settlementId: string): Promise<SettlementRe
     const err = await res.json().catch(() => ({})) as { error?: string }
     throw new ApiException(res.status, err.error ?? "Error al anular la liquidación")
   }
-  return res.json()
 }
 
 export async function getSettlement(settlementId: string): Promise<SettlementResponse> {
@@ -349,7 +348,7 @@ export async function payInstallment(
   return res.json()
 }
 
-export async function cancelInstallment(id: string): Promise<PaymentInstallmentResponse> {
+export async function cancelInstallment(id: string): Promise<void> {
   const res = await authedFetch(`/api/v1/finance/installments/${id}/cancel`, {
     method: "POST",
   })
@@ -357,7 +356,6 @@ export async function cancelInstallment(id: string): Promise<PaymentInstallmentR
     const err = await res.json().catch(() => ({})) as { error?: string }
     throw new ApiException(res.status, err.error ?? "Error al cancelar el plazo")
   }
-  return res.json()
 }
 
 export async function getContractInstallments(

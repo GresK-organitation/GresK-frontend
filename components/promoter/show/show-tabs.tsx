@@ -1,13 +1,14 @@
 "use client"
 
-export type ShowTabId = "resumen" | "ficha" | "contratos" | "tecnica" | "pagos" | "emails" | "documentos" | "tareas" | "actividad"
+export type ShowTabId = "resumen" | "gastos" | "cierre" | "ficha" | "contratos" | "tecnica" | "emails" | "documentos" | "tareas" | "actividad"
 
 export const SHOW_TABS: { id: ShowTabId; label: string }[] = [
   { id: "resumen", label: "Resumen" },
+  { id: "gastos", label: "Gastos" },
+  { id: "cierre", label: "Cierre" },
   { id: "ficha", label: "Cartel y ficha" },
   { id: "contratos", label: "Contratos" },
   { id: "tecnica", label: "Rider" },
-  { id: "pagos", label: "Pagos y costes" },
   { id: "emails", label: "Emails" },
   { id: "documentos", label: "Documentos" },
   { id: "tareas", label: "Tareas" },

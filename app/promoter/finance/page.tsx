@@ -46,7 +46,7 @@ const HEALTH: Record<EventHealth, { label: string; cls: string }> = {
   profit: { label: "Rentable", cls: `${BADGE} border border-black bg-black text-white` },
   risk: { label: "En riesgo", cls: `${BADGE} border border-black bg-white text-black` },
   loss: { label: "Pérdidas", cls: `${BADGE} border border-[#FF3B00] bg-white text-[#FF3B00]` },
-  "no-plan": { label: "Sin plan", cls: `${BADGE} border border-black/40 bg-white text-black/60` },
+  "no-plan": { label: "Sin gastos", cls: `${BADGE} border border-black/40 bg-white text-black/60` },
 }
 const ATTENTION_VISIBLE = 5
 
@@ -205,7 +205,7 @@ export default function FinancePage() {
                   {formatMoney(overview?.netProfit ?? 0)}
                 </p>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">
-                  {overview?.eventsWithPlan ?? 0} de {overview?.eventsAnalyzed ?? 0} eventos con plan de costes
+                  {overview?.eventsWithPlan ?? 0} de {overview?.eventsAnalyzed ?? 0} eventos con gastos apuntados
                 </p>
               </>
             )}
@@ -269,7 +269,7 @@ export default function FinancePage() {
             ) : (
               <>
                 <p className="mt-3 font-sans text-4xl font-black tracking-tight text-black">{formatMoney(overview?.payable ?? 0)}</p>
-                <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">facturas de proveedor sin pagar</p>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">gastos aprobados o por revisar, con impuestos</p>
               </>
             )}
           </div>
@@ -387,10 +387,10 @@ export default function FinancePage() {
                         </td>
                         <td className="px-4 py-3 text-right">
                           <Link
-                            href={`/promoter/finance/${event.id}`}
+                            href={fin?.href ?? `/promoter/finance/${event.id}`}
                             className="whitespace-nowrap font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
                           >
-                            P&amp;L →
+                            Gastos →
                           </Link>
                         </td>
                       </tr>

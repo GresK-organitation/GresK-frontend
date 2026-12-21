@@ -2,15 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react"
 import {
-  getEventPlan,
   getEventPnl,
-  getEventSupplierInvoices,
-  type CostLine,
   type EventPnlResponse,
-  type SupplierInvoiceResponse,
 } from "@/lib/api/finance"
 import { getEventSalesTimeline, type EventSalesTimeline } from "@/lib/api/events"
 import type { ShowResponse } from "@/lib/api/shows"
+import type { ExpenseRegister } from "@/lib/api/expenses"
 import { LiveAccessPanel } from "@/components/promoter/live-access-panel"
 import { SalesChart } from "@/components/promoter/sales-chart"
 import { EDITORIAL_CARD, SectionHeading, SkeletonBlock } from "@/components/ui/editorial"
@@ -47,11 +44,9 @@ function Kpi({ label, value, sub, children }: { label: string; value: string; su
   )
 }
 
-export function ShowDashboard({ show }: { show: ShowResponse }) {
+export function ShowDashboard({ show, register }: { show: ShowResponse; register: ExpenseRegister | null }) {
   const eventId = show.linkedMarketplaceEventId
   const [pnl, setPnl] = useState<EventPnlResponse | null>(null)
-  const [lines, setLines] = useState<CostLine[]>([])
-  const [invoices, setInvoices] = useState<SupplierInvoiceResponse[]>([])
   const [timeline, setTimeline] = useState<EventSalesTimeline | null>(null)
   const [loading, setLoading] = useState(!!eventId)
 
@@ -60,21 +55,18 @@ export function ShowDashboard({ show }: { show: ShowResponse }) {
     let cancelled = false
     Promise.all([
       getEventPnl(eventId).catch(() => null),
-      getEventPlan(eventId).then((p) => p.costLines).catch(() => [] as CostLine[]),
-      getEventSupplierInvoices(eventId).catch(() => [] as SupplierInvoiceResponse[]),
       getEventSalesTimeline(eventId).catch(() => null),
-    ]).then(([p, l, i, t]) => {
+    ]).then(([p, t]) => {
       if (cancelled) return
       setPnl(p)
-      setLines(l)
-      setInvoices(i)
       setTimeline(t)
       setLoading(false)
     })
     return () => {
       cancelled = true
     }
-  }, [eventId])
+    // El resultado sale de los gastos: se recalcula cuando cambian.
+  }, [eventId, register])
 
   const sim = show.financialSimulation
   const currency = pnl?.currency ?? sim?.currency ?? "EUR"
@@ -99,14 +91,6 @@ export function ShowDashboard({ show }: { show: ShowResponse }) {
     return { sold, gross, price, fixed, margin, breakEven, fullProfit }
   }, [pnl, sim, capacity])
 
-  const spent = useMemo(() => {
-    const byLine = new Map<string, number>()
-    for (const inv of invoices) byLine.set(inv.linkedCostLineId, (byLine.get(inv.linkedCostLineId) ?? 0) + inv.amount)
-    return byLine
-  }, [invoices])
-  const totalSpent = invoices.reduce((s, i) => s + i.amount, 0)
-  const disputed = invoices.filter((i) => i.deviationExceedsThreshold || i.status === "DISPUTED").length
-
   if (loading) return <SkeletonBlock className="mb-6 h-48" />
 
   const hasAnyData = !!pnl || !!sim
@@ -116,8 +100,9 @@ export function ShowDashboard({ show }: { show: ShowResponse }) {
   const missing = k.breakEven != null ? Math.max(0, k.breakEven - k.sold) : null
   const net = pnl?.netProfit ?? null
 
-  const budgetedLines = lines.filter((l) => l.budgetedAmount != null && l.budgetedAmount > 0)
-  const totalBudget = budgetedLines.reduce((s, l) => s + (l.budgetedAmount ?? 0), 0)
+  const budgeted = (register?.expenses ?? []).filter((e) => e.budget != null && e.budget > 0)
+  const totalBudget = budgeted.reduce((s, e) => s + (e.budget ?? 0), 0)
+  const totalSpent = budgeted.reduce((s, e) => s + (e.actual ?? 0), 0)
 
   // Cascada: ingresos → costes variables → costes fijos → resultado
   const waterfall = pnl
@@ -179,7 +164,7 @@ export function ShowDashboard({ show }: { show: ShowResponse }) {
       )}
 
       {/* Panel financiero */}
-      {(pnl || budgetedLines.length > 0) && (
+      {(pnl || budgeted.length > 0) && (
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           {pnl && (
             <div className={`${EDITORIAL_CARD} p-5`}>
@@ -200,12 +185,12 @@ export function ShowDashboard({ show }: { show: ShowResponse }) {
                 </div>
               </div>
               <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-black/60">
-                Calculado con el presupuesto y las entradas vendidas hasta hoy.
+                Con las entradas vendidas y tus gastos: el importe real o, si falta la factura, el previsto.
               </p>
             </div>
           )}
 
-          {budgetedLines.length > 0 && (
+          {budgeted.length > 0 && (
             <div className={`${EDITORIAL_CARD} p-5`}>
               <div className="flex items-baseline justify-between">
                 <p className={LABEL}>// Gasto facturado vs presupuesto</p>
@@ -214,14 +199,14 @@ export function ShowDashboard({ show }: { show: ShowResponse }) {
                 </p>
               </div>
               <div className="mt-4 space-y-3">
-                {budgetedLines.map((l) => {
-                  const real = spent.get(l.id) ?? 0
-                  const budget = l.budgetedAmount ?? 0
+                {budgeted.map((e) => {
+                  const real = e.actual ?? 0
+                  const budget = e.budget ?? 0
                   const over = real > budget
                   return (
-                    <div key={l.id}>
+                    <div key={e.id}>
                       <div className="mb-1 flex items-baseline justify-between gap-3 font-mono text-[11px] font-bold uppercase tracking-widest">
-                        <span className="truncate">{l.description}</span>
+                        <span className="truncate">{e.beneficiary}</span>
                         <span className={over ? "text-[#FF3B00]" : ""}>
                           {money(real)} / {money(budget)}
                         </span>
@@ -231,16 +216,6 @@ export function ShowDashboard({ show }: { show: ShowResponse }) {
                   )
                 })}
               </div>
-              {disputed > 0 && (
-                <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
-                  [ ! ] {disputed} {disputed === 1 ? "factura con desviación o en disputa" : "facturas con desviación o en disputa"}
-                </p>
-              )}
-              {invoices.length === 0 && (
-                <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-black/60">
-                  Aún no hay facturas de proveedor registradas.
-                </p>
-              )}
             </div>
           )}
         </div>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { Loader2, Pencil, Trash2, Download, Ban, ShieldAlert, FileText, Truck, AlertCircle } from "lucide-react"
 import { ApiException } from "@/lib/api/client"
 import {
@@ -23,6 +23,7 @@ import {
   type InvoiceResponse,
   type SupplierInvoiceResponse,
 } from "@/lib/api/finance"
+import { getExpensesSummary } from "@/lib/api/expenses"
 import { getPromoterEvents, type PromoterEvent } from "@/lib/api/promoter"
 import {
   EDITORIAL_BTN_INVERSE,
@@ -76,6 +77,7 @@ type PlanState = "loading" | "missing" | "exists" | "error"
 
 export default function EventFinancePage() {
   const { eventId } = useParams<{ eventId: string }>()
+  const router = useRouter()
 
   const [event, setEvent] = useState<PromoterEvent | null>(null)
   const [planState, setPlanState] = useState<PlanState>("loading")
@@ -98,7 +100,14 @@ export default function EventFinancePage() {
     getPromoterEvents().then((events) => {
       setEvent(events.find((e) => e.id === eventId) ?? null)
     }).catch(() => {})
-    load()
+    // Si el evento tiene producción, sus gastos viven en la ficha. Esta página queda para los que no la tienen.
+    getExpensesSummary()
+      .catch(() => [])
+      .then((all) => {
+        const show = all.find((p) => p.production.eventId === eventId)
+        if (show) router.replace(`/promoter/shows/${show.production.id}?tab=gastos`)
+        else load()
+      })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId])
 

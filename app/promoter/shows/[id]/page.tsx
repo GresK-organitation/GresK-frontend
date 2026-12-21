@@ -8,7 +8,6 @@ import {
   Trash2,
   CheckCircle2,
   AlertTriangle,
-  X,
 } from "lucide-react"
 import {
   getShow,
@@ -17,7 +16,6 @@ import {
   openSales,
   startExecution,
   finishShow,
-  settleShow,
   cancelShow,
   simulateShow,
   duplicateShow,
@@ -30,6 +28,11 @@ import {
   type ShowLogEntryResponse,
 } from "@/lib/api/shows"
 import { getShowOverview, type ShowOverview } from "@/lib/api/overview"
+import { getExpenses, type ExpenseRegister } from "@/lib/api/expenses"
+import type { ExpenseAlert } from "@/lib/promoter/expenses"
+import { ExpensesSummary } from "@/components/promoter/show/expenses/expenses-summary"
+import { ExpensesPanel } from "@/components/promoter/show/expenses/expenses-panel"
+import { ClosingPanel } from "@/components/promoter/show/expenses/closing-panel"
 import { errorMessage, toast } from "@/lib/toast"
 import { ShowStageBar } from "@/components/promoter/show/show-stage-bar"
 import { NextStepCard, type StepKind } from "@/components/promoter/show/next-step-card"
@@ -40,9 +43,9 @@ import {
   ContractsPanel,
   EmailsPanel,
   TechnicalPanel,
-  PaymentsPanel,
   TasksPanel,
 } from "@/components/promoter/show/show-panels"
+import { ShowPricing } from "@/components/promoter/show/show-pricing"
 import { ListingSection } from "@/components/promoter/show-listing-section"
 import { EarlyAccessSection } from "@/components/promoter/early-access-section"
 import { EventMusicDnaInsights } from "@/components/promoter/event-music-dna-insights"
@@ -93,10 +96,13 @@ export default function ShowDetailPage() {
   const [loading, setLoading] = useState(true)
   const [actionError, setActionError] = useState<string | null>(null)
   const [acting, setActing] = useState(false)
-  const [showSettleModal, setShowSettleModal] = useState(false)
   const [showDuplicateModal, setShowDuplicateModal] = useState(false)
   const [overview, setOverview] = useState<ShowOverview | null>(null)
   const [overviewError, setOverviewError] = useState<string | null>(null)
+  const [register, setRegister] = useState<ExpenseRegister | null>(null)
+  const [registerError, setRegisterError] = useState<string | null>(null)
+  // Aviso pulsado fuera de Gastos: al abrir la pestaña lleva directo a ese gasto o filtro.
+  const [alert, setAlert] = useState<ExpenseAlert | undefined>()
   const [tab, setTab] = useState<ShowTabId>("resumen")
   const [now] = useState(() => Date.now())
 
@@ -112,22 +118,37 @@ export default function ShowDetailPage() {
       .catch(() => setOverviewError("No se pudo cargar el expediente de esta producción. Inténtalo de nuevo."))
   }, [id])
 
+  const loadRegister = useCallback(() => {
+    setRegisterError(null)
+    return getExpenses(id)
+      .then(setRegister)
+      .catch((e) => setRegisterError(errorMessage(e, "No se pudieron cargar los gastos.")))
+  }, [id])
+
   useEffect(() => {
     load().finally(() => setLoading(false))
     loadOverview()
-  }, [load, loadOverview])
+    loadRegister()
+  }, [load, loadOverview, loadRegister])
 
   // La pestaña activa vive en la URL (?tab=contratos) para poder compartir o recargar sin perder el sitio.
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab")
     if (isShowTab(t)) setTab(t)
+    else if (t === "pagos") setTab("gastos") // enlaces anteriores
   }, [])
 
   function changeTab(next: ShowTabId) {
+    setAlert(undefined)
     setTab(next)
     const params = new URLSearchParams(window.location.search)
     params.set("tab", next)
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`)
+  }
+
+  function openExpenses(a?: ExpenseAlert) {
+    changeTab("gastos")
+    setAlert(a)
   }
 
   async function runAction(fn: (id: string) => Promise<ShowResponse>) {
@@ -137,6 +158,7 @@ export default function ShowDetailPage() {
       const updated = await fn(id)
       setShow(updated)
       loadOverview()
+      loadRegister()
     } catch (e) {
       setActionError(e instanceof Error ? e.message : "Error al ejecutar la acción")
     } finally {
@@ -170,13 +192,13 @@ export default function ShowDetailPage() {
       case "openSales": return runAction(openSales)
       case "start": return runAction(startExecution)
       case "finish": return runAction(finishShow)
-      case "settle": return setShowSettleModal(true)
+      case "settle": return changeTab("cierre")
       case "duplicate": return setShowDuplicateModal(true)
       case "cancel":
         if (!window.confirm("¿Descartar esta producción? Pasará a «Cancelada» y dejará de aparecer entre las próximas.")) return
         return runAction((showId) => cancelShow(showId))
       case "celebrated":
-        // Se celebró: recorre los pasos que faltan para dejarla finalizada y lista para liquidar.
+        // Se celebró: recorre los pasos que faltan para dejarla finalizada y lista para cerrar.
         return runAction(async (showId) => {
           const started = await startExecution(showId)
           return started.status === "EN_EJECUCION" ? finishShow(showId) : started
@@ -218,25 +240,6 @@ export default function ShowDetailPage() {
       <NextStepCard show={show} requirements={requirements} busy={acting} now={now} onRun={runStep} />
       {actionError && <p className="mb-6 text-sm font-semibold text-[#FF3B00]">{actionError}</p>}
 
-      {showSettleModal && (
-        <SettleModal
-          onClose={() => setShowSettleModal(false)}
-          onConfirm={async (payload) => {
-            setActing(true)
-            setActionError(null)
-            try {
-              const updated = await settleShow(id, payload)
-              setShow(updated)
-              setShowSettleModal(false)
-            } catch (e) {
-              setActionError(e instanceof Error ? e.message : "Error al liquidar el show")
-            } finally {
-              setActing(false)
-            }
-          }}
-        />
-      )}
-
       {showDuplicateModal && (
         <DuplicateShowModal
           defaultName={`${show.name} (copia)`}
@@ -270,9 +273,10 @@ export default function ShowDetailPage() {
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "resumen" && (
           <>
+            {register && <ExpensesSummary register={register} onOpen={openExpenses} />}
             {overview && <SummaryTiles overview={overview} onOpen={changeTab} />}
             {!overview && overviewError && <OverviewError message={overviewError} onRetry={loadOverview} />}
-            {show.status !== "CANCELADO" && <ShowDashboard show={show} />}
+            {show.status !== "CANCELADO" && <ShowDashboard show={show} register={register} />}
           </>
         )}
 
@@ -283,6 +287,7 @@ export default function ShowDetailPage() {
                 <span className="font-bold">Cartel:</span> {overview.artists.join(" · ")}
               </p>
             )}
+            {show.linkedMarketplaceEventId && <ShowPricing eventId={show.linkedMarketplaceEventId} refreshKey={show} />}
             {(show.status === "BORRADOR" || show.status === "OPCION_HOLD" || show.status === "CONFIRMADO") ? (
               <ListingSection show={show} onShowUpdate={setShow} />
             ) : show.linkedMarketplaceEventId ? (
@@ -304,19 +309,30 @@ export default function ShowDetailPage() {
           ? <TechnicalPanel show={show} overview={overview} />
           : <OverviewFallback error={overviewError} onRetry={loadOverview} />)}
 
-        {tab === "pagos" && (overview
-          ? (
-            <PaymentsPanel
-              show={show}
-              overview={overview}
-              simulator={
-                show.status !== "FINALIZADO" && show.status !== "LIQUIDADO" && show.status !== "CANCELADO"
-                  ? <SimulatorSection showId={id} capacity={show.venueBooking?.confirmedCapacity ?? 0} />
-                  : null
-              }
+        {tab === "gastos" && (register ? (
+          <div className="space-y-8">
+            <ExpensesPanel
+              key={alert ? `${alert.expenseId ?? ""}${alert.filter ?? ""}` : "gastos"}
+              showId={id}
+              register={register}
+              initial={alert}
+              canImport={!!show.financialSimulation?.costLineItems.length}
+              onChange={setRegister}
             />
-          )
-          : <OverviewFallback error={overviewError} onRetry={loadOverview} />)}
+            {show.status !== "FINALIZADO" && show.status !== "LIQUIDADO" && show.status !== "CANCELADO" && (
+              <SimulatorSection showId={id} capacity={show.venueBooking?.confirmedCapacity ?? 0} />
+            )}
+          </div>
+        ) : <OverviewFallback error={registerError} onRetry={loadRegister} />)}
+
+        {tab === "cierre" && (register ? (
+          <ClosingPanel
+            showId={id}
+            register={register}
+            onOpenExpense={(expenseId) => openExpenses({ text: "", expenseId })}
+            onClosed={(r) => { setRegister(r); load(); loadOverview() }}
+          />
+        ) : <OverviewFallback error={registerError} onRetry={loadRegister} />)}
 
         {tab === "emails" && (overview
           ? <EmailsPanel show={show} overview={overview} reload={loadOverview} />
@@ -375,61 +391,6 @@ function HoldCountdown({ expiresAt, onExpire }: { expiresAt: string; onExpire: (
   return (
     <div className="mt-4 inline-block border border-[#FF3B00] px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
       La opción caduca en {hh}:{mm}:{ss}
-    </div>
-  )
-}
-
-// ── Modal liquidar show ──────────────────────────────────────────────────────
-
-function SettleModal({
-  onClose,
-  onConfirm,
-}: {
-  onClose: () => void
-  onConfirm: (payload: { actualAttendance?: number; actualRevenue: number; actualCosts: number }) => void
-}) {
-  const [actualAttendance, setActualAttendance] = useState("")
-  const [actualRevenue, setActualRevenue] = useState("")
-  const [actualCosts, setActualCosts] = useState("")
-
-  const valid = actualRevenue.trim().length > 0 && actualCosts.trim().length > 0
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-      <div className="w-full max-w-md border-2 border-black bg-white p-6">
-        <div className="flex items-center justify-between border-b-2 border-black pb-3">
-          <h2 className="font-sans text-xl font-black uppercase tracking-tight text-black">Liquidar show</h2>
-          <button onClick={onClose} aria-label="Cerrar" className="flex h-8 w-8 items-center justify-center border-2 border-black hover:bg-black hover:text-white">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <p className={`mt-3 ${LABEL}`}>Registra los datos reales para cerrar el show.</p>
-        <div className="mt-5 space-y-3">
-          <div>
-            <label className={LABEL}>Asistencia real (opcional)</label>
-            <input type="number" min="0" value={actualAttendance} onChange={(e) => setActualAttendance(e.target.value)} className={`mt-1.5 ${EDITORIAL_INPUT}`} />
-          </div>
-          <div>
-            <label className={LABEL}>Ingresos reales</label>
-            <input type="number" min="0" step="0.01" value={actualRevenue} onChange={(e) => setActualRevenue(e.target.value)} className={`mt-1.5 ${EDITORIAL_INPUT}`} />
-          </div>
-          <div>
-            <label className={LABEL}>Costes reales</label>
-            <input type="number" min="0" step="0.01" value={actualCosts} onChange={(e) => setActualCosts(e.target.value)} className={`mt-1.5 ${EDITORIAL_INPUT}`} />
-          </div>
-        </div>
-        <button
-          onClick={() => valid && onConfirm({
-            actualRevenue: parseFloat(actualRevenue),
-            actualCosts: parseFloat(actualCosts),
-            ...(actualAttendance ? { actualAttendance: parseInt(actualAttendance) } : {}),
-          })}
-          disabled={!valid}
-          className={`mt-6 w-full ${EDITORIAL_BTN_INVERSE}`}
-        >
-          Liquidar
-        </button>
-      </div>
     </div>
   )
 }
