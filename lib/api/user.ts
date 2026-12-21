@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -47,8 +47,7 @@ export interface UpdateUserProfilePayload {
 export async function getUserDashboard(): Promise<UserDashboardResponse> {
   const res = await authedFetch("/api/v1/users/me/dashboard")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el dashboard")
+    throw await apiError(res, "Error al cargar el dashboard")
   }
   return res.json()
 }
@@ -59,7 +58,6 @@ export async function updateUserProfile(payload: UpdateUserProfilePayload): Prom
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al actualizar el perfil")
+    throw await apiError(res, "Error al actualizar el perfil")
   }
 }

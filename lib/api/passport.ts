@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -32,8 +32,7 @@ export interface PassportResponse {
 export async function getMyPassport(): Promise<PassportResponse> {
   const res = await authedFetch("/api/v1/users/me/passport")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el pasaporte")
+    throw await apiError(res, "Error al cargar el pasaporte")
   }
   return res.json()
 }
@@ -45,8 +44,7 @@ export async function redeemEarlyAccess(eventId: string): Promise<void> {
     method: "POST",
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al canjear el acceso anticipado")
+    throw await apiError(res, "Error al canjear el acceso anticipado")
   }
 }
 
@@ -63,7 +61,6 @@ export async function revokeStamp(stampId: string, payload: RevokeStampPayload):
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al revocar el sello")
+    throw await apiError(res, "Error al revocar el sello")
   }
 }

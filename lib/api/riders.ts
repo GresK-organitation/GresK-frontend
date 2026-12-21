@@ -1,4 +1,4 @@
-import { authedFetch, ApiException, API_BASE_URL } from "./client"
+import { authedFetch, API_BASE_URL, apiError } from "./client"
 
 // ── Shared enums ──────────────────────────────────────────────────────────────
 
@@ -190,8 +190,7 @@ export async function createRider(artistId: string, name: string): Promise<Rider
     body: JSON.stringify({ artistId, name }),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear el rider")
+    throw await apiError(res, "Error al crear el rider")
   }
   return res.json()
 }
@@ -199,8 +198,7 @@ export async function createRider(artistId: string, name: string): Promise<Rider
 export async function getRider(riderId: string): Promise<RiderResponse> {
   const res = await authedFetch(`/api/v1/riders/${riderId}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Rider no encontrado")
+    throw await apiError(res, "Rider no encontrado")
   }
   return res.json()
 }
@@ -211,8 +209,7 @@ export async function updateRider(riderId: string, payload: UpdateRiderPayload):
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al actualizar el rider")
+    throw await apiError(res, "Error al actualizar el rider")
   }
   return res.json()
 }
@@ -220,8 +217,7 @@ export async function updateRider(riderId: string, payload: UpdateRiderPayload):
 export async function publishRider(riderId: string): Promise<RiderResponse> {
   const res = await authedFetch(`/api/v1/riders/${riderId}/publish`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al publicar el rider")
+    throw await apiError(res, "Error al publicar el rider")
   }
   return res.json()
 }
@@ -229,8 +225,7 @@ export async function publishRider(riderId: string): Promise<RiderResponse> {
 export async function cloneRider(riderId: string): Promise<RiderResponse> {
   const res = await authedFetch(`/api/v1/riders/${riderId}/clone`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al clonar el rider")
+    throw await apiError(res, "Error al clonar el rider")
   }
   return res.json()
 }
@@ -238,8 +233,7 @@ export async function cloneRider(riderId: string): Promise<RiderResponse> {
 export async function getPublicRider(riderId: string, token: string): Promise<RiderResponse> {
   const res = await fetch(`${API_BASE_URL}/api/v1/riders/${riderId}/public/${token}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Rider no disponible")
+    throw await apiError(res, "Rider no disponible")
   }
   return res.json()
 }
@@ -248,8 +242,7 @@ export async function getPublicRider(riderId: string, token: string): Promise<Ri
 export async function getMyRiders(): Promise<RiderResponse[]> {
   const res = await authedFetch("/api/v1/riders")
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar los riders")
+    throw await apiError(res, "Error al cargar los riders")
   }
   return res.json()
 }
@@ -257,8 +250,7 @@ export async function getMyRiders(): Promise<RiderResponse[]> {
 export async function getArtistRiders(artistId: string): Promise<RiderResponse[]> {
   const res = await authedFetch(`/api/v1/artists/${artistId}/riders`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar riders del artista")
+    throw await apiError(res, "Error al cargar riders del artista")
   }
   return res.json()
 }
@@ -268,7 +260,7 @@ export async function downloadRiderPdf(riderId: string): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/api/v1/riders/${riderId}/pdf`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
-  if (!res.ok) throw new ApiException(res.status, "Error al descargar PDF")
+  if (!res.ok) throw await apiError(res, "Error al descargar PDF")
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
@@ -289,8 +281,7 @@ export async function addRiderLineItem(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al añadir el ítem")
+    throw await apiError(res, "Error al añadir el ítem")
   }
   // El backend responde solo con el ítem creado: se vuelve a pedir el rider completo.
   return getRider(riderId)
@@ -301,8 +292,7 @@ export async function removeRiderLineItem(riderId: string, lineItemId: string): 
     method: "DELETE",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al quitar el ítem")
+    throw await apiError(res, "Error al quitar el ítem")
   }
   // El backend responde 204, sin cuerpo: se vuelve a pedir el rider completo.
   return getRider(riderId)
@@ -318,8 +308,7 @@ export async function setLineItemFulfillment(
     body: JSON.stringify({ fulfillmentSource: source }),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al marcar el fulfillment")
+    throw await apiError(res, "Error al marcar el fulfillment")
   }
   return res.json()
 }
@@ -334,8 +323,7 @@ export async function proposeLineItemSubstitution(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al proponer la sustitución")
+    throw await apiError(res, "Error al proponer la sustitución")
   }
   return res.json()
 }
@@ -350,8 +338,7 @@ export async function decideLineItemSubstitution(
     body: JSON.stringify({ approve }),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al decidir la sustitución")
+    throw await apiError(res, "Error al decidir la sustitución")
   }
   return res.json()
 }
@@ -364,8 +351,7 @@ export async function linkRiderToEvent(eventId: string, riderId: string): Promis
     body: JSON.stringify({ riderId }),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al vincular rider al evento")
+    throw await apiError(res, "Error al vincular rider al evento")
   }
   return res.json()
 }
@@ -373,8 +359,7 @@ export async function linkRiderToEvent(eventId: string, riderId: string): Promis
 export async function getEventChecklist(eventId: string): Promise<ChecklistResponse> {
   const res = await authedFetch(`/api/v1/events/${eventId}/checklist`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el checklist")
+    throw await apiError(res, "Error al cargar el checklist")
   }
   return res.json()
 }
@@ -389,8 +374,7 @@ export async function confirmChecklistItem(
     body: JSON.stringify({ confirmedNotes: confirmedNotes ?? null }),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al confirmar item")
+    throw await apiError(res, "Error al confirmar item")
   }
   return res.json()
 }
@@ -400,8 +384,7 @@ export async function confirmChecklistItem(
 export async function getRiderAlerts(): Promise<RiderAlertResponse[]> {
   const res = await authedFetch("/api/v1/promoter/rider-alerts")
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar alertas de rider")
+    throw await apiError(res, "Error al cargar alertas de rider")
   }
   return res.json()
 }
@@ -409,8 +392,7 @@ export async function getRiderAlerts(): Promise<RiderAlertResponse[]> {
 export async function markAlertRead(alertId: string): Promise<RiderAlertResponse> {
   const res = await authedFetch(`/api/v1/promoter/rider-alerts/${alertId}/read`, { method: "PATCH" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al marcar alerta como leída")
+    throw await apiError(res, "Error al marcar alerta como leída")
   }
   return res.json()
 }
@@ -418,8 +400,7 @@ export async function markAlertRead(alertId: string): Promise<RiderAlertResponse
 export async function getPendingRiders(): Promise<PendingRiderResponse[]> {
   const res = await authedFetch("/api/v1/promoter/pending-riders")
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar riders pendientes")
+    throw await apiError(res, "Error al cargar riders pendientes")
   }
   return res.json()
 }
@@ -431,8 +412,7 @@ export type RiderTemplate = "rock-band" | "dj-set" | "acoustic-duo"
 async function send<T>(path: string, method: string, failure: string, body?: unknown): Promise<T> {
   const res = await authedFetch(path, { method, ...(body !== undefined && { body: JSON.stringify(body) }) })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? failure)
+    throw await apiError(res, failure)
   }
   return res.json()
 }

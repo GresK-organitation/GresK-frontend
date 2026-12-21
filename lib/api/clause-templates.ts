@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 import type { ContractType } from "./contracts"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
@@ -47,8 +47,7 @@ export async function getClauseTemplates(type?: ContractType): Promise<ClauseTem
   const qs = params.toString() ? `?${params.toString()}` : ""
   const res = await authedFetch(`/api/v1/clause-templates${qs}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar las cláusulas")
+    throw await apiError(res, "Error al cargar las cláusulas")
   }
   return res.json()
 }
@@ -59,8 +58,7 @@ export async function createClauseTemplate(payload: CreateClauseTemplateRequest)
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear la cláusula")
+    throw await apiError(res, "Error al crear la cláusula")
   }
   return res.json()
 }
@@ -74,8 +72,7 @@ export async function updateClauseTemplate(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al actualizar la cláusula")
+    throw await apiError(res, "Error al actualizar la cláusula")
   }
   return res.json()
 }
@@ -83,7 +80,6 @@ export async function updateClauseTemplate(
 export async function deleteClauseTemplate(id: string): Promise<void> {
   const res = await authedFetch(`/api/v1/clause-templates/${id}`, { method: "DELETE" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al eliminar la cláusula")
+    throw await apiError(res, "Error al eliminar la cláusula")
   }
 }

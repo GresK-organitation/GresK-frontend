@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 // Contrato verificado contra el OpenAPI real del backend (GET /v3/api-docs).
@@ -128,8 +128,7 @@ export interface VenueResponse {
 // ── Helper de error ──────────────────────────────────────────────────────────
 
 async function throwApiError(res: Response, fallback: string): Promise<never> {
-  const body = await res.json().catch(() => ({ error: fallback }))
-  throw new ApiException(res.status, body.error ?? fallback)
+  throw await apiError(res, fallback)
 }
 
 // ── Recintos ─────────────────────────────────────────────────────────────────

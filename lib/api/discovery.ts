@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -225,8 +225,7 @@ export async function getDiscoveryArtists(
 ): Promise<DiscoveryPageResponse<DiscoveryArtistSummaryResponse>> {
   const res = await authedFetch(`/api/v1/discovery/artists?${buildDiscoveryQuery(filters)}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar los artistas")
+    throw await apiError(res, "Error al cargar los artistas")
   }
   return res.json()
 }
@@ -234,8 +233,7 @@ export async function getDiscoveryArtists(
 export async function getArtistDiscoveryDetail(artistId: string): Promise<ArtistDiscoveryDetailResponse> {
   const res = await authedFetch(`/api/v1/discovery/artists/${artistId}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Artista no encontrado")
+    throw await apiError(res, "Artista no encontrado")
   }
   return res.json()
 }
@@ -244,8 +242,7 @@ export async function getArtistDiscoveryDetail(artistId: string): Promise<Artist
 export async function toggleArtistDemand(artistId: string): Promise<{ active: boolean }> {
   const res = await authedFetch(`/api/v1/discovery/artists/${artistId}/demand`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al registrar la demanda")
+    throw await apiError(res, "Error al registrar la demanda")
   }
   return res.json()
 }
@@ -312,10 +309,9 @@ export async function voteBringThem(
     body: JSON.stringify({ source }),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    if (res.status === 429) throw new ApiException(429, err.error ?? "Has alcanzado el límite diario de votos")
-    if (res.status === 409) throw new ApiException(409, err.error ?? "Este artista ya no es elegible para Bring Them")
-    throw new ApiException(res.status, err.error ?? "Error al votar por el artista")
+    if (res.status === 429) throw await apiError(res, "Has alcanzado el límite diario de votos")
+    if (res.status === 409) throw await apiError(res, "Este artista ya no es elegible para Bring Them")
+    throw await apiError(res, "Error al votar por el artista")
   }
   return res.json()
 }
@@ -324,8 +320,7 @@ export async function voteBringThem(
 export async function removeBringThemVote(artistId: string): Promise<void> {
   const res = await authedFetch(`/api/v1/discovery/bring-them/artists/${artistId}/votes`, { method: "DELETE" })
   if (!res.ok && res.status !== 204) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al retirar el voto")
+    throw await apiError(res, "Error al retirar el voto")
   }
 }
 
@@ -341,8 +336,7 @@ export async function getBringThemHeatmap(
   const query = qs.toString()
   const res = await authedFetch(`/api/v1/discovery/bring-them/artists/${artistId}/heatmap${query ? `?${query}` : ""}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el mapa de demanda")
+    throw await apiError(res, "Error al cargar el mapa de demanda")
   }
   return res.json()
 }
@@ -351,8 +345,7 @@ export async function getBringThemHeatmap(
 export async function getBringThemSummary(artistId: string): Promise<BringThemSummaryResponse> {
   const res = await authedFetch(`/api/v1/discovery/bring-them/artists/${artistId}/summary`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar la demanda del artista")
+    throw await apiError(res, "Error al cargar la demanda del artista")
   }
   return res.json()
 }
@@ -361,8 +354,7 @@ export async function getBringThemSummary(artistId: string): Promise<BringThemSu
 export async function getBringThemMe(artistId: string): Promise<BringThemMeResponse> {
   const res = await authedFetch(`/api/v1/discovery/bring-them/artists/${artistId}/me`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar tu voto")
+    throw await apiError(res, "Error al cargar tu voto")
   }
   return res.json()
 }
@@ -370,8 +362,7 @@ export async function getBringThemMe(artistId: string): Promise<BringThemMeRespo
 export async function getArtistConnections(artistId: string): Promise<ArtistConnection[]> {
   const res = await authedFetch(`/api/v1/discovery/artists/${artistId}/connections`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar conexiones")
+    throw await apiError(res, "Error al cargar conexiones")
   }
   return res.json()
 }
@@ -382,8 +373,7 @@ export async function getBeforeAnyone(
 ): Promise<DiscoveryPageResponse<DiscoveryArtistSummaryResponse>> {
   const res = await authedFetch(`/api/v1/discovery/before-anyone?page=${page}&size=${size}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar novedades")
+    throw await apiError(res, "Error al cargar novedades")
   }
   return res.json()
 }
@@ -391,8 +381,7 @@ export async function getBeforeAnyone(
 export async function getSurpriseMe(): Promise<DiscoveryPageResponse<DiscoveryArtistSummaryResponse>> {
   const res = await authedFetch("/api/v1/discovery/surprise-me")
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al generar la sorpresa")
+    throw await apiError(res, "Error al generar la sorpresa")
   }
   return res.json()
 }
@@ -402,8 +391,7 @@ export async function getSurpriseMe(): Promise<DiscoveryPageResponse<DiscoveryAr
 export async function getNearbyArtists(filters: NearbyArtistFilters): Promise<NearbyArtistsResponse> {
   const res = await authedFetch(`/api/v1/discovery/proximity/nearby?${buildNearbyQuery(filters)}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al buscar artistas cerca de ti")
+    throw await apiError(res, "Error al buscar artistas cerca de ti")
   }
   return res.json()
 }

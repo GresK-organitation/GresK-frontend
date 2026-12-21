@@ -132,7 +132,7 @@ export default function TrabajaConNosotrosPage() {
         setStep(1)
         setApiError("Este correo ya está registrado.")
       } else {
-        setApiError("No se ha podido completar el registro. Inténtalo de nuevo.")
+        setApiError(err instanceof ApiException && err.errors.length > 0 ? err.message : "No se ha podido completar el registro. Inténtalo de nuevo.")
       }
     } finally {
       setLoading(false)

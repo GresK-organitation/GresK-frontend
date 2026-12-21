@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -59,8 +59,7 @@ export async function addRosterMember(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al añadir el contacto")
+    throw await apiError(res, "Error al añadir el contacto")
   }
   return res.json()
 }
@@ -68,8 +67,7 @@ export async function addRosterMember(
 export async function getRosterMembers(artistId: string): Promise<RosterMemberResponse[]> {
   const res = await authedFetch(`/api/v1/artists/${artistId}/roster`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el roster")
+    throw await apiError(res, "Error al cargar el roster")
   }
   return res.json()
 }
@@ -84,8 +82,7 @@ export async function updateRosterMember(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al actualizar el contacto")
+    throw await apiError(res, "Error al actualizar el contacto")
   }
   return res.json()
 }
@@ -95,7 +92,6 @@ export async function deactivateRosterMember(artistId: string, rosterMemberId: s
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al desactivar el contacto")
+    throw await apiError(res, "Error al desactivar el contacto")
   }
 }

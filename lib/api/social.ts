@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -39,8 +39,7 @@ export type UserListResult =
   | { forbidden: true }
 
 async function readError(res: Response, fallback: string): Promise<never> {
-  const body = await res.json().catch(() => ({ error: fallback }))
-  throw new ApiException(res.status, body.error ?? fallback)
+  throw await apiError(res, fallback)
 }
 
 // ── Búsqueda ─────────────────────────────────────────────────────────────────

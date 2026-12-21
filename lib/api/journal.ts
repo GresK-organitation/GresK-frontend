@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -109,8 +109,7 @@ export async function createJournalEntry(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear la entrada de diario")
+    throw await apiError(res, "Error al crear la entrada de diario")
   }
   return res.json()
 }
@@ -125,8 +124,7 @@ export async function bulkCreateJournalEntries(
   // El backend siempre responde 201 aunque haya fallos parciales — solo lanzamos
   // excepción ante un fallo real de la petición (4xx/5xx distinto del propio 201).
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al importar el historial")
+    throw await apiError(res, "Error al importar el historial")
   }
   return res.json()
 }
@@ -140,8 +138,7 @@ export async function updateJournalEntry(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al actualizar la entrada")
+    throw await apiError(res, "Error al actualizar la entrada")
   }
   return res.json()
 }
@@ -149,16 +146,14 @@ export async function updateJournalEntry(
 export async function deleteJournalEntry(id: string): Promise<void> {
   const res = await authedFetch(`/api/v1/journal/entries/${id}`, { method: "DELETE" })
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al borrar la entrada")
+    throw await apiError(res, "Error al borrar la entrada")
   }
 }
 
 export async function getJournalEntry(id: string): Promise<JournalEntryResponse> {
   const res = await authedFetch(`/api/v1/journal/entries/${id}`)
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Entrada no encontrada")
+    throw await apiError(res, "Entrada no encontrada")
   }
   return res.json()
 }
@@ -178,8 +173,7 @@ export async function getMyJournalEntries(
 
   const res = await authedFetch(`/api/v1/journal/entries/mine?${qs.toString()}`)
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el diario")
+    throw await apiError(res, "Error al cargar el diario")
   }
   return res.json()
 }
@@ -200,8 +194,7 @@ export async function uploadJournalMedia(
     body: formData,
   })
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al subir el adjunto")
+    throw await apiError(res, "Error al subir el adjunto")
   }
   return res.json()
 }
@@ -211,8 +204,7 @@ export async function deleteJournalMedia(entryId: string, mediaId: string): Prom
     method: "DELETE",
   })
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al borrar el adjunto")
+    throw await apiError(res, "Error al borrar el adjunto")
   }
 }
 
@@ -220,8 +212,7 @@ export async function getRatingTemplates(genre?: MusicGenre): Promise<RatingTemp
   const qs = genre ? `?genre=${genre}` : ""
   const res = await authedFetch(`/api/v1/journal/rating-templates${qs}`)
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar las sugerencias")
+    throw await apiError(res, "Error al cargar las sugerencias")
   }
   return res.json()
 }
@@ -235,20 +226,20 @@ export interface FollowingJournalEntry {
 
 export async function getFollowingJournal(): Promise<FollowingJournalEntry[]> {
   const res = await authedFetch("/api/v1/journal/following")
-  if (!res.ok) throw new ApiException(res.status, "No se pudieron cargar las fotos de tu gente")
+  if (!res.ok) throw await apiError(res, "No se pudieron cargar las fotos de tu gente")
   return res.json()
 }
 
 /** Fotos y vídeos de un concierto: los tuyos y los que comparte la gente que sigues. */
 export async function getEventJournal(eventId: string): Promise<FollowingJournalEntry[]> {
   const res = await authedFetch(`/api/v1/journal/events/${eventId}`)
-  if (!res.ok) throw new ApiException(res.status, "Error al cargar las fotos del concierto")
+  if (!res.ok) throw await apiError(res, "Error al cargar las fotos del concierto")
   return res.json()
 }
 
 export async function reportJournalEntry(entryId: string): Promise<void> {
   const res = await authedFetch(`/api/v1/journal/entries/${entryId}/reports`, { method: "POST" })
-  if (!res.ok) throw new ApiException(res.status, "No se pudo enviar el reporte")
+  if (!res.ok) throw await apiError(res, "No se pudo enviar el reporte")
 }
 
 export interface ReportedJournalEntry {
@@ -260,11 +251,11 @@ export interface ReportedJournalEntry {
 
 export async function getJournalReports(): Promise<ReportedJournalEntry[]> {
   const res = await authedFetch("/api/v1/admin/journal-reports")
-  if (!res.ok) throw new ApiException(res.status, "No se pudieron cargar los reportes")
+  if (!res.ok) throw await apiError(res, "No se pudieron cargar los reportes")
   return res.json()
 }
 
 export async function resolveJournalReport(entryId: string, action: "remove" | "dismiss"): Promise<void> {
   const res = await authedFetch(`/api/v1/admin/journal-reports/${entryId}/${action}`, { method: "POST" })
-  if (!res.ok) throw new ApiException(res.status, "No se pudo resolver el reporte")
+  if (!res.ok) throw await apiError(res, "No se pudo resolver el reporte")
 }

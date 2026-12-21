@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -99,8 +99,7 @@ export async function submitReview(payload: SubmitReviewPayload): Promise<Review
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al enviar la valoración")
+    throw await apiError(res, "Error al enviar la valoración")
   }
   return res.json()
 }
@@ -114,8 +113,7 @@ export async function updateReview(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al actualizar la valoración")
+    throw await apiError(res, "Error al actualizar la valoración")
   }
   return res.json()
 }
@@ -123,8 +121,7 @@ export async function updateReview(
 export async function getUserReviews(): Promise<ReviewResponse[]> {
   const res = await authedFetch("/api/v1/reviews/users/me")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar valoraciones")
+    throw await apiError(res, "Error al cargar valoraciones")
   }
   return res.json()
 }
@@ -132,8 +129,7 @@ export async function getUserReviews(): Promise<ReviewResponse[]> {
 export async function getEventReviews(eventId: string): Promise<ReviewResponse[]> {
   const res = await authedFetch(`/api/v1/reviews/events/${eventId}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar valoraciones del evento")
+    throw await apiError(res, "Error al cargar valoraciones del evento")
   }
   return res.json()
 }
@@ -141,8 +137,7 @@ export async function getEventReviews(eventId: string): Promise<ReviewResponse[]
 export async function getEventStats(eventId: string): Promise<EventRatingStatsResponse> {
   const res = await authedFetch(`/api/v1/reviews/events/${eventId}/stats`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar estadísticas del evento")
+    throw await apiError(res, "Error al cargar estadísticas del evento")
   }
   return res.json()
 }
@@ -150,8 +145,7 @@ export async function getEventStats(eventId: string): Promise<EventRatingStatsRe
 export async function getFollowingReviews(page = 0, size = 20): Promise<FollowingReviewResponse[]> {
   const res = await authedFetch(`/api/v1/reviews/following?page=${page}&size=${size}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar reseñas de tus seguidos")
+    throw await apiError(res, "Error al cargar reseñas de tus seguidos")
   }
   return res.json()
 }
@@ -159,8 +153,7 @@ export async function getFollowingReviews(page = 0, size = 20): Promise<Followin
 export async function getUserAttendedEvents(): Promise<AttendedEventResponse[]> {
   const res = await authedFetch("/api/v1/users/me/events")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar historial de eventos")
+    throw await apiError(res, "Error al cargar historial de eventos")
   }
   return res.json()
 }
@@ -168,8 +161,7 @@ export async function getUserAttendedEvents(): Promise<AttendedEventResponse[]> 
 export async function addReviewLike(reviewId: string): Promise<ReviewResponse> {
   const res = await authedFetch(`/api/v1/reviews/${reviewId}/likes`, { method: "POST" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al dar like")
+    throw await apiError(res, "Error al dar like")
   }
   return res.json()
 }
@@ -177,8 +169,7 @@ export async function addReviewLike(reviewId: string): Promise<ReviewResponse> {
 export async function removeReviewLike(reviewId: string): Promise<ReviewResponse> {
   const res = await authedFetch(`/api/v1/reviews/${reviewId}/likes`, { method: "DELETE" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al quitar el like")
+    throw await apiError(res, "Error al quitar el like")
   }
   return res.json()
 }

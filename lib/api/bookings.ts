@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -118,8 +118,7 @@ export async function createHold(payload: CreateHoldPayload): Promise<BookingRes
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al crear la reserva")
+    throw await apiError(res, "Error al crear la reserva")
   }
   return res.json()
 }
@@ -127,8 +126,7 @@ export async function createHold(payload: CreateHoldPayload): Promise<BookingRes
 export async function getBooking(id: string): Promise<BookingResponse> {
   const res = await authedFetch(`/api/v1/bookings/${id}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Reserva no encontrada")
+    throw await apiError(res, "Reserva no encontrada")
   }
   return res.json()
 }
@@ -143,8 +141,7 @@ export async function getBookings(filters?: GetBookingsFilters): Promise<Booking
   if (filters?.status) qs.set("status", filters.status)
   const res = await authedFetch(`/api/v1/bookings?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar las reservas")
+    throw await apiError(res, "Error al cargar las reservas")
   }
   return res.json()
 }
@@ -152,8 +149,7 @@ export async function getBookings(filters?: GetBookingsFilters): Promise<Booking
 export async function promoteBooking(id: string): Promise<BookingResponse> {
   const res = await authedFetch(`/api/v1/bookings/${id}/promote`, { method: "PATCH" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al subir de nivel la reserva")
+    throw await apiError(res, "Error al subir de nivel la reserva")
   }
   return res.json()
 }
@@ -161,8 +157,7 @@ export async function promoteBooking(id: string): Promise<BookingResponse> {
 export async function cancelBooking(id: string): Promise<BookingResponse> {
   const res = await authedFetch(`/api/v1/bookings/${id}/cancel`, { method: "POST" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cancelar la reserva")
+    throw await apiError(res, "Error al cancelar la reserva")
   }
   return res.json()
 }
@@ -173,8 +168,7 @@ export async function rescheduleBooking(id: string, eventDate: string): Promise<
     body: JSON.stringify({ eventDate }),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al reprogramar la reserva")
+    throw await apiError(res, "Error al reprogramar la reserva")
   }
   return res.json()
 }
@@ -189,8 +183,7 @@ export async function checkExclusivity(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al comprobar la exclusividad")
+    throw await apiError(res, "Error al comprobar la exclusividad")
   }
   return res.json()
 }
@@ -206,8 +199,7 @@ export async function completeMilestone(
     { method: "PATCH" },
   )
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al completar el hito")
+    throw await apiError(res, "Error al completar el hito")
   }
   return res.json()
 }
@@ -221,8 +213,7 @@ export async function skipMilestone(
     { method: "PATCH" },
   )
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al omitir el hito")
+    throw await apiError(res, "Error al omitir el hito")
   }
   return res.json()
 }
@@ -234,8 +225,7 @@ export async function getVenueGantt(filters: GetVenueGanttFilters): Promise<Book
   if (filters.venueId) qs.set("venueId", filters.venueId)
   const res = await authedFetch(`/api/v1/bookings/venues/gantt?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el Gantt")
+    throw await apiError(res, "Error al cargar el Gantt")
   }
   return res.json()
 }
@@ -248,8 +238,7 @@ export async function getArtistTimeline(
   const qs = new URLSearchParams({ from, to })
   const res = await authedFetch(`/api/v1/bookings/artists/${artistId}/timeline?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar la gira del artista")
+    throw await apiError(res, "Error al cargar la gira del artista")
   }
   return res.json()
 }
@@ -257,8 +246,7 @@ export async function getArtistTimeline(
 export async function getDaySheet(id: string): Promise<Record<string, unknown>> {
   const res = await authedFetch(`/api/v1/bookings/${id}/day-sheet`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el day sheet")
+    throw await apiError(res, "Error al cargar el day sheet")
   }
   return res.json()
 }
@@ -272,8 +260,7 @@ export async function updateDaySheet(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al actualizar el day sheet")
+    throw await apiError(res, "Error al actualizar el day sheet")
   }
   return res.json()
 }

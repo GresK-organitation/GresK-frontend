@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, ApiException, apiError } from "./client"
 
 // ── Enums ────────────────────────────────────────────────────────────────────
 
@@ -129,8 +129,7 @@ export interface UpdateRiderRequest {
 export async function getGmailAuthUrl(): Promise<string> {
   const res = await authedFetch("/api/v1/email/gmail/connect")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al obtener URL de autorización")
+    throw await apiError(res, "Error al obtener URL de autorización")
   }
   const data = await res.json()
   return data.authorizationUrl
@@ -139,8 +138,7 @@ export async function getGmailAuthUrl(): Promise<string> {
 export async function disconnectGmail(): Promise<void> {
   const res = await authedFetch("/api/v1/email/gmail/disconnect", { method: "DELETE" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al desconectar Gmail")
+    throw await apiError(res, "Error al desconectar Gmail")
   }
 }
 
@@ -155,8 +153,7 @@ export async function getGmailStatus(): Promise<{ connected: boolean; gmailAddre
 export async function getPromoterEmails(): Promise<EmailResponse[]> {
   const res = await authedFetch("/api/v1/promoters/me/emails")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar emails")
+    throw await apiError(res, "Error al cargar emails")
   }
   return res.json()
 }
@@ -164,8 +161,7 @@ export async function getPromoterEmails(): Promise<EmailResponse[]> {
 export async function getEmailDetail(emailId: string): Promise<EmailDetailResponse> {
   const res = await authedFetch(`/api/v1/promoters/me/emails/${emailId}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el email")
+    throw await apiError(res, "Error al cargar el email")
   }
   return res.json()
 }
@@ -177,8 +173,7 @@ export async function linkEmailToEvent(emailId: string, eventId: string): Promis
     body: JSON.stringify({ eventId } satisfies LinkEmailRequest),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al vincular email")
+    throw await apiError(res, "Error al vincular email")
   }
   return res.json()
 }
@@ -193,8 +188,7 @@ export async function linkEmail(
     body: JSON.stringify(target),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al vincular email")
+    throw await apiError(res, "Error al vincular email")
   }
   return res.json()
 }
@@ -203,8 +197,7 @@ export async function linkEmail(
 export async function unlinkEmail(emailId: string): Promise<EmailDetailResponse> {
   const res = await authedFetch(`/api/v1/promoters/me/emails/${emailId}/link`, { method: "DELETE" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al desvincular email")
+    throw await apiError(res, "Error al desvincular email")
   }
   return res.json()
 }
@@ -233,8 +226,7 @@ export interface EmailAttachment {
 }
 
 async function attachmentError(res: Response, fallback: string): Promise<ApiException> {
-  const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-  return new ApiException(res.status, body.error ?? fallback)
+  return apiError(res, fallback)
 }
 
 export async function getEmailAttachments(emailId: string): Promise<EmailAttachment[]> {
@@ -367,8 +359,7 @@ export async function replyToEmail(
     res = await authedFetch(url, { method: "POST", body: form })
   }
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "No se pudo enviar la respuesta")
+    throw await apiError(res, "No se pudo enviar la respuesta")
   }
   return res.json()
 }
@@ -377,8 +368,7 @@ export async function replyToEmail(
 export async function reprocessEmail(emailId: string): Promise<EmailDetailResponse> {
   const res = await authedFetch(`/api/v1/promoters/me/emails/${emailId}/reprocess`, { method: "POST" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "No se pudo reintentar el procesado")
+    throw await apiError(res, "No se pudo reintentar el procesado")
   }
   return res.json()
 }
@@ -387,8 +377,7 @@ export async function reprocessEmail(emailId: string): Promise<EmailDetailRespon
 export async function getEmailThread(emailId: string): Promise<EmailDetailResponse[]> {
   const res = await authedFetch(`/api/v1/promoters/me/emails/${emailId}/thread`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar la conversación")
+    throw await apiError(res, "Error al cargar la conversación")
   }
   return res.json()
 }
@@ -405,8 +394,7 @@ export interface ShowSuggestion {
 export async function getSuggestedShows(emailId: string): Promise<ShowSuggestion[]> {
   const res = await authedFetch(`/api/v1/promoters/me/emails/${emailId}/suggested-shows`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar las sugerencias")
+    throw await apiError(res, "Error al cargar las sugerencias")
   }
   return res.json()
 }
@@ -422,8 +410,7 @@ export async function getEventEmails(
     `/api/v1/promoters/me/events/${eventId}/emails?page=${page}&size=${size}`,
   )
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar emails del evento")
+    throw await apiError(res, "Error al cargar emails del evento")
   }
   return res.json()
 }
@@ -431,8 +418,7 @@ export async function getEventEmails(
 export async function getEventEmailSummary(eventId: string): Promise<EventEmailSummary> {
   const res = await authedFetch(`/api/v1/promoters/me/events/${eventId}/emails/summary`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar resumen de emails")
+    throw await apiError(res, "Error al cargar resumen de emails")
   }
   return res.json()
 }
@@ -442,8 +428,7 @@ export async function getEventEmailSummary(eventId: string): Promise<EventEmailS
 export async function getPendingDrafts(): Promise<DraftReplyResponse[]> {
   const res = await authedFetch("/api/v1/promoters/me/drafts")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar borradores")
+    throw await apiError(res, "Error al cargar borradores")
   }
   return res.json()
 }
@@ -451,8 +436,7 @@ export async function getPendingDrafts(): Promise<DraftReplyResponse[]> {
 export async function getDraftDetail(draftId: string): Promise<DraftDetailResponse> {
   const res = await authedFetch(`/api/v1/promoters/me/drafts/${draftId}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el borrador")
+    throw await apiError(res, "Error al cargar el borrador")
   }
   return res.json()
 }
@@ -464,8 +448,7 @@ export async function editDraft(draftId: string, body: string): Promise<DraftRep
     body: JSON.stringify({ body } satisfies EditDraftRequest),
   })
   if (!res.ok) {
-    const data = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, data.error ?? "Error al editar el borrador")
+    throw await apiError(res, "Error al editar el borrador")
   }
   return res.json()
 }
@@ -480,8 +463,7 @@ export async function approveDraft(
     body: JSON.stringify({ editedBody } satisfies ApproveDraftRequest),
   })
   if (!res.ok) {
-    const data = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, data.error ?? "Error al aprobar el borrador")
+    throw await apiError(res, "Error al aprobar el borrador")
   }
   return res.json()
 }
@@ -491,8 +473,7 @@ export async function discardDraft(draftId: string): Promise<void> {
     method: "DELETE",
   })
   if (!res.ok && res.status !== 204) {
-    const data = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, data.error ?? "Error al descartar el borrador")
+    throw await apiError(res, "Error al descartar el borrador")
   }
 }
 
@@ -502,8 +483,7 @@ export async function getLatestRider(eventId: string): Promise<RiderVersionRespo
   const res = await authedFetch(`/api/v1/promoters/me/events/${eventId}/rider`)
   if (res.status === 204) return null
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el rider")
+    throw await apiError(res, "Error al cargar el rider")
   }
   return res.json()
 }
@@ -511,8 +491,7 @@ export async function getLatestRider(eventId: string): Promise<RiderVersionRespo
 export async function getRiderVersions(eventId: string): Promise<RiderVersionResponse[]> {
   const res = await authedFetch(`/api/v1/promoters/me/events/${eventId}/rider/versions`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar versiones del rider")
+    throw await apiError(res, "Error al cargar versiones del rider")
   }
   return res.json()
 }
@@ -525,8 +504,7 @@ export async function getRiderVersionDiff(
     `/api/v1/promoters/me/events/${eventId}/rider/versions/${versionId}/diff`,
   )
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el diff")
+    throw await apiError(res, "Error al cargar el diff")
   }
   return res.json()
 }
@@ -541,8 +519,7 @@ export async function updateRider(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al actualizar el rider")
+    throw await apiError(res, "Error al actualizar el rider")
   }
   return res.json()
 }

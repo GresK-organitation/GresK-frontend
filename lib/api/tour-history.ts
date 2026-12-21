@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Response shapes ───────────────────────────────────────────────────────────
 
@@ -25,8 +25,7 @@ export interface TourHistoryEntry {
 export async function getArtistTourHistory(artistId: string): Promise<TourHistoryEntry[]> {
   const res = await authedFetch(`/api/v1/artists/${artistId}/tour-history`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el histórico de giras")
+    throw await apiError(res, "Error al cargar el histórico de giras")
   }
   return res.json()
 }

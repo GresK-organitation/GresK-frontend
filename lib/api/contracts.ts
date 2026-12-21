@@ -1,4 +1,4 @@
-import { authedFetch, ApiException, API_BASE_URL } from "./client"
+import { authedFetch, API_BASE_URL, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -169,8 +169,7 @@ export async function getContracts(
   const qs = params.toString() ? `?${params.toString()}` : ""
   const res = await authedFetch(`/api/v1/contracts${qs}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar contratos")
+    throw await apiError(res, "Error al cargar contratos")
   }
   return res.json()
 }
@@ -178,8 +177,7 @@ export async function getContracts(
 export async function getContractStats(): Promise<ContractStatsResponse> {
   const res = await authedFetch("/api/v1/contracts/stats")
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar estadísticas")
+    throw await apiError(res, "Error al cargar estadísticas")
   }
   return res.json()
 }
@@ -187,8 +185,7 @@ export async function getContractStats(): Promise<ContractStatsResponse> {
 export async function getContract(id: string): Promise<ContractResponse> {
   const res = await authedFetch(`/api/v1/contracts/${id}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Contrato no encontrado")
+    throw await apiError(res, "Contrato no encontrado")
   }
   return res.json()
 }
@@ -199,8 +196,7 @@ export async function createContract(payload: CreateContractRequest): Promise<Co
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear el contrato")
+    throw await apiError(res, "Error al crear el contrato")
   }
   return res.json()
 }
@@ -213,8 +209,7 @@ export async function createContractFromTemplate(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear el contrato desde plantilla")
+    throw await apiError(res, "Error al crear el contrato desde plantilla")
   }
   return res.json()
 }
@@ -228,8 +223,7 @@ export async function updateContract(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al actualizar el contrato")
+    throw await apiError(res, "Error al actualizar el contrato")
   }
   return res.json()
 }
@@ -237,8 +231,7 @@ export async function updateContract(
 export async function sendContract(id: string): Promise<ContractResponse> {
   const res = await authedFetch(`/api/v1/contracts/${id}/send`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al enviar el contrato")
+    throw await apiError(res, "Error al enviar el contrato")
   }
   return res.json()
 }
@@ -246,8 +239,7 @@ export async function sendContract(id: string): Promise<ContractResponse> {
 export async function signContract(id: string): Promise<ContractResponse> {
   const res = await authedFetch(`/api/v1/contracts/${id}/sign`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al firmar el contrato")
+    throw await apiError(res, "Error al firmar el contrato")
   }
   return res.json()
 }
@@ -255,8 +247,7 @@ export async function signContract(id: string): Promise<ContractResponse> {
 export async function archiveContract(id: string): Promise<ContractResponse> {
   const res = await authedFetch(`/api/v1/contracts/${id}/archive`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al archivar el contrato")
+    throw await apiError(res, "Error al archivar el contrato")
   }
   return res.json()
 }
@@ -264,8 +255,7 @@ export async function archiveContract(id: string): Promise<ContractResponse> {
 export async function cancelContract(id: string): Promise<ContractResponse> {
   const res = await authedFetch(`/api/v1/contracts/${id}/cancel`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cancelar el contrato")
+    throw await apiError(res, "Error al cancelar el contrato")
   }
   return res.json()
 }
@@ -273,8 +263,7 @@ export async function cancelContract(id: string): Promise<ContractResponse> {
 export async function cloneContract(id: string): Promise<ContractResponse> {
   const res = await authedFetch(`/api/v1/contracts/${id}/clone`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al clonar el contrato")
+    throw await apiError(res, "Error al clonar el contrato")
   }
   return res.json()
 }
@@ -284,7 +273,7 @@ export async function downloadContractPdf(id: string, referenceNumber: string): 
   const res = await fetch(`${API_BASE_URL}/api/v1/contracts/${id}/pdf`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
-  if (!res.ok) throw new ApiException(res.status, "Error al descargar PDF")
+  if (!res.ok) throw await apiError(res, "Error al descargar PDF")
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
@@ -306,8 +295,7 @@ export async function uploadSignedPdf(id: string, file: File): Promise<ContractR
     body: formData,
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al subir el PDF firmado")
+    throw await apiError(res, "Error al subir el PDF firmado")
   }
   return res.json()
 }
@@ -337,8 +325,7 @@ export type PublicContractResponse = Pick<
 export async function getPublicContract(shareToken: string): Promise<PublicContractResponse> {
   const res = await fetch(`${API_BASE_URL}/api/v1/contracts/public/${shareToken}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Contrato no disponible")
+    throw await apiError(res, "Contrato no disponible")
   }
   return res.json()
 }
@@ -356,8 +343,7 @@ export interface ContractAuditEvent {
 export async function getContractAuditTrail(contractId: string): Promise<ContractAuditEvent[]> {
   const res = await authedFetch(`/api/v1/contracts/${contractId}/audit-trail`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el historial de actividad")
+    throw await apiError(res, "Error al cargar el historial de actividad")
   }
   return res.json()
 }
@@ -366,8 +352,7 @@ export async function getContractAuditTrail(contractId: string): Promise<Contrac
 export async function unlinkContractEvent(contractId: string): Promise<ContractResponse> {
   const res = await authedFetch(`/api/v1/contracts/${contractId}/linked-event`, { method: "DELETE" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "No se pudo desvincular el evento")
+    throw await apiError(res, "No se pudo desvincular el evento")
   }
   return res.json()
 }
@@ -382,8 +367,7 @@ export async function linkContract(
     body: JSON.stringify(target),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "No se pudo vincular el contrato")
+    throw await apiError(res, "No se pudo vincular el contrato")
   }
   return res.json()
 }
@@ -393,8 +377,7 @@ export async function linkContract(
 async function request<T>(path: string, method: string, failure: string, body?: unknown): Promise<T> {
   const res = await authedFetch(path, { method, ...(body !== undefined && { body: JSON.stringify(body) }) })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? failure)
+    throw await apiError(res, failure)
   }
   return (res.status === 204 ? null : res.json()) as T
 }
@@ -433,8 +416,7 @@ export async function uploadBrandingLogo(file: File): Promise<Branding> {
   body.append("file", file)
   const res = await authedFetch("/api/v1/contracts/branding/logo", { method: "POST", body })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "No se pudo subir el logo")
+    throw await apiError(res, "No se pudo subir el logo")
   }
   return res.json()
 }

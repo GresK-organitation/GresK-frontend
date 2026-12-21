@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 /** Cómo se presenta un artista en Explora. Lo edita su promotora; es información pública. */
 export interface ArtistExploreProfile {
@@ -11,8 +11,7 @@ export interface ArtistExploreProfile {
 export async function getExploreProfile(artistId: string): Promise<ArtistExploreProfile> {
   const res = await authedFetch(`/api/v1/artists/${artistId}/explore-profile`)
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "No se pudo cargar el perfil de Explora")
+    throw await apiError(res, "No se pudo cargar el perfil de Explora")
   }
   return res.json()
 }
@@ -26,8 +25,7 @@ export async function saveExploreProfile(
     body: JSON.stringify(profile),
   })
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "No se pudo guardar el perfil de Explora")
+    throw await apiError(res, "No se pudo guardar el perfil de Explora")
   }
   return res.json()
 }

@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 import type { PromoterArtist } from "@/lib/mock-data"
 
 // Respuesta → label display (para toPromoterArtist)
@@ -155,8 +155,7 @@ export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterA
   })
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear el artista")
+    throw await apiError(res, "Error al crear el artista")
   }
 
   const data = await res.json() as ArtistApiResponse
@@ -167,8 +166,7 @@ export async function getMyArtists(): Promise<PromoterArtist[]> {
   const res = await authedFetch("/api/v1/artists/me")
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar artistas")
+    throw await apiError(res, "Error al cargar artistas")
   }
 
   const data = await res.json() as ArtistApiResponse[]
@@ -186,8 +184,7 @@ export async function updateArtistStatus(
   })
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cambiar el estado")
+    throw await apiError(res, "Error al cambiar el estado")
   }
 }
 
@@ -195,8 +192,7 @@ export async function deleteArtist(id: string): Promise<void> {
   const res = await authedFetch(`/api/v1/artists/${id}`, { method: "DELETE" })
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al eliminar el artista")
+    throw await apiError(res, "Error al eliminar el artista")
   }
 }
 
@@ -211,8 +207,7 @@ export async function getRecentArtists(): Promise<RecentArtist[]> {
   const res = await authedFetch("/api/v1/promoters/me/artists/recent")
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar artistas recientes")
+    throw await apiError(res, "Error al cargar artistas recientes")
   }
 
   return res.json() as Promise<RecentArtist[]>
@@ -224,8 +219,7 @@ export async function searchSpotifyArtists(name: string): Promise<SpotifyArtistS
   )
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al buscar en Spotify")
+    throw await apiError(res, "Error al buscar en Spotify")
   }
 
   return res.json() as Promise<SpotifyArtistSuggestion[]>

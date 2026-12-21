@@ -1,4 +1,4 @@
-import { authedFetch, ApiException, apiError } from "./client"
+import { authedFetch, apiError } from "./client"
 import type { PassportLevel } from "./passport"
 
 // ── Paginación ────────────────────────────────────────────────────────────────
@@ -111,8 +111,7 @@ export async function createEvent(payload: CreateEventPayload, coverImage?: File
     // No establecer Content-Type manualmente — el browser lo pone con el boundary
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al crear el evento")
+    throw await apiError(res, "Error al crear el evento")
   }
   return withPlace(await res.json())
 }
@@ -148,8 +147,7 @@ export async function updateEvent(
     body: formData,
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al actualizar el evento")
+    throw await apiError(res, "Error al actualizar el evento")
   }
   return withPlace(await res.json())
 }
@@ -159,8 +157,7 @@ export async function updateEvent(
 export async function publishEvent(id: string): Promise<EventResponse> {
   const res = await authedFetch(`/api/v1/events/${id}/publish`, { method: "PUT" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al publicar el evento")
+    throw await apiError(res, "Error al publicar el evento")
   }
   return withPlace(await res.json())
 }
@@ -170,8 +167,7 @@ export async function publishEvent(id: string): Promise<EventResponse> {
 export async function getEvent(id: string): Promise<EventResponse> {
   const res = await authedFetch(`/api/v1/events/${id}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Evento no encontrado")
+    throw await apiError(res, "Evento no encontrado")
   }
   return withPlace(await res.json())
 }
@@ -181,8 +177,7 @@ export async function getEvent(id: string): Promise<EventResponse> {
 export async function getLastMinuteEvents(): Promise<EventResponse[]> {
   const res = await authedFetch("/api/v1/events/last-minute")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar eventos de última hora")
+    throw await apiError(res, "Error al cargar eventos de última hora")
   }
   return ((await res.json()) as EventResponse[]).map(withPlace)
 }
@@ -216,8 +211,7 @@ export async function getEvents(params?: {
 
   const res = await authedFetch(`/api/v1/events?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar eventos")
+    throw await apiError(res, "Error al cargar eventos")
   }
   const page: PageResponse<EventResponse> = await res.json()
   return page.content.map(withPlace)
@@ -231,8 +225,7 @@ export async function setDiscount(id: string, payload: DiscountPayload): Promise
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al guardar el descuento")
+    throw await apiError(res, "Error al guardar el descuento")
   }
   return withPlace(await res.json())
 }
@@ -241,8 +234,7 @@ export async function setDiscount(id: string, payload: DiscountPayload): Promise
 export async function removeDiscount(id: string): Promise<EventResponse> {
   const res = await authedFetch(`/api/v1/events/${id}/discount`, { method: "DELETE" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al quitar el descuento")
+    throw await apiError(res, "Error al quitar el descuento")
   }
   return withPlace(await res.json())
 }
@@ -261,8 +253,7 @@ export async function updateEarlyAccess(id: string, payload: EarlyAccessPayload)
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al configurar el Early Access")
+    throw await apiError(res, "Error al configurar el Early Access")
   }
   return withPlace(await res.json())
 }
@@ -303,8 +294,7 @@ export async function getCalendarEvents(
 ): Promise<CalendarEventsResponse> {
   const res = await authedFetch(`/api/v1/events/calendar?from=${from}&to=${to}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el calendario")
+    throw await apiError(res, "Error al cargar el calendario")
   }
   return res.json()
 }
@@ -317,8 +307,7 @@ export async function getCalendarHeatmap(
     `/api/v1/events/calendar/heatmap?year=${year}&month=${month}`
   )
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el heatmap")
+    throw await apiError(res, "Error al cargar el heatmap")
   }
   return res.json()
 }
@@ -386,8 +375,7 @@ export interface EventSalesTimeline {
 export async function getEventSalesTimeline(eventId: string): Promise<EventSalesTimeline> {
   const res = await authedFetch(`/api/v1/events/${eventId}/sales-timeline`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar las ventas por día")
+    throw await apiError(res, "Error al cargar las ventas por día")
   }
   return res.json()
 }

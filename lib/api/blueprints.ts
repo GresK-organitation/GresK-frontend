@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 import type { ContractLayout, ContractType, PaymentTerm } from "./contracts"
 
 /** Plantilla de contrato: tipo, cláusulas en orden y valores por defecto. */
@@ -19,8 +19,7 @@ export interface Blueprint extends BlueprintInput {
 async function request<T>(path: string, method: string, failure: string, body?: unknown): Promise<T> {
   const res = await authedFetch(path, { method, ...(body !== undefined && { body: JSON.stringify(body) }) })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? failure)
+    throw await apiError(res, failure)
   }
   return (res.status === 204 ? undefined : res.json()) as T
 }

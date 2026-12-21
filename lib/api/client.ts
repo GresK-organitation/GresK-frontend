@@ -1,27 +1,70 @@
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "https://gresk-backend-sgb7.onrender.com"
 
+/** Un campo que no ha pasado la validación del backend. */
+export interface FieldProblem {
+  field: string
+  message: string
+}
+
+/** Cuerpo de los errores del backend: ProblemDetail (RFC 9457) con los campos extra de GresK. */
+interface ProblemDetail {
+  detail?: string
+  code?: string
+  errors?: FieldProblem[]
+  traceId?: string
+  /** Formato de las rutas mock de `app/api`. */
+  error?: string
+}
+
 /**
  * Error lanzado cuando el backend responde con un status no-OK (4xx, 5xx).
  * Distinguible de los errores de red (TypeError) para manejarlos por separado.
  */
 export class ApiException extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-    /** Código estable del error (`TICKETS_SOLD_OUT`…), si el backend lo manda. */
-    public readonly code?: string,
-  ) {
+  readonly status: number
+  /** Código estable del error (`TICKETS_SOLD_OUT`…), si el backend lo manda. */
+  readonly code?: string
+  /** Campos que no han pasado la validación. */
+  readonly errors: FieldProblem[]
+  /** Identificador de la petición en los logs del backend. */
+  readonly traceId?: string
+
+  constructor(status: number, message: string, extra: Pick<ProblemDetail, "code" | "errors" | "traceId"> = {}) {
     super(friendlyMessage(status, message))
     this.name = "ApiException"
+    this.status = status
+    this.code = extra.code
+    this.errors = extra.errors ?? []
+    this.traceId = extra.traceId
   }
 }
 
-/** Error de una respuesta no-OK: entiende ProblemDetail (`detail`, `code`) y el formato antiguo (`error`). */
+/** Códigos que no dicen nada concreto: para ellos se usan los textos de `friendlyMessage`. */
+const GENERIC_CODES = new Set(["AUTHENTICATION_REQUIRED", "ACCESS_DENIED", "RESOURCE_NOT_FOUND", "INTERNAL_ERROR"])
+
+/** Error de una respuesta no-OK. `fallback` es el texto si el backend no explica el motivo. */
 export async function apiError(res: Response, fallback: string): Promise<ApiException> {
-  const body = await res.json().catch(() => null)
-  return new ApiException(res.status, body?.detail ?? body?.error ?? fallback, body?.code)
+  const body: ProblemDetail = (await res.json().catch(() => null)) ?? {}
+  return new ApiException(res.status, messageOf(res.status, body, fallback), body)
 }
+
+function messageOf(status: number, body: ProblemDetail, fallback: string): string {
+  const generic = body.code !== undefined && GENERIC_CODES.has(body.code)
+  // Los formularios que no marcan cada campo enseñan solo el mensaje: tiene que decir qué falla.
+  if (body.errors?.length) return body.errors.map((e) => `${e.field}: ${e.message}`).join(", ")
+  const explained = generic ? undefined : body.detail ?? body.error
+  if (explained) return explained
+  return hasFriendlyMessage(status) ? "" : fallback
+}
+
+/** Mensaje de validación de un campo, para enseñarlo junto a su control. */
+export function fieldError(error: unknown, field: string): string | null {
+  if (!(error instanceof ApiException)) return null
+  return error.errors.find((e) => e.field === field)?.message ?? null
+}
+
+const hasFriendlyMessage = (status: number) => [401, 403, 404].includes(status) || status >= 500
 
 /**
  * Sustituye los mensajes genéricos ("Error desconocido", vacíos) por textos que la

@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Response shapes ───────────────────────────────────────────────────────────
 
@@ -21,8 +21,7 @@ export async function getArtistTraction(artistId: string): Promise<TractionSnaps
   const res = await authedFetch(`/api/v1/artists/${artistId}/traction`)
   if (res.status === 404) return null
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar la tracción del artista")
+    throw await apiError(res, "Error al cargar la tracción del artista")
   }
   return res.json()
 }

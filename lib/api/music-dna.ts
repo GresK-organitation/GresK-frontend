@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -64,8 +64,7 @@ export async function getMyMusicDnaHistory(limit?: number): Promise<UserMusicDna
   const query = limit != null ? `?limit=${limit}` : ""
   const res = await authedFetch(`/api/v1/users/me/music-dna/history${query}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el histórico de tu ADN musical")
+    throw await apiError(res, "Error al cargar el histórico de tu ADN musical")
   }
   return res.json()
 }
@@ -87,11 +86,10 @@ export interface MusicDnaCardResponse {
 export async function generateMusicDnaCard(): Promise<MusicDnaCardResponse> {
   const res = await authedFetch("/api/v1/users/me/music-dna/card", { method: "POST" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
     if (res.status === 409) {
-      throw new ApiException(409, body.error ?? "Necesitas más datos para generar tu carta de ADN musical")
+      throw await apiError(res, "Necesitas más datos para generar tu carta de ADN musical")
     }
-    throw new ApiException(res.status, body.error ?? "Error al generar la carta de tu ADN musical")
+    throw await apiError(res, "Error al generar la carta de tu ADN musical")
   }
   return res.json()
 }
@@ -109,8 +107,7 @@ export async function getPublicMusicDnaCard(shareToken: string): Promise<PublicM
   const res = await authedFetch(`/api/v1/music-dna/cards/${shareToken}`)
   if (res.status === 404) return null
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar la carta de ADN musical")
+    throw await apiError(res, "Error al cargar la carta de ADN musical")
   }
   return res.json()
 }
@@ -127,8 +124,7 @@ export async function recordMusicDnaCardShare(shareToken: string, channel: Music
     body: JSON.stringify({ channel }),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al registrar el share")
+    throw await apiError(res, "Error al registrar el share")
   }
 }
 
@@ -157,11 +153,10 @@ export async function getEventMusicDnaInsights(eventId: string): Promise<EventMu
   const res = await authedFetch(`/api/v1/events/${eventId}/music-dna-insights`)
   if (res.status === 404) return null
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
     if (res.status === 403) {
-      throw new ApiException(403, body.error ?? "Este evento no pertenece a tu cuenta de promotora")
+      throw await apiError(res, "Este evento no pertenece a tu cuenta de promotora")
     }
-    throw new ApiException(res.status, body.error ?? "Error al cargar los insights de ADN musical")
+    throw await apiError(res, "Error al cargar los insights de ADN musical")
   }
   return res.json()
 }
@@ -173,8 +168,7 @@ export async function getMyMusicDna(): Promise<UserMusicDnaResponse | null> {
   const res = await authedFetch("/api/v1/users/me/music-dna")
   if (res.status === 204) return null
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar tu ADN musical")
+    throw await apiError(res, "Error al cargar tu ADN musical")
   }
   return res.json()
 }
@@ -184,8 +178,7 @@ export async function getUserMusicDna(userId: string): Promise<UserMusicDnaRespo
   const res = await authedFetch(`/api/v1/users/${userId}/music-dna`)
   if (res.status === 404) return null
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el ADN musical")
+    throw await apiError(res, "Error al cargar el ADN musical")
   }
   return res.json()
 }

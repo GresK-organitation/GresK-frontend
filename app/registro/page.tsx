@@ -102,7 +102,7 @@ export default function RegistroPage() {
           setStep(1)
           setApiError("Este correo ya está registrado. ¿Quieres iniciar sesión?")
         } else {
-          setApiError("Ha ocurrido un error. Inténtalo de nuevo.")
+          setApiError(err instanceof ApiException && err.errors.length > 0 ? err.message : "Ha ocurrido un error. Inténtalo de nuevo.")
         }
       } else {
         // Backend caído / error de red → degradación graceful

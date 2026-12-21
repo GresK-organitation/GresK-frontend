@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 import type { ContractParty, PerformanceDetails, PaymentTerm, ContractClause } from "./contracts"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
@@ -40,8 +40,7 @@ export async function createContractVersion(
     body: JSON.stringify(changeSummary ? { changeSummary } : {}),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear la versión")
+    throw await apiError(res, "Error al crear la versión")
   }
   return res.json()
 }
@@ -49,8 +48,7 @@ export async function createContractVersion(
 export async function getContractVersions(contractId: string): Promise<ContractVersion[]> {
   const res = await authedFetch(`/api/v1/contracts/${contractId}/versions`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el historial de versiones")
+    throw await apiError(res, "Error al cargar el historial de versiones")
   }
   return res.json()
 }
@@ -61,8 +59,7 @@ export async function getContractVersion(
 ): Promise<ContractVersion> {
   const res = await authedFetch(`/api/v1/contracts/${contractId}/versions/${versionId}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Versión no encontrada")
+    throw await apiError(res, "Versión no encontrada")
   }
   return res.json()
 }

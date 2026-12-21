@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 import type { RiderItemCategory, FulfillmentSource } from "./riders"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
@@ -43,14 +43,13 @@ export async function createEventQuote(eventId: string, currency: string): Promi
     body: JSON.stringify({ currency }),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
     if (res.status === 409) {
-      throw new ApiException(res.status, err.error ?? "Ya existe una cotización para este evento")
+      throw await apiError(res, "Ya existe una cotización para este evento")
     }
     if (res.status === 422) {
-      throw new ApiException(res.status, err.error ?? "El evento no tiene artista asignado")
+      throw await apiError(res, "El evento no tiene artista asignado")
     }
-    throw new ApiException(res.status, err.error ?? "Error al generar la cotización")
+    throw await apiError(res, "Error al generar la cotización")
   }
   return res.json()
 }
@@ -58,8 +57,7 @@ export async function createEventQuote(eventId: string, currency: string): Promi
 export async function getEventQuote(eventId: string): Promise<EventQuoteResponse> {
   const res = await authedFetch(`/api/v1/events/${eventId}/quote`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Cotización no encontrada")
+    throw await apiError(res, "Cotización no encontrada")
   }
   return res.json()
 }
@@ -74,11 +72,10 @@ export async function assignQuoteLineSupplier(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
     if (res.status === 409) {
-      throw new ApiException(res.status, err.error ?? "La cotización ya está confirmada y no se puede editar")
+      throw await apiError(res, "La cotización ya está confirmada y no se puede editar")
     }
-    throw new ApiException(res.status, err.error ?? "Error al asignar el proveedor")
+    throw await apiError(res, "Error al asignar el proveedor")
   }
   return res.json()
 }
@@ -86,8 +83,7 @@ export async function assignQuoteLineSupplier(
 export async function confirmEventQuote(eventId: string): Promise<EventQuoteResponse> {
   const res = await authedFetch(`/api/v1/events/${eventId}/quote/confirm`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al confirmar la cotización")
+    throw await apiError(res, "Error al confirmar la cotización")
   }
   return res.json()
 }

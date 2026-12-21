@@ -1,4 +1,4 @@
-import { authedFetch, ApiException, apiError } from "./client"
+import { authedFetch, apiError } from "./client"
 
 export interface TicketResponse {
   id: string
@@ -13,8 +13,7 @@ export interface TicketResponse {
 export async function getUserTickets(): Promise<TicketResponse[]> {
   const res = await authedFetch("/api/v1/users/me/tickets")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar las entradas")
+    throw await apiError(res, "Error al cargar las entradas")
   }
   return res.json()
 }
@@ -74,8 +73,7 @@ export interface EventAccessStats {
 export async function getEventAccessStats(eventId: string): Promise<EventAccessStats> {
   const res = await authedFetch(`/api/v1/events/${eventId}/access-stats`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el acceso en puerta")
+    throw await apiError(res, "Error al cargar el acceso en puerta")
   }
   return res.json()
 }

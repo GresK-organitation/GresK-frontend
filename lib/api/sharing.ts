@@ -1,5 +1,5 @@
 /** Enlaces públicos, envío por Gmail y PDF firmado de contratos y riders. */
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 export type DocumentKind = "contract" | "rider"
 
@@ -26,8 +26,7 @@ export interface EmailPayload {
 async function request(path: string, method: string, failure: string, body?: unknown): Promise<Response> {
   const res = await authedFetch(path, { method, ...(body !== undefined && { body: JSON.stringify(body) }) })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? failure)
+    throw await apiError(res, failure)
   }
   return res
 }

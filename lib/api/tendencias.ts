@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -81,8 +81,7 @@ export async function getChronicles(params?: { page?: number; size?: number }): 
 
   const res = await authedFetch(`/api/v1/tendencias/chronicles?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar las crónicas")
+    throw await apiError(res, "Error al cargar las crónicas")
   }
   return res.json()
 }
@@ -101,8 +100,7 @@ export async function getMostReviewedArtists(params?: {
 
   const res = await authedFetch(`/api/v1/tendencias/artists/most-reviewed?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar artistas más reseñados")
+    throw await apiError(res, "Error al cargar artistas más reseñados")
   }
   return res.json()
 }
@@ -117,8 +115,7 @@ export async function getTopRatedArtists(params?: {
 
   const res = await authedFetch(`/api/v1/tendencias/artists/top-rated?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar artistas mejor valorados")
+    throw await apiError(res, "Error al cargar artistas mejor valorados")
   }
   return res.json()
 }
@@ -135,8 +132,7 @@ export async function getMostVisitedVenues(params?: {
 
   const res = await authedFetch(`/api/v1/tendencias/venues/most-visited?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar salas más visitadas")
+    throw await apiError(res, "Error al cargar salas más visitadas")
   }
   return res.json()
 }
@@ -157,8 +153,7 @@ export async function getTrendingGenres(params: {
 
   const res = await authedFetch(`/api/v1/tendencias/genres/trending?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar géneros en tendencia")
+    throw await apiError(res, "Error al cargar géneros en tendencia")
   }
   return res.json()
 }
@@ -175,8 +170,7 @@ export async function getMostDiscussedEvents(params?: {
 
   const res = await authedFetch(`/api/v1/tendencias/events/most-discussed?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar eventos más comentados")
+    throw await apiError(res, "Error al cargar eventos más comentados")
   }
   return res.json()
 }
@@ -193,8 +187,7 @@ export async function getHighestSellThroughEvents(params?: {
 
   const res = await authedFetch(`/api/v1/tendencias/events/highest-sell-through?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar eventos con mejor sell-through")
+    throw await apiError(res, "Error al cargar eventos con mejor sell-through")
   }
   return res.json()
 }
@@ -204,8 +197,7 @@ export async function getHighestSellThroughEvents(params?: {
 export async function listFeedSources(): Promise<FeedSource[]> {
   const res = await authedFetch("/api/v1/tendencias/admin/feed-sources")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar las fuentes")
+    throw await apiError(res, "Error al cargar las fuentes")
   }
   return res.json()
 }
@@ -216,8 +208,7 @@ export async function createFeedSource(payload: CreateFeedSourcePayload): Promis
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al crear la fuente")
+    throw await apiError(res, "Error al crear la fuente")
   }
   return res.json()
 }
@@ -225,8 +216,7 @@ export async function createFeedSource(payload: CreateFeedSourcePayload): Promis
 export async function approveFeedSource(id: string): Promise<FeedSource> {
   const res = await authedFetch(`/api/v1/tendencias/admin/feed-sources/${id}/approve`, { method: "PUT" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al aprobar la fuente")
+    throw await apiError(res, "Error al aprobar la fuente")
   }
   return res.json()
 }
@@ -234,8 +224,7 @@ export async function approveFeedSource(id: string): Promise<FeedSource> {
 export async function rejectFeedSource(id: string): Promise<FeedSource> {
   const res = await authedFetch(`/api/v1/tendencias/admin/feed-sources/${id}/reject`, { method: "PUT" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al rechazar la fuente")
+    throw await apiError(res, "Error al rechazar la fuente")
   }
   return res.json()
 }
@@ -243,7 +232,6 @@ export async function rejectFeedSource(id: string): Promise<FeedSource> {
 export async function hideChronicle(id: string): Promise<void> {
   const res = await authedFetch(`/api/v1/tendencias/admin/chronicles/${id}/hide`, { method: "PUT" })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al ocultar la crónica")
+    throw await apiError(res, "Error al ocultar la crónica")
   }
 }

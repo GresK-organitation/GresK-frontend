@@ -1,4 +1,4 @@
-import { ApiException, authedFetch } from "./client"
+import { authedFetch, apiError } from "./client"
 import type { CostSubcategory } from "./finance"
 
 // ── Gastos, pagos y cierre de una producción ──────────────────────────────────
@@ -114,8 +114,7 @@ export interface ExpenseDraft {
 async function request<T>(path: string, fallback: string, options?: RequestInit): Promise<T> {
   const res = await authedFetch(`/api/v1${path}`, options)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    throw new ApiException(res.status, body.error ?? fallback)
+    throw await apiError(res, fallback)
   }
   return res.json()
 }

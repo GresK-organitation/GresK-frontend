@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ─────────────────────────────────────────────────────────────────────
 
@@ -86,8 +86,7 @@ export async function createAgendaEntry(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al crear la entrada")
+    throw await apiError(res, "Error al crear la entrada")
   }
   return res.json()
 }
@@ -97,8 +96,7 @@ export async function createAgendaEntry(
 export async function getAgendaEntry(id: string): Promise<AgendaEntryResponse> {
   const res = await authedFetch(`/api/v1/agenda/entries/${id}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Entrada no encontrada")
+    throw await apiError(res, "Entrada no encontrada")
   }
   return res.json()
 }
@@ -118,8 +116,7 @@ export async function updateAgendaEntry(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al actualizar la entrada")
+    throw await apiError(res, "Error al actualizar la entrada")
   }
   return res.json()
 }
@@ -137,8 +134,7 @@ export async function deleteAgendaEntry(
     method: "DELETE",
   })
   if (!res.ok && res.status !== 204) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al eliminar la entrada")
+    throw await apiError(res, "Error al eliminar la entrada")
   }
 }
 
@@ -149,8 +145,7 @@ export async function completeAgendaEntry(id: string): Promise<AgendaEntryRespon
     method: "PATCH",
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al completar la tarea")
+    throw await apiError(res, "Error al completar la tarea")
   }
   return res.json()
 }
@@ -166,8 +161,7 @@ export async function getAgendaView(
   if (types && types.length > 0) qs.set("types", types.join(","))
   const res = await authedFetch(`/api/v1/agenda/view?${qs.toString()}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar la agenda")
+    throw await apiError(res, "Error al cargar la agenda")
   }
   return res.json()
 }

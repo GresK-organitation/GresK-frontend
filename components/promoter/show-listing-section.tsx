@@ -17,7 +17,7 @@ import {
 } from "@/lib/api/shows"
 import { getEvent, type EventResponse } from "@/lib/api/events"
 import { getMyArtists, getRecentArtists, type RecentArtist } from "@/lib/api/artist"
-import { ApiException } from "@/lib/api/client"
+import { ApiException, fieldError } from "@/lib/api/client"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_CARD, EDITORIAL_INPUT, editorialTabClass } from "@/components/ui/editorial"
 import { loadFailed } from "@/lib/toast"
 
@@ -128,8 +128,11 @@ export function ListingSection({
       setSaved(true)
       setOpen(false)
     } catch (e) {
-      if (e instanceof ApiException && e.status === 422) {
-        setCapacityError(e.message)
+      const capacity = e instanceof ApiException && e.code === "VENUE_CAPACITY_EXCEEDED"
+        ? e.message
+        : fieldError(e, "totalCapacity")
+      if (capacity) {
+        setCapacityError(capacity)
       } else {
         setError(e instanceof Error ? e.message : "Error al guardar la ficha")
       }

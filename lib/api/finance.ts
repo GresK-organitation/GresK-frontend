@@ -1,4 +1,4 @@
-import { authedFetch, ApiException, API_BASE_URL } from "./client"
+import { authedFetch, API_BASE_URL, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -91,8 +91,7 @@ export async function createEventPlan(
     body: JSON.stringify(payload ?? {}),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear el presupuesto")
+    throw await apiError(res, "Error al crear el presupuesto")
   }
   return res.json()
 }
@@ -106,8 +105,7 @@ export async function addCostLine(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al añadir la línea de coste")
+    throw await apiError(res, "Error al añadir la línea de coste")
   }
   return res.json()
 }
@@ -122,8 +120,7 @@ export async function updateCostLine(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al actualizar la línea de coste")
+    throw await apiError(res, "Error al actualizar la línea de coste")
   }
   return res.json()
 }
@@ -133,8 +130,7 @@ export async function deleteCostLine(planId: string, costLineId: string): Promis
     method: "DELETE",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al eliminar la línea de coste")
+    throw await apiError(res, "Error al eliminar la línea de coste")
   }
 }
 
@@ -146,8 +142,7 @@ export async function deleteCostLine(planId: string, costLineId: string): Promis
 export async function getEventPlan(eventId: string): Promise<EventFinancialPlanResponse> {
   const res = await authedFetch(`/api/v1/finance/events/${eventId}/plan`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el presupuesto")
+    throw await apiError(res, "Error al cargar el presupuesto")
   }
   return res.json()
 }
@@ -155,8 +150,7 @@ export async function getEventPlan(eventId: string): Promise<EventFinancialPlanR
 export async function getEventPnl(eventId: string): Promise<EventPnlResponse> {
   const res = await authedFetch(`/api/v1/finance/events/${eventId}/pnl`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el P&L")
+    throw await apiError(res, "Error al cargar el P&L")
   }
   return res.json()
 }
@@ -203,8 +197,7 @@ export async function createSettlementAgreement(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear el acuerdo de liquidación")
+    throw await apiError(res, "Error al crear el acuerdo de liquidación")
   }
   return res.json()
 }
@@ -214,8 +207,7 @@ export async function voidSettlementAgreement(agreementId: string): Promise<void
     method: "DELETE",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al anular el acuerdo")
+    throw await apiError(res, "Error al anular el acuerdo")
   }
 }
 
@@ -224,8 +216,7 @@ export async function calculateSettlement(agreementId: string): Promise<Settleme
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al calcular la liquidación")
+    throw await apiError(res, "Error al calcular la liquidación")
   }
   return res.json()
 }
@@ -235,8 +226,7 @@ export async function approveSettlement(settlementId: string): Promise<Settlemen
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al aprobar la liquidación")
+    throw await apiError(res, "Error al aprobar la liquidación")
   }
   return res.json()
 }
@@ -246,16 +236,14 @@ export async function voidSettlement(settlementId: string): Promise<void> {
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al anular la liquidación")
+    throw await apiError(res, "Error al anular la liquidación")
   }
 }
 
 export async function getSettlement(settlementId: string): Promise<SettlementResponse> {
   const res = await authedFetch(`/api/v1/finance/settlements/${settlementId}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Liquidación no encontrada")
+    throw await apiError(res, "Liquidación no encontrada")
   }
   return res.json()
 }
@@ -263,8 +251,7 @@ export async function getSettlement(settlementId: string): Promise<SettlementRes
 export async function getSettlements(): Promise<SettlementResponse[]> {
   const res = await authedFetch("/api/v1/finance/settlements")
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar las liquidaciones")
+    throw await apiError(res, "Error al cargar las liquidaciones")
   }
   return res.json()
 }
@@ -327,8 +314,7 @@ export async function createDeposit(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al registrar el depósito")
+    throw await apiError(res, "Error al registrar el depósito")
   }
   return res.json()
 }
@@ -342,8 +328,7 @@ export async function payInstallment(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al registrar el pago")
+    throw await apiError(res, "Error al registrar el pago")
   }
   return res.json()
 }
@@ -353,8 +338,7 @@ export async function cancelInstallment(id: string): Promise<void> {
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cancelar el plazo")
+    throw await apiError(res, "Error al cancelar el plazo")
   }
 }
 
@@ -363,8 +347,7 @@ export async function getContractInstallments(
 ): Promise<PaymentInstallmentResponse[]> {
   const res = await authedFetch(`/api/v1/finance/installments/contracts/${contractId}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el calendario de pagos")
+    throw await apiError(res, "Error al cargar el calendario de pagos")
   }
   return res.json()
 }
@@ -377,8 +360,7 @@ export async function calculateWithholding(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al calcular la retención")
+    throw await apiError(res, "Error al calcular la retención")
   }
   return res.json()
 }
@@ -429,8 +411,7 @@ export async function createInvoice(payload: CreateInvoiceRequest): Promise<Invo
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear la factura")
+    throw await apiError(res, "Error al crear la factura")
   }
   return res.json()
 }
@@ -438,8 +419,7 @@ export async function createInvoice(payload: CreateInvoiceRequest): Promise<Invo
 export async function cancelInvoice(id: string): Promise<InvoiceResponse> {
   const res = await authedFetch(`/api/v1/finance/invoices/${id}/cancel`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cancelar la factura")
+    throw await apiError(res, "Error al cancelar la factura")
   }
   return res.json()
 }
@@ -447,8 +427,7 @@ export async function cancelInvoice(id: string): Promise<InvoiceResponse> {
 export async function markInvoicePaid(id: string): Promise<InvoiceResponse> {
   const res = await authedFetch(`/api/v1/finance/invoices/${id}/mark-paid`, { method: "POST" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al marcar la factura como pagada")
+    throw await apiError(res, "Error al marcar la factura como pagada")
   }
   return res.json()
 }
@@ -458,7 +437,7 @@ export async function downloadInvoicePdf(id: string, recipientName: string): Pro
   const res = await fetch(`${API_BASE_URL}/api/v1/finance/invoices/${id}/pdf`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   })
-  if (!res.ok) throw new ApiException(res.status, "Error al descargar el PDF")
+  if (!res.ok) throw await apiError(res, "Error al descargar el PDF")
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
@@ -471,8 +450,7 @@ export async function downloadInvoicePdf(id: string, recipientName: string): Pro
 export async function getEventInvoices(eventId: string): Promise<InvoiceResponse[]> {
   const res = await authedFetch(`/api/v1/finance/invoices/events/${eventId}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar las facturas")
+    throw await apiError(res, "Error al cargar las facturas")
   }
   return res.json()
 }
@@ -523,8 +501,7 @@ export async function createSupplierInvoice(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al registrar la factura de proveedor")
+    throw await apiError(res, "Error al registrar la factura de proveedor")
   }
   return res.json()
 }
@@ -534,8 +511,7 @@ export async function validateSupplierInvoice(id: string): Promise<SupplierInvoi
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al validar la factura")
+    throw await apiError(res, "Error al validar la factura")
   }
   return res.json()
 }
@@ -549,8 +525,7 @@ export async function disputeSupplierInvoice(
     body: JSON.stringify(reason ? { reason } : {}),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al disputar la factura")
+    throw await apiError(res, "Error al disputar la factura")
   }
   return res.json()
 }
@@ -560,8 +535,7 @@ export async function markSupplierInvoicePaid(id: string): Promise<SupplierInvoi
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al marcar la factura como pagada")
+    throw await apiError(res, "Error al marcar la factura como pagada")
   }
   return res.json()
 }
@@ -571,8 +545,7 @@ export async function getEventSupplierInvoices(
 ): Promise<SupplierInvoiceResponse[]> {
   const res = await authedFetch(`/api/v1/finance/supplier-invoices/events/${eventId}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar las facturas de proveedor")
+    throw await apiError(res, "Error al cargar las facturas de proveedor")
   }
   return res.json()
 }

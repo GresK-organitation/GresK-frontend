@@ -1,4 +1,4 @@
-import { API_BASE_URL, ApiException } from "./client"
+import { API_BASE_URL, apiError } from "./client"
 import { authService } from "@/lib/auth-service"
 import type { UserRole } from "@/lib/auth-context"
 
@@ -23,8 +23,7 @@ export async function loginUser(email: string, password: string): Promise<LoginR
   })
 
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    throw new ApiException(res.status, body.error ?? "Credenciales incorrectas")
+    throw await apiError(res, "Credenciales incorrectas")
   }
 
   const data = await res.json() as { token: string; expiresIn: number }
@@ -106,8 +105,7 @@ export async function registerUser(
   });
 
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error desconocido")
+    throw await apiError(res, "Error desconocido")
   }
 
   return res.json() as Promise<RegisterUserResponse>
@@ -144,8 +142,7 @@ export async function registerPromoter(
   })
 
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error desconocido")
+    throw await apiError(res, "Error desconocido")
   }
 
   return res.json() as Promise<RegisterPromoterResponse>

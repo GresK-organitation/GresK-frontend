@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -63,8 +63,7 @@ export async function addBandMember(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al añadir el miembro de banda")
+    throw await apiError(res, "Error al añadir el miembro de banda")
   }
   return res.json()
 }
@@ -72,8 +71,7 @@ export async function addBandMember(
 export async function getBandMembers(artistId: string): Promise<BandMemberResponse[]> {
   const res = await authedFetch(`/api/v1/artists/${artistId}/band-members`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar los miembros de banda")
+    throw await apiError(res, "Error al cargar los miembros de banda")
   }
   return res.json()
 }
@@ -88,8 +86,7 @@ export async function updateBandMemberDocument(
     { method: "PUT", body: JSON.stringify(payload) },
   )
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al actualizar el documento")
+    throw await apiError(res, "Error al actualizar el documento")
   }
   return res.json()
 }
@@ -99,8 +96,7 @@ export async function updateBandMemberDocument(
 export async function getDocumentExpiryAlerts(): Promise<DocumentExpiryAlertResponse[]> {
   const res = await authedFetch("/api/v1/promoter/document-expiry-alerts")
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar las alertas de documentación")
+    throw await apiError(res, "Error al cargar las alertas de documentación")
   }
   return res.json()
 }
@@ -112,8 +108,7 @@ export async function markDocumentExpiryAlertRead(
     method: "PATCH",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al marcar la alerta como leída")
+    throw await apiError(res, "Error al marcar la alerta como leída")
   }
   return res.json()
 }

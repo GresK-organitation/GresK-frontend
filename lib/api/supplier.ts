@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -110,8 +110,7 @@ export async function createSupplier(payload: CreateSupplierPayload): Promise<Su
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al crear el proveedor")
+    throw await apiError(res, "Error al crear el proveedor")
   }
   return res.json()
 }
@@ -119,8 +118,7 @@ export async function createSupplier(payload: CreateSupplierPayload): Promise<Su
 export async function getSupplier(supplierId: string): Promise<SupplierResponse> {
   const res = await authedFetch(`/api/v1/suppliers/${supplierId}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Proveedor no encontrado")
+    throw await apiError(res, "Proveedor no encontrado")
   }
   return res.json()
 }
@@ -135,8 +133,7 @@ export async function searchSuppliers(filters: {
   const query = params.toString()
   const res = await authedFetch(`/api/v1/suppliers${query ? `?${query}` : ""}`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al buscar proveedores")
+    throw await apiError(res, "Error al buscar proveedores")
   }
   return res.json()
 }
@@ -150,8 +147,7 @@ export async function addCatalogItem(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al añadir el ítem de catálogo")
+    throw await apiError(res, "Error al añadir el ítem de catálogo")
   }
   return res.json()
 }
@@ -159,8 +155,7 @@ export async function addCatalogItem(
 export async function deactivateSupplier(supplierId: string): Promise<SupplierResponse> {
   const res = await authedFetch(`/api/v1/suppliers/${supplierId}/deactivate`, { method: "PATCH" })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al desactivar el proveedor")
+    throw await apiError(res, "Error al desactivar el proveedor")
   }
   return res.json()
 }
@@ -169,8 +164,7 @@ export async function deactivateSupplier(supplierId: string): Promise<SupplierRe
 export async function getSupplierUsageSummary(): Promise<SupplierUsageSummary[]> {
   const res = await authedFetch("/api/v1/suppliers/usage-summary")
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el historial de proveedores")
+    throw await apiError(res, "Error al cargar el historial de proveedores")
   }
   return res.json()
 }
@@ -178,8 +172,7 @@ export async function getSupplierUsageSummary(): Promise<SupplierUsageSummary[]>
 export async function getSupplierUsage(supplierId: string): Promise<SupplierUsageLine[]> {
   const res = await authedFetch(`/api/v1/suppliers/${supplierId}/usage`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el historial del proveedor")
+    throw await apiError(res, "Error al cargar el historial del proveedor")
   }
   return res.json()
 }

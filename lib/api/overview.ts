@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Expediente de producción ──────────────────────────────────────────────────
 
@@ -66,8 +66,7 @@ export interface ShowOverview {
 export async function getShowOverview(showId: string): Promise<ShowOverview> {
   const res = await authedFetch(`/api/v1/shows/${showId}/overview`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "" }))
-    throw new ApiException(res.status, body.error ?? "")
+    throw await apiError(res, "")
   }
   return res.json()
 }
@@ -91,8 +90,7 @@ export interface UnassignedQueue {
 export async function getUnassigned(): Promise<UnassignedQueue> {
   const res = await authedFetch("/api/v1/unassigned")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "" }))
-    throw new ApiException(res.status, body.error ?? "")
+    throw await apiError(res, "")
   }
   return res.json()
 }
@@ -115,8 +113,7 @@ export interface SearchResults {
 export async function globalSearch(q: string): Promise<SearchResults> {
   const res = await authedFetch(`/api/v1/search?q=${encodeURIComponent(q)}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "" }))
-    throw new ApiException(res.status, body.error ?? "")
+    throw await apiError(res, "")
   }
   return res.json()
 }

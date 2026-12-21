@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -72,8 +72,7 @@ export interface PromoterEvent {
 export async function getPromoterDashboard(): Promise<PromoterDashboard> {
   const res = await authedFetch("/api/v1/promoters/me/dashboard")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar el dashboard")
+    throw await apiError(res, "Error al cargar el dashboard")
   }
   return res.json()
 }
@@ -81,8 +80,7 @@ export async function getPromoterDashboard(): Promise<PromoterDashboard> {
 export async function getPromoterEvents(): Promise<PromoterEvent[]> {
   const res = await authedFetch("/api/v1/promoters/me/events")
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar los eventos")
+    throw await apiError(res, "Error al cargar los eventos")
   }
   return res.json()
 }
@@ -98,8 +96,7 @@ export async function getPromoterBringThemLeads(
   const query = qs.toString()
   const res = await authedFetch(`/api/v1/promoters/me/bring-them/demand${query ? `?${query}` : ""}`)
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ error: "Error desconocido" }))
-    throw new ApiException(res.status, body.error ?? "Error al cargar la demanda de Bring Them")
+    throw await apiError(res, "Error al cargar la demanda de Bring Them")
   }
   return res.json()
 }

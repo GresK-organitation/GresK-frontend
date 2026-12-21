@@ -1,4 +1,4 @@
-import { authedFetch, ApiException, API_BASE_URL } from "./client"
+import { authedFetch, API_BASE_URL, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -69,8 +69,7 @@ export async function uploadEpkAsset(
     body: formData,
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al subir el archivo")
+    throw await apiError(res, "Error al subir el archivo")
   }
   return res.json()
 }
@@ -87,8 +86,7 @@ export async function addEpkAssetVersion(
     body: formData,
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al añadir la nueva versión")
+    throw await apiError(res, "Error al añadir la nueva versión")
   }
   return res.json()
 }
@@ -96,8 +94,7 @@ export async function addEpkAssetVersion(
 export async function getEpkAssets(artistId: string): Promise<EpkAssetResponse[]> {
   const res = await authedFetch(`/api/v1/artists/${artistId}/epk`)
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar el EPK")
+    throw await apiError(res, "Error al cargar el EPK")
   }
   return res.json()
 }
@@ -107,8 +104,7 @@ export async function archiveEpkAsset(artistId: string, epkAssetId: string): Pro
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al archivar el archivo")
+    throw await apiError(res, "Error al archivar el archivo")
   }
 }
 
@@ -122,8 +118,7 @@ export async function generateEpkShareLink(
     body: JSON.stringify(payload),
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al generar el enlace de compartición")
+    throw await apiError(res, "Error al generar el enlace de compartición")
   }
   return res.json()
 }
@@ -133,8 +128,7 @@ export async function revokeEpkShareLink(artistId: string, shareLinkId: string):
     method: "POST",
   })
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al revocar el enlace")
+    throw await apiError(res, "Error al revocar el enlace")
   }
 }
 

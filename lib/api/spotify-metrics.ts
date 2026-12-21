@@ -1,4 +1,4 @@
-import { authedFetch, ApiException } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Response shapes ───────────────────────────────────────────────────────────
 
@@ -22,8 +22,7 @@ export async function getArtistSpotifyMetrics(artistId: string): Promise<ArtistS
   const res = await authedFetch(`/api/v1/artists/${artistId}/spotify-metrics`)
   if (res.status === 404) return null
   if (!res.ok) {
-    const err = await res.json().catch(() => ({})) as { error?: string }
-    throw new ApiException(res.status, err.error ?? "Error al cargar las métricas de Spotify")
+    throw await apiError(res, "Error al cargar las métricas de Spotify")
   }
   return res.json()
 }
