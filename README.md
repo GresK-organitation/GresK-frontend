@@ -1,20 +1,31 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+## Puesta en marcha
 
-First, run the development server:
+Node 20.9 o superior (`.nvmrc`) y npm.
 
 ```bash
+npm ci
+cp .env.example .env.local   # y rellena los valores
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3000](http://localhost:3000). Necesita el backend en marcha (`NEXT_PUBLIC_API_URL`).
+
+Verificación antes de subir cambios:
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run build
+```
+
+## Docker
+
+Las variables `NEXT_PUBLIC_*` quedan fijadas al compilar, así que se pasan con `--build-arg`:
+
+```bash
+docker build -t gresk-frontend --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 .
+docker run -p 3000:3000 gresk-frontend
+```
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
