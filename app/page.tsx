@@ -83,7 +83,7 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
 // ── Página ───────────────────────────────────────────────────────────────────
 
 export default function LandingPage() {
-  const { isLoggedIn, role } = useAuth()
+  const { isLoggedIn, role, logout } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
   const cfg = LANDING_CONFIG
 
@@ -106,13 +106,23 @@ export default function LandingPage() {
             <a href="#recorrido" className="hidden hover:text-[#FF3B00] sm:inline">Cómo funciona</a>
             <a href="#publico" className="hidden hover:text-[#FF3B00] sm:inline">Tu público</a>
             <a href="#estado" className="hidden hover:text-[#FF3B00] md:inline">En qué punto estamos</a>
-            {isLoggedIn && role === "promoter" ? (
-              <Link href="/promoter" className="underline underline-offset-4 hover:text-[#FF3B00]">Ir al panel</Link>
-            ) : !isLoggedIn ? (
+            {isLoggedIn ? (
+              <>
+                <Link
+                  href={role === "promoter" ? "/promoter" : role === "admin" ? "/admin" : "/feed"}
+                  className="underline underline-offset-4 hover:text-[#FF3B00]"
+                >
+                  {role === "promoter" ? "Ir al panel" : "Ir a la app"}
+                </Link>
+                <button type="button" onClick={logout} className="underline underline-offset-4 hover:text-[#FF3B00]">
+                  Salir
+                </button>
+              </>
+            ) : (
               <button type="button" onClick={() => setAuthOpen(true)} className="underline underline-offset-4 hover:text-[#FF3B00]">
                 Entrar
               </button>
-            ) : null}
+            )}
             <a href="#opinion" className="bg-black px-4 py-3 font-bold text-white hover:bg-neutral-800">
               Dar mi opinión →
             </a>
