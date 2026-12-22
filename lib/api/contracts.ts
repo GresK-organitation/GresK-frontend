@@ -269,10 +269,7 @@ export async function cloneContract(id: string): Promise<ContractResponse> {
 }
 
 export async function downloadContractPdf(id: string, referenceNumber: string): Promise<void> {
-  const token = localStorage.getItem("gresk_token")
-  const res = await fetch(`${API_BASE_URL}/api/v1/contracts/${id}/pdf`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
+  const res = await authedFetch(`/api/v1/contracts/${id}/pdf`)
   if (!res.ok) throw await apiError(res, "Error al descargar PDF")
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)
@@ -286,14 +283,7 @@ export async function downloadContractPdf(id: string, referenceNumber: string): 
 export async function uploadSignedPdf(id: string, file: File): Promise<ContractResponse> {
   const formData = new FormData()
   formData.append("file", file)
-  const token = localStorage.getItem("gresk_token")
-  const headers = new Headers()
-  if (token) headers.set("Authorization", `Bearer ${token}`)
-  const res = await fetch(`${API_BASE_URL}/api/v1/contracts/${id}/signed-pdf`, {
-    method: "POST",
-    headers,
-    body: formData,
-  })
+  const res = await authedFetch(`/api/v1/contracts/${id}/signed-pdf`, { method: "POST", body: formData })
   if (!res.ok) {
     throw await apiError(res, "Error al subir el PDF firmado")
   }

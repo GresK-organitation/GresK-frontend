@@ -50,9 +50,6 @@
     }
   },
   "components/inicio/inicio-view.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    },
     "react/jsx-no-comment-textnodes": {
       "count": 1
     }
@@ -163,11 +160,6 @@
     }
   },
   "hooks/use-geolocation.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "lib/auth-context.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
     }

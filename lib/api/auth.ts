@@ -13,12 +13,13 @@ export interface LoginResult {
 
 /**
  * POST /api/v1/auth/login
- * Devuelve el token JWT + datos extraídos del payload via authService.
+ * Devuelve el access token y lo que dice de la cuenta. El refresh token llega en una cookie que solo ve el navegador.
  */
 export async function loginUser(email: string, password: string): Promise<LoginResult> {
   const res = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ email, password }),
   })
 

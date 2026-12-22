@@ -106,20 +106,12 @@ function LoginForm({ onClose, stay }: { onClose: () => void; stay: boolean }) {
 
     try {
       const result = await loginUser(email, password)
-      login(result.role, result.accountId, result.token)
+      login(result.token)
       onClose()
       if (!stay || result.role !== "user") router.push(authService.getRedirectPath(result.role))
     } catch (err) {
-      if (err instanceof ApiException && err.status === 401) {
-        setErrorMsg("Email o contraseña incorrectos")
-      } else if (err instanceof Error && err.name === "TypeError") {
-        // Backend caído — fallback offline-tolerant
-        login("user")
-        onClose()
-        router.push(authService.getRedirectPath("user"))
-      } else {
-        setErrorMsg("Error al conectar con el servidor")
-      }
+      // El backend explica el motivo: credenciales, cuenta pendiente o suspendida, demasiados intentos.
+      setErrorMsg(err instanceof ApiException ? err.message : "No hay conexión con el servidor. Inténtalo de nuevo en un momento.")
     } finally {
       setLoading(false)
     }

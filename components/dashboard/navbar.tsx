@@ -22,7 +22,7 @@ type NavLink = { label: string; href: string }
 export function Navbar() {
   const [authOpen, setAuthOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const { isLoggedIn, role, logout } = useAuth()
+  const { isReady, isLoggedIn, role, logout } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
 
@@ -178,7 +178,7 @@ export function Navbar() {
                 </>
               )}
 
-              {!isLoggedIn && (
+              {isReady && !isLoggedIn && (
                 <Button
                   onClick={() => setAuthOpen(true)}
                   className="rounded-full bg-black text-white text-sm font-semibold hover:bg-gray-800"
@@ -200,7 +200,7 @@ export function Navbar() {
 
             {/* Móvil: Login directo si es anónimo (ya cabe sin overflow), o menú hamburguesa si hay sesión */}
             <div className="flex md:hidden items-center gap-3">
-              {!isLoggedIn && (
+              {isReady && !isLoggedIn && (
                 <Button
                   onClick={() => setAuthOpen(true)}
                   className="rounded-full bg-black text-white text-sm font-semibold hover:bg-gray-800"

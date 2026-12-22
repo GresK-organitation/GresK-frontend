@@ -23,7 +23,7 @@ interface Data {
 
 /** Ficha de un concierto terminado: la nota, tu noche y lo que cuenta la gente. */
 export function EventAfter({ event }: { event: EventResponse }) {
-  const { isLoggedIn, role, accountId } = useAuth()
+  const { isReady, isLoggedIn, role, accountId } = useAuth()
   const now = useNow()
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
@@ -77,7 +77,7 @@ export function EventAfter({ event }: { event: EventResponse }) {
               <Score summary={summary} partial={summary.count < (data?.reviews.length ?? 0)} />
             ) : data ? (
               <p className="font-sans text-lg font-bold">Aún sin nota: nadie lo ha valorado.</p>
-            ) : !isLoggedIn ? (
+            ) : isReady && !isLoggedIn ? (
               <div className="flex flex-col items-start gap-3 font-sans">
                 <p>Entra para ver la nota y lo que cuenta la gente.</p>
                 <button type="button" onClick={() => setAuthOpen(true)} className={`${SHEET_BTN} w-auto!`}>Iniciar sesión</button>

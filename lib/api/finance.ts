@@ -1,4 +1,4 @@
-import { authedFetch, API_BASE_URL, apiError } from "./client"
+import { authedFetch, apiError } from "./client"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -433,10 +433,7 @@ export async function markInvoicePaid(id: string): Promise<InvoiceResponse> {
 }
 
 export async function downloadInvoicePdf(id: string, recipientName: string): Promise<void> {
-  const token = localStorage.getItem("gresk_token")
-  const res = await fetch(`${API_BASE_URL}/api/v1/finance/invoices/${id}/pdf`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
+  const res = await authedFetch(`/api/v1/finance/invoices/${id}/pdf`)
   if (!res.ok) throw await apiError(res, "Error al descargar el PDF")
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)

@@ -1,76 +1,62 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import { resetSessionExpiredNotice } from "@/lib/api/client"
+import { endSession, onSessionChange, refreshSession, startSession } from "@/lib/api/session"
+import { authService } from "@/lib/auth-service"
 
 export type UserRole = "user" | "promoter" | "admin"
 
 interface AuthContextType {
+  /** false mientras se recupera la sesión al cargar: aún no se sabe si la hay. */
+  isReady: boolean
   isLoggedIn: boolean
   role: UserRole
   accountId: string | null
-  token: string | null
-  login: (role?: UserRole, accountId?: string, token?: string) => void
+  /** Con el access token que devuelve el inicio de sesión. */
+  login: (token: string) => void
   logout: () => void
 }
 
 const AuthContext = createContext<AuthContextType>({
+  isReady: false,
   isLoggedIn: false,
   role: "user",
   accountId: null,
-  token: null,
   login: () => {},
   logout: () => {},
 })
 
+/** Donde guardaba la sesión la versión anterior: se borra para que no queden tokens en el navegador. */
+const LEGACY_KEYS = ["gresk_auth", "gresk_role", "gresk_account_id", "gresk_token"]
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  const [role, setRole] = useState<UserRole>("user")
-  const [accountId, setAccountId] = useState<string | null>(null)
   const [token, setToken] = useState<string | null>(null)
+  const [isReady, setIsReady] = useState(false)
 
   useEffect(() => {
-    setIsLoggedIn(localStorage.getItem("gresk_auth") === "true")
-    const storedRole = localStorage.getItem("gresk_role") as UserRole | null
-    if (storedRole === "user" || storedRole === "promoter" || storedRole === "admin") setRole(storedRole)
-    const storedAccountId = localStorage.getItem("gresk_account_id")
-    if (storedAccountId) setAccountId(storedAccountId)
-    const storedToken = localStorage.getItem("gresk_token")
-    if (storedToken) setToken(storedToken)
+    LEGACY_KEYS.forEach((key) => localStorage.removeItem(key))
+    const unsubscribe = onSessionChange(setToken)
+    refreshSession().catch(() => {}).finally(() => setIsReady(true))
+    return unsubscribe
   }, [])
 
-  function login(nextRole: UserRole = "user", nextAccountId?: string, nextToken?: string) {
+  const login = useCallback((accessToken: string) => {
     resetSessionExpiredNotice()
-    localStorage.setItem("gresk_auth", "true")
-    localStorage.setItem("gresk_role", nextRole)
-    if (nextAccountId) {
-      localStorage.setItem("gresk_account_id", nextAccountId)
-      setAccountId(nextAccountId)
-    }
-    if (nextToken) {
-      localStorage.setItem("gresk_token", nextToken)
-      setToken(nextToken)
-    }
-    setIsLoggedIn(true)
-    setRole(nextRole)
-  }
+    startSession(accessToken)
+  }, [])
 
-  function logout() {
-    localStorage.removeItem("gresk_auth")
-    localStorage.removeItem("gresk_role")
-    localStorage.removeItem("gresk_account_id")
-    localStorage.removeItem("gresk_token")
-    setIsLoggedIn(false)
-    setRole("user")
-    setAccountId(null)
-    setToken(null)
-  }
+  const logout = useCallback(() => void endSession(), [])
 
-  return (
-    <AuthContext.Provider value={{ isLoggedIn, role, accountId, token, login, logout }}>
-      {children}
-    </AuthContext.Provider>
+  // Al renovarse cambia el token pero no la cuenta: quien usa el contexto no se entera.
+  const accountId = token ? authService.getAccountIdFromToken(token) : null
+  const role = token ? authService.getRoleFromToken(token) : "user"
+  const value = useMemo(
+    () => ({ isReady, isLoggedIn: accountId !== null, role, accountId, login, logout }),
+    [isReady, role, accountId, login, logout],
   )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

@@ -19,11 +19,9 @@ import { useInicioData } from "./use-inicio-data"
 let savedScroll = 0
 
 export function InicioView() {
-  const { isLoggedIn, accountId } = useAuth()
-  const [ready, setReady] = useState(false)
-  useEffect(() => setReady(true), [])
+  const { isReady, isLoggedIn, accountId } = useAuth()
 
-  const { data, fetching, retry, showMore, fetchMore, dropEntry } = useInicioData(isLoggedIn, accountId, ready)
+  const { data, fetching, retry, showMore, fetchMore, dropEntry } = useInicioData(isLoggedIn, accountId, isReady)
   const [authOpen, setAuthOpen] = useState(false)
 
   // La posición se apunta al tocar cualquier enlace (no al hacer scroll: Next sube arriba al navegar).

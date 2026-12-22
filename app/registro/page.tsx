@@ -94,7 +94,7 @@ export default function RegistroPage() {
       )
       // Auto-login para obtener el JWT y evitar 403 en llamadas posteriores
       const result = await loginUser(email, password)
-      login(result.role, result.accountId, result.token)
+      login(result.token)
       router.push("/feed")
     } catch (err) {
       if (err instanceof ApiException) {
@@ -102,12 +102,10 @@ export default function RegistroPage() {
           setStep(1)
           setApiError("Este correo ya está registrado. ¿Quieres iniciar sesión?")
         } else {
-          setApiError(err instanceof ApiException && err.errors.length > 0 ? err.message : "Ha ocurrido un error. Inténtalo de nuevo.")
+          setApiError(err.message)
         }
       } else {
-        // Backend caído / error de red → degradación graceful
-        login("user")
-        router.push("/feed")
+        setApiError("No hay conexión con el servidor. Inténtalo de nuevo en un momento.")
       }
     } finally {
       setLoading(false)

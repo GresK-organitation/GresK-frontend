@@ -83,7 +83,7 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
 // ── Página ───────────────────────────────────────────────────────────────────
 
 export default function LandingPage() {
-  const { isLoggedIn, role, logout } = useAuth()
+  const { isReady, isLoggedIn, role, logout } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
   const cfg = LANDING_CONFIG
 
@@ -118,7 +118,7 @@ export default function LandingPage() {
                   Salir
                 </button>
               </>
-            ) : (
+            ) : isReady && (
               <button type="button" onClick={() => setAuthOpen(true)} className="underline underline-offset-4 hover:text-[#FF3B00]">
                 Entrar
               </button>

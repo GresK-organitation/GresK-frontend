@@ -1,5 +1,6 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "https://gresk-backend-sgb7.onrender.com"
+import { API_BASE_URL, currentToken, hasNoSession, tokenAfterRejection } from "./session.ts"
+
+export { API_BASE_URL, decodeJwtPayload } from "./session.ts"
 
 /** Un campo que no ha pasado la validación del backend. */
 export interface FieldProblem {
@@ -80,48 +81,36 @@ function friendlyMessage(status: number, message: string): string {
   return "No se pudo completar la acción. Inténtalo de nuevo."
 }
 
-/** Evento global que avisa de que el token falta o ha caducado (lo escucha el panel). */
+/** Evento global que avisa de que no hay sesión o ha caducado (lo escucha el panel). */
 export const SESSION_EXPIRED_EVENT = "gresk:session-expired"
-
-function tokenIsMissingOrExpired(token: string | null): boolean {
-  if (!token) return true
-  const exp = decodeJwtPayload(token)?.exp
-  return typeof exp === "number" && exp * 1000 <= Date.now()
-}
 
 let sessionExpiredNotified = false
 
 /**
- * Decodifica el payload de un JWT (sin verificar firma).
- * Devuelve el objeto JSON del payload o null si el token es inválido.
+ * Fetch con el access token de la sesión. Espera a que se recupere al cargar la página y, si el backend responde
+ * 401, la renueva y reintenta una vez.
  */
-export function decodeJwtPayload(token: string): Record<string, unknown> | null {
-  try {
-    const parts = token.split(".")
-    if (parts.length !== 3) return null
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/")
-    const json = atob(base64)
-    return JSON.parse(json) as Record<string, unknown>
-  } catch {
-    return null
-  }
-}
-
-/** Fetch autenticado con Bearer token desde localStorage. */
 export async function authedFetch(
   path: string,
   options: RequestInit = {}
 ): Promise<Response> {
-  const token = localStorage.getItem("gresk_token")
-  const headers = new Headers(options.headers)
-  if (token) headers.set("Authorization", `Bearer ${token}`)
-  if (!headers.has("Content-Type") && !(options.body instanceof FormData)) {
-    headers.set("Content-Type", "application/json")
+  const send = (token: string | null) => {
+    const headers = new Headers(options.headers)
+    if (token) headers.set("Authorization", `Bearer ${token}`)
+    if (!headers.has("Content-Type") && !(options.body instanceof FormData)) {
+      headers.set("Content-Type", "application/json")
+    }
+    return fetch(`${API_BASE_URL}${path}`, { ...options, headers })
   }
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers })
 
-  // 401/403 con token ausente o caducado = sesión caducada (no un permiso denegado de verdad).
-  if ((res.status === 401 || res.status === 403) && tokenIsMissingOrExpired(token) && !sessionExpiredNotified) {
+  const token = await currentToken()
+  const res = await send(token)
+  if (res.status !== 401) return res
+
+  const renewed = await tokenAfterRejection(token)
+  if (renewed) return send(renewed)
+
+  if (hasNoSession() && !sessionExpiredNotified) {
     sessionExpiredNotified = true
     window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
   }

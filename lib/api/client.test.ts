@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
-import { test } from "node:test"
-import { apiError, fieldError } from "./client.ts"
+import { mock, test } from "node:test"
+import { apiError, authedFetch, fieldError } from "./client.ts"
 
 const response = (status: number, body?: unknown) =>
   new Response(body === undefined ? "<html>" : JSON.stringify(body), { status })
@@ -51,4 +51,18 @@ test("sin cuerpo legible usa el texto de quien llama, salvo que la app tenga uno
 
 test("sigue leyendo el formato { error } de las rutas mock", async () => {
   assert.equal((await apiError(response(400, { error: "Falta el nombre" }), "Error")).message, "Falta el nombre")
+})
+
+test("ante un 401 renueva la sesión y reintenta una vez con el token nuevo", async () => {
+  const sent: string[] = []
+  mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    if (url.endsWith("/auth/refresh")) return response(200, { token: `token-${sent.length}` })
+    sent.push(new Headers(init.headers).get("Authorization") ?? "")
+    return response(sent.length === 1 ? 401 : 200, {})
+  })
+
+  const res = await authedFetch("/api/v1/algo", { method: "POST", body: "{}" })
+
+  assert.equal(res.status, 200)
+  assert.deepEqual(sent, ["Bearer token-0", "Bearer token-1"])
 })

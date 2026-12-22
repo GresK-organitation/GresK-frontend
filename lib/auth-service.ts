@@ -34,30 +34,8 @@ export const authService = {
 
   /**
    * Devuelve la ruta de redirección post-login según el rol.
-   *  - ADMIN    → /admin/dashboard
-   *  - PROMOTER → /dashboard/promoter
-   *  - USER     → /dashboard/user
    */
   getRedirectPath(role: UserRole): string {
     return ROLE_ROUTES[role]
-  },
-
-  /**
-   * Lee el token guardado en localStorage y devuelve el rol.
-   * Devuelve null si no hay sesión activa.
-   */
-  getStoredRole(): UserRole | null {
-    if (typeof window === "undefined") return null
-    const token = localStorage.getItem("gresk_token")
-    if (!token) return null
-    return this.getRoleFromToken(token)
-  },
-
-  /**
-   * Comprueba si hay una sesión activa (token en localStorage).
-   */
-  isAuthenticated(): boolean {
-    if (typeof window === "undefined") return false
-    return !!localStorage.getItem("gresk_token")
   },
 }

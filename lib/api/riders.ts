@@ -256,10 +256,7 @@ export async function getArtistRiders(artistId: string): Promise<RiderResponse[]
 }
 
 export async function downloadRiderPdf(riderId: string): Promise<void> {
-  const token = localStorage.getItem("gresk_token")
-  const res = await fetch(`${API_BASE_URL}/api/v1/riders/${riderId}/pdf`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  })
+  const res = await authedFetch(`/api/v1/riders/${riderId}/pdf`)
   if (!res.ok) throw await apiError(res, "Error al descargar PDF")
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)

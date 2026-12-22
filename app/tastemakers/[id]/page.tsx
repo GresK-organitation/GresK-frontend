@@ -19,7 +19,7 @@ import { RecommendationCard } from "@/components/tastemakers/recommendation-card
 
 export default function TastemakerProfilePage() {
   const { id } = useParams<{ id: string }>()
-  const { isLoggedIn } = useAuth()
+  const { isReady, isLoggedIn } = useAuth()
 
   const [tastemaker, setTastemaker] = useState<TastemakerResponse | null>(null)
   const [recommendations, setRecommendations] = useState<RecommendationResponse[]>([])
@@ -94,7 +94,7 @@ export default function TastemakerProfilePage() {
             </div>
           </div>
 
-          {!revoked && (
+          {!revoked && isReady && (
             isLoggedIn ? (
               <FollowTastemakerButton tastemakerId={tastemaker.id} initiallyFollowing={isFollowing} />
             ) : (
