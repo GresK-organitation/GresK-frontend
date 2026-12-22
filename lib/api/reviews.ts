@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -119,19 +120,23 @@ export async function updateReview(
 }
 
 export async function getUserReviews(): Promise<ReviewResponse[]> {
-  const res = await authedFetch("/api/v1/reviews/users/me")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar valoraciones")
-  }
-  return res.json()
+  return allPages<ReviewResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/reviews/users/me?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar valoraciones")
+    }
+    return res.json() as Promise<PageResponse<ReviewResponse>>
+  })
 }
 
 export async function getEventReviews(eventId: string): Promise<ReviewResponse[]> {
-  const res = await authedFetch(`/api/v1/reviews/events/${eventId}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar valoraciones del evento")
-  }
-  return res.json()
+  return allPages<ReviewResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/reviews/events/${eventId}?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar valoraciones del evento")
+    }
+    return res.json() as Promise<PageResponse<ReviewResponse>>
+  })
 }
 
 export async function getEventStats(eventId: string): Promise<EventRatingStatsResponse> {
@@ -142,7 +147,7 @@ export async function getEventStats(eventId: string): Promise<EventRatingStatsRe
   return res.json()
 }
 
-export async function getFollowingReviews(page = 0, size = 20): Promise<FollowingReviewResponse[]> {
+export async function getFollowingReviews(page = 0, size = 20): Promise<PageResponse<FollowingReviewResponse>> {
   const res = await authedFetch(`/api/v1/reviews/following?page=${page}&size=${size}`)
   if (!res.ok) {
     throw await apiError(res, "Error al cargar reseñas de tus seguidos")
@@ -151,11 +156,13 @@ export async function getFollowingReviews(page = 0, size = 20): Promise<Followin
 }
 
 export async function getUserAttendedEvents(): Promise<AttendedEventResponse[]> {
-  const res = await authedFetch("/api/v1/users/me/events")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar historial de eventos")
-  }
-  return res.json()
+  return allPages<AttendedEventResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/users/me/events?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar historial de eventos")
+    }
+    return res.json() as Promise<PageResponse<AttendedEventResponse>>
+  })
 }
 
 export async function addReviewLike(reviewId: string): Promise<ReviewResponse> {

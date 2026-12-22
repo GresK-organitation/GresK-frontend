@@ -18,6 +18,7 @@ test("motivo del rechazo en la puerta", () => {
   assert.equal(scanRejection(409, "TICKET_CANCELLED"), "cancelled")
   assert.equal(scanRejection(409, "TICKET_PENDING_PAYMENT"), "pending")
   assert.equal(scanRejection(404, "TICKET_NOT_FOUND"), "not-found")
+  assert.equal(scanRejection(400, "INVALID_PARAMETER"), "not-found")
   assert.equal(scanRejection(409), "error")
   assert.equal(scanRejection(500), "error")
 })

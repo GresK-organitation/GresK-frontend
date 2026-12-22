@@ -48,8 +48,8 @@ let cache: { owner: string; at: number; data: InicioData } | null = null
 const empty = <T,>(): Source<T> => ({ rows: [], page: 0, hasMore: false })
 
 async function reviewPage(page: number): Promise<FriendReview[]> {
-  const rows = await getFollowingReviews(page, REVIEW_PAGE)
-  return rows.map((f) => ({
+  const { content } = await getFollowingReviews(page, REVIEW_PAGE)
+  return content.map((f) => ({
     review: { ...f.review, authorId: f.authorId, authorName: f.authorName },
     authorId: f.authorId,
     authorName: f.authorName ?? "Fan GresK",

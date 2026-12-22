@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 export interface TicketResponse {
   id: string
@@ -11,11 +12,13 @@ export interface TicketResponse {
 
 /** Lista todas las entradas del usuario autenticado, también las pendientes de pago y las canceladas. */
 export async function getUserTickets(): Promise<TicketResponse[]> {
-  const res = await authedFetch("/api/v1/users/me/tickets")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las entradas")
-  }
-  return res.json()
+  return allPages<TicketResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/users/me/tickets?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar las entradas")
+    }
+    return res.json() as Promise<PageResponse<TicketResponse>>
+  })
 }
 
 /**
@@ -35,7 +38,7 @@ export async function getTicketQrImage(ticketId: string): Promise<string> {
 /**
  * Escanea una entrada en puerta (promotor autenticado). 409 significa que la
  * entrada ya se usó, está cancelada o no se ha pagado (`code` dice cuál): es un caso normal, no un
- * error grave. 404 es que no existe o es de otra promotora.
+ * error grave. 404 es que no existe o es de otra promotora; 400, que el código no es de una entrada.
  */
 export async function scanTicket(ticketId: string): Promise<void> {
   const res = await authedFetch(`/api/v1/tickets/${ticketId}/scan`, { method: "POST" })

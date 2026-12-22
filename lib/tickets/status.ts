@@ -22,7 +22,7 @@ export type ScanRejection = "already-used" | "cancelled" | "pending" | "not-foun
 
 /** Motivo por el que no se deja pasar una entrada, según el error del servidor al escanearla. */
 export function scanRejection(status: number, code?: string): ScanRejection {
-  if (status === 404) return "not-found"
+  if (status === 404 || status === 400) return "not-found"
   if (code === "TICKET_ALREADY_USED") return "already-used"
   if (code === "TICKET_CANCELLED") return "cancelled"
   if (code === "TICKET_PENDING_PAYMENT") return "pending"

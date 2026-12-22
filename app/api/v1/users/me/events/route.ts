@@ -73,5 +73,8 @@ export async function GET(request: Request) {
     })
   }
 
-  return NextResponse.json(result)
+  const { searchParams } = new URL(request.url)
+  const page = parseInt(searchParams.get("page") ?? "0")
+  const size = parseInt(searchParams.get("size") ?? "20")
+  return NextResponse.json({ content: result.slice(page * size, (page + 1) * size), page, size, total: result.length })
 }
