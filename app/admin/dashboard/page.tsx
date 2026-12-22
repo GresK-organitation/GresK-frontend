@@ -8,8 +8,7 @@ import {
   listUsers,
   suspendUser,
   activateUser,
-  type AdminPromoter,
-  type AdminUser,
+  type AdminAccount,
 } from "@/lib/api/admin"
 import {
   listFeedSources,
@@ -22,6 +21,7 @@ import {
   type Chronicle,
 } from "@/lib/api/tendencias"
 import { revokeStamp } from "@/lib/api/passport"
+import { totalPages } from "@/lib/api/page"
 import { JournalReports } from "@/components/admin/journal-reports"
 import {
   inviteTastemaker,
@@ -98,6 +98,23 @@ function feedSourceStatusBadge(status: string) {
   )
 }
 
+function Pager({ page, pages, disabled, onChange }: {
+  page: number
+  pages: number
+  disabled: boolean
+  onChange: (page: number) => void
+}) {
+  if (pages <= 1) return null
+  const button = "rounded-full border border-gray-300 px-4 py-1.5 text-xs font-bold text-gray-700 hover:border-black hover:text-black disabled:opacity-50 transition-all"
+  return (
+    <nav aria-label="Páginas" className="mt-4 flex items-center justify-end gap-3">
+      <button className={button} disabled={disabled || page === 0} onClick={() => onChange(page - 1)}>Anterior</button>
+      <span className="text-xs font-medium text-gray-500">Página {page + 1} de {pages}</span>
+      <button className={button} disabled={disabled || page + 1 >= pages} onClick={() => onChange(page + 1)}>Siguiente</button>
+    </nav>
+  )
+}
+
 const STATUS_OPTIONS = ["", "PENDING", "ACTIVE", "SUSPENDED"]
 
 // ── Page ─────────────────────────────────────────────────────────────────────
@@ -106,7 +123,9 @@ export default function AdminDashboardPage() {
   const [tab, setTab] = useState<"promoters" | "users" | "medios" | "sellos" | "creadores" | "reportes">("promoters")
 
   // ── Promoters state ───────────────────────────────────────────────────────
-  const [promoters, setPromoters]           = useState<AdminPromoter[]>([])
+  const [promoters, setPromoters]           = useState<AdminAccount[]>([])
+  const [promoPage, setPromoPage] = useState(0)
+  const [promoPages, setPromoPages] = useState(1)
   const [promoStatus, setPromoStatus]       = useState("")
   const [promoCity, setPromoCity]           = useState("")
   const [promoLoading, setPromoLoading]     = useState(false)
@@ -114,7 +133,9 @@ export default function AdminDashboardPage() {
   const [approvingId, setApprovingId]       = useState<string | null>(null)
 
   // ── Users state ───────────────────────────────────────────────────────────
-  const [users, setUsers]                   = useState<AdminUser[]>([])
+  const [users, setUsers]                   = useState<AdminAccount[]>([])
+  const [userPage, setUserPage] = useState(0)
+  const [userPages, setUserPages] = useState(1)
   const [userStatus, setUserStatus]         = useState("")
   const [userCity, setUserCity]             = useState("")
   const [usersLoading, setUsersLoading]     = useState(false)
@@ -160,14 +181,18 @@ export default function AdminDashboardPage() {
     setPromoLoading(true)
     setPromoError(null)
     try {
-      const data = await listPromoters(promoStatus || undefined, promoCity || undefined)
-      setPromoters(data)
+      const data = await listPromoters({ status: promoStatus, city: promoCity, page: promoPage })
+      const pages = totalPages(data)
+      setPromoters(data.content)
+      setPromoPages(pages)
+      // La última página puede quedarse vacía al aprobar o suspender con un filtro de estado
+      if (promoPage >= pages) setPromoPage(pages - 1)
     } catch {
       setPromoError("Error al cargar promotoras")
     } finally {
       setPromoLoading(false)
     }
-  }, [promoStatus, promoCity])
+  }, [promoStatus, promoCity, promoPage])
 
   useEffect(() => {
     if (tab === "promoters") fetchPromoters()
@@ -178,14 +203,18 @@ export default function AdminDashboardPage() {
     setUsersLoading(true)
     setUsersError(null)
     try {
-      const data = await listUsers(userStatus || undefined, userCity || undefined)
-      setUsers(data)
+      const data = await listUsers({ status: userStatus, city: userCity, page: userPage })
+      const pages = totalPages(data)
+      setUsers(data.content)
+      setUserPages(pages)
+      // La última página puede quedarse vacía al aprobar o suspender con un filtro de estado
+      if (userPage >= pages) setUserPage(pages - 1)
     } catch {
       setUsersError("Error al cargar usuarios")
     } finally {
       setUsersLoading(false)
     }
-  }, [userStatus, userCity])
+  }, [userStatus, userCity, userPage])
 
   useEffect(() => {
     if (tab === "users") fetchUsers()
@@ -451,7 +480,7 @@ export default function AdminDashboardPage() {
             <div className="flex flex-wrap gap-3 mb-6">
               <select
                 value={promoStatus}
-                onChange={e => setPromoStatus(e.target.value)}
+                onChange={e => { setPromoStatus(e.target.value); setPromoPage(0) }}
                 className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
               >
                 <option value="">Todos los estados</option>
@@ -461,7 +490,7 @@ export default function AdminDashboardPage() {
               </select>
               <select
                 value={promoCity}
-                onChange={e => setPromoCity(e.target.value)}
+                onChange={e => { setPromoCity(e.target.value); setPromoPage(0) }}
                 className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
               >
                 <option value="">Todas las ciudades</option>
@@ -519,6 +548,7 @@ export default function AdminDashboardPage() {
                 </table>
               </div>
             )}
+            <Pager page={promoPage} pages={promoPages} disabled={promoLoading} onChange={setPromoPage} />
           </section>
         )}
 
@@ -529,7 +559,7 @@ export default function AdminDashboardPage() {
             <div className="flex flex-wrap gap-3 mb-6">
               <select
                 value={userStatus}
-                onChange={e => setUserStatus(e.target.value)}
+                onChange={e => { setUserStatus(e.target.value); setUserPage(0) }}
                 className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
               >
                 <option value="">Todos los estados</option>
@@ -539,7 +569,7 @@ export default function AdminDashboardPage() {
               </select>
               <select
                 value={userCity}
-                onChange={e => setUserCity(e.target.value)}
+                onChange={e => { setUserCity(e.target.value); setUserPage(0) }}
                 className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
               >
                 <option value="">Todas las ciudades</option>
@@ -606,6 +636,7 @@ export default function AdminDashboardPage() {
                 </table>
               </div>
             )}
+            <Pager page={userPage} pages={userPages} disabled={usersLoading} onChange={setUserPage} />
           </section>
         )}
 
