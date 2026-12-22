@@ -1,79 +1,51 @@
-# GresK — Sistema de Autenticación y Roles
+# GresK — Sesión y roles
 
-## Descripción general
-Auth simulada sin backend. El login siempre tiene éxito (offline-tolerant).
-El rol del usuario determina qué ve y a dónde se redirige.
+El backend decide quién entra y qué puede hacer cada rol (`docs/security.md` de gresk-backend). El frontend solo
+guarda la sesión, la renueva y adapta lo que enseña.
 
----
+## Dónde vive cada cosa
 
-## Tipos
+| Qué | Dónde | Cuánto dura |
+|---|---|---|
+| Access token (JWT) | Memoria: `lib/api/session.ts` | 15 min |
+| Refresh token | Cookie `gresk_refresh`, HttpOnly: este código no puede leerla | 30 días sin usarse |
 
-```ts
-// lib/auth-context.tsx
-type UserRole = "user" | "promoter"
+En `localStorage` no se guarda nada de la sesión. `AuthProvider` borra las claves que dejaba la versión anterior.
 
-interface AuthContext {
-  isLoggedIn: boolean
-  role: UserRole | null
-  login: (role?: UserRole) => void
-  logout: () => void
-}
-```
+## Cómo funciona
 
----
+1. **Entrar**: `loginUser` recibe el access token en el cuerpo y la cookie aparte; `login(token)` lo guarda en memoria.
+2. **Cargar la página**: `AuthProvider` llama a `POST /auth/refresh`. Mientras no contesta, `isReady` es `false`: no
+   enseñes «Iniciar sesión» hasta que sea `true`.
+3. **Pedir datos**: `authedFetch` espera a que se recupere la sesión, renueva el token si está a punto de caducar y,
+   ante un 401, lo renueva y reintenta una vez.
+4. **Se acaba la sesión**: `authedFetch` lanza `SESSION_EXPIRED_EVENT`; el panel avisa y vuelve a la portada.
+5. **Salir**: `logout()` borra el token al momento y llama a `POST /auth/logout`, que cierra la sesión en el backend.
 
-## Persistencia
+Cada refresh token vale una sola vez y repetirlo cierra la sesión, así que las pestañas se turnan con
+`navigator.locks`. Al entrar o salir en una, las demás se enteran por `BroadcastChannel`.
 
-El rol se guarda en `localStorage` con la clave `gresk_role`:
-```ts
-localStorage.setItem("gresk_role", role)   // al hacer login
-localStorage.removeItem("gresk_role")       // al hacer logout
-```
-
-Al montar `AuthProvider`, se lee `gresk_role` para restaurar la sesión.
-
----
-
-## Flujo de login
-
-1. Usuario abre `AuthModal` (botón "Registro / Login" en navbar)
-2. Selecciona rol con `RoleSelector`: **Usuario** | **Promotora**
-3. Rellena email/password (no se validan — cualquier valor funciona)
-4. Se llama `login(role)` → guarda en localStorage → actualiza contexto
-5. Redirección automática:
-   - `role === "user"` → `router.push("/feed")`
-   - `role === "promoter"` → `router.push("/promoter")`
-
----
-
-## Navbar role-aware
+## Uso
 
 ```tsx
-const { isLoggedIn, role, logout } = useAuth()
-const isPromoter = role === "promoter"
-
-// Logo: si promotora → href="/promoter", badge "Promotora"
-// Menú usuario: Descubrir, Mis Eventos
-// Menú promotora: Panel, + Nuevo evento
+const { isReady, isLoggedIn, role, accountId, login, logout } = useAuth()
 ```
 
----
+- Peticiones con sesión: siempre `authedFetch` (`lib/api/client.ts`). No leas ni guardes el token en otro sitio.
+- `role` es `user`, `promoter` o `admin` y sale del access token. Sirve para elegir qué enseñar, no para proteger nada.
 
-## Componentes afectados por rol
+## Rutas
 
-| Componente/Página | Comportamiento según rol |
-|---|---|
-| `Navbar` | Menú diferente, badge "Promotora" en logo |
-| `/` (homepage) | Público, sin diferencia de rol |
-| `/feed` | Solo usuarios (no protegido técnicamente, pero el flujo lleva aquí) |
-| `/promoter` | Solo promotoras (no protegido técnicamente) |
-| `AuthModal` | Selector de rol antes de login/registro |
+No hay protección de rutas en el servidor de Next: la cookie es del dominio de la API y solo viaja a `/api/v1/auth`,
+así que el servidor de Next no la recibe. Quien abra una pantalla sin permiso la verá vacía, porque los datos los
+niega el backend.
 
----
+## Contraseñas
 
-## Notas importantes
+Mínimo `MIN_PASSWORD_LENGTH` (`lib/api/auth.ts`). El backend rechaza además las más comunes, con un mensaje que se
+enseña tal cual.
 
-- **No hay guards de ruta**: cualquiera puede acceder a cualquier URL manualmente. La protección es solo visual/de flujo.
-- **Login siempre exitoso**: no hay llamada a API. Si el servidor estuviera caído, el login seguiría funcionando.
-- **Logout**: limpia localStorage y resetea el contexto. No redirige automáticamente (la navbar simplemente cambia).
-- **Estado inicial**: `isLoggedIn: false`, `role: null` hasta que se restaura de localStorage.
+## Dominios
+
+La cookie es `SameSite=Lax`: la página y la API tienen que estar en el mismo sitio (`gresk.es` y `api.gresk.es`, o
+`localhost` con cualquier puerto). En dominios distintos se puede entrar, pero la sesión se pierde al recargar.
