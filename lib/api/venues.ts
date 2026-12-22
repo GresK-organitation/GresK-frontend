@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 // Contrato verificado contra el OpenAPI real del backend (GET /v3/api-docs).
@@ -142,12 +143,14 @@ export async function createVenue(payload: VenuePayload): Promise<VenueResponse>
   return res.json()
 }
 
-// Catálogo global — compartido por todos los promotores, ya no "mis venues".
+/** El catálogo entero, en orden alfabético: es el mismo para todas las promotoras. */
 export async function getVenues(params?: { q?: string }): Promise<VenueResponse[]> {
-  const qs = params?.q ? `?q=${encodeURIComponent(params.q)}` : ""
-  const res = await authedFetch(`/api/v1/venues${qs}`)
-  if (!res.ok) await throwApiError(res, "Error al cargar los recintos")
-  return res.json()
+  return allPages(async (page, size) => {
+    const qs = new URLSearchParams({ q: params?.q ?? "", page: String(page), size: String(size) })
+    const res = await authedFetch(`/api/v1/venues?${qs}`)
+    if (!res.ok) await throwApiError(res, "Error al cargar los recintos")
+    return res.json() as Promise<PageResponse<VenueResponse>>
+  })
 }
 
 /** Solo ADMIN: marca la ficha técnica como revisada por Gresk y la bloquea para las promotoras. */

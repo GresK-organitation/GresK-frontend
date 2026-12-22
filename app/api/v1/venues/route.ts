@@ -21,7 +21,10 @@ export async function GET(request: Request) {
       (v) => v.name.toLowerCase().includes(q) || v.city.toLowerCase().includes(q) || v.street.toLowerCase().includes(q)
     )
   }
-  return NextResponse.json(results.map(toVenueResponse))
+  const page = parseInt(searchParams.get("page") ?? "0")
+  const size = parseInt(searchParams.get("size") ?? "20")
+  const content = results.slice(page * size, (page + 1) * size).map(toVenueResponse)
+  return NextResponse.json({ content, page, size, total: results.length })
 }
 
 export async function POST(request: Request) {
