@@ -34,6 +34,9 @@ export async function loginUser(email: string, password: string): Promise<LoginR
   return { token: data.token, expiresIn: data.expiresIn, accountId, role }
 }
 
+/** La misma que exige el backend (`PasswordPolicy`), que además rechaza las más comunes. */
+export const MIN_PASSWORD_LENGTH = 10
+
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
 export interface RegisterUserPayload {

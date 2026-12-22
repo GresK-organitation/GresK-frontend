@@ -6,7 +6,7 @@ import Link from "next/link"
 import { ChevronLeft, ArrowRight, Check, MapPin, User, Music2 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
-import { registerUser, loginUser } from "@/lib/api/auth"
+import { MIN_PASSWORD_LENGTH, registerUser, loginUser } from "@/lib/api/auth"
 import { ApiException } from "@/lib/api/client"
 
 // ── Datos ────────────────────────────────────────────────────────────────────
@@ -68,7 +68,7 @@ export default function RegistroPage() {
   }
 
   function canContinue(): boolean {
-    if (step === 1) return name.trim() !== "" && email.trim() !== "" && password.length >= 6
+    if (step === 1) return name.trim() !== "" && email.trim() !== "" && password.length >= MIN_PASSWORD_LENGTH
     if (step === 2) return city !== ""
     if (step === 3) return genres.length > 0
     return true
@@ -102,6 +102,7 @@ export default function RegistroPage() {
           setStep(1)
           setApiError("Este correo ya está registrado. ¿Quieres iniciar sesión?")
         } else {
+          if (err.code?.startsWith("PASSWORD_")) setStep(1)
           setApiError(err.message)
         }
       } else {
@@ -264,7 +265,7 @@ function StepCredentials({
         <FormRow label="Contraseña">
           <input
             type="password"
-            placeholder="Mínimo 6 caracteres"
+            placeholder={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"

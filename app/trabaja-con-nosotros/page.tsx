@@ -7,7 +7,7 @@ import {
   ChevronLeft, ArrowRight, Check, MapPin, User, Music2, Phone, Globe, Building2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { registerPromoter } from "@/lib/api/auth"
+import { MIN_PASSWORD_LENGTH, registerPromoter } from "@/lib/api/auth"
 import { ApiException } from "@/lib/api/client"
 
 // ── Datos ────────────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ export default function TrabajaConNosotrosPage() {
   function canContinue(): boolean {
     if (step === 1) {
       const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-      return name.trim() !== "" && emailOk && password.length >= 8
+      return name.trim() !== "" && emailOk && password.length >= MIN_PASSWORD_LENGTH
     }
     if (step === 2) return country !== "" && city !== "" && street.trim() !== ""
     if (step === 3) return genres.length > 0
@@ -132,7 +132,8 @@ export default function TrabajaConNosotrosPage() {
         setStep(1)
         setApiError("Este correo ya está registrado.")
       } else {
-        setApiError(err instanceof ApiException && err.errors.length > 0 ? err.message : "No se ha podido completar el registro. Inténtalo de nuevo.")
+        if (err instanceof ApiException && err.code?.startsWith("PASSWORD_")) setStep(1)
+        setApiError(err instanceof ApiException ? err.message : "No se ha podido completar el registro. Inténtalo de nuevo.")
       }
     } finally {
       setLoading(false)
@@ -293,7 +294,7 @@ function StepCredentials({
         <FormRow label="Contraseña">
           <input
             type="password"
-            placeholder="Mínimo 8 caracteres"
+            placeholder={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
