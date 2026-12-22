@@ -1,6 +1,6 @@
 import { authedFetch, apiError } from "./client"
 import type { PassportLevel } from "./passport"
-import type { PageResponse } from "./page"
+import { allPages, type PageResponse } from "./page"
 
 // ── Paginación ────────────────────────────────────────────────────────────────
 
@@ -169,11 +169,14 @@ export async function getEvent(id: string): Promise<EventResponse> {
 // ── Eventos de última hora ───────────────────────────────────────────────────
 
 export async function getLastMinuteEvents(): Promise<EventResponse[]> {
-  const res = await authedFetch("/api/v1/events/last-minute")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar eventos de última hora")
-  }
-  return ((await res.json()) as EventResponse[]).map(withPlace)
+  const events = await allPages<EventResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/events/last-minute?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar eventos de última hora")
+    }
+    return res.json()
+  })
+  return events.map(withPlace)
 }
 
 // ── Listar todos los eventos ─────────────────────────────────────────────────

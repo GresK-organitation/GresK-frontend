@@ -146,16 +146,13 @@ export interface EventMusicDnaInsightsResponse {
 }
 
 /**
- * GET /events/{eventId}/music-dna-insights — auth, rol PROMOTER, solo si el
- * evento es tuyo. Devuelve null cuando el evento no existe (404).
+ * GET /events/{eventId}/music-dna-insights — auth, rol PROMOTER. Devuelve null
+ * cuando el evento no existe o no es tuyo (404).
  */
 export async function getEventMusicDnaInsights(eventId: string): Promise<EventMusicDnaInsightsResponse | null> {
   const res = await authedFetch(`/api/v1/events/${eventId}/music-dna-insights`)
   if (res.status === 404) return null
   if (!res.ok) {
-    if (res.status === 403) {
-      throw await apiError(res, "Este evento no pertenece a tu cuenta de promotora")
-    }
     throw await apiError(res, "Error al cargar los insights de ADN musical")
   }
   return res.json()

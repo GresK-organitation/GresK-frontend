@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 import { store } from "@/lib/mock-server-store"
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url)
   const now = Date.now()
   const in48h = now + 48 * 3600 * 1000
 
@@ -11,5 +12,7 @@ export async function GET() {
     return eventTime > now && eventTime < in48h
   })
 
-  return NextResponse.json(lastMinute)
+  const page = parseInt(searchParams.get("page") ?? "0")
+  const size = parseInt(searchParams.get("size") ?? "20")
+  return NextResponse.json({ content: lastMinute.slice(page * size, (page + 1) * size), page, size, total: lastMinute.length })
 }
