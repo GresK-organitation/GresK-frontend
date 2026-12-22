@@ -177,7 +177,6 @@ export default function PublicContractPage() {
                   {party.signatoryName && (
                     <Row label="Firmante" value={`${party.signatoryName}${party.signatoryRole ? ` · ${party.signatoryRole}` : ""}`} />
                   )}
-                  {party.email && <Row label="Email" value={party.email} />}
                 </div>
               ) : (
                 <p className="text-sm italic text-gray-300">Sin datos</p>
