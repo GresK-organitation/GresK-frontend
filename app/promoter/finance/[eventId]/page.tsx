@@ -30,7 +30,7 @@ import {
   SectionHeading,
   SkeletonBlock,
 } from "@/components/ui/editorial"
-import { errorMessage, toast } from "@/lib/toast"
+import { errorMessage, loadFailed, toast } from "@/lib/toast"
 import { CostLineModal } from "@/components/promoter/cost-line-modal"
 import { SalesInvoices } from "@/components/promoter/sales-invoices"
 import { SupplierInvoiceModal } from "@/components/promoter/supplier-invoice-modal"
@@ -147,12 +147,18 @@ export default function EventFinancePage() {
     }
   }
 
+  /** El resultado cambia con cada coste. */
+  function refreshPnl() {
+    getEventPnl(eventId).then(setPnl).catch(loadFailed("el resultado"))
+  }
+
   async function handleDeleteCostLine(costLineId: string) {
     if (!planId) return
     try {
       setActionId(costLineId)
       await deleteCostLine(planId, costLineId)
       setCostLines((prev) => prev.filter((c) => c.id !== costLineId))
+      refreshPnl()
     } catch (e) {
       toast.error(errorMessage(e, "No se pudo eliminar el coste"))
     } finally {
@@ -469,6 +475,7 @@ export default function EventFinancePage() {
               const exists = prev.some((c) => c.id === line.id)
               return exists ? prev.map((c) => (c.id === line.id ? line : c)) : [...prev, line]
             })
+            refreshPnl()
           }}
         />
       )}
