@@ -781,7 +781,7 @@ function RiderSection({
                 <span className="min-w-0">
                   <span className="block truncate font-sans text-sm font-black uppercase">{r.name}</span>
                   <span className={`block truncate font-mono text-[11px] uppercase tracking-widest ${selected === r.id ? "text-white/70" : "text-black/65"}`}>
-                    {r.artistName} · v{r.version} · {r.lineItems.length} ítem{r.lineItems.length !== 1 ? "s" : ""}
+                    {r.artistName} · {r.lineItems.length} ítem{r.lineItems.length !== 1 ? "s" : ""}
                   </span>
                 </span>
               </button>

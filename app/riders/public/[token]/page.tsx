@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   SlidersHorizontal,
 } from "lucide-react"
-import { getPublicRider, RIDER_ITEM_CATEGORY_LABELS, isHospitalityCategory, type RiderResponse } from "@/lib/api/riders"
+import { getPublicRider, RIDER_ITEM_CATEGORY_LABELS, isHospitalityCategory, type PublicRiderResponse } from "@/lib/api/riders"
 
 const STAGE_ELEMENT_ICONS: Record<string, string> = {
   DRUM_KIT: "🥁", GUITAR_AMP: "🎸", BASS_AMP: "🔊", VOCAL_MIC: "🎤",
@@ -57,7 +57,7 @@ export default function PublicRiderPage() {
   const searchParams = useSearchParams()
   const riderId = searchParams.get("riderId") ?? ""
 
-  const [rider, setRider] = useState<RiderResponse | null>(null)
+  const [rider, setRider] = useState<PublicRiderResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState(false)
 
@@ -143,8 +143,8 @@ export default function PublicRiderPage() {
                             </span>
                           )}
                           {item.notes && <p className="text-xs text-gray-500">{item.notes}</p>}
-                          {item.equivalence?.status === "APPROVED" && (
-                            <p className="text-xs text-gray-500">Sustitución aprobada: {item.equivalence.proposedAlternative}</p>
+                          {item.approvedAlternative && (
+                            <p className="text-xs text-gray-500">Sustitución aprobada: {item.approvedAlternative}</p>
                           )}
                         </div>
                         {item.required && (

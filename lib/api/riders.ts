@@ -1,4 +1,5 @@
 import { authedFetch, API_BASE_URL, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Shared enums ──────────────────────────────────────────────────────────────
 
@@ -111,7 +112,6 @@ export interface RiderResponse {
   promoterId: string
   name: string
   status: "DRAFT" | "PUBLISHED"
-  version: number
   shareToken: string | null
   soundCheckDurationMinutes: number | null
   soundCheckNotes: string | null
@@ -124,6 +124,13 @@ export interface RiderResponse {
   archived: boolean
   createdAt: string
   updatedAt: string
+}
+
+/** Lo que ve quien abre el enlace público: sin ids de cuentas ni datos internos. */
+export interface PublicRiderResponse
+  extends Pick<RiderResponse, "name" | "status" | "soundCheckDurationMinutes" | "soundCheckNotes" | "stageDimensions" | "stageElements"
+    | "staff" | "additionalNotes" | "hospitalityNotes" | "updatedAt"> {
+  lineItems: (Omit<RiderLineItem, "fulfillmentSource" | "equivalence"> & { approvedAlternative: string | null })[]
 }
 
 export interface ChecklistEntryResponse {
@@ -230,7 +237,7 @@ export async function cloneRider(riderId: string): Promise<RiderResponse> {
   return res.json()
 }
 
-export async function getPublicRider(riderId: string, token: string): Promise<RiderResponse> {
+export async function getPublicRider(riderId: string, token: string): Promise<PublicRiderResponse> {
   const res = await fetch(`${API_BASE_URL}/api/v1/riders/${riderId}/public/${token}`)
   if (!res.ok) {
     throw await apiError(res, "Rider no disponible")
@@ -240,19 +247,23 @@ export async function getPublicRider(riderId: string, token: string): Promise<Ri
 
 /** Todos los riders de la promotora, el último actualizado primero. */
 export async function getMyRiders(): Promise<RiderResponse[]> {
-  const res = await authedFetch("/api/v1/riders")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar los riders")
-  }
-  return res.json()
+  return allPages<RiderResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/riders?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar los riders")
+    }
+    return res.json() as Promise<PageResponse<RiderResponse>>
+  })
 }
 
 export async function getArtistRiders(artistId: string): Promise<RiderResponse[]> {
-  const res = await authedFetch(`/api/v1/artists/${artistId}/riders`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar riders del artista")
-  }
-  return res.json()
+  return allPages<RiderResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/artists/${artistId}/riders?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar riders del artista")
+    }
+    return res.json() as Promise<PageResponse<RiderResponse>>
+  })
 }
 
 export async function downloadRiderPdf(riderId: string): Promise<void> {
@@ -379,11 +390,13 @@ export async function confirmChecklistItem(
 // ── Alerts ────────────────────────────────────────────────────────────────────
 
 export async function getRiderAlerts(): Promise<RiderAlertResponse[]> {
-  const res = await authedFetch("/api/v1/promoter/rider-alerts")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar alertas de rider")
-  }
-  return res.json()
+  return allPages<RiderAlertResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/promoter/rider-alerts?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar alertas de rider")
+    }
+    return res.json() as Promise<PageResponse<RiderAlertResponse>>
+  })
 }
 
 export async function markAlertRead(alertId: string): Promise<RiderAlertResponse> {
