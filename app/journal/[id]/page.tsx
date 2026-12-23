@@ -77,11 +77,15 @@ export default function JournalEntryDetailPage() {
   }, [id])
 
   async function handleSave() {
-    if (!draft || saving) return
+    if (!entry || !draft || saving) return
+    const sameArtist = draft.artistName === (entry.artistName ?? "")
     setSaving(true)
     setSaveError(null)
     try {
       const updated = await updateJournalEntry(id, {
+        // Los enlaces a la ficha no se editan aquí: sin reenviarlos, guardar los borraría.
+        artistId: sameArtist ? entry.artistId : null,
+        eventId: entry.eventId,
         artistName: draft.artistName || null,
         date: draft.date,
         datePrecision: draft.datePrecision,
