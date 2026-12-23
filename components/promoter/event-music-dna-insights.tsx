@@ -51,7 +51,7 @@ export function EventMusicDnaInsights({ eventId }: { eventId: string }) {
         <div className="mt-4">
           {!insights.sufficientData ? (
             <p className="border border-dashed border-black/40 px-4 py-3 font-mono text-xs text-black/60">
-              Aún no hay datos suficientes de audiencia para este evento (se necesitan al menos 20 asistentes verificados).
+              Aún no hay datos suficientes de audiencia para este evento (hacen falta más asistentes verificados con ADN musical).
             </p>
           ) : (
             <>

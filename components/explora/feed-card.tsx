@@ -114,7 +114,6 @@ export function FeedCard({
   const { detail } = useArtistDetail(item.artistId, near && item.spotifyUrl === undefined)
   const image = item.image ?? detail?.imageAssetId ?? null
   const embed = spotifyArtistEmbed(item.spotifyUrl ?? detail?.spotifyUrl)
-  const bandcamp = detail?.bandcampUrl
   const live = item.live ?? (detail?.nextEvent ? liveLine(detail.nextEvent.eventDate, detail.nextEvent.venue) : null)
 
   const action = "pointer-events-auto flex h-14 w-14 shrink-0 items-center justify-center"
@@ -158,7 +157,7 @@ export function FeedCard({
           >
             <Heart className={`h-6 w-6 ${saved ? "fill-[#FF3B00] text-[#FF3B00]" : ""}`} />
           </button>
-          {embed ? (
+          {embed && (
             <button
               type="button"
               onClick={() => onToggleListen(embed)}
@@ -168,19 +167,6 @@ export function FeedCard({
             >
               {listening ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 fill-black" />}
             </button>
-          ) : (
-            bandcamp && (
-              <a
-                href={bandcamp}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={onOpen}
-                aria-label={`Escuchar a ${item.name} en Bandcamp`}
-                className={`${action} bg-[#FF3B00] text-black`}
-              >
-                <Play className="h-6 w-6 fill-black" />
-              </a>
-            )
           )}
         </div>
       </div>

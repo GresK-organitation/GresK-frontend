@@ -2663,7 +2663,6 @@ export const store = {
       bio: artist.bio,
       avgRating: artist.avgRating,
       spotifyUrl: artist.spotifyUrl,
-      bandcampUrl: null,
       sizeTier: artist.sizeTier,
       spotifyPopularity: artist.spotifyPopularity,
       greskScore: artist.greskScore,
@@ -2683,97 +2682,6 @@ export const store = {
       ratingBreakdown,
       pastEvents,
     }
-  },
-
-  toggleDemand(artistId: string, userId: string, city: string): { active: boolean } {
-    const idx = g._mockDemandSignals!.findIndex((d) => d.artistId === artistId && d.userId === userId)
-    if (idx !== -1) {
-      g._mockDemandSignals!.splice(idx, 1)
-      return { active: false }
-    }
-    g._mockDemandSignals!.push({ artistId, userId, city })
-    return { active: true }
-  },
-
-  artistConnections(artistId: string) {
-    const eventsById = new Map(g._mockEvents!.map((e) => [e.id, e]))
-    const reviewersOfArtist = new Set(
-      g._mockReviews!
-        .filter((r) => {
-          const ev = eventsById.get(r.eventId)
-          return ev && primaryArtistId(ev) === artistId && r.authorId
-        })
-        .map((r) => r.authorId as string),
-    )
-    if (reviewersOfArtist.size === 0) return []
-
-    const overlapCounts = new Map<string, number>()
-    for (const r of g._mockReviews!) {
-      if (!r.authorId || !reviewersOfArtist.has(r.authorId)) continue
-      const otherEvent = eventsById.get(r.eventId)
-      const otherArtistId = otherEvent ? primaryArtistId(otherEvent) : null
-      if (!otherArtistId || otherArtistId === artistId) continue
-      overlapCounts.set(otherArtistId, (overlapCounts.get(otherArtistId) ?? 0) + 1)
-    }
-
-    const artistsById = new Map(g._mockArtists!.map((a) => [a.id, a]))
-    return [...overlapCounts.entries()]
-      .map(([otherArtistId, coReviewCount]) => {
-        const a = artistsById.get(otherArtistId)
-        if (!a) return null
-        return { artistId: a.id, name: a.name, imageAssetId: a.imageUrl, coReviewCount }
-      })
-      .filter((x): x is { artistId: string; name: string; imageAssetId: string | null; coReviewCount: number } => x !== null)
-      .sort((a, b) => b.coReviewCount - a.coReviewCount)
-      .slice(0, 6)
-  },
-
-  beforeAnyone(page: number, size: number) {
-    const results = g._mockArtists!.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    const total = results.length
-    const content = results.slice(page * size, page * size + size).map((a) => this.discoverySummary(a))
-    return { content, total }
-  },
-
-  surpriseMe(userId: string) {
-    const dna = getMockMusicDna(userId)
-    const now = new Date().toISOString()
-    const monthAhead = new Date(Date.now() + 30 * 24 * 3600000).toISOString()
-
-    // No hay lista de "géneros habituales" explícita en el ADN musical mock,
-    // así que se deriva de los géneros de los eventos que el usuario ha reseñado.
-    const eventsById = new Map(g._mockEvents!.map((e) => [e.id, e]))
-    const genreCounts = new Map<string, number>()
-    for (const r of g._mockReviews!) {
-      if (r.authorId !== userId) continue
-      const ev = eventsById.get(r.eventId)
-      const genre = ev ? primaryGenre(ev) : null
-      if (genre) genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1)
-    }
-    const topGenres = new Set(
-      [...genreCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g2]) => g2),
-    )
-
-    let candidates = g._mockArtists!.filter(
-      (a) => (a.sizeTier === "MICRO" || a.sizeTier === "SMALL") && !a.genres.some((g2) => topGenres.has(g2)),
-    )
-    if (candidates.length === 0) {
-      candidates = g._mockArtists!.filter((a) => a.sizeTier === "MICRO" || a.sizeTier === "SMALL")
-    }
-    if (!dna) {
-      // Usuario sin ADN musical calculado: selección estable sin priorizar por proximidad de fecha/ciudad.
-      const content = candidates.slice(0, 20).map((a) => this.discoverySummary(a))
-      return { content, total: candidates.length }
-    }
-
-    const withUpcomingThisMonth = candidates.filter((a) => {
-      const upcoming = this.discoveryUpcomingEvent(a.id)
-      return upcoming !== null && upcoming.eventDate >= now && upcoming.eventDate <= monthAhead
-    })
-    const ordered = withUpcomingThisMonth.length > 0 ? withUpcomingThisMonth : candidates
-
-    const content = ordered.slice(0, 20).map((a) => this.discoverySummary(a))
-    return { content, total: ordered.length }
   },
 }
 

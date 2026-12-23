@@ -21,7 +21,6 @@ import { useAuth } from "@/lib/auth-context"
 import { ApiException } from "@/lib/api/client"
 import {
   getArtistDiscoveryDetail,
-  getArtistConnections,
   voteBringThem,
   removeBringThemVote,
   getBringThemSummary,
@@ -30,7 +29,6 @@ import {
   GENRE_LABELS,
   SIZE_TIER_LABELS,
   type ArtistDiscoveryDetailResponse,
-  type ArtistConnection,
   type ArtistPastEvent,
   type ArtistRatingBreakdown,
   type MusicGenre,
@@ -74,7 +72,6 @@ function ArtistDiscoveryDetailPage() {
   const { isLoggedIn } = useAuth()
 
   const [artist, setArtist] = useState<ArtistDiscoveryDetailResponse | null>(null)
-  const [connections, setConnections] = useState<ArtistConnection[]>([])
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [authOpen, setAuthOpen] = useState(false)
@@ -93,17 +90,15 @@ function ArtistDiscoveryDetailPage() {
     setNotFound(false)
     Promise.all([
       getArtistDiscoveryDetail(artistId).catch(() => null),
-      getArtistConnections(artistId).catch(() => []),
       getBringThemSummary(artistId).catch(() => null),
       getBringThemHeatmap(artistId, { limit: 6 }).catch(() => null),
     ])
-      .then(([detail, conns, summary, heatmap]) => {
+      .then(([detail, summary, heatmap]) => {
         if (!detail) {
           setNotFound(true)
           return
         }
         setArtist(detail)
-        setConnections(conns)
         setTotalActive(summary?.totalActive ?? detail.greskDemandCount)
         setHeatmapCells(heatmap?.cells ?? [])
       })
@@ -151,6 +146,8 @@ function ArtistDiscoveryDetailPage() {
         setVoteError("Has alcanzado el límite diario de votos. Inténtalo mañana.")
       } else if (err instanceof ApiException && err.status === 409) {
         setVoteError("Este artista ya está consolidado y no participa en Bring Them.")
+      } else if (err instanceof ApiException && err.code === "CITY_REQUIRED_TO_VOTE") {
+        setVoteError(err.message)
       } else {
         setVoteError("No se ha podido registrar tu voto. Inténtalo de nuevo.")
       }
@@ -280,7 +277,7 @@ function ArtistDiscoveryDetailPage() {
             {
               id: "resumen",
               label: "Resumen",
-              content: <SummaryTab artist={artist} connections={connections} />,
+              content: <SummaryTab artist={artist} />,
             },
             {
               id: "eventos",
@@ -311,7 +308,7 @@ function ArtistDiscoveryDetailPage() {
 
 // ── Resumen ──────────────────────────────────────────────────────────────────
 
-function SummaryTab({ artist, connections }: { artist: ArtistDiscoveryDetailResponse; connections: ArtistConnection[] }) {
+function SummaryTab({ artist }: { artist: ArtistDiscoveryDetailResponse }) {
   return (
     <div className="flex flex-col gap-10 pt-6">
       {artist.bio && (
@@ -361,42 +358,6 @@ function SummaryTab({ artist, connections }: { artist: ArtistDiscoveryDetailResp
         />
         <RatingBreakdown breakdown={artist.ratingBreakdown} />
       </section>
-
-      {connections.length > 0 && (
-        <section>
-          <SectionHeading index={artist.nextEvent ? "04" : "03"} title="Conexiones" compact />
-          <p className="-mt-2 mb-4 font-mono text-[10px] uppercase tracking-widest text-black/50">
-            Quienes reseñaron a {artist.name} también reseñaron a…
-          </p>
-          <div className="grid grid-cols-2 gap-px border border-black bg-black sm:grid-cols-3">
-            {connections.map((c) => (
-              <Link
-                key={c.artistId}
-                href={`/descubre/${c.artistId}`}
-                className="group flex items-center gap-3 bg-white p-3 transition-colors hover:bg-black"
-              >
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden border border-black bg-white">
-                  {c.imageAssetId ? (
-                    <Image src={c.imageAssetId} alt={c.name} fill className="object-cover grayscale" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <Music2 className="h-4 w-4 text-black/30" />
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate font-sans text-sm font-black uppercase text-black group-hover:text-white">
-                    {c.name}
-                  </p>
-                  <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/50 group-hover:text-white/60">
-                    {c.coReviewCount} co-reseñas
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   )
 }

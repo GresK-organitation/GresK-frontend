@@ -82,7 +82,6 @@ export interface ArtistDiscoveryDetailResponse {
   bio: string | null
   avgRating: number
   spotifyUrl: string | null
-  bandcampUrl: string | null
   sizeTier: SizeTier
   spotifyPopularity: number | null
   greskScore: number
@@ -115,13 +114,6 @@ export interface ArtistPastEvent {
   /** null si nadie ha reseñado ese evento. */
   avgOverallRating: number | null
   reviewCount: number
-}
-
-export interface ArtistConnection {
-  artistId: string
-  name: string
-  imageAssetId: string | null
-  coReviewCount: number
 }
 
 export interface NearbyLinkedTrack {
@@ -227,15 +219,6 @@ export async function getArtistDiscoveryDetail(artistId: string): Promise<Artist
   const res = await authedFetch(`/api/v1/discovery/artists/${artistId}`)
   if (!res.ok) {
     throw await apiError(res, "Artista no encontrado")
-  }
-  return res.json()
-}
-
-/** @deprecated Usa voteBringThem/removeBringThemVote (módulo bring-them) — dan contadores agregados en la misma respuesta. */
-export async function toggleArtistDemand(artistId: string): Promise<{ active: boolean }> {
-  const res = await authedFetch(`/api/v1/discovery/artists/${artistId}/demand`, { method: "POST" })
-  if (!res.ok) {
-    throw await apiError(res, "Error al registrar la demanda")
   }
   return res.json()
 }
@@ -352,35 +335,7 @@ export async function getBringThemMe(artistId: string): Promise<BringThemMeRespo
   return res.json()
 }
 
-export async function getArtistConnections(artistId: string): Promise<ArtistConnection[]> {
-  const res = await authedFetch(`/api/v1/discovery/artists/${artistId}/connections`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar conexiones")
-  }
-  return res.json()
-}
-
-export async function getBeforeAnyone(
-  page = 0,
-  size = 20,
-): Promise<PageResponse<DiscoveryArtistSummaryResponse>> {
-  const res = await authedFetch(`/api/v1/discovery/before-anyone?page=${page}&size=${size}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar novedades")
-  }
-  return res.json()
-}
-
-export async function getSurpriseMe(): Promise<PageResponse<DiscoveryArtistSummaryResponse>> {
-  const res = await authedFetch("/api/v1/discovery/surprise-me")
-  if (!res.ok) {
-    throw await apiError(res, "Error al generar la sorpresa")
-  }
-  return res.json()
-}
-
-// Sin paginación — pensado para radios pequeños. Si el volumen crece habrá que
-// pedir paginación al backend.
+/** Sin paginación: el backend devuelve los 100 conciertos más cercanos como mucho. */
 export async function getNearbyArtists(filters: NearbyArtistFilters): Promise<NearbyArtistsResponse> {
   const res = await authedFetch(`/api/v1/discovery/proximity/nearby?${buildNearbyQuery(filters)}`)
   if (!res.ok) {

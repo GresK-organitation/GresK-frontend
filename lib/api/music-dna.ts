@@ -112,11 +112,12 @@ export async function getPublicMusicDnaCard(shareToken: string): Promise<PublicM
   return res.json()
 }
 
-export type MusicDnaShareChannel = "instagram_stories" | "whatsapp" | "generic" | (string & {})
+export type MusicDnaShareChannel = "instagram_stories" | "whatsapp" | "native_share" | "generic"
 
 /**
  * POST /music-dna/cards/{shareToken}/shares — público, sin auth. Llamar tras
- * el share sheet nativo, solo para analítica de growth. 202 sin body.
+ * el share sheet nativo, solo para analítica. El
+ * backend cuenta una vez por carta, canal y día. 202 sin body.
  */
 export async function recordMusicDnaCardShare(shareToken: string, channel: MusicDnaShareChannel): Promise<void> {
   const res = await authedFetch(`/api/v1/music-dna/cards/${shareToken}/shares`, {
@@ -141,7 +142,7 @@ export type UpperDimensionKey =
 export interface EventMusicDnaInsightsResponse {
   sufficientData: boolean
   sampleSize: number
-  /** Vacío cuando sufficientData es false — el umbral (20 asistentes) no es configurable desde el frontend. */
+  /** Vacío cuando sufficientData es false: el mínimo de asistentes lo decide el backend. */
   averageScores: Partial<Record<UpperDimensionKey, number>>
 }
 
