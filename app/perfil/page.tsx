@@ -122,7 +122,7 @@ function ProfilePage() {
       .catch(() => {})
     getFollowRequests()
       .then((reqs) => {
-        if (!cancelled) setPendingRequests(reqs.length)
+        if (!cancelled) setPendingRequests(reqs.total)
       })
       .catch(() => {})
     return () => {

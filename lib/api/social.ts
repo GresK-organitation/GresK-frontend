@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import type { PageResponse } from "./page"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -35,7 +36,7 @@ export interface FollowRequest {
  *  privada a la que el usuario autenticado no tiene acceso (403) — pintar como
  *  "contenido no disponible", no como error genérico. */
 export type UserListResult =
-  | { forbidden: false; users: UserSummary[] }
+  | { forbidden: false; users: UserSummary[]; total: number }
   | { forbidden: true }
 
 async function readError(res: Response, fallback: string): Promise<never> {
@@ -72,7 +73,8 @@ export async function getFollowers(userId: string, page = 0, size = 20): Promise
   const res = await authedFetch(`/api/v1/users/${userId}/followers?${qs.toString()}`)
   if (res.status === 403) return { forbidden: true }
   if (!res.ok) await readError(res, "Error al cargar los seguidores")
-  return { forbidden: false, users: await res.json() }
+  const { content, total }: PageResponse<UserSummary> = await res.json()
+  return { forbidden: false, users: content, total }
 }
 
 export async function getFollowing(userId: string, page = 0, size = 20): Promise<UserListResult> {
@@ -80,7 +82,8 @@ export async function getFollowing(userId: string, page = 0, size = 20): Promise
   const res = await authedFetch(`/api/v1/users/${userId}/following?${qs.toString()}`)
   if (res.status === 403) return { forbidden: true }
   if (!res.ok) await readError(res, "Error al cargar los seguidos")
-  return { forbidden: false, users: await res.json() }
+  const { content, total }: PageResponse<UserSummary> = await res.json()
+  return { forbidden: false, users: content, total }
 }
 
 // ── Contadores y relación con un perfil ─────────────────────────────────────
@@ -93,7 +96,7 @@ export async function getFollowStats(userId: string): Promise<FollowStats> {
 
 // ── Solicitudes de follow entrantes ─────────────────────────────────────────
 
-export async function getFollowRequests(page = 0, size = 20): Promise<FollowRequest[]> {
+export async function getFollowRequests(page = 0, size = 20): Promise<PageResponse<FollowRequest>> {
   const qs = new URLSearchParams({ page: String(page), size: String(size) })
   const res = await authedFetch(`/api/v1/users/me/follow-requests?${qs.toString()}`)
   if (!res.ok) await readError(res, "Error al cargar las solicitudes de seguimiento")

@@ -15,7 +15,7 @@ export function FollowRequestsList() {
     let cancelled = false
     getFollowRequests()
       .then((res) => {
-        if (!cancelled) setRequests(res)
+        if (!cancelled) setRequests(res.content)
       })
       .catch(() => {})
       .finally(() => {
