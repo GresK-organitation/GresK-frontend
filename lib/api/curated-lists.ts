@@ -106,7 +106,7 @@ export async function getDiscoverLists(page = 0, size = 20): Promise<PageRespons
   return res.json()
 }
 
-export async function addListItem(listId: string, payload: AddListItemRequest): Promise<CuratedListItem> {
+export async function addListItem(listId: string, payload: AddListItemRequest): Promise<CuratedListResponse> {
   const res = await authedFetch(`/api/v1/lists/${listId}/items`, {
     method: "POST",
     body: JSON.stringify(payload),
