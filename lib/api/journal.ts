@@ -174,7 +174,7 @@ export async function uploadJournalMedia(
   mediaType: MediaType,
   file: File,
   durationSeconds?: number,
-): Promise<JournalMedia> {
+): Promise<JournalEntryResponse> {
   const formData = new FormData()
   formData.append("mediaType", mediaType)
   formData.append("file", file)
@@ -240,8 +240,8 @@ export interface ReportedJournalEntry {
   firstReportedAt: string
 }
 
-export async function getJournalReports(): Promise<ReportedJournalEntry[]> {
-  const res = await authedFetch("/api/v1/admin/journal-reports")
+export async function getJournalReports(page = 0, size = 20): Promise<PageResponse<ReportedJournalEntry>> {
+  const res = await authedFetch(`/api/v1/admin/journal-reports?page=${page}&size=${size}`)
   if (!res.ok) throw await apiError(res, "No se pudieron cargar los reportes")
   return res.json()
 }

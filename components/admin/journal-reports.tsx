@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { getJournalReports, resolveJournalReport, type ReportedJournalEntry } from "@/lib/api/journal"
+import { allPages } from "@/lib/api/page"
 import { photoUrl } from "@/lib/utils/image"
 
 /** Fotos y vídeos del diario reportados desde las historias de Inicio. */
@@ -12,7 +13,7 @@ export function JournalReports() {
 
   const load = useCallback(() => {
     setError(null)
-    getJournalReports()
+    allPages(getJournalReports)
       .then(setReports)
       .catch((e: Error) => setError(e.message))
   }, [])
