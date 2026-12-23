@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -26,7 +27,7 @@ export type SettlementStatus = "DRAFT" | "APPROVED" | "PAID" | "VOIDED"
 export type InstallmentStatus = "PENDING" | "PAID" | "CANCELLED"
 
 // Informativo — el backend lo devuelve pero nunca se envía en un request.
-export type InstallmentPurpose = "DEPOSIT" | "BALANCE" | "AD_HOC"
+export type InstallmentPurpose = "DEPOSIT" | "BALANCE"
 
 export type WithholdingKind =
   | "NONE"
@@ -34,9 +35,18 @@ export type WithholdingKind =
   | "IRNR_NON_RESIDENT"
   | "EU_REVERSE_CHARGE"
 
-export type SalesInvoiceStatus = "DRAFT" | "ISSUED" | "PAID" | "CANCELLED"
+export type SalesInvoiceStatus = "ISSUED" | "PAID" | "CANCELLED"
 
 export type SupplierInvoiceStatus = "PENDING_REVIEW" | "VALIDATED" | "DISPUTED" | "PAID"
+
+/** Todas las páginas de un listado. */
+function listAll<T>(path: string, errorText: string): Promise<T[]> {
+  return allPages(async (page, size): Promise<PageResponse<T>> => {
+    const res = await authedFetch(`${path}?page=${page}&size=${size}`)
+    if (!res.ok) throw await apiError(res, errorText)
+    return res.json()
+  })
+}
 
 // ── 1. EventFinancialPlan — Presupuesto y P&L ──────────────────────────────────
 
@@ -44,15 +54,16 @@ export interface CostLine {
   id: string
   category: CostCategory
   subcategory: CostSubcategory
-  description: string
+  description: string | null
   budgetedAmount: number | null
   variablePercentage: number | null
-  currency: string
+  /** `null` si no hay importe. */
+  currency: string | null
 }
 
 export interface EventFinancialPlanResponse {
   id: string
-  eventId: string
+  linkedEventId: string
   deviationThresholdPercentage: number
   costLines: CostLine[]
 }
@@ -134,11 +145,6 @@ export async function deleteCostLine(planId: string, costLineId: string): Promis
   }
 }
 
-// La guía no documenta un GET explícito del plan (solo el POST de creación y
-// los endpoints de cost-lines por planId), pero es el contrapunto REST natural
-// del POST de creación — se usa para recuperar `planId`/`costLines` en sesiones
-// donde el plan ya existía de antes. Si el backend no lo expone, el llamador
-// debe degradar con elegancia en vez de romper la página.
 export async function getEventPlan(eventId: string): Promise<EventFinancialPlanResponse> {
   const res = await authedFetch(`/api/v1/finance/events/${eventId}/plan`)
   if (!res.ok) {
@@ -165,33 +171,47 @@ export interface CreateSettlementAgreementRequest {
   revenueThreshold?: number | null
 }
 
-// La guía distingue "agreement" (config, rutas /settlements/agreements/{id})
-// de "settlement" (ciclo de vida, rutas /settlements/{id}), pero todo apunta a
-// que es el mismo recurso con un único id — la creación del agreement ya deja
-// un settlement en DRAFT — así que se modela con un solo `id` usado en ambos
-// grupos de rutas. Ajustar si el backend real expone dos ids distintos.
-export interface SettlementResponse {
+/** Lo pactado con el artista. Todavía no tiene cálculo. */
+export interface SettlementAgreementResponse {
   id: string
   linkedContractId: string
+  linkedEventId: string
+  dealType: SettlementDealType
+  guaranteedAmount: number | null
+  artistPercentage: number | null
+  revenueThreshold: number | null
+  currency: string
+  contractFeeSnapshot: number | null
+  artistNameSnapshot: string | null
+  status: "ACTIVE" | "VOIDED"
+}
+
+/** El cálculo de un acuerdo. `id` es el de la liquidación; para recalcular hace falta `settlementAgreementId`. */
+export interface SettlementResponse {
+  id: string
+  settlementAgreementId: string
+  linkedContractId: string
+  linkedEventId: string
+  artistName: string | null
   dealType: SettlementDealType
   status: SettlementStatus
   currency: string
   guaranteedAmount: number | null
   artistPercentage: number | null
   revenueThreshold: number | null
-  grossBoxOffice: number | null
-  netBoxOffice: number | null
-  ticketingCommissionDeducted: number | null
+  grossBoxOffice: number
+  netBoxOffice: number
+  ticketingCommissionDeducted: number
   guaranteedComponent: number | null
   percentageComponent: number | null
-  artistPayableAmount: number | null
-  createdAt: string
-  updatedAt: string
+  artistPayableAmount: number
+  calculatedAt: string
+  approvedAt: string | null
 }
 
 export async function createSettlementAgreement(
   payload: CreateSettlementAgreementRequest,
-): Promise<SettlementResponse> {
+): Promise<SettlementAgreementResponse> {
   const res = await authedFetch("/api/v1/finance/settlements/agreements", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -248,12 +268,8 @@ export async function getSettlement(settlementId: string): Promise<SettlementRes
   return res.json()
 }
 
-export async function getSettlements(): Promise<SettlementResponse[]> {
-  const res = await authedFetch("/api/v1/finance/settlements")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las liquidaciones")
-  }
-  return res.json()
+export function getSettlements(): Promise<SettlementResponse[]> {
+  return listAll("/api/v1/finance/settlements", "Error al cargar las liquidaciones")
 }
 
 // ── 3. PaymentInstallment — Depósitos, saldos y retenciones ────────────────────
@@ -277,6 +293,7 @@ export interface PayInstallmentRequest {
 export interface PaymentInstallmentResponse {
   id: string
   linkedContractId: string
+  linkedSettlementId: string | null
   purpose: InstallmentPurpose
   amount: number
   currency: string
@@ -285,9 +302,8 @@ export interface PaymentInstallmentResponse {
   paymentMethod: string | null
   status: InstallmentStatus
   description: string | null
-  withholdingKind: WithholdingKind | null
-  withholdingRatePercentage: number | null
-  exemptionReason: string | null
+  /** `null` hasta que se paga. */
+  withholding: WithholdingResponse | null
 }
 
 export interface CalculateWithholdingRequest {
@@ -298,12 +314,15 @@ export interface CalculateWithholdingRequest {
   exemptionReason?: string
 }
 
-export interface WithholdingCalculationResponse {
+export interface WithholdingResponse {
+  kind: WithholdingKind
+  ratePercentage: number
   taxBaseAmount: number
-  withholdingAmount: number
+  withheldAmount: number
+  /** Lo que cobra el artista. */
   netAmount: number
-  ratePercentageApplied: number
   currency: string
+  exemptionReason: string | null
 }
 
 export async function createDeposit(
@@ -342,19 +361,13 @@ export async function cancelInstallment(id: string): Promise<void> {
   }
 }
 
-export async function getContractInstallments(
-  contractId: string,
-): Promise<PaymentInstallmentResponse[]> {
-  const res = await authedFetch(`/api/v1/finance/installments/contracts/${contractId}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar el calendario de pagos")
-  }
-  return res.json()
+export function getContractInstallments(contractId: string): Promise<PaymentInstallmentResponse[]> {
+  return listAll(`/api/v1/finance/installments/contracts/${contractId}`, "Error al cargar el calendario de pagos")
 }
 
 export async function calculateWithholding(
   payload: CalculateWithholdingRequest,
-): Promise<WithholdingCalculationResponse> {
+): Promise<WithholdingResponse> {
   const res = await authedFetch("/api/v1/finance/installments/withholding/calculate", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -380,29 +393,40 @@ export interface CreateInvoiceRequest {
   recipientTaxId: string
   recipientAddress: string
   recipientCountry: string
-  recipientEmail: string
+  recipientEmail?: string
   currency?: string
   lines: InvoiceLinePayload[]
   issueDate: string
   dueDate: string
 }
 
+export interface InvoiceParty {
+  name: string | null
+  taxId: string | null
+  address: string | null
+  country: string | null
+  email: string | null
+}
+
 export interface InvoiceResponse {
   id: string
   linkedEventId: string
-  recipientName: string
-  recipientTaxId: string
-  recipientAddress: string
-  recipientCountry: string
-  recipientEmail: string
+  /** Correlativo por serie y año: `INV-2026-007`, `RECT-2026-001`. */
+  invoiceNumber: string
+  issuer: InvoiceParty
+  recipient: InvoiceParty
   currency: string
-  lines: InvoiceLinePayload[]
-  issueDate: string
-  dueDate: string
+  lines: (InvoiceLinePayload & { lineTotal: number })[]
+  taxes: { ratePercentage: number; base: number; amount: number }[]
+  issueDate: string | null
+  dueDate: string | null
   status: SalesInvoiceStatus
   subtotal: number
-  taxTotal: number
+  taxAmount: number
+  /** Negativo en las rectificativas. */
   total: number
+  /** La factura que corrige; `null` si no es una rectificativa. */
+  rectification: { invoiceId: string; invoiceNumber: string; reason: string } | null
 }
 
 export async function createInvoice(payload: CreateInvoiceRequest): Promise<InvoiceResponse> {
@@ -416,10 +440,14 @@ export async function createInvoice(payload: CreateInvoiceRequest): Promise<Invo
   return res.json()
 }
 
-export async function cancelInvoice(id: string): Promise<InvoiceResponse> {
-  const res = await authedFetch(`/api/v1/finance/invoices/${id}/cancel`, { method: "POST" })
+/** Anula una factura emitiendo su rectificativa, que es la que se devuelve. */
+export async function rectifyInvoice(id: string, reason: string): Promise<InvoiceResponse> {
+  const res = await authedFetch(`/api/v1/finance/invoices/${id}/rectify`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  })
   if (!res.ok) {
-    throw await apiError(res, "Error al cancelar la factura")
+    throw await apiError(res, "Error al anular la factura")
   }
   return res.json()
 }
@@ -432,24 +460,20 @@ export async function markInvoicePaid(id: string): Promise<InvoiceResponse> {
   return res.json()
 }
 
-export async function downloadInvoicePdf(id: string, recipientName: string): Promise<void> {
+export async function downloadInvoicePdf({ id, invoiceNumber }: Pick<InvoiceResponse, "id" | "invoiceNumber">): Promise<void> {
   const res = await authedFetch(`/api/v1/finance/invoices/${id}/pdf`)
   if (!res.ok) throw await apiError(res, "Error al descargar el PDF")
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
   a.href = url
-  a.download = `factura-${recipientName.replace(/\s+/g, "-").toLowerCase()}-${id.slice(0, 8)}.pdf`
+  a.download = `${invoiceNumber}.pdf`
   a.click()
   URL.revokeObjectURL(url)
 }
 
-export async function getEventInvoices(eventId: string): Promise<InvoiceResponse[]> {
-  const res = await authedFetch(`/api/v1/finance/invoices/events/${eventId}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las facturas")
-  }
-  return res.json()
+export function getEventInvoices(eventId: string): Promise<InvoiceResponse[]> {
+  return listAll(`/api/v1/finance/invoices/events/${eventId}`, "Error al cargar las facturas")
 }
 
 // ── 5. SupplierInvoice — Facturas de proveedor ─────────────────────────────────
@@ -481,11 +505,16 @@ export interface SupplierInvoiceResponse {
   supplierEmail: string
   supplierInvoiceNumber: string
   amount: number
+  /** El importe va sin IVA y el total, con él. */
   taxAmount: number
+  total: number
   currency: string
-  issueDate: string
-  dueDate: string
+  issueDate: string | null
+  dueDate: string | null
   status: SupplierInvoiceStatus
+  disputeReason: string | null
+  /** Sin IVA; `null` si el coste era un porcentaje de la taquilla. */
+  budgetedAmountSnapshot: number | null
   deviationExceedsThreshold: boolean
   deviationPercentage: number | null
 }
@@ -537,12 +566,6 @@ export async function markSupplierInvoicePaid(id: string): Promise<SupplierInvoi
   return res.json()
 }
 
-export async function getEventSupplierInvoices(
-  eventId: string,
-): Promise<SupplierInvoiceResponse[]> {
-  const res = await authedFetch(`/api/v1/finance/supplier-invoices/events/${eventId}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las facturas de proveedor")
-  }
-  return res.json()
+export function getEventSupplierInvoices(eventId: string): Promise<SupplierInvoiceResponse[]> {
+  return listAll(`/api/v1/finance/supplier-invoices/events/${eventId}`, "Error al cargar las facturas de proveedor")
 }

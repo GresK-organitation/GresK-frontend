@@ -42,7 +42,7 @@ export function WithholdingCalculator({
           withholdingKind,
           ratePercentageOverride: ratePercentage.trim() !== "" ? Number(ratePercentage) : undefined,
         })
-        onRatePercentageChange(String(result.ratePercentageApplied))
+        onRatePercentageChange(String(result.ratePercentage))
         setNetAmount(result.netAmount)
       } catch {
         setNetAmount(null)

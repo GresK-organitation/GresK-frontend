@@ -214,14 +214,19 @@ export async function loadFinanceOverview(
 
     for (const inv of invoices) {
       if (inv.status !== "ISSUED") continue
-      receivable += inv.total
+      // Una rectificativa pendiente es dinero cobrado que hay que devolver.
+      const refund = inv.rectification !== null
+      if (refund) payable -= inv.total
+      else receivable += inv.total
+      const recipient = inv.recipient.name ?? inv.invoiceNumber
+      if (!inv.dueDate) continue
       cashFlow.push({
         id: `cf-inv-${inv.id}`,
         date: inv.dueDate,
-        direction: "in",
-        amount: inv.total,
-        label: inv.recipientName,
-        detail: `Factura · ${event.title}`,
+        direction: refund ? "out" : "in",
+        amount: Math.abs(inv.total),
+        label: recipient,
+        detail: `${refund ? "Devolución" : "Factura"} ${inv.invoiceNumber} · ${event.title}`,
         overdue: daysUntil(inv.dueDate, now) < 0,
         href,
       })
@@ -229,8 +234,8 @@ export async function loadFinanceOverview(
         attention.push({
           id: `inv-${inv.id}`,
           kind: "invoice-overdue",
-          title: `${inv.recipientName} · ${event.title}`,
-          detail: "Factura emitida vencida sin cobrar",
+          title: `${recipient} · ${event.title}`,
+          detail: refund ? "Factura rectificada pendiente de devolver" : "Factura emitida vencida sin cobrar",
           href,
         })
       }

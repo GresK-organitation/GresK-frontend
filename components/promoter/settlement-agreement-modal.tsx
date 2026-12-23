@@ -6,7 +6,7 @@ import { getContracts, type ContractSummaryResponse } from "@/lib/api/contracts"
 import {
   createSettlementAgreement,
   type SettlementDealType,
-  type SettlementResponse,
+  type SettlementAgreementResponse,
 } from "@/lib/api/finance"
 
 const DEAL_TYPE_LABEL: Record<SettlementDealType, string> = {
@@ -18,7 +18,7 @@ const DEAL_TYPE_LABEL: Record<SettlementDealType, string> = {
 
 interface SettlementAgreementModalProps {
   onClose: () => void
-  onCreated: (settlement: SettlementResponse) => void
+  onCreated: (agreement: SettlementAgreementResponse) => void
 }
 
 export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgreementModalProps) {
@@ -54,14 +54,14 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
     try {
       setSaving(true)
       setError(null)
-      const settlement = await createSettlementAgreement({
+      const agreement = await createSettlementAgreement({
         linkedContractId,
         dealType,
         guaranteedAmount: needsGuaranteed ? Number(guaranteedAmount) : undefined,
         artistPercentage: needsPercentage ? Number(artistPercentage) : undefined,
         revenueThreshold: needsThreshold ? Number(revenueThreshold) : undefined,
       })
-      onCreated(settlement)
+      onCreated(agreement)
       onClose()
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al crear el acuerdo")
@@ -98,8 +98,7 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
           )}
 
           <p className="font-mono text-[11px] text-black/65">
-            El contrato debe estar firmado y tener un evento vinculado — si no, el backend
-            rechazará la creación del acuerdo.
+            El contrato debe estar firmado y tener un evento vinculado, en la misma moneda.
           </p>
 
           {loadingContracts ? (

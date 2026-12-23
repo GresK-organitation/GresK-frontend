@@ -2,25 +2,20 @@
 
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { Loader2, Pencil, Trash2, Download, Ban, ShieldAlert, FileText, Truck, AlertCircle } from "lucide-react"
+import { Loader2, Pencil, Trash2, ShieldAlert, Truck, AlertCircle } from "lucide-react"
 import { ApiException } from "@/lib/api/client"
 import {
   createEventPlan,
   getEventPlan,
   getEventPnl,
   deleteCostLine,
-  getEventInvoices,
   getEventSupplierInvoices,
-  cancelInvoice,
-  markInvoicePaid,
-  downloadInvoicePdf,
   validateSupplierInvoice,
   disputeSupplierInvoice,
   markSupplierInvoicePaid,
   type EventPnlResponse,
   type CostLine,
   type CostSubcategory,
-  type InvoiceResponse,
   type SupplierInvoiceResponse,
 } from "@/lib/api/finance"
 import { getExpensesSummary } from "@/lib/api/expenses"
@@ -35,8 +30,9 @@ import {
   SectionHeading,
   SkeletonBlock,
 } from "@/components/ui/editorial"
+import { errorMessage, toast } from "@/lib/toast"
 import { CostLineModal } from "@/components/promoter/cost-line-modal"
-import { InvoiceModal } from "@/components/promoter/invoice-modal"
+import { SalesInvoices } from "@/components/promoter/sales-invoices"
 import { SupplierInvoiceModal } from "@/components/promoter/supplier-invoice-modal"
 
 const SUBCATEGORY_LABEL: Record<CostSubcategory, string> = {
@@ -85,14 +81,12 @@ export default function EventFinancePage() {
   const [planId, setPlanId] = useState<string | null>(null)
   const [costLines, setCostLines] = useState<CostLine[]>([])
 
-  const [invoices, setInvoices] = useState<InvoiceResponse[]>([])
   const [supplierInvoices, setSupplierInvoices] = useState<SupplierInvoiceResponse[]>([])
 
   const [creatingPlan, setCreatingPlan] = useState(false)
   const [threshold, setThreshold] = useState("10")
 
   const [editingCostLine, setEditingCostLine] = useState<CostLine | "new" | null>(null)
-  const [showInvoiceModal, setShowInvoiceModal] = useState(false)
   const [showSupplierInvoiceModal, setShowSupplierInvoiceModal] = useState(false)
   const [actionId, setActionId] = useState<string | null>(null)
 
@@ -123,17 +117,11 @@ export default function EventFinancePage() {
         setPlanId(plan.id)
         setCostLines(plan.costLines)
       } catch {
-        // El backend puede no exponer GET del plan — se degrada mostrando solo
-        // el desglose de costBreakdown del P&L, sin edición de líneas.
+        // Sin presupuesto se enseña solo el desglose de gastos de la producción.
         setPlanId(null)
       }
 
-      const [inv, supInv] = await Promise.all([
-        getEventInvoices(eventId).catch(() => []),
-        getEventSupplierInvoices(eventId).catch(() => []),
-      ])
-      setInvoices(inv)
-      setSupplierInvoices(supInv)
+      setSupplierInvoices(await getEventSupplierInvoices(eventId).catch(() => []))
     } catch (e) {
       if (e instanceof ApiException && e.status === 404) {
         setPlanState("missing")
@@ -165,32 +153,8 @@ export default function EventFinancePage() {
       setActionId(costLineId)
       await deleteCostLine(planId, costLineId)
       setCostLines((prev) => prev.filter((c) => c.id !== costLineId))
-    } catch {
-      // no-op
-    } finally {
-      setActionId(null)
-    }
-  }
-
-  async function handleCancelInvoice(id: string) {
-    try {
-      setActionId(id)
-      const updated = await cancelInvoice(id)
-      setInvoices((prev) => prev.map((i) => (i.id === id ? updated : i)))
-    } catch {
-      // no-op
-    } finally {
-      setActionId(null)
-    }
-  }
-
-  async function handleMarkInvoicePaid(id: string) {
-    try {
-      setActionId(id)
-      const updated = await markInvoicePaid(id)
-      setInvoices((prev) => prev.map((i) => (i.id === id ? updated : i)))
-    } catch {
-      // no-op
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo eliminar el coste"))
     } finally {
       setActionId(null)
     }
@@ -382,7 +346,7 @@ export default function EventFinancePage() {
                       <div className="flex shrink-0 items-center gap-3">
                         <p className="font-sans text-sm font-black text-black">
                           {line.category === "FIXED"
-                            ? formatMoney(line.budgetedAmount ?? 0, line.currency)
+                            ? formatMoney(line.budgetedAmount ?? 0, line.currency ?? undefined)
                             : `${line.variablePercentage ?? 0}%`}
                         </p>
                         <button onClick={() => setEditingCostLine(line)} aria-label="Editar línea" className={ICON_BTN}>
@@ -407,74 +371,11 @@ export default function EventFinancePage() {
               )}
             </section>
 
-            {/* ── Facturas de venta ─────────────────────────── */}
-            <section>
-              <SectionHeading index="03" title="Facturas de venta" />
-              <div className="mb-4 flex justify-end">
-                <button onClick={() => setShowInvoiceModal(true)} className={SMALL_BTN}>
-                  + Nueva factura
-                </button>
-              </div>
-
-              {invoices.length === 0 ? (
-                <p className={EMPTY_TEXT}>Sin facturas de venta todavía.</p>
-              ) : (
-                <div className="space-y-2">
-                  {invoices.map((inv) => (
-                    <div key={inv.id} className={ROW_CARD}>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className={inv.status === "PAID" ? BADGE_SOLID : inv.status === "CANCELLED" ? BADGE_ALERT : BADGE_OUTLINE}>
-                            {inv.status}
-                          </span>
-                          <FileText className="h-3.5 w-3.5 text-black/60" />
-                          <span className="text-sm font-semibold text-black">{inv.recipientName}</span>
-                        </div>
-                        <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">
-                          Emitida {formatDate(inv.issueDate)} · Vence {formatDate(inv.dueDate)}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <p className="font-sans text-sm font-black text-black">{formatMoney(inv.total, inv.currency)}</p>
-                        <button
-                          onClick={() => downloadInvoicePdf(inv.id, inv.recipientName)}
-                          title="Descargar PDF"
-                          aria-label="Descargar PDF"
-                          className={ICON_BTN}
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                        </button>
-                        {inv.status === "ISSUED" && (
-                          <>
-                            <button
-                              onClick={() => handleMarkInvoicePaid(inv.id)}
-                              disabled={actionId === inv.id}
-                              title="Marcar como pagada"
-                              className={SMALL_BTN}
-                            >
-                              Pagada
-                            </button>
-                            <button
-                              onClick={() => handleCancelInvoice(inv.id)}
-                              disabled={actionId === inv.id}
-                              title="Cancelar factura"
-                              aria-label="Cancelar factura"
-                              className={ICON_BTN}
-                            >
-                              <Ban className="h-3.5 w-3.5" />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
+            <SalesInvoices eventId={eventId} />
 
             {/* ── Facturas de proveedor ─────────────────────── */}
             <section>
-              <SectionHeading index="04" title="Facturas de proveedor" />
+              <SectionHeading index="03" title="Facturas de proveedor" />
               <div className="mb-4 flex justify-end">
                 <button onClick={() => setShowSupplierInvoiceModal(true)} className={SMALL_BTN}>
                   + Registrar factura
@@ -569,14 +470,6 @@ export default function EventFinancePage() {
               return exists ? prev.map((c) => (c.id === line.id ? line : c)) : [...prev, line]
             })
           }}
-        />
-      )}
-
-      {showInvoiceModal && (
-        <InvoiceModal
-          eventId={eventId}
-          onClose={() => setShowInvoiceModal(false)}
-          onCreated={(inv) => setInvoices((prev) => [inv, ...prev])}
         />
       )}
 

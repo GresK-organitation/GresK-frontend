@@ -80,7 +80,7 @@ export default function SettlementDetailPage() {
     if (!settlement) return
     try {
       setActing(true)
-      const updated = await calculateSettlement(settlement.id)
+      const updated = await calculateSettlement(settlement.settlementAgreementId)
       setSettlement(updated)
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al recalcular")

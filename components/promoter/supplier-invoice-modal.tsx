@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { X, Loader2, AlertCircle } from "lucide-react"
+import { toDateInput } from "@/lib/utils/date-input"
 import { createSupplierInvoice, type CostLine, type SupplierInvoiceResponse } from "@/lib/api/finance"
 
 interface SupplierInvoiceModalProps {
@@ -11,7 +12,7 @@ interface SupplierInvoiceModalProps {
   onCreated: (invoice: SupplierInvoiceResponse) => void
 }
 
-const today = new Date().toISOString().slice(0, 10)
+const today = toDateInput(new Date())
 
 export function SupplierInvoiceModal({
   eventId,
@@ -56,7 +57,7 @@ export function SupplierInvoiceModal({
         supplierName: supplierName.trim(),
         supplierTaxId: supplierTaxId.trim(),
         supplierAddress: supplierAddress.trim(),
-        supplierCountry: supplierCountry.trim(),
+        supplierCountry: supplierCountry.trim().toUpperCase(),
         supplierEmail: supplierEmail.trim(),
         supplierInvoiceNumber: supplierInvoiceNumber.trim(),
         amount: Number(amount),

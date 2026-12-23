@@ -16,10 +16,13 @@ import {
 import {
   getSettlements,
   calculateSettlement,
+  voidSettlementAgreement,
+  type SettlementAgreementResponse,
   type SettlementResponse,
   type SettlementDealType,
   type SettlementStatus,
 } from "@/lib/api/finance"
+import { errorMessage, toast } from "@/lib/toast"
 import { SettlementAgreementModal } from "@/components/promoter/settlement-agreement-modal"
 
 const DEAL_TYPE_LABEL: Record<SettlementDealType, string> = {
@@ -53,7 +56,7 @@ export default function SettlementsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showModal, setShowModal] = useState(false)
-  const [calculatingId, setCalculatingId] = useState<string | null>(null)
+  const [calculating, setCalculating] = useState(false)
 
   useEffect(() => {
     load()
@@ -71,16 +74,17 @@ export default function SettlementsPage() {
     }
   }
 
-  async function handleCreated(settlement: SettlementResponse) {
-    setSettlements((prev) => [settlement, ...prev])
+  async function handleCreated(agreement: SettlementAgreementResponse) {
+    setCalculating(true)
     try {
-      setCalculatingId(settlement.id)
-      const calculated = await calculateSettlement(settlement.id)
-      setSettlements((prev) => prev.map((s) => (s.id === settlement.id ? calculated : s)))
-    } catch {
-      // no-op — el usuario puede recalcular desde el detalle
+      const settlement = await calculateSettlement(agreement.id)
+      setSettlements((prev) => [settlement, ...prev])
+    } catch (e) {
+      // Sin cálculo no sale en la lista: se deshace el acuerdo para poder crearlo otra vez.
+      await voidSettlementAgreement(agreement.id).catch(() => {})
+      toast.error(errorMessage(e, "No se pudo calcular la liquidación. Créala de nuevo."))
     } finally {
-      setCalculatingId(null)
+      setCalculating(false)
     }
   }
 
@@ -102,6 +106,12 @@ export default function SettlementsPage() {
         <p className="-mt-4 mb-8 font-mono text-xs text-black/60 sm:-mt-6">
           Reparto de taquilla con artistas a partir de contratos firmados
         </p>
+
+        {calculating && (
+          <p className="mb-4 flex items-center gap-2 text-sm text-black/65" role="status">
+            <Loader2 className="h-4 w-4 animate-spin" /> Calculando la liquidación…
+          </p>
+        )}
 
         {loading && (
           <div className="space-y-4">
@@ -134,17 +144,13 @@ export default function SettlementsPage() {
                     </span>
                   </div>
                   <p className="mt-2 font-mono text-[11px] uppercase tracking-widest text-black/60">
-                    Contrato <span className="font-bold text-black">{s.linkedContractId.slice(0, 8)}</span>
+                    Artista <span className="font-bold text-black">{s.artistName ?? "Sin nombre"}</span>
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-4">
                   <div className="text-right">
                     <p className="font-sans text-xl font-black text-black">
-                      {calculatingId === s.id ? (
-                        <Loader2 className="ml-auto h-5 w-5 animate-spin text-black/60" />
-                      ) : (
-                        formatMoney(s.artistPayableAmount, s.currency)
-                      )}
+                      {formatMoney(s.artistPayableAmount, s.currency)}
                     </p>
                     <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">a pagar</p>
                   </div>

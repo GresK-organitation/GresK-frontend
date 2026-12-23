@@ -1,18 +1,20 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { cancelInvoice, downloadInvoicePdf, getEventInvoices, markInvoicePaid, type InvoiceResponse, type SalesInvoiceStatus } from "@/lib/api/finance"
+import { downloadInvoicePdf, getEventInvoices, markInvoicePaid, type InvoiceResponse, type SalesInvoiceStatus } from "@/lib/api/finance"
 import { InvoiceModal } from "@/components/promoter/invoice-modal"
+import { RectifyInvoiceModal } from "@/components/promoter/rectify-invoice-modal"
 import { EDITORIAL_BTN, EDITORIAL_CARD, SkeletonBlock, editorialStatusBadge } from "@/components/ui/editorial"
 import { eur } from "@/lib/promoter/expenses"
 import { errorMessage, toast } from "@/lib/toast"
 
 const STATUS: Record<SalesInvoiceStatus, { label: string; tone: Parameters<typeof editorialStatusBadge>[0] }> = {
-  DRAFT: { label: "Borrador", tone: "neutral" },
   ISSUED: { label: "Por cobrar", tone: "info" },
   PAID: { label: "Cobrada", tone: "success" },
   CANCELLED: { label: "Anulada", tone: "neutral" },
 }
+/** Una rectificativa solo queda pendiente si la factura ya estaba cobrada: hay que devolver el dinero. */
+const RECTIFYING_LABEL: Record<SalesInvoiceStatus, string> = { ISSUED: "Por devolver", PAID: "Devuelta", CANCELLED: "Rectificativa" }
 const ACTION = "text-sm font-medium text-black underline underline-offset-4 hover:text-black/65 disabled:opacity-50"
 
 /** Facturas que emite la promotora (patrocinios, colaboraciones…), no las que recibe. */
@@ -20,6 +22,7 @@ export function SalesInvoices({ eventId }: { eventId: string }) {
   const [invoices, setInvoices] = useState<InvoiceResponse[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
+  const [rectifying, setRectifying] = useState<InvoiceResponse | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
   useEffect(() => {
@@ -42,7 +45,13 @@ export function SalesInvoices({ eventId }: { eventId: string }) {
     }
   }
 
-  const date = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
+  /** Al rectificar cambian dos facturas: la nueva y la anulada. */
+  function reload() {
+    getEventInvoices(eventId).then(setInvoices).catch((e) => toast.error(errorMessage(e, "No se pudieron cargar tus facturas.")))
+  }
+
+  const rectified = new Set(invoices?.map((i) => i.rectification?.invoiceId))
+  const date = (iso: string | null) => iso === null ? "—" : new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
 
   return (
     <section>
@@ -65,20 +74,20 @@ export function SalesInvoices({ eventId }: { eventId: string }) {
           {invoices.map((inv) => (
             <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-black">
               <div>
-                <p className="font-bold">{inv.recipientName} · {eur(inv.total, inv.currency)}</p>
+                <p className="font-bold">{inv.invoiceNumber} · {inv.recipient.name} · {eur(inv.total, inv.currency)}</p>
                 <p className="text-black/65">Emitida el {date(inv.issueDate)} · vence el {date(inv.dueDate)}</p>
+                {inv.rectification && <p className="text-black/65">Rectifica la {inv.rectification.invoiceNumber}: {inv.rectification.reason}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-4">
-                <span className={editorialStatusBadge(STATUS[inv.status].tone)}>{STATUS[inv.status].label}</span>
-                <button type="button" className={ACTION} onClick={() => downloadInvoicePdf(inv.id, inv.recipientName).catch((e) => toast.error(errorMessage(e)))}>PDF</button>
+                <span className={editorialStatusBadge(STATUS[inv.status].tone)}>{inv.rectification ? RECTIFYING_LABEL[inv.status] : STATUS[inv.status].label}</span>
+                <button type="button" className={ACTION} onClick={() => downloadInvoicePdf(inv).catch((e) => toast.error(errorMessage(e)))}>PDF</button>
                 {inv.status === "ISSUED" && (
-                  <>
-                    <button type="button" className={ACTION} disabled={busy === inv.id} onClick={() => run(inv.id, markInvoicePaid)}>Marcar cobrada</button>
-                    <button type="button" className={ACTION} disabled={busy === inv.id}
-                      onClick={() => window.confirm(`¿Anular la factura de ${inv.recipientName}?`) && run(inv.id, cancelInvoice)}>
-                      Anular
-                    </button>
-                  </>
+                  <button type="button" className={ACTION} disabled={busy === inv.id} onClick={() => run(inv.id, markInvoicePaid)}>
+                    {inv.rectification ? "Marcar devuelta" : "Marcar cobrada"}
+                  </button>
+                )}
+                {inv.status !== "CANCELLED" && !inv.rectification && !rectified.has(inv.id) && (
+                  <button type="button" className={ACTION} disabled={busy === inv.id} onClick={() => setRectifying(inv)}>Anular</button>
                 )}
               </div>
             </li>
@@ -86,6 +95,7 @@ export function SalesInvoices({ eventId }: { eventId: string }) {
         </ul>
       )}
 
+      {rectifying && <RectifyInvoiceModal invoice={rectifying} onClose={() => setRectifying(null)} onRectified={reload} />}
       {creating && (
         <InvoiceModal eventId={eventId} onClose={() => setCreating(false)} onCreated={(inv) => setInvoices((prev) => [inv, ...(prev ?? [])])} />
       )}

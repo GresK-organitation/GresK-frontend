@@ -11,9 +11,13 @@ import {
   payInstallment,
   cancelInstallment,
   type PaymentInstallmentResponse,
+  type InstallmentPurpose,
   type InstallmentStatus,
   type WithholdingKind,
 } from "@/lib/api/finance"
+import { toDateInput } from "@/lib/utils/date-input"
+import { eur } from "@/lib/promoter/expenses"
+import { errorMessage, toast } from "@/lib/toast"
 import { WithholdingCalculator } from "./withholding-calculator"
 
 function formatDate(iso: string | null) {
@@ -31,7 +35,12 @@ const STATUS_LABEL: Record<InstallmentStatus, string> = {
   CANCELLED: "Cancelado",
 }
 
-const today = new Date().toISOString().slice(0, 10)
+const PURPOSE_LABEL: Record<InstallmentPurpose, string> = {
+  DEPOSIT: "Anticipo",
+  BALANCE: "Saldo",
+}
+
+const today = toDateInput(new Date())
 
 interface PaymentInstallmentsPanelProps {
   contractId: string
@@ -67,8 +76,8 @@ export function PaymentInstallmentsPanel({ contractId }: PaymentInstallmentsPane
       setActionId(id)
       await cancelInstallment(id)
       setInstallments((prev) => prev.map((i) => (i.id === id ? { ...i, status: "CANCELLED" } : i)))
-    } catch {
-      // no-op
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo cancelar el plazo"))
     } finally {
       setActionId(null)
     }
@@ -122,7 +131,7 @@ export function PaymentInstallmentsPanel({ contractId }: PaymentInstallmentsPane
                       {overdue ? "Vencido" : STATUS_LABEL[inst.status]}
                     </span>
                     <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
-                      {inst.purpose}
+                      {PURPOSE_LABEL[inst.purpose]}
                     </span>
                   </div>
                   <p className="mt-1 text-sm font-semibold text-black">
@@ -131,12 +140,14 @@ export function PaymentInstallmentsPanel({ contractId }: PaymentInstallmentsPane
                   <p className="font-mono text-[11px] text-black/60">
                     Vence {formatDate(inst.dueDate)}
                     {inst.paidDate && ` · Pagado ${formatDate(inst.paidDate)}`}
+                    {inst.withholding && inst.withholding.withheldAmount > 0 &&
+                      ` · Retenido ${eur(inst.withholding.withheldAmount, inst.currency)}, cobra ${eur(inst.withholding.netAmount, inst.currency)}`}
                   </p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-3">
                   <p className="font-sans text-lg font-black uppercase tracking-tight text-black">
-                    {inst.amount.toLocaleString("es-ES")}€
+                    {eur(inst.amount, inst.currency)}
                   </p>
                   {inst.status === "PENDING" && (
                     <div className="flex items-center gap-2">
@@ -344,7 +355,7 @@ function PayInstallmentModal({
         <div className="flex items-start justify-between border-b-2 border-black p-6 pb-4">
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
-              {installment.amount.toLocaleString("es-ES")}€
+              {eur(installment.amount, installment.currency)}
             </p>
             <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">Registrar pago</h2>
           </div>
@@ -369,6 +380,7 @@ function PayInstallmentModal({
             <input
               type="date"
               value={paidDate}
+              max={today}
               onChange={(e) => setPaidDate(e.target.value)}
               className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
             />

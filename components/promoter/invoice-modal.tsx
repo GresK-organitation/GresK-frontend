@@ -1,7 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { X, Loader2, AlertCircle, Plus, Trash2 } from "lucide-react"
+import { ApiException } from "@/lib/api/client"
+import { toDateInput } from "@/lib/utils/date-input"
 import { createInvoice, type InvoiceLinePayload, type InvoiceResponse } from "@/lib/api/finance"
 
 interface InvoiceModalProps {
@@ -17,7 +20,8 @@ const EMPTY_LINE: InvoiceLinePayload = {
   taxRatePercentage: 21,
 }
 
-const today = new Date().toISOString().slice(0, 10)
+const today = toDateInput(new Date())
+const COMPANY_PROFILE = "/promoter/contracts/company"
 
 export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps) {
   const [recipientName, setRecipientName] = useState("")
@@ -30,6 +34,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
   const [lines, setLines] = useState<InvoiceLinePayload[]>([{ ...EMPTY_LINE }])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [companyMissing, setCompanyMissing] = useState(false)
 
   function updateLine(index: number, patch: Partial<InvoiceLinePayload>) {
     setLines((prev) => prev.map((l, i) => (i === index ? { ...l, ...patch } : l)))
@@ -48,7 +53,6 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
     recipientTaxId.trim() !== "" &&
     recipientAddress.trim() !== "" &&
     recipientCountry.trim() !== "" &&
-    recipientEmail.trim() !== "" &&
     lines.length > 0 &&
     lines.every((l) => l.description.trim() !== "" && l.quantity > 0 && l.unitPriceAmount >= 0)
 
@@ -62,8 +66,8 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
         recipientName: recipientName.trim(),
         recipientTaxId: recipientTaxId.trim(),
         recipientAddress: recipientAddress.trim(),
-        recipientCountry: recipientCountry.trim(),
-        recipientEmail: recipientEmail.trim(),
+        recipientCountry: recipientCountry.trim().toUpperCase(),
+        recipientEmail: recipientEmail.trim() || undefined,
         lines,
         issueDate,
         dueDate,
@@ -71,16 +75,18 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
       onCreated(invoice)
       onClose()
     } catch (e) {
+      setCompanyMissing(e instanceof ApiException && e.code === "INVOICE_ISSUER_INCOMPLETE")
       setError(e instanceof Error ? e.message : "Error al crear la factura")
     } finally {
       setSaving(false)
     }
   }
 
+  // Como en el backend: la base y el IVA de cada línea se redondean al céntimo.
   const total = lines.reduce((acc, l) => {
-    const subtotal = l.quantity * l.unitPriceAmount
-    return acc + subtotal + subtotal * (l.taxRatePercentage / 100)
-  }, 0)
+    const base = Math.round(l.quantity * l.unitPriceAmount * 100)
+    return acc + base + Math.round((base * l.taxRatePercentage) / 100)
+  }, 0) / 100
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
@@ -105,12 +111,15 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
           {error && (
             <div className="flex items-center gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#FF3B00]">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              {error}
+              <span>
+                {error}{" "}
+                {companyMissing && <Link href={COMPANY_PROFILE} className="underline underline-offset-4">Completar datos fiscales</Link>}
+              </span>
             </div>
           )}
 
           <p className="font-mono text-[11px] text-black/65">
-            La factura se emite directamente al crearla — no se puede editar como borrador.
+            La factura se emite al crearla, con el siguiente número de su serie. Después no se puede cambiar: solo anular con una rectificativa.
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -149,7 +158,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
             </div>
             <div>
               <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
-                País
+                País (código, como ES)
               </label>
               <input
                 type="text"
@@ -160,7 +169,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
             </div>
             <div>
               <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
-                Email
+                Email (opcional)
               </label>
               <input
                 type="email"
@@ -176,6 +185,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
               <input
                 type="date"
                 value={issueDate}
+                max={today}
                 onChange={(e) => setIssueDate(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
@@ -187,6 +197,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
               <input
                 type="date"
                 value={dueDate}
+                min={issueDate}
                 onChange={(e) => setDueDate(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
