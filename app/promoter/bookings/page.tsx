@@ -22,6 +22,7 @@ const STATUS_LABEL: Record<BookingStatus, string> = {
   HOLD_1: "Opción 1",
   HOLD_2: "Opción 2",
   CONFIRMED: "Confirmado",
+  EXPIRED: "Caducada",
   CANCELLED: "Cancelado",
 }
 
@@ -29,6 +30,7 @@ const STATUS_STYLE: Record<BookingStatus, string> = {
   HOLD_1: editorialStatusBadge("warning"),
   HOLD_2: editorialStatusBadge("info"),
   CONFIRMED: editorialStatusBadge("success"),
+  EXPIRED: editorialStatusBadge("neutral"),
   CANCELLED: editorialStatusBadge("error"),
 }
 
@@ -36,7 +38,7 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
 }
 
-const COLUMNS: BookingStatus[] = ["HOLD_1", "HOLD_2", "CONFIRMED", "CANCELLED"]
+const COLUMNS: BookingStatus[] = ["HOLD_1", "HOLD_2", "CONFIRMED", "EXPIRED", "CANCELLED"]
 
 export default function BookingsPage() {
   const router = useRouter()
@@ -76,7 +78,7 @@ export default function BookingsPage() {
   }, [bookings, statusFilter])
 
   const counts = useMemo(() => {
-    const map: Record<BookingStatus, number> = { HOLD_1: 0, HOLD_2: 0, CONFIRMED: 0, CANCELLED: 0 }
+    const map: Record<BookingStatus, number> = { HOLD_1: 0, HOLD_2: 0, CONFIRMED: 0, EXPIRED: 0, CANCELLED: 0 }
     for (const b of bookings) map[b.status]++
     return map
   }, [bookings])
@@ -104,7 +106,7 @@ export default function BookingsPage() {
 
       {/* Stats */}
       {!loading && !error && bookings.length > 0 && (
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {COLUMNS.map((s) => (
             <div key={s} className={`p-4 ${EDITORIAL_CARD}`}>
               <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">{STATUS_LABEL[s]}</p>
@@ -117,7 +119,7 @@ export default function BookingsPage() {
       {/* Filters */}
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Filtrar:</span>
-        {(["all", "HOLD_1", "HOLD_2", "CONFIRMED", "CANCELLED"] as const).map((s) => (
+        {(["all", ...COLUMNS] as const).map((s) => (
           <button key={s} onClick={() => setStatusFilter(s)} className={editorialTabClass(statusFilter === s)}>
             {s === "all" ? "Todos" : STATUS_LABEL[s]}
           </button>
@@ -148,7 +150,7 @@ export default function BookingsPage() {
       )}
 
       {!loading && !error && bookings.length > 0 && (
-        <div className={`grid gap-4 ${columns.length > 1 ? "md:grid-cols-2 xl:grid-cols-4" : ""}`}>
+        <div className={`grid gap-4 ${columns.length > 1 ? "md:grid-cols-2 xl:grid-cols-5" : ""}`}>
           {columns.map(({ status, items }) => (
             <div key={status}>
               <div className="mb-3 flex items-center gap-2 border-b-2 border-black pb-2">
@@ -183,7 +185,7 @@ export default function BookingsPage() {
                         ) : (
                           booking.venueName
                         )}
-                        {" — "}{booking.city}
+                        {" — "}{booking.venueCity}
                       </p>
                       <p className="mt-0.5 font-mono text-[11px] text-black/65">{formatDate(booking.eventDate)}</p>
                       {(booking.status === "HOLD_1" || booking.status === "HOLD_2") && booking.holdExpiresAt && (

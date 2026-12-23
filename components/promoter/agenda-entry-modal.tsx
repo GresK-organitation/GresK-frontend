@@ -8,6 +8,7 @@ import {
   type RecurrenceFrequency,
 } from "@/lib/api/agenda"
 import { statusClasses } from "@/lib/status-colors"
+import { toInstant } from "@/lib/utils/date-input"
 
 interface Props {
   onClose: () => void
@@ -71,8 +72,7 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
 
   function buildIso(date: string, time: string): string | null {
     if (!date) return null
-    if (allDay || !time) return `${date}T00:00:00Z`
-    return `${date}T${time}:00Z`
+    return toInstant(date, allDay || !time ? "00:00" : time)
   }
 
   function validate(): string | null {

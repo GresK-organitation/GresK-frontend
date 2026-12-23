@@ -187,7 +187,7 @@ export default function ShowDetailPage() {
 
   async function runStep(kind: StepKind) {
     switch (kind) {
-      case "hold": return runAction(holdShow)
+      case "hold": return runAction((showId) => holdShow(showId))
       case "confirm": return runAction(confirmShow)
       case "openSales": return runAction(openSales)
       case "start": return runAction(startExecution)

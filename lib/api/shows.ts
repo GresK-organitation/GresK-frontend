@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 // Contrato verificado contra el OpenAPI real del backend (GET /v3/api-docs).
@@ -132,8 +133,10 @@ export interface DuplicateShowPayload {
 }
 
 export interface PlaceHoldPayload {
-  holdDurationHours?: number
+  holdDurationHours: number
 }
+
+const DEFAULT_HOLD: PlaceHoldPayload = { holdDurationHours: 72 }
 
 export interface SettleShowPayload {
   actualAttendance?: number
@@ -184,10 +187,12 @@ export async function createShow(payload: CreateShowPayload): Promise<ShowRespon
 }
 
 export async function getShows(params?: { status?: ShowStatus }): Promise<ShowResponse[]> {
-  const qs = params?.status ? `?status=${params.status}` : ""
-  const res = await authedFetch(`/api/v1/shows${qs}`)
-  if (!res.ok) await throwApiError(res, "Error al cargar los shows")
-  return res.json()
+  const status = params?.status ? `&status=${params.status}` : ""
+  return allPages<ShowResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/shows?page=${page}&size=${size}${status}`)
+    if (!res.ok) await throwApiError(res, "Error al cargar los shows")
+    return res.json() as Promise<PageResponse<ShowResponse>>
+  })
 }
 
 export async function getShow(id: string): Promise<ShowResponse> {
@@ -250,7 +255,7 @@ export async function setShowListingDraft(
 
 // ── Máquina de estados ───────────────────────────────────────────────────────
 
-export async function holdShow(id: string, payload: PlaceHoldPayload = {}): Promise<ShowResponse> {
+export async function holdShow(id: string, payload: PlaceHoldPayload = DEFAULT_HOLD): Promise<ShowResponse> {
   const res = await authedFetch(`/api/v1/shows/${id}/hold`, {
     method: "POST",
     body: JSON.stringify(payload),
@@ -313,9 +318,11 @@ export async function duplicateShow(id: string, payload: DuplicateShowPayload): 
 // ── Bitácora ─────────────────────────────────────────────────────────────────
 
 export async function getShowTimeline(id: string): Promise<ShowLogEntryResponse[]> {
-  const res = await authedFetch(`/api/v1/shows/${id}/timeline`)
-  if (!res.ok) await throwApiError(res, "Error al cargar la bitácora")
-  return res.json()
+  return allPages<ShowLogEntryResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/shows/${id}/timeline?page=${page}&size=${size}`)
+    if (!res.ok) await throwApiError(res, "Error al cargar la bitácora")
+    return res.json() as Promise<PageResponse<ShowLogEntryResponse>>
+  })
 }
 
 export async function addTimelineEntry(id: string, payload: AddLogEntryPayload): Promise<ShowLogEntryResponse> {

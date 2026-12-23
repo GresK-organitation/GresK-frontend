@@ -1,9 +1,9 @@
 "use client"
 
 import { HelpTip } from "@/components/ui/help-tip"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { getVenueGantt, type BookingResponse, type BookingStatus } from "@/lib/api/bookings"
+import { getVenueGantt, type BookingStatus, type VenueGanttRow } from "@/lib/api/bookings"
 import {
   EDITORIAL_BTN_INVERSE,
   EDITORIAL_CARD,
@@ -14,26 +14,29 @@ import {
   PromoterPage,
   SkeletonBlock,
 } from "@/components/ui/editorial"
+import { endOfDay, toDateInput, toInstant } from "@/lib/utils/date-input"
 
 const STATUS_BAR: Record<BookingStatus, string> = {
   HOLD_1: "border border-black bg-[#FF3B00]",
   HOLD_2: "border border-black bg-white",
   CONFIRMED: "border border-black bg-black",
+  EXPIRED: "border border-dashed border-black/50 bg-white",
   CANCELLED: "border border-black/30 bg-black/10",
 }
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10)
+  return toDateInput(new Date())
 }
 
 function addDaysIso(iso: string, days: number) {
-  const d = new Date(iso)
+  const d = new Date(toInstant(iso))
   d.setDate(d.getDate() + days)
-  return d.toISOString().slice(0, 10)
+  return toDateInput(d)
 }
 
-function dayOffset(from: string, iso: string) {
-  return (new Date(iso).getTime() - new Date(from).getTime()) / 86_400_000
+/** Días enteros entre dos fechas de calendario. */
+function dayOffset(from: string, to: string) {
+  return Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000)
 }
 
 export default function VenueGanttPage() {
@@ -41,7 +44,8 @@ export default function VenueGanttPage() {
 
   const [from, setFrom] = useState(todayIso())
   const [to, setTo] = useState(addDaysIso(todayIso(), 90))
-  const [bookings, setBookings] = useState<BookingResponse[]>([])
+  const [rows, setRows] = useState<VenueGanttRow[]>([])
+  const [range, setRange] = useState({ from, to })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -53,26 +57,16 @@ export default function VenueGanttPage() {
     try {
       setLoading(true)
       setError(null)
-      const data = await getVenueGantt({ from, to })
-      setBookings(data)
-    } catch {
-      setError("No se pudo cargar el Gantt")
+      setRows(await getVenueGantt({ from: toInstant(from, "00:00"), to: endOfDay(to) }))
+      setRange({ from, to })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo cargar el Gantt")
     } finally {
       setLoading(false)
     }
   }
 
-  const totalDays = Math.max(1, dayOffset(from, to))
-
-  const byVenue = useMemo(() => {
-    const map = new Map<string, BookingResponse[]>()
-    for (const b of bookings) {
-      const key = b.venueName || "Sin recinto"
-      if (!map.has(key)) map.set(key, [])
-      map.get(key)!.push(b)
-    }
-    return Array.from(map.entries())
-  }, [bookings])
+  const totalDays = dayOffset(range.from, range.to) + 1
 
   return (
     <PromoterPage>
@@ -110,26 +104,26 @@ export default function VenueGanttPage() {
 
       {error && <EmptyBlock title={error} />}
 
-      {!loading && !error && byVenue.length === 0 && <EmptyBlock title="Sin reservas en este rango" />}
+      {!loading && !error && rows.length === 0 && <EmptyBlock title="Sin reservas en este rango" />}
 
-      {!loading && !error && byVenue.length > 0 && (
+      {!loading && !error && rows.length > 0 && (
         <div className={`p-6 ${EDITORIAL_CARD}`}>
           <div className="space-y-5">
-            {byVenue.map(([venueName, items]) => (
-              <div key={venueName}>
+            {rows.map(({ venueId, venueName, bars }) => (
+              <div key={venueId ?? venueName}>
                 <p className="mb-1.5 font-mono text-xs font-bold uppercase tracking-widest text-black">{venueName}</p>
                 <div className="relative h-8 border border-black/30 bg-[#F4F1EA]">
-                  {items.map((b) => {
-                    const start = Math.max(0, dayOffset(from, b.eventDate))
+                  {bars.map((b) => {
+                    const start = Math.max(0, dayOffset(range.from, toDateInput(b.start)))
                     const leftPct = (start / totalDays) * 100
                     const widthPct = Math.max(1.5, (1 / totalDays) * 100)
                     return (
                       <div
-                        key={b.id}
-                        title={`${b.artistName ?? "Artista"} · ${b.eventDate.slice(0, 10)}`}
+                        key={b.bookingId}
+                        title={`${b.artistName ?? "Artista"} · ${toDateInput(b.start)}`}
                         className={`absolute top-1 h-6 ${STATUS_BAR[b.status]} cursor-pointer transition-opacity hover:opacity-80`}
                         style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                        onClick={() => router.push(`/promoter/bookings/${b.id}`)}
+                        onClick={() => router.push(`/promoter/bookings/${b.bookingId}`)}
                       />
                     )
                   })}
@@ -139,10 +133,10 @@ export default function VenueGanttPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-4 border-t border-black pt-4">
-            {(["HOLD_1", "HOLD_2", "CONFIRMED", "CANCELLED"] as const).map((s) => (
+            {(["HOLD_1", "HOLD_2", "CONFIRMED", "EXPIRED", "CANCELLED"] as const).map((s) => (
               <div key={s} className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 <span className={`h-3 w-3 ${STATUS_BAR[s]}`} />
-                {s === "HOLD_1" ? "Hold 1" : s === "HOLD_2" ? "Hold 2" : s === "CONFIRMED" ? "Confirmado" : "Cancelado"}
+                {s === "HOLD_1" ? "Hold 1" : s === "HOLD_2" ? "Hold 2" : s === "CONFIRMED" ? "Confirmado" : s === "EXPIRED" ? "Caducada" : "Cancelado"}
               </div>
             ))}
           </div>

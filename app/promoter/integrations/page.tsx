@@ -19,10 +19,15 @@ import {
   PromoterPage,
   SkeletonBlock,
 } from "@/components/ui/editorial"
+import { toast } from "@/lib/toast"
 
-// Nota: el callback de backend hoy devuelve el JSON de la cuenta directamente
-// en la respuesta HTTP en vez de redirigir aquí con ?connected=true&provider=... —
-// pendiente de coordinar con backend (igual que ya hace el callback de Gmail).
+// Al volver de Google o de Microsoft, el backend redirige aquí con ?connected=true&provider=… o con ?error=CÓDIGO.
+const CONNECT_ERRORS: Record<string, string> = {
+  CALENDAR_ACCESS_DENIED: "No has dado permiso para usar el calendario",
+  CALENDAR_ACCOUNT_ALREADY_CONNECTED: "Ya tenías conectado un calendario de ese proveedor",
+  INVALID_OAUTH_STATE: "La conexión ha caducado. Vuelve a empezar",
+}
+const CONNECT_FAILED = "No se ha podido conectar el calendario. Prueba dentro de un rato"
 
 const PROVIDERS: { id: CalendarProvider; label: string }[] = [
   { id: "google", label: "Google Calendar" },
@@ -46,6 +51,7 @@ function IntegrationsContent() {
   const [syncingId, setSyncingId] = useState<string | null>(null)
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const connectError = searchParams.get("error")
 
   useEffect(() => {
     load()
@@ -58,11 +64,11 @@ function IntegrationsContent() {
 
   async function load() {
     try {
-      setLoading(true)
       const data = await getCalendarAccounts()
-      setAccounts(data)
-    } catch {
+      setAccounts(data.filter((a) => a.status !== "DISCONNECTED"))
+    } catch (e) {
       setAccounts([])
+      toast.error(e instanceof Error ? e.message : "No se han podido cargar tus calendarios")
     } finally {
       setLoading(false)
     }
@@ -73,7 +79,8 @@ function IntegrationsContent() {
     try {
       const url = await getCalendarAuthUrl(provider)
       window.location.href = url
-    } catch {
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : CONNECT_FAILED)
       setConnectingProvider(null)
     }
   }
@@ -81,11 +88,12 @@ function IntegrationsContent() {
   async function handleSyncNow(id: string) {
     setSyncingId(id)
     try {
-      const updated = await syncCalendarNow(id)
-      setAccounts((prev) => prev.map((a) => (a.id === id ? updated : a)))
-    } catch {
-      // no-op
+      await syncCalendarNow(id)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se ha podido sincronizar")
     } finally {
+      // Haya ido bien o mal, el estado y el último error de la cuenta han cambiado.
+      await load()
       setSyncingId(null)
     }
   }
@@ -95,6 +103,8 @@ function IntegrationsContent() {
     try {
       await disconnectCalendarAccount(id)
       setAccounts((prev) => prev.filter((a) => a.id !== id))
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se ha podido desconectar")
     } finally {
       setDisconnectingId(null)
     }
@@ -116,6 +126,13 @@ function IntegrationsContent() {
           </div>
         )}
 
+        {connectError && (
+          <div className="mb-6 flex items-center gap-2 border border-[#FF3B00] bg-white px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            {CONNECT_ERRORS[connectError] ?? CONNECT_FAILED}
+          </div>
+        )}
+
         {loading ? (
           <div className="space-y-4">
             <SkeletonBlock className="h-36" />
@@ -131,9 +148,9 @@ function IntegrationsContent() {
                       <CalendarClock className={`h-5 w-5 ${account.status === "CONNECTED" ? "text-white" : "text-black/60"}`} />
                     </div>
                     <div>
-                      <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">{account.provider}</h2>
+                      <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">{PROVIDERS.find((p) => p.id === account.provider)?.label}</h2>
                       <p className="mt-0.5 font-mono text-xs text-black/60">
-                        {account.accountEmail ?? "Cuenta conectada"}
+                        {account.externalAccountEmail ?? "Cuenta conectada"}
                       </p>
                     </div>
                   </div>
@@ -153,7 +170,7 @@ function IntegrationsContent() {
                 )}
 
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {account.status === "CONNECTED" ? (
+                  {account.status !== "TOKEN_EXPIRED" ? (
                     <button
                       onClick={() => handleSyncNow(account.id)}
                       disabled={syncingId === account.id}

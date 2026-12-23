@@ -1,8 +1,9 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
-export type BookingStatus = "HOLD_1" | "HOLD_2" | "CONFIRMED" | "CANCELLED"
+export type BookingStatus = "HOLD_1" | "HOLD_2" | "CONFIRMED" | "EXPIRED" | "CANCELLED"
 export type HoldLevel = "HOLD_1" | "HOLD_2"
 
 // ── Value objects ─────────────────────────────────────────────────────────────
@@ -25,31 +26,39 @@ export interface ExclusivityInput {
   daysAfter: number
 }
 
-// El backend no da una lista cerrada de tipos de hito (el spec solo ejemplifica
-// PAYMENT y RIDER_SUBMISSION) — se tipa como string abierto a propósito.
+export type MilestoneType = "PAYMENT" | "LICENSE" | "RIDER_SUBMISSION" | "MARKETING_CAMPAIGN" | "CUSTOM"
+
 export interface MilestoneBlueprint {
-  type: string
+  type: MilestoneType
   title: string
   offsetDays: number
 }
 
 export interface MilestoneResponse {
-  id: string
-  type: string
+  milestoneId: string
+  type: MilestoneType
   title: string
+  offsetDays: number
   dueDate: string
-  completed: boolean
-  skipped: boolean
+  status: "PENDING" | "COMPLETED" | "SKIPPED"
   completedAt: string | null
-  skippedAt: string | null
+  notes: string | null
 }
 
+/** Otra fecha del mismo artista con la que chocaría. */
 export interface ExclusivityConflict {
-  bookingId: string
-  artistName: string
+  conflictingBookingId: string
+  venueName: string
   eventDate: string
-  venueName: string | null
-  city: string | null
+}
+
+export type DaySheetItemType =
+  | "LOAD_IN" | "SOUNDCHECK" | "CATERING" | "DOORS" | "SUPPORT_SET" | "HEADLINE_SET" | "CURFEW" | "LOAD_OUT" | "CUSTOM"
+
+/** La hoja de ruta. `showDate` es "2027-03-05" y las horas, "18:30". */
+export interface DaySheet {
+  showDate: string
+  entries: { time: string; type: DaySheetItemType; label: string; notes: string | null }[]
 }
 
 // ── Response shapes ───────────────────────────────────────────────────────────
@@ -60,22 +69,25 @@ export interface BookingResponse {
   artistName: string | null
   venueId: string | null
   venueName: string
-  country: string
-  region: string | null
-  city: string
-  radiusKm: number | null
+  venueCountry: string
+  venueRegion: string | null
+  venueCity: string
+  venueRadiusKm: number | null
   eventDate: string
   status: BookingStatus
   holdExpiresAt: string | null
   milestones: MilestoneResponse[]
-  daySheet: Record<string, unknown> | null
+  daySheet: DaySheet | null
+  notes: string | null
   createdAt: string
   updatedAt: string
 }
 
-export interface ExclusivityCheckResponse {
-  hasConflicts: boolean
-  conflicts: ExclusivityConflict[]
+/** Las fechas de una sala. */
+export interface VenueGanttRow {
+  venueId: string | null
+  venueName: string
+  bars: { bookingId: string; artistName: string | null; start: string; end: string; status: BookingStatus }[]
 }
 
 // ── Request shapes ────────────────────────────────────────────────────────────
@@ -95,7 +107,8 @@ export interface ExclusivityCheckPayload {
   artistId: string
   venue: VenueInput
   eventDate: string
-  exclusivity: ExclusivityInput
+  daysBefore: number
+  daysAfter: number
 }
 
 export interface GetBookingsFilters {
@@ -139,15 +152,26 @@ export async function getBookings(filters?: GetBookingsFilters): Promise<Booking
   qs.set("from", filters?.from ?? new Date(Date.now() - 365 * DAY_MS).toISOString())
   qs.set("to", filters?.to ?? new Date(Date.now() + 730 * DAY_MS).toISOString())
   if (filters?.status) qs.set("status", filters.status)
-  const res = await authedFetch(`/api/v1/bookings?${qs.toString()}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las reservas")
-  }
-  return res.json()
+  return allPages<BookingResponse>(async (page, size) => {
+    qs.set("page", String(page))
+    qs.set("size", String(size))
+    const res = await authedFetch(`/api/v1/bookings?${qs.toString()}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar las reservas")
+    }
+    return res.json() as Promise<PageResponse<BookingResponse>>
+  })
 }
 
-export async function promoteBooking(id: string): Promise<BookingResponse> {
-  const res = await authedFetch(`/api/v1/bookings/${id}/promote`, { method: "PATCH" })
+/** `newHoldExpiresAt` es obligatoria al pasar a segunda opción. */
+export async function promoteBooking(
+  id: string,
+  target: { targetStatus: "HOLD_2"; newHoldExpiresAt: string } | { targetStatus: "CONFIRMED" },
+): Promise<BookingResponse> {
+  const res = await authedFetch(`/api/v1/bookings/${id}/promote`, {
+    method: "PATCH",
+    body: JSON.stringify(target),
+  })
   if (!res.ok) {
     throw await apiError(res, "Error al subir de nivel la reserva")
   }
@@ -162,10 +186,10 @@ export async function cancelBooking(id: string): Promise<BookingResponse> {
   return res.json()
 }
 
-export async function rescheduleBooking(id: string, eventDate: string): Promise<BookingResponse> {
+export async function rescheduleBooking(id: string, newEventDate: string): Promise<BookingResponse> {
   const res = await authedFetch(`/api/v1/bookings/${id}/reschedule`, {
     method: "PATCH",
-    body: JSON.stringify({ eventDate }),
+    body: JSON.stringify({ newEventDate }),
   })
   if (!res.ok) {
     throw await apiError(res, "Error al reprogramar la reserva")
@@ -177,7 +201,7 @@ export async function rescheduleBooking(id: string, eventDate: string): Promise<
 
 export async function checkExclusivity(
   payload: ExclusivityCheckPayload,
-): Promise<ExclusivityCheckResponse> {
+): Promise<ExclusivityConflict[]> {
   const res = await authedFetch("/api/v1/bookings/exclusivity/check", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -220,7 +244,7 @@ export async function skipMilestone(
 
 // ── Gantt / Timeline / Day sheet ──────────────────────────────────────────────
 
-export async function getVenueGantt(filters: GetVenueGanttFilters): Promise<BookingResponse[]> {
+export async function getVenueGantt(filters: GetVenueGanttFilters): Promise<VenueGanttRow[]> {
   const qs = new URLSearchParams({ from: filters.from, to: filters.to })
   if (filters.venueId) qs.set("venueId", filters.venueId)
   const res = await authedFetch(`/api/v1/bookings/venues/gantt?${qs.toString()}`)
@@ -230,21 +254,10 @@ export async function getVenueGantt(filters: GetVenueGanttFilters): Promise<Book
   return res.json()
 }
 
-export async function getArtistTimeline(
-  artistId: string,
-  from: string,
-  to: string,
-): Promise<BookingResponse[]> {
-  const qs = new URLSearchParams({ from, to })
-  const res = await authedFetch(`/api/v1/bookings/artists/${artistId}/timeline?${qs.toString()}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar la gira del artista")
-  }
-  return res.json()
-}
-
-export async function getDaySheet(id: string): Promise<Record<string, unknown>> {
+/** `null` si la reserva todavía no tiene. */
+export async function getDaySheet(id: string): Promise<DaySheet | null> {
   const res = await authedFetch(`/api/v1/bookings/${id}/day-sheet`)
+  if (res.status === 404) return null
   if (!res.ok) {
     throw await apiError(res, "Error al cargar el day sheet")
   }
@@ -253,8 +266,8 @@ export async function getDaySheet(id: string): Promise<Record<string, unknown>> 
 
 export async function updateDaySheet(
   id: string,
-  payload: Record<string, unknown>,
-): Promise<Record<string, unknown>> {
+  payload: DaySheet,
+): Promise<BookingResponse> {
   const res = await authedFetch(`/api/v1/bookings/${id}/day-sheet`, {
     method: "PUT",
     body: JSON.stringify(payload),

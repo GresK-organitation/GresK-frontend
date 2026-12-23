@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { store, toShowResponse, type MockShow } from "@/lib/mock-server-store"
+import { mockPage, store, toShowResponse, type MockShow } from "@/lib/mock-server-store"
 import { randomUUID } from "crypto"
 
 export async function GET(request: Request) {
@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   let shows = store.shows.filter((s) => s.promoterId === "mock-promoter-id")
   if (status) shows = shows.filter((s) => s.status === status)
 
-  return NextResponse.json(shows.map(toShowResponse))
+  return NextResponse.json(mockPage(shows.map(toShowResponse), searchParams))
 }
 
 export async function POST(request: Request) {

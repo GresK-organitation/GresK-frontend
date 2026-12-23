@@ -26,7 +26,8 @@ import {
   type CapacityLayout,
   type LicenseType,
 } from "@/lib/api/venues"
-import { getVenueGantt, type BookingResponse, type BookingStatus } from "@/lib/api/bookings"
+import { loadFailed } from "@/lib/toast"
+import { getVenueGantt, type BookingStatus, type VenueGanttRow } from "@/lib/api/bookings"
 import {
   EDITORIAL_CARD,
   EditorialBackLink,
@@ -219,6 +220,7 @@ const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
   HOLD_1: "Hold 1",
   HOLD_2: "Hold 2",
   CONFIRMED: "Confirmado",
+  EXPIRED: "Caducada",
   CANCELLED: "Cancelado",
 }
 
@@ -226,6 +228,7 @@ const BOOKING_STATUS_STYLE: Record<BookingStatus, string> = {
   HOLD_1: editorialStatusBadge("warning"),
   HOLD_2: editorialStatusBadge("info"),
   CONFIRMED: editorialStatusBadge("success"),
+  EXPIRED: editorialStatusBadge("neutral"),
   CANCELLED: editorialStatusBadge("error"),
 }
 
@@ -235,7 +238,7 @@ function formatShortDate(iso: string) {
 
 function BookingsSection({ venueId }: { venueId: string }) {
   const router = useRouter()
-  const [bookings, setBookings] = useState<BookingResponse[]>([])
+  const [bookings, setBookings] = useState<VenueGanttRow["bars"]>([])
   const [loading, setLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
 
@@ -251,19 +254,20 @@ function BookingsSection({ venueId }: { venueId: string }) {
       const to = new Date()
       to.setFullYear(to.getFullYear() + 2)
       const data = await getVenueGantt({
-        from: from.toISOString().slice(0, 10),
-        to: to.toISOString().slice(0, 10),
+        from: from.toISOString(),
+        to: to.toISOString(),
         venueId,
       })
-      setBookings([...data].sort((a, b) => a.eventDate.localeCompare(b.eventDate)))
+      setBookings(data.flatMap((row) => row.bars).sort((a, b) => a.start.localeCompare(b.start)))
     } catch {
       setBookings([])
+      loadFailed("las reservas")()
     } finally {
       setLoading(false)
     }
   }
 
-  const active = bookings.filter((b) => b.status !== "CANCELLED")
+  const active = bookings.filter((b) => b.status !== "CANCELLED" && b.status !== "EXPIRED")
 
   return (
     <section className={`sticky top-8 p-6 ${EDITORIAL_CARD}`}>
@@ -288,15 +292,15 @@ function BookingsSection({ venueId }: { venueId: string }) {
         <div className="space-y-2">
           {active.map((b) => (
             <button
-              key={b.id}
-              onClick={() => router.push(`/promoter/bookings/${b.id}`)}
+              key={b.bookingId}
+              onClick={() => router.push(`/promoter/bookings/${b.bookingId}`)}
               className={`w-full p-3 text-left border border-black bg-white transition-colors hover:bg-[#F4F1EA]`}
             >
               <span className={BOOKING_STATUS_STYLE[b.status]}>
                 {BOOKING_STATUS_LABEL[b.status]}
               </span>
               <p className="mt-1 font-sans text-sm font-black uppercase tracking-tight text-black">{b.artistName ?? "Artista"}</p>
-              <p className="font-mono text-[11px] text-black/60">{formatShortDate(b.eventDate)}</p>
+              <p className="font-mono text-[11px] text-black/60">{formatShortDate(b.start)}</p>
             </button>
           ))}
         </div>

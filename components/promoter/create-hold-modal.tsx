@@ -15,6 +15,7 @@ import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, editorialTabClass } from "@/compo
 import { ApiException } from "@/lib/api/client"
 import type { PromoterArtist } from "@/lib/mock-data"
 import { loadFailed } from "@/lib/toast"
+import { endOfDay, toInstant } from "@/lib/utils/date-input"
 
 interface Props {
   onClose: () => void
@@ -86,7 +87,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
     const timer = setTimeout(async () => {
       setCheckingConflicts(true)
       try {
-        const result = await checkExclusivity({
+        setConflicts(await checkExclusivity({
           artistId,
           venue: {
             venueId,
@@ -96,17 +97,10 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
             city: city.trim(),
             radiusKm: radiusKm ? Number(radiusKm) : null,
           },
-          eventDate,
-          exclusivity: {
-            country: country.trim(),
-            region: region.trim() || null,
-            city: city.trim() || null,
-            radiusKm: radiusKm ? Number(radiusKm) : null,
-            daysBefore,
-            daysAfter,
-          },
-        })
-        setConflicts(result.hasConflicts ? result.conflicts : [])
+          eventDate: toInstant(eventDate),
+          daysBefore,
+          daysAfter,
+        }))
       } catch {
         // no bloquear el formulario si el preview falla
       } finally {
@@ -121,7 +115,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
   }
 
   function addMilestone() {
-    setMilestones((prev) => [...prev, { type: "OTHER", title: "", offsetDays: -7 }])
+    setMilestones((prev) => [...prev, { type: "CUSTOM", title: "", offsetDays: -7 }])
   }
 
   function removeMilestone(index: number) {
@@ -134,7 +128,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
     if (!venueName.trim() || !country.trim() || !city.trim()) return "Completa los datos del recinto"
     if (!eventDate) return "La fecha del evento es obligatoria"
     if (!holdExpiresAt) return "La fecha de expiración del hold es obligatoria"
-    if (new Date(holdExpiresAt) <= new Date()) return "La fecha de expiración debe ser futura"
+    if (new Date(endOfDay(holdExpiresAt)) <= new Date()) return "La fecha de expiración debe ser futura"
     return null
   }
 
@@ -158,9 +152,9 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
           city: city.trim(),
           radiusKm: radiusKm ? Number(radiusKm) : null,
         },
-        eventDate,
+        eventDate: toInstant(eventDate),
         holdLevel,
-        holdExpiresAt,
+        holdExpiresAt: endOfDay(holdExpiresAt),
         milestoneBlueprints: milestones.filter((m) => m.title.trim()),
         exclusivity: {
           country: country.trim(),
@@ -364,8 +358,8 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                 </div>
                 <ul className="mt-2 space-y-1 font-mono text-[11px] text-black/70">
                   {conflicts.map((c) => (
-                    <li key={c.bookingId}>
-                      {c.artistName} — {c.venueName ?? c.city} ({new Date(c.eventDate).toLocaleDateString("es-ES")})
+                    <li key={c.conflictingBookingId}>
+                      {c.venueName} ({new Date(c.eventDate).toLocaleDateString("es-ES")})
                     </li>
                   ))}
                 </ul>

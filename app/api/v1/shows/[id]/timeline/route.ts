@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server"
-import { store, type MockLogEntryType } from "@/lib/mock-server-store"
+import { mockPage, store, type MockLogEntryType } from "@/lib/mock-server-store"
 import { randomUUID } from "crypto"
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
   const show = store.getShowById(id)
   if (!show) return NextResponse.json({ error: "Show no encontrado" }, { status: 404 })
-  return NextResponse.json(
-    [...show.timeline].sort((a, b) => +new Date(a.occurredAt) - +new Date(b.occurredAt))
-  )
+  const entries = [...show.timeline].sort((a, b) => +new Date(a.occurredAt) - +new Date(b.occurredAt))
+  return NextResponse.json(mockPage(entries, new URL(request.url).searchParams))
 }
 
 export async function POST(

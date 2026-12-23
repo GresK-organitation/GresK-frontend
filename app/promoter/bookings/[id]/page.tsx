@@ -15,6 +15,7 @@ import {
   updateDaySheet,
   type BookingResponse,
   type BookingStatus,
+  type DaySheet,
 } from "@/lib/api/bookings"
 import { createShow, SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/shows"
 import {
@@ -29,11 +30,14 @@ import {
   SkeletonBlock,
   editorialStatusBadge,
 } from "@/components/ui/editorial"
+import { endOfDay, toDateInput, toInstant } from "@/lib/utils/date-input"
+import { toast } from "@/lib/toast"
 
 const STATUS_LABEL: Record<BookingStatus, string> = {
   HOLD_1: "Hold 1",
   HOLD_2: "Hold 2",
   CONFIRMED: "Confirmado",
+  EXPIRED: "Caducada",
   CANCELLED: "Cancelado",
 }
 
@@ -41,6 +45,7 @@ const STATUS_STYLE: Record<BookingStatus, string> = {
   HOLD_1: editorialStatusBadge("warning"),
   HOLD_2: editorialStatusBadge("info"),
   CONFIRMED: editorialStatusBadge("success"),
+  EXPIRED: editorialStatusBadge("neutral"),
   CANCELLED: editorialStatusBadge("error"),
 }
 
@@ -69,6 +74,10 @@ export default function BookingDetailPage() {
   const [newDate, setNewDate] = useState("")
   const [rescheduling, setRescheduling] = useState(false)
 
+  // Pasar a segunda opción necesita una caducidad nueva
+  const [showPromote, setShowPromote] = useState(false)
+  const [newExpiry, setNewExpiry] = useState("")
+
   const [creatingShow, setCreatingShow] = useState(false)
 
   const [daySheetText, setDaySheetText] = useState("")
@@ -85,7 +94,7 @@ export default function BookingDetailPage() {
       setError(null)
       const data = await getBooking(id)
       setBooking(data)
-      setNewDate(data.eventDate.slice(0, 10))
+      setNewDate(toDateInput(data.eventDate))
     } catch {
       setError("No se pudo cargar la reserva")
     } finally {
@@ -95,20 +104,30 @@ export default function BookingDetailPage() {
 
   async function loadDaySheet() {
     try {
-      const data = await getDaySheet(id)
+      const data: DaySheet = (await getDaySheet(id)) ?? {
+        showDate: toDateInput(booking!.eventDate),
+        entries: [{ time: "18:00", type: "SOUNDCHECK", label: "Prueba de sonido", notes: null }],
+      }
       setDaySheetText(JSON.stringify(data, null, 2))
-    } catch {
-      setDaySheetText("{}")
-    } finally {
       setDaySheetLoaded(true)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se ha podido cargar la hoja de ruta")
     }
   }
 
   async function handlePromote() {
+    if (booking?.status === "HOLD_1" && !newExpiry) {
+      setShowPromote(true)
+      return
+    }
     try {
       setPromoting(true)
-      const updated = await promoteBooking(id)
+      setError(null)
+      const updated = await promoteBooking(id, booking?.status === "HOLD_1"
+        ? { targetStatus: "HOLD_2", newHoldExpiresAt: endOfDay(newExpiry) }
+        : { targetStatus: "CONFIRMED" })
       setBooking(updated)
+      setShowPromote(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al subir de nivel")
     } finally {
@@ -133,7 +152,7 @@ export default function BookingDetailPage() {
     if (!newDate) return
     try {
       setRescheduling(true)
-      const updated = await rescheduleBooking(id, newDate)
+      const updated = await rescheduleBooking(id, toInstant(newDate))
       setBooking(updated)
       setShowReschedule(false)
     } catch (e) {
@@ -148,8 +167,8 @@ export default function BookingDetailPage() {
       setConfirmingMilestone(milestoneId)
       const updated = await completeMilestone(id, milestoneId)
       setBooking(updated)
-    } catch {
-      // no-op
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se ha podido guardar el hito")
     } finally {
       setConfirmingMilestone(null)
     }
@@ -160,8 +179,8 @@ export default function BookingDetailPage() {
       setConfirmingMilestone(milestoneId)
       const updated = await skipMilestone(id, milestoneId)
       setBooking(updated)
-    } catch {
-      // no-op
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se ha podido guardar el hito")
     } finally {
       setConfirmingMilestone(null)
     }
@@ -174,7 +193,7 @@ export default function BookingDetailPage() {
     try {
       const show = await createShow({
         name: `${booking.artistName ?? "Show"} · ${booking.venueName}`,
-        tentativeDate: booking.eventDate.slice(0, 10),
+        tentativeDate: booking.eventDate,
       })
       try { localStorage.setItem(SHOW_DRAFT_STORAGE_KEY, show.id) } catch { /* localStorage no disponible */ }
       router.push("/promoter/new-event")
@@ -185,12 +204,18 @@ export default function BookingDetailPage() {
   }
 
   async function handleSaveDaySheet() {
+    let parsed: DaySheet
+    try {
+      parsed = JSON.parse(daySheetText)
+    } catch {
+      toast.error("La hoja de ruta tiene que ser un JSON válido")
+      return
+    }
     try {
       setSavingDaySheet(true)
-      const parsed = JSON.parse(daySheetText)
-      await updateDaySheet(id, parsed)
-    } catch {
-      setError("El day sheet debe ser un JSON válido")
+      setBooking(await updateDaySheet(id, parsed))
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se ha podido guardar la hoja de ruta")
     } finally {
       setSavingDaySheet(false)
     }
@@ -216,8 +241,8 @@ export default function BookingDetailPage() {
 
   if (!booking) return null
 
-  const requiredMilestones = booking.milestones.filter((m) => !m.skipped)
-  const completedCount = requiredMilestones.filter((m) => m.completed).length
+  const requiredMilestones = booking.milestones.filter((m) => m.status !== "SKIPPED")
+  const completedCount = requiredMilestones.filter((m) => m.status === "COMPLETED").length
   const completionPercent = requiredMilestones.length > 0
     ? Math.round((completedCount / requiredMilestones.length) * 100)
     : 0
@@ -244,7 +269,7 @@ export default function BookingDetailPage() {
           ) : (
             booking.venueName
           )}
-          {" — "}{booking.city} · {formatDate(booking.eventDate)}
+          {" — "}{booking.venueCity} · {formatDate(booking.eventDate)}
         </p>
       </div>
 
@@ -272,7 +297,7 @@ export default function BookingDetailPage() {
       )}
 
       {/* Acciones */}
-      {booking.status !== "CANCELLED" && booking.status !== "CONFIRMED" && (
+      {(booking.status === "HOLD_1" || booking.status === "HOLD_2") && (
         <div className="mb-8 flex flex-wrap gap-3">
           {PROMOTE_LABEL[booking.status] && (
             <button onClick={handlePromote} disabled={promoting} className={EDITORIAL_BTN_INVERSE}>
@@ -291,6 +316,27 @@ export default function BookingDetailPage() {
             {cancelling && <Loader2 className="h-4 w-4 animate-spin" />}
             Cancelar
           </button>
+        </div>
+      )}
+
+      {showPromote && booking.status === "HOLD_1" && (
+        <div className={`mb-8 p-5 ${EDITORIAL_CARD}`}>
+          <label htmlFor="new-expiry" className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            La segunda opción caduca el
+          </label>
+          <div className="mt-1.5 flex gap-3">
+            <input
+              id="new-expiry"
+              type="date"
+              min={toDateInput(new Date())}
+              value={newExpiry}
+              onChange={(e) => setNewExpiry(e.target.value)}
+              className={`flex-1 ${EDITORIAL_INPUT}`}
+            />
+            <button onClick={handlePromote} disabled={promoting || !newExpiry} className={EDITORIAL_BTN_INVERSE}>
+              {promoting ? "Guardando…" : "Guardar"}
+            </button>
+          </div>
         </div>
       )}
 
@@ -336,37 +382,37 @@ export default function BookingDetailPage() {
               .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
               .map((m) => (
                 <div
-                  key={m.id}
+                  key={m.milestoneId}
                   className={`flex items-center gap-3 border p-3 transition-colors ${
-                    m.completed || m.skipped ? "border-black/15 bg-[#F4F1EA]" : "border-black bg-white"
+                    m.status !== "PENDING" ? "border-black/15 bg-[#F4F1EA]" : "border-black bg-white"
                   }`}
                 >
                   <button
-                    onClick={() => !m.completed && !m.skipped && handleCompleteMilestone(m.id)}
-                    disabled={m.completed || m.skipped || confirmingMilestone === m.id}
+                    onClick={() => m.status === "PENDING" && handleCompleteMilestone(m.milestoneId)}
+                    disabled={m.status !== "PENDING" || confirmingMilestone === m.milestoneId}
                     aria-label="Completar hito"
                     className="shrink-0 disabled:opacity-50"
                   >
-                    {confirmingMilestone === m.id ? (
+                    {confirmingMilestone === m.milestoneId ? (
                       <Loader2 className="h-5 w-5 animate-spin text-black/60" />
-                    ) : m.completed ? (
+                    ) : m.status === "COMPLETED" ? (
                       <CheckCircle2 className="h-5 w-5 text-black" />
                     ) : (
                       <Circle className="h-5 w-5 text-black/60 hover:text-[#FF3B00]" />
                     )}
                   </button>
                   <div className="min-w-0 flex-1">
-                    <p className={`text-sm font-semibold ${m.completed || m.skipped ? "text-black/60 line-through" : "text-black"}`}>
+                    <p className={`text-sm font-semibold ${m.status !== "PENDING" ? "text-black/60 line-through" : "text-black"}`}>
                       {m.title}
                     </p>
                     <p className="font-mono text-[11px] uppercase tracking-widest text-black/65">
-                      {formatDate(m.dueDate)}{m.skipped ? " · omitido" : ""}
+                      {formatDate(m.dueDate)}{m.status === "SKIPPED" ? " · omitido" : ""}
                     </p>
                   </div>
-                  {!m.completed && !m.skipped && (
+                  {m.status === "PENDING" && (
                     <button
-                      onClick={() => handleSkipMilestone(m.id)}
-                      disabled={confirmingMilestone === m.id}
+                      onClick={() => handleSkipMilestone(m.milestoneId)}
+                      disabled={confirmingMilestone === m.milestoneId}
                       className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65 transition-colors hover:text-[#FF3B00]"
                     >
                       Omitir

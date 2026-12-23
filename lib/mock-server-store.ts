@@ -1792,6 +1792,13 @@ if (!g._mockSetlistStatuses)    g._mockSetlistStatuses    = {}
 if (!g._mockMusicDnaCards)      g._mockMusicDnaCards      = []
 if (!g._mockMusicDnaCardShares) g._mockMusicDnaCardShares = []
 
+/** Una página como las del backend (`PageResponse`). */
+export function mockPage<T>(all: T[], params: URLSearchParams) {
+  const page = Number(params.get("page") ?? 0)
+  const size = Math.min(100, Number(params.get("size") ?? 20))
+  return { content: all.slice(page * size, (page + 1) * size), page, size, total: all.length }
+}
+
 export const HOLD_WINDOW_MS = 5 * 60 * 1000
 
 /** Si el show está en OPCION_HOLD y su ventana ha caducado, lo devuelve a BORRADOR. */

@@ -11,10 +11,11 @@ export interface CalendarAccountResponse {
   id: string
   provider: CalendarProvider
   status: CalendarSyncStatus
-  accountEmail: string | null
+  externalAccountEmail: string | null
+  /** Ya viene en castellano y se puede enseñar. */
   lastError: string | null
   lastSyncedAt: string | null
-  connectedAt: string
+  createdAt: string
 }
 
 // ── Conexión ──────────────────────────────────────────────────────────────────
@@ -33,10 +34,11 @@ export async function getCalendarAccounts(): Promise<CalendarAccountResponse[]> 
   if (!res.ok) {
     throw await apiError(res, "Error al cargar las cuentas conectadas")
   }
-  return res.json()
+  const accounts: (Omit<CalendarAccountResponse, "provider"> & { provider: string })[] = await res.json()
+  return accounts.map((account) => ({ ...account, provider: account.provider.toLowerCase() as CalendarProvider }))
 }
 
-export async function syncCalendarNow(id: string): Promise<CalendarAccountResponse> {
+export async function syncCalendarNow(id: string): Promise<{ pushedCount: number; pulledCount: number; syncedAt: string }> {
   const res = await authedFetch(`/api/v1/agenda/calendar-sync/${id}/sync-now`, {
     method: "POST",
   })

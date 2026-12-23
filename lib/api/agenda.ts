@@ -27,10 +27,10 @@ export interface AgendaEntryResponse {
   recurrenceInterval: number | null
   recurrenceCount: number | null
   recurrenceUntil: string | null
-  recurrenceByDay: string[] | null
+  /** Separados por comas: "MONDAY,THURSDAY". */
+  recurrenceByDay: string | null
   recurrenceByMonthDay: number | null
   createdAt: string
-  updatedAt: string
 }
 
 export interface AgendaViewItem {
