@@ -345,7 +345,7 @@ export default function PromoterHomePage() {
         id: `doc-${a.id}`,
         urgency: days < 0 ? 0 : 1,
         kind: days < 0 ? "Documento caducado" : "Documento por caducar",
-        title: `${a.bandMemberName ?? "Miembro"} · ${a.artistName ?? "Artista"}`,
+        title: `${a.bandMemberName} · ${a.artistName}`,
         detail: `Caduca ${new Date(a.expiryDate).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}`,
         actionLabel: "VER",
         href: `/promoter/artists`,

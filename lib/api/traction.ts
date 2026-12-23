@@ -5,8 +5,8 @@ import { authedFetch, apiError } from "./client"
 export interface TractionSnapshot {
   artistId: string
   snapshotDate: string
-  bandsintownFollowers: number
-  bandsintownUpcomingShows: number
+  bandsintownFollowers: number | null
+  bandsintownUpcomingShows: number | null
   geographicTraction: unknown[]
   createdAt: string
 }

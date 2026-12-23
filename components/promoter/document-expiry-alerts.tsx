@@ -78,8 +78,8 @@ export function DocumentExpiryAlerts() {
               className="flex flex-wrap items-center justify-between gap-2 border border-black/15 bg-[#F4F1EA] px-4 py-3"
             >
               <div className="text-xs text-black">
-                <span className="font-bold text-black">{alert.artistName ?? "Artista"}</span>
-                {alert.bandMemberName && <> · {alert.bandMemberName}</>}
+                <span className="font-bold text-black">{alert.artistName}</span>
+                {" · "}{alert.bandMemberName}
                 <span className="ml-1.5 text-black/65">
                   {DOCUMENT_LABELS[alert.documentType]} · caduca {alert.expiryDate}
                 </span>

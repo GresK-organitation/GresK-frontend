@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react"
 import { createArtist, searchSpotifyArtists, type SpotifyArtistSuggestion } from "@/lib/api/artist"
+import { ApiException } from "@/lib/api/client"
 import {
   EDITORIAL_BTN_INVERSE,
   EDITORIAL_CARD,
@@ -149,8 +150,8 @@ export default function NewArtistPage() {
     try {
       await createArtist(draft)
       router.push("/promoter/artists")
-    } catch {
-      setSaveError("Error al guardar el artista. Inténtalo de nuevo.")
+    } catch (e) {
+      setSaveError(e instanceof ApiException ? e.message : "Error al guardar el artista. Inténtalo de nuevo.")
       setSaving(false)
     }
   }

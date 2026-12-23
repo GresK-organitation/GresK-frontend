@@ -12,13 +12,12 @@ export type RosterRole =
 
 // ── Response shapes ───────────────────────────────────────────────────────────
 
-/** Respuesta no documentada explícitamente en el ticket — inferida a partir del request body. */
 export interface RosterMemberResponse {
   id: string
   artistId: string
   name: string
   role: RosterRole
-  phone: string | null
+  phone: string
   email: string | null
   billingLegalName: string | null
   billingTaxId: string | null
@@ -26,8 +25,6 @@ export interface RosterMemberResponse {
   billingIban: string | null
   primary: boolean
   active: boolean
-  createdAt: string
-  updatedAt: string
 }
 
 // ── Request shapes ────────────────────────────────────────────────────────────

@@ -118,7 +118,7 @@ function AddMemberForm({
     setSaving(true)
     setError(null)
     try {
-      await addBandMember(artistId, { name: name.trim(), role: role.trim() || undefined })
+      await addBandMember(artistId, { name: name.trim(), roleInBand: role.trim() || undefined })
       onDone()
     } catch (e) {
       setError(e instanceof ApiException ? e.message : "Error al añadir el miembro")
@@ -181,7 +181,7 @@ function BandMemberRow({
       <div className="flex items-center justify-between gap-2">
         <div>
           <h4 className="font-sans text-sm font-black text-black">{member.name}</h4>
-          {member.role && <p className="font-mono text-[11px] text-black/60">{member.role}</p>}
+          {member.roleInBand && <p className="font-mono text-[11px] text-black/60">{member.roleInBand}</p>}
         </div>
         <button
           onClick={() => setExpanded((v) => !v)}
@@ -198,8 +198,8 @@ function BandMemberRow({
             <p className="font-mono text-[11px] text-black/65">Sin documentación registrada.</p>
           ) : (
             member.documents.map((doc) => {
-              const sev = expirySeverity(doc.expiryDate)
-              const days = daysUntil(doc.expiryDate)
+              const sev = doc.expiryDate ? expirySeverity(doc.expiryDate) : "success"
+              const days = doc.expiryDate ? daysUntil(doc.expiryDate) : null
               return (
                 <div key={doc.documentType} className="flex flex-wrap items-center justify-between gap-2 border border-black/20 bg-[#F4F1EA] px-3 py-2">
                   <div className="flex items-center gap-2 font-mono text-xs text-black">
@@ -208,7 +208,7 @@ function BandMemberRow({
                     <span className="text-black/60">{doc.documentNumber} · {doc.issuingCountry}</span>
                   </div>
                   <span className={`${editorialStatusBadge(sev)}`}>
-                    {days < 0 ? "Caducado" : `Caduca en ${days} días`}
+                    {days === null ? "No caduca" : days < 0 ? "Caducado" : `Caduca en ${days} días`}
                   </span>
                 </div>
               )

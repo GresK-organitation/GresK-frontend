@@ -10,14 +10,15 @@ export interface TourHistoryEntry {
   venue: string
   capacity: number
   ticketsSold: number
-  /** Estimación (entradas vendidas × precio del evento) — no es una cifra contable exacta. */
-  grossRevenue: number
-  revenueCurrency: string
+  /** Lo pagado por las entradas; null, igual que su moneda, si el evento no tiene precio. */
+  grossRevenue: number | null
+  revenueCurrency: string | null
   feePaid: number | null
   feeCurrency: string | null
-  /** Estimación (grossRevenue - feePaid) — no refleja costes de producción reales. */
-  estimatedMargin: number
-  contractStatus: string | null
+  /** Entradas menos caché, sin costes de producción; null si falta alguno o están en monedas distintas. */
+  estimatedMargin: number | null
+  /** Estado del contrato, o NO_CONTRACT. */
+  contractStatus: string
 }
 
 // ── API functions ─────────────────────────────────────────────────────────────

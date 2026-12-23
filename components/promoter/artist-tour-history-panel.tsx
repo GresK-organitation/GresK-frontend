@@ -6,13 +6,15 @@ import { type TourHistoryEntry, getArtistTourHistory } from "@/lib/api/tour-hist
 import { ApiException } from "@/lib/api/client"
 import { editorialStatusBadge } from "@/components/ui/editorial"
 
-function formatCurrency(amount: number, currency: string): string {
+function formatCurrency(amount: number | null, currency: string | null): string {
+  if (amount === null || currency === null) return "—"
   return new Intl.NumberFormat("es-ES", { style: "currency", currency }).format(amount)
 }
 
-function contractStatusMeta(status: string | null): { label: string; severity: "success" | "neutral" } {
+function contractStatusMeta(status: string): { label: string; severity: "success" | "neutral" } {
   if (status === "SIGNED") return { label: "Contrato firmado", severity: "success" }
-  return { label: "Sin contrato", severity: "neutral" }
+  if (status === "NO_CONTRACT") return { label: "Sin contrato", severity: "neutral" }
+  return { label: "Contrato sin firmar", severity: "neutral" }
 }
 
 export function ArtistTourHistoryPanel({ artistId }: { artistId: string }) {
@@ -56,7 +58,7 @@ export function ArtistTourHistoryPanel({ artistId }: { artistId: string }) {
         <>
           <div className="flex items-start gap-2 border border-black/30 bg-[#F4F1EA] p-3 font-mono text-[11px] text-black/60">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            Los ingresos y el margen son estimaciones (entradas vendidas × precio del evento, menos el caché) — no son cifras contables exactas.
+            Los ingresos y el margen son estimaciones (lo pagado por las entradas, menos el caché) — no son cifras contables exactas.
           </div>
 
           <div className="overflow-x-auto border border-black bg-white">
@@ -87,9 +89,7 @@ export function ArtistTourHistoryPanel({ artistId }: { artistId: string }) {
                         {formatCurrency(entry.grossRevenue, entry.revenueCurrency)}
                       </td>
                       <td className="px-3 py-2.5 text-black/70">
-                        {entry.feePaid != null && entry.feeCurrency
-                          ? formatCurrency(entry.feePaid, entry.feeCurrency)
-                          : "—"}
+                        {formatCurrency(entry.feePaid, entry.feeCurrency)}
                       </td>
                       <td className="px-3 py-2.5 font-bold text-black">
                         {formatCurrency(entry.estimatedMargin, entry.revenueCurrency)}

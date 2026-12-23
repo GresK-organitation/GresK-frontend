@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 import type { PromoterArtist } from "@/lib/mock-data"
 
 // Respuesta → label display (para toPromoterArtist)
@@ -32,6 +33,7 @@ interface ArtistApiResponse {
   spotifyLinked: boolean
   spotifyArtistId: string | null
   spotifyName: string | null
+  spotifyImageUrl: string | null
   /** Solo viene en el listado (GET /artists/me). */
   summary?: {
     nextKind: "EVENT" | "BOOKING" | null
@@ -58,7 +60,7 @@ function toPromoterArtist(r: ArtistApiResponse): PromoterArtist {
   return {
     id: r.id,
     name: r.name,
-    imageUrl: r.imageUrl ?? "",
+    imageUrl: r.imageUrl ?? r.spotifyImageUrl ?? "",
     genres: r.genres.map((g) => ENUM_TO_GENRE[g] ?? g),
     origin: r.origin,
     bio: r.bio ?? "",
@@ -117,9 +119,6 @@ export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterA
     ? `https://open.spotify.com/artist/${draft.spotifyArtistId}`
     : (draft.socialSpotify || null)
 
-  // Si no se sube fichero pero hay imagen de Spotify, enviarla como imageUrl
-  const imageUrl = !draft.imageFile ? (draft.spotifyImageUrl || null) : null
-
   const payload = {
     name: draft.name,
     origin: draft.origin,
@@ -132,7 +131,6 @@ export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterA
     contact: draft.contact,
     instagramUrl: draft.socialInstagram || null,
     spotifyUrl,
-    imageUrl,
     spotifyArtistId: draft.spotifyArtistId || null,
     spotifyName: draft.spotifyName || null,
     spotifyImageUrl: draft.spotifyImageUrl || null,
@@ -162,15 +160,16 @@ export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterA
   return toPromoterArtist(data)
 }
 
+/** Toda la cartera, por orden alfabético. */
 export async function getMyArtists(): Promise<PromoterArtist[]> {
-  const res = await authedFetch("/api/v1/artists/me")
-
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar artistas")
-  }
-
-  const data = await res.json() as ArtistApiResponse[]
-  return data.map(toPromoterArtist)
+  const artists = await allPages<ArtistApiResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/artists/me?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar artistas")
+    }
+    return res.json() as Promise<PageResponse<ArtistApiResponse>>
+  })
+  return artists.map(toPromoterArtist)
 }
 
 /** Cambia solo el estado comercial del artista (Disponible, Negociando…). */

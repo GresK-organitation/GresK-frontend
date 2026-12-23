@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -10,39 +11,38 @@ export interface BandMemberDocument {
   documentType: DocumentType
   documentNumber: string
   issuingCountry: string
-  expiryDate: string
+  /** null si no caduca. */
+  expiryDate: string | null
 }
 
-/** Respuesta no documentada explícitamente en el ticket — inferida a partir del request body. */
 export interface BandMemberResponse {
   id: string
   artistId: string
   name: string
-  role: string | null
+  /** null si no se ha indicado. */
+  roleInBand: string | null
+  active: boolean
   documents: BandMemberDocument[]
-  createdAt: string
-  updatedAt: string
 }
 
-/** Respuesta no documentada en el ticket — modelada sobre RiderAlertResponse (lib/api/riders.ts). */
 export interface DocumentExpiryAlertResponse {
   id: string
   artistId: string
-  artistName: string | null
+  artistName: string
   bandMemberId: string
-  bandMemberName: string | null
+  bandMemberName: string
   documentType: DocumentType
   expiryDate: string
+  message: string
   read: boolean
   createdAt: string
 }
 
 // ── Request shapes ────────────────────────────────────────────────────────────
 
-/** Body no documentado en el ticket para POST band-members — inferido: nombre (+ rol opcional). */
 export interface AddBandMemberPayload {
   name: string
-  role?: string
+  roleInBand?: string
 }
 
 export interface UpdateBandMemberDocumentPayload {
@@ -93,12 +93,15 @@ export async function updateBandMemberDocument(
 
 // ── Alertas de caducidad (promotora, no por artista) ─────────────────────────
 
-export async function getDocumentExpiryAlerts(): Promise<DocumentExpiryAlertResponse[]> {
-  const res = await authedFetch("/api/v1/promoter/document-expiry-alerts")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las alertas de documentación")
-  }
-  return res.json()
+/** Todas, leídas incluidas: primero las que están sin leer. */
+export function getDocumentExpiryAlerts(): Promise<DocumentExpiryAlertResponse[]> {
+  return allPages<DocumentExpiryAlertResponse>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/promoter/document-expiry-alerts?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar las alertas de documentación")
+    }
+    return res.json() as Promise<PageResponse<DocumentExpiryAlertResponse>>
+  })
 }
 
 export async function markDocumentExpiryAlertRead(

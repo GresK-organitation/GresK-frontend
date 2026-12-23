@@ -132,7 +132,7 @@ export function ArtistTractionPanel({ artistId }: { artistId: string }) {
                 Seguidores en Bandsintown
               </div>
               <p className="mt-1.5 font-sans text-2xl font-black text-black">
-                {snapshot.bandsintownFollowers.toLocaleString("es-ES")}
+                {snapshot.bandsintownFollowers?.toLocaleString("es-ES") ?? "—"}
               </p>
             </div>
             <div className="border border-black bg-white p-4">
@@ -141,7 +141,7 @@ export function ArtistTractionPanel({ artistId }: { artistId: string }) {
                 Próximos conciertos anunciados
               </div>
               <p className="mt-1.5 font-sans text-2xl font-black text-black">
-                {snapshot.bandsintownUpcomingShows.toLocaleString("es-ES")}
+                {snapshot.bandsintownUpcomingShows?.toLocaleString("es-ES") ?? "—"}
               </p>
             </div>
           </div>
