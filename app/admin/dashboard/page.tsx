@@ -32,6 +32,7 @@ import {
   type TastemakerType,
   type TastemakerStatus,
 } from "@/lib/api/tastemakers"
+import { allPages } from "@/lib/api/page"
 
 // ── Constantes ───────────────────────────────────────────────────────────────
 
@@ -247,7 +248,8 @@ export default function AdminDashboardPage() {
     setTastemakersLoading(true)
     setTastemakersError(null)
     try {
-      const data = await listTastemakers({ status: tastemakerStatusFilter || undefined, page: 0, size: 50 })
+      const data = await allPages((page, size) =>
+        listTastemakers({ status: tastemakerStatusFilter || undefined, page, size }))
       setTastemakers(data)
     } catch {
       setTastemakersError("Error al cargar los creadores")

@@ -110,7 +110,7 @@ async function load(isLoggedIn: boolean, accountId: string | null): Promise<Inic
     safe("la gente que sigues", getFollowing(accountId, 0, 100).then((r) => (r.forbidden ? [] : r.users)), []),
     safe("las fotos de tu gente", getFollowingJournal(), []),
     safe("las reseñas", reviewPage(0), []),
-    safe("las recomendaciones", getTastemakerFeed(0, CREATOR_PAGE), []),
+    safe("las recomendaciones", getTastemakerFeed(0, CREATOR_PAGE).then((r) => r.content), []),
   ])
 
   return {
@@ -205,7 +205,7 @@ export function useInicioData(isLoggedIn: boolean, accountId: string | null, rea
             },
           }))
         } else if (kind === "creator") {
-          const rows = await getTastemakerFeed(data.creators.page, CREATOR_PAGE).catch(() => [])
+          const rows = await getTastemakerFeed(data.creators.page, CREATOR_PAGE).then((r) => r.content).catch(() => [])
           update((d) => ({
             ...d,
             creators: {

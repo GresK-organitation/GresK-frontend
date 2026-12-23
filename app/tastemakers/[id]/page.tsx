@@ -13,6 +13,7 @@ import {
   type TastemakerResponse,
   type RecommendationResponse,
 } from "@/lib/api/tastemakers"
+import { allPages } from "@/lib/api/page"
 import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/tastemakers/badges"
 import { FollowTastemakerButton } from "@/components/tastemakers/follow-tastemaker-button"
 import { RecommendationCard } from "@/components/tastemakers/recommendation-card"
@@ -34,7 +35,7 @@ export default function TastemakerProfilePage() {
     setNotFound(false)
     Promise.all([
       getTastemaker(id).catch(() => null),
-      getTastemakerRecommendations(id).catch(() => []),
+      allPages((page, size) => getTastemakerRecommendations(id, page, size)).catch(() => []),
       isLoggedIn ? getFollowedTastemakers().catch(() => []) : Promise.resolve<string[]>([]),
     ])
       .then(([t, recs, followed]) => {

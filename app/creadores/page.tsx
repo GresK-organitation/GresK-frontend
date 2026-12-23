@@ -19,6 +19,7 @@ import {
   type RecommendationResponse,
   type RecommendationTargetType,
 } from "@/lib/api/tastemakers"
+import { allPages } from "@/lib/api/page"
 import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/tastemakers/badges"
 import { RecommendationCard } from "@/components/tastemakers/recommendation-card"
 
@@ -63,7 +64,7 @@ export default function CreadoresPage() {
 
   const fetchMyRecs = useCallback((tastemakerId: string) => {
     setRecsLoading(true)
-    getTastemakerRecommendationsManage(tastemakerId, 0, 50)
+    allPages((page, size) => getTastemakerRecommendationsManage(tastemakerId, page, size))
       .then(setMyRecs)
       .catch(() => setMyRecs([]))
       .finally(() => setRecsLoading(false))

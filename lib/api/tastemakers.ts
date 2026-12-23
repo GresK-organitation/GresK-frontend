@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Enums ────────────────────────────────────────────────────────────────────
 
@@ -101,7 +102,7 @@ export async function listTastemakers(params?: {
   status?: TastemakerStatus
   page?: number
   size?: number
-}): Promise<TastemakerResponse[]> {
+}): Promise<PageResponse<TastemakerResponse>> {
   const qs = new URLSearchParams()
   if (params?.status) qs.set("status", params.status)
   qs.set("page", String(params?.page ?? 0))
@@ -125,24 +126,19 @@ export async function unfollowTastemaker(id: string): Promise<void> {
 }
 
 /** IDs de usuario en bruto — resuelve perfiles aparte si hace falta mostrar tarjetas. */
-export async function getTastemakerFollowers(id: string, page = 0, size = 20): Promise<string[]> {
+export async function getTastemakerFollowers(id: string, page = 0, size = 20): Promise<PageResponse<string>> {
   const res = await authedFetch(`/api/v1/tastemakers/${id}/followers?page=${page}&size=${size}`)
   if (!res.ok) await readError(res, "Error al cargar los seguidores")
   return res.json()
 }
 
-/** IDs de todos los creadores que sigues (hasta 500) — resuelve con getTastemaker() para mostrar tarjetas. */
+/** IDs de todos los creadores que sigues — resuelve con getTastemaker() para mostrar tarjetas. */
 export async function getFollowedTastemakers(): Promise<string[]> {
-  const size = 100
-  const all: string[] = []
-  for (let page = 0; page < 5; page++) {
+  return allPages<string>(async (page, size) => {
     const res = await authedFetch(`/api/v1/users/me/followed-tastemakers?page=${page}&size=${size}`)
     if (!res.ok) await readError(res, "Error al cargar los creadores que sigues")
-    const ids: string[] = await res.json()
-    all.push(...ids)
-    if (ids.length < size) break
-  }
-  return all
+    return res.json()
+  })
 }
 
 // ── Recomendaciones ──────────────────────────────────────────────────────────
@@ -179,7 +175,7 @@ export async function getTastemakerRecommendations(
   id: string,
   page = 0,
   size = 20,
-): Promise<RecommendationResponse[]> {
+): Promise<PageResponse<RecommendationResponse>> {
   const res = await authedFetch(`/api/v1/tastemakers/${id}/recommendations?page=${page}&size=${size}`)
   if (!res.ok) await readError(res, "Error al cargar las recomendaciones")
   return res.json()
@@ -190,14 +186,14 @@ export async function getTastemakerRecommendationsManage(
   id: string,
   page = 0,
   size = 20,
-): Promise<RecommendationResponse[]> {
+): Promise<PageResponse<RecommendationResponse>> {
   const res = await authedFetch(`/api/v1/tastemakers/${id}/recommendations/manage?page=${page}&size=${size}`)
   if (!res.ok) await readError(res, "Error al cargar tus recomendaciones")
   return res.json()
 }
 
 /** Feed cronológico de recomendaciones de los creadores que sigues. */
-export async function getTastemakerFeed(page = 0, size = 20): Promise<RecommendationResponse[]> {
+export async function getTastemakerFeed(page = 0, size = 20): Promise<PageResponse<RecommendationResponse>> {
   const res = await authedFetch(`/api/v1/users/me/tastemaker-feed?page=${page}&size=${size}`)
   if (!res.ok) await readError(res, "Error al cargar tu feed de creadores")
   return res.json()
