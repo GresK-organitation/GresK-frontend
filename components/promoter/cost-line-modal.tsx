@@ -49,7 +49,7 @@ export function CostLineModal({ planId, costLine, onClose, onSaved }: CostLineMo
   // Directorio de proveedores: permite rellenar descripción e importe desde un precio del catálogo.
   useEffect(() => {
     if (costLine) return
-    searchSuppliers().then(setSuppliers).catch(loadFailed("los proveedores"))
+    searchSuppliers({ activeOnly: true }).then(setSuppliers).catch(loadFailed("los proveedores"))
   }, [costLine])
 
   function pickCatalogItem(value: string) {

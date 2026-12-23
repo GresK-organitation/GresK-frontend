@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -85,8 +86,8 @@ export interface CreateCatalogItemPayload {
 export interface SupplierUsageSummary {
   supplierId: string
   eventsCount: number
-  totalSpent: number
-  currency: string | null
+  /** Un importe por moneda. */
+  totals: { amount: number; currency: string }[]
   lastUsedAt: string | null
   lastEventTitle: string | null
 }
@@ -123,25 +124,23 @@ export async function getSupplier(supplierId: string): Promise<SupplierResponse>
   return res.json()
 }
 
-export async function searchSuppliers(filters: {
+/** Los proveedores de la promotora. Sin `activeOnly` también salen los que están de baja. */
+export function searchSuppliers(filters: {
   category?: SupplierCategory
   city?: string
+  activeOnly?: boolean
 } = {}): Promise<SupplierResponse[]> {
   const params = new URLSearchParams()
   if (filters.category) params.set("category", filters.category)
   if (filters.city) params.set("city", filters.city)
-  const query = params.toString()
-  const res = await authedFetch(`/api/v1/suppliers${query ? `?${query}` : ""}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al buscar proveedores")
-  }
-  return res.json()
+  if (filters.activeOnly) params.set("activeOnly", "true")
+  return listAll("/api/v1/suppliers", "Error al buscar proveedores", params)
 }
 
 export async function addCatalogItem(
   supplierId: string,
   payload: CreateCatalogItemPayload,
-): Promise<SupplierResponse> {
+): Promise<SupplierCatalogItem> {
   const res = await authedFetch(`/api/v1/suppliers/${supplierId}/catalog-items`, {
     method: "POST",
     body: JSON.stringify(payload),
@@ -160,19 +159,23 @@ export async function deactivateSupplier(supplierId: string): Promise<SupplierRe
   return res.json()
 }
 
-/** Una sola llamada para el directorio: dónde se ha usado cada proveedor (ausentes = nunca usado). */
-export async function getSupplierUsageSummary(): Promise<SupplierUsageSummary[]> {
-  const res = await authedFetch("/api/v1/suppliers/usage-summary")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar el historial de proveedores")
-  }
-  return res.json()
+/** Dónde se ha usado cada proveedor (ausentes = nunca usado). */
+export function getSupplierUsageSummary(): Promise<SupplierUsageSummary[]> {
+  return listAll("/api/v1/suppliers/usage-summary", "Error al cargar el historial de proveedores")
 }
 
-export async function getSupplierUsage(supplierId: string): Promise<SupplierUsageLine[]> {
-  const res = await authedFetch(`/api/v1/suppliers/${supplierId}/usage`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar el historial del proveedor")
-  }
-  return res.json()
+export function getSupplierUsage(supplierId: string): Promise<SupplierUsageLine[]> {
+  return listAll(`/api/v1/suppliers/${supplierId}/usage`, "Error al cargar el historial del proveedor")
+}
+
+/** Todas las páginas de un listado. */
+function listAll<T>(path: string, errorText: string, filters = new URLSearchParams()): Promise<T[]> {
+  return allPages(async (page, size): Promise<PageResponse<T>> => {
+    const params = new URLSearchParams(filters)
+    params.set("page", String(page))
+    params.set("size", String(size))
+    const res = await authedFetch(`${path}?${params}`)
+    if (!res.ok) throw await apiError(res, errorText)
+    return res.json()
+  })
 }

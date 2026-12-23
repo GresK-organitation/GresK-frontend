@@ -18,6 +18,7 @@ import {
   type PricingUnit,
 } from "@/lib/api/supplier"
 import { SupplierQuoteRequest } from "@/components/promoter/supplier-quote-request"
+import { errorMessage, toast } from "@/lib/toast"
 import { SectionTabs, DIRECTORY_TABS } from "@/components/promoter/section-tabs"
 import {
   EDITORIAL_BTN,
@@ -129,18 +130,20 @@ function CatalogItemForm({ supplier, onAdded }: { supplier: SupplierResponse; on
     if (!itemName.trim() || isNaN(amount)) return
     setSaving(true)
     try {
-      const updated = await addCatalogItem(supplier.id, {
+      const item = await addCatalogItem(supplier.id, {
         category,
         itemName,
         unitPriceAmount: amount,
-        unitPriceCurrency: currency,
+        unitPriceCurrency: currency.trim().toUpperCase() || "EUR",
         pricingUnit: unit,
         leadTimeDays: leadTimeDays ? parseInt(leadTimeDays, 10) : null,
       })
-      onAdded(updated)
+      onAdded({ ...supplier, catalog: [...supplier.catalog, item] })
       setItemName("")
       setPrice("")
       setLeadTimeDays("")
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo añadir el precio"))
     } finally {
       setSaving(false)
     }
@@ -222,7 +225,7 @@ function SupplierCard({
           </p>
           {usage && (
             <p className="mt-1 font-mono text-[11px] text-black/60">
-              Último: {usage.lastEventTitle ?? "—"} · {money(usage.totalSpent, usage.currency)} presupuestados
+              Último: {usage.lastEventTitle ?? "—"} · {usage.totals.map((t) => money(t.amount, t.currency)).join(" + ") || money(0, null)} presupuestados
             </p>
           )}
         </div>

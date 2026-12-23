@@ -30,7 +30,7 @@ const CATEGORY_TO_SUPPLIER: Partial<Record<RiderItemCategory, SupplierCategory>>
   TRANSPORT: "TRANSPORT",
 }
 
-function AssignSupplierControl({ line, onAssigned }: { line: EventQuoteLine; onAssigned: (l: EventQuoteLine) => Promise<void> }) {
+function AssignSupplierControl({ line, currency, onAssigned }: { line: EventQuoteLine; currency: string; onAssigned: (l: EventQuoteLine) => Promise<void> }) {
   const [suppliers, setSuppliers] = useState<SupplierResponse[]>([])
   const [loaded, setLoaded] = useState(false)
   const [selected, setSelected] = useState("")
@@ -39,7 +39,7 @@ function AssignSupplierControl({ line, onAssigned }: { line: EventQuoteLine; onA
   async function load() {
     if (loaded) return
     const cat = CATEGORY_TO_SUPPLIER[line.category]
-    const data = await searchSuppliers(cat ? { category: cat } : {})
+    const data = await searchSuppliers({ category: cat, activeOnly: true })
     setSuppliers(data)
     setLoaded(true)
   }
@@ -65,7 +65,7 @@ function AssignSupplierControl({ line, onAssigned }: { line: EventQuoteLine; onA
       >
         <option value="">Asignar proveedor manualmente...</option>
         {suppliers.flatMap((s) =>
-          s.catalog.map((item) => (
+          s.catalog.filter((item) => item.active && item.unitPriceCurrency === currency).map((item) => (
             <option key={`${s.id}::${item.id}`} value={`${s.id}::${item.id}`}>
               {s.name} — {item.itemName} ({item.unitPriceAmount.toFixed(2)} {item.unitPriceCurrency})
             </option>
@@ -233,7 +233,7 @@ export default function EventQuotePage() {
 
                 {!line.supplierId && !isConfirmed && (
                   <div className="mt-3 border-t border-gray-100 pt-3">
-                    <AssignSupplierControl line={line} onAssigned={handleAssignLine} />
+                    <AssignSupplierControl line={line} currency={quote.currency} onAssigned={handleAssignLine} />
                   </div>
                 )}
               </div>
