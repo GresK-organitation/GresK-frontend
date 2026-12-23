@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Image from "next/image"
-import { Medal, Award, Crown, Gem, Lock, CheckCircle2, MapPin, Calendar, Ticket, RotateCcw } from "lucide-react"
+import { Medal, Award, Compass, Crown, Gem, Lock, CheckCircle2, MapPin, Calendar, Ticket, RotateCcw } from "lucide-react"
 import { EmptyBlock, SectionHeading, SkeletonBlock } from "@/components/ui/editorial"
 import {
   getMyPassport,
@@ -19,11 +19,13 @@ export const LEVEL_META: Record<PassportLevel, { label: string; icon: typeof Med
   PLATINUM: { label: "Platino", icon: Gem,   className: "border-2 border-black bg-black text-white" },
 }
 
-const BADGE_META: Record<PassportBadgeCode, { label: string; icon: typeof Medal }> = {
-  FIRST_CONCERT:  { label: "Primer concierto", icon: Ticket },
-  LOCAL_GUARDIAN: { label: "Guardián local",   icon: MapPin },
-  NOMAD:          { label: "Nómada",           icon: Award },
+const BADGE_META: Record<PassportBadgeCode, { label: string; icon: typeof Medal; how: string }> = {
+  FIRST_CONCERT:    { label: "Primer concierto", icon: Ticket,  how: "Ve a tu primer concierto" },
+  LOCAL_GUARDIAN:   { label: "Guardián local",   icon: MapPin,  how: "3 conciertos en salas de hasta 300 personas" },
+  NOMAD:            { label: "Nómada",           icon: Award,   how: "Conciertos en 3 ciudades distintas" },
+  EARLY_DISCOVERER: { label: "Descubridor",      icon: Compass, how: "Ve en directo a un artista pequeño que descubriste antes en Explora" },
 }
+const BADGE_CODES = Object.keys(BADGE_META) as PassportBadgeCode[]
 
 function fmtStampDate(iso: string): string {
   const d = new Date(iso)
@@ -96,8 +98,8 @@ export function PassportTab() {
                 className="overflow-hidden border border-black bg-white"
               >
                 <div className="relative flex h-32 w-full items-center justify-center overflow-hidden border-b border-black bg-[#F4F1EA]">
-                  {stamp.posterAssetId ? (
-                    <Image src={stamp.posterAssetId} alt={stamp.eventTitle} fill className="object-cover grayscale" />
+                  {stamp.posterUrl ? (
+                    <Image src={stamp.posterUrl} alt={stamp.eventTitle} fill className="object-cover grayscale" />
                   ) : (
                     <Ticket className="h-8 w-8 text-black/30" />
                   )}
@@ -120,9 +122,9 @@ export function PassportTab() {
       {/* Badges */}
       <div>
         <SectionHeading index="02" title="Insignias" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {passport.badges.map((badge) => (
-            <BadgeCard key={badge.code} badge={badge} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {BADGE_CODES.map((code) => (
+            <BadgeCard key={code} code={code} earned={passport.badges.find((b) => b.type === code)} />
           ))}
         </div>
       </div>
@@ -130,26 +132,25 @@ export function PassportTab() {
   )
 }
 
-function BadgeCard({ badge }: { badge: PassportBadge }) {
-  const meta = BADGE_META[badge.code]
-  const Icon = meta?.icon ?? Award
+function BadgeCard({ code, earned }: { code: PassportBadgeCode; earned?: PassportBadge }) {
+  const { label, icon: Icon, how } = BADGE_META[code]
   return (
     <div
       className={`flex items-center gap-3 border border-black p-4 ${
-        badge.achieved ? "bg-white" : "bg-[#F4F1EA] opacity-60"
+        earned ? "bg-white" : "bg-[#F4F1EA] opacity-60"
       }`}
     >
       <div className={`flex h-11 w-11 shrink-0 items-center justify-center ${
-        badge.achieved ? "bg-black text-white" : "border border-black bg-white text-black/40"
+        earned ? "bg-black text-white" : "border border-black bg-white text-black/40"
       }`}>
-        {badge.achieved ? <Icon className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
+        {earned ? <Icon className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
       </div>
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 font-sans text-sm font-black uppercase text-black">
-          {meta?.label ?? badge.code}
-          {badge.achieved && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#FF3B00]" />}
+          {label}
+          {earned && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#FF3B00]" />}
         </p>
-        <p className="mt-0.5 font-mono text-xs text-black/50">{badge.criteria}</p>
+        <p className="mt-0.5 font-mono text-xs text-black/50">{earned?.criteria ?? how}</p>
       </div>
     </div>
   )

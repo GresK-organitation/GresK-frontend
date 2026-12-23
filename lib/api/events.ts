@@ -244,7 +244,7 @@ export interface EarlyAccessPayload {
   quota: number
 }
 
-export async function updateEarlyAccess(id: string, payload: EarlyAccessPayload): Promise<EventResponse> {
+export async function updateEarlyAccess(id: string, payload: EarlyAccessPayload): Promise<void> {
   const res = await authedFetch(`/api/v1/events/${id}/early-access`, {
     method: "PUT",
     body: JSON.stringify(payload),
@@ -252,7 +252,6 @@ export async function updateEarlyAccess(id: string, payload: EarlyAccessPayload)
   if (!res.ok) {
     throw await apiError(res, "Error al configurar el Early Access")
   }
-  return withPlace(await res.json())
 }
 
 // ── Calendar ─────────────────────────────────────────────────────────────────

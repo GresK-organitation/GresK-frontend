@@ -3,7 +3,7 @@ import { authedFetch, apiError } from "./client"
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
 export type PassportLevel = "BRONZE" | "SILVER" | "GOLD" | "PLATINUM"
-export type PassportBadgeCode = "FIRST_CONCERT" | "LOCAL_GUARDIAN" | "NOMAD"
+export type PassportBadgeCode = "FIRST_CONCERT" | "LOCAL_GUARDIAN" | "NOMAD" | "EARLY_DISCOVERER"
 
 export interface PassportStamp {
   id: string
@@ -12,18 +12,20 @@ export interface PassportStamp {
   venueName: string
   venueCity: string
   eventDate: string
-  posterAssetId: string | null
+  posterUrl: string | null
 }
 
 export interface PassportBadge {
-  code: PassportBadgeCode
-  achieved: boolean
+  type: PassportBadgeCode
+  earnedAt: string
+  /** Por qué la ha ganado. */
   criteria: string
 }
 
 export interface PassportResponse {
   currentLevel: PassportLevel
   stamps: PassportStamp[]
+  /** Solo las ganadas. */
   badges: PassportBadge[]
 }
 

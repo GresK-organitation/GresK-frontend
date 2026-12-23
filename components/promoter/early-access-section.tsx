@@ -49,7 +49,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
       })
       setSaved(true)
     } catch (e) {
-      if (e instanceof ApiException && e.status === 403) {
+      if (e instanceof ApiException && e.status === 404) {
         setError("Este evento no pertenece a tu cuenta de promotora.")
       } else {
         setError(e instanceof Error ? e.message : "Error al guardar el Early Access")
