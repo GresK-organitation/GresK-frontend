@@ -1,12 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import dynamic from "next/dynamic"
 import Link from "next/link"
+import { AuthModal } from "@/components/auth/auth-modal"
 import { useAuth } from "@/lib/auth-context"
-
-/** Se descarga al pulsar «Entrar»: casi nadie que visita la landing lo abre. */
-const AuthModal = dynamic(() => import("@/components/auth/auth-modal").then((m) => m.AuthModal))
 
 const LINK = "underline underline-offset-4 hover:text-[#c42e00]"
 
@@ -29,7 +26,7 @@ export function LandingSession() {
   return (
     <>
       <button type="button" onClick={() => setAuthOpen(true)} className={LINK}>Entrar</button>
-      {authOpen && <AuthModal open onClose={() => setAuthOpen(false)} />}
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>
   )
 }

@@ -119,9 +119,9 @@ export function ArtistStoryCard({
 
         <div className="absolute inset-x-0 bottom-0 p-4 text-white">
           <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">[ {reason} ]</p>
-          <h3 className="mt-1 font-sans text-[2rem]! font-black uppercase leading-[0.95] tracking-tight">
+          <h2 className="mt-1 font-sans text-[2rem]! font-black uppercase leading-[0.95] tracking-tight">
             {artist.name}
-          </h3>
+          </h2>
           <p className="mt-2 font-mono text-[11px] font-bold uppercase tracking-widest text-white/70">
             {artist.origin}
             {artist.genres.length > 0 &&

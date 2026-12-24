@@ -64,6 +64,7 @@ export function Navbar() {
           {/* Logo */}
           <Link
             href={isLoggedIn && isAdmin ? "/admin/dashboard" : isLoggedIn && isPromoter ? "/promoter" : "/"}
+            prefetch={false}
             className="flex items-center gap-2 text-2xl font-black tracking-tighter text-black"
           >
             GresK

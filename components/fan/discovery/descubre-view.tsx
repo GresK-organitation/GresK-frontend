@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { AuthModal } from "@/components/auth/auth-modal"
-import { EmptyBlock, SkeletonBlock, EDITORIAL_BTN } from "@/components/ui/editorial"
+import { EmptyBlock, SkeletonBlock, EDITORIAL_BTN, EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 import { FilterBar } from "@/components/fan/discovery/filter-bar"
 import { ArtistStoryCard } from "@/components/fan/discovery/artist-story-card"
 import { StoryRail } from "@/components/fan/discovery/story-rail"
@@ -200,6 +200,13 @@ function ArtistFeed() {
 
       {loading ? (
         <FeedSkeleton />
+      ) : result?.failed && !isLoggedIn ? (
+        <div className="border border-black bg-white p-6 text-center">
+          <p className="font-mono text-sm font-bold uppercase tracking-widest text-black">Entra para descubrir artistas</p>
+          <button type="button" onClick={() => setAuthOpen(true)} className={`${EDITORIAL_BTN_INVERSE} mt-4 min-h-11`}>
+            Iniciar sesión
+          </button>
+        </div>
       ) : result?.failed ? (
         <div>
           <EmptyBlock title="No se han podido cargar los artistas" />

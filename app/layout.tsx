@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
+import { preconnect } from "react-dom"
 import "./globals.css"
 import { EditorialToaster } from "@/components/ui/editorial-toaster"
 import { AuthProvider } from "@/lib/auth-context"
+import { API_BASE_URL } from "@/lib/api/session"
 import { SITE_URL } from "@/lib/site"
 
 const geistSans = Geist({
@@ -31,6 +33,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#000000" }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Casi todas las pantallas empiezan por la API: la conexión se abre a la vez que baja el JavaScript.
+  // Son dos, porque el navegador no comparte la que lleva la cookie de sesión con las demás.
+  preconnect(API_BASE_URL, { crossOrigin: "use-credentials" })
+  preconnect(API_BASE_URL, { crossOrigin: "anonymous" })
   return (
     <html lang="es" className={`light ${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">

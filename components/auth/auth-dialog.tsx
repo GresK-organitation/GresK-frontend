@@ -22,7 +22,7 @@ interface AuthModalProps {
   stay?: boolean
 }
 
-export function AuthModal({ open, onClose, stay = false }: AuthModalProps) {
+export function AuthDialog({ open, onClose, stay = false }: AuthModalProps) {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent aria-describedby={undefined} className="border border-gray-200 bg-white shadow-xl sm:max-w-sm sm:rounded-3xl">
