@@ -26,7 +26,7 @@ export function hhmm(ts: number): string {
 export function dayHeading(ts: number): string {
   return new Date(ts - NIGHT_START_HOUR * 3_600_000)
     .toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })
-    .replace(/\./g, "")
+    .replace(/[.,]/g, "")
     .toUpperCase()
 }
 
