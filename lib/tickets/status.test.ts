@@ -1,24 +1,23 @@
-import { test } from "node:test"
-import assert from "node:assert/strict"
-import { isSold, scanRejection, ticketNotice } from "./status.ts"
+import { expect, test } from "vitest"
+import { isSold, scanRejection, ticketNotice } from "./status"
 
 test("solo valen las entradas pagadas y no anuladas", () => {
-  assert.deepEqual(["PENDING_PAYMENT", "PURCHASED", "USED", "CANCELLED"].filter((status) => isSold({ status })), ["PURCHASED", "USED"])
+  expect(["PENDING_PAYMENT", "PURCHASED", "USED", "CANCELLED"].filter((status) => isSold({ status }))).toEqual(["PURCHASED", "USED"])
 })
 
 test("se avisa del pago en curso y de la anulada, no de un intento sin pagar", () => {
-  assert.equal(ticketNotice({ status: "PENDING_PAYMENT", qrCode: null }), "Pago en curso")
-  assert.equal(ticketNotice({ status: "CANCELLED", qrCode: "abc" }), "Cancelada")
-  assert.equal(ticketNotice({ status: "CANCELLED", qrCode: null }), null)
-  assert.equal(ticketNotice({ status: "PURCHASED", qrCode: "abc" }), null)
+  expect(ticketNotice({ status: "PENDING_PAYMENT", qrCode: null })).toBe("Pago en curso")
+  expect(ticketNotice({ status: "CANCELLED", qrCode: "abc" })).toBe("Cancelada")
+  expect(ticketNotice({ status: "CANCELLED", qrCode: null })).toBeNull()
+  expect(ticketNotice({ status: "PURCHASED", qrCode: "abc" })).toBeNull()
 })
 
 test("motivo del rechazo en la puerta", () => {
-  assert.equal(scanRejection(409, "TICKET_ALREADY_USED"), "already-used")
-  assert.equal(scanRejection(409, "TICKET_CANCELLED"), "cancelled")
-  assert.equal(scanRejection(409, "TICKET_PENDING_PAYMENT"), "pending")
-  assert.equal(scanRejection(404, "TICKET_NOT_FOUND"), "not-found")
-  assert.equal(scanRejection(400, "INVALID_PARAMETER"), "not-found")
-  assert.equal(scanRejection(409), "error")
-  assert.equal(scanRejection(500), "error")
+  expect(scanRejection(409, "TICKET_ALREADY_USED")).toBe("already-used")
+  expect(scanRejection(409, "TICKET_CANCELLED")).toBe("cancelled")
+  expect(scanRejection(409, "TICKET_PENDING_PAYMENT")).toBe("pending")
+  expect(scanRejection(404, "TICKET_NOT_FOUND")).toBe("not-found")
+  expect(scanRejection(400, "INVALID_PARAMETER")).toBe("not-found")
+  expect(scanRejection(409)).toBe("error")
+  expect(scanRejection(500)).toBe("error")
 })

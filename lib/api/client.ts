@@ -1,7 +1,7 @@
-import type { FieldProblem, ProblemDetail } from "./types/error.ts"
-import { API_BASE_URL, currentToken, hasNoSession, tokenAfterRejection } from "./session.ts"
+import type { FieldProblem, ProblemDetail } from "./types/error"
+import { API_BASE_URL, currentToken, hasNoSession, tokenAfterRejection } from "./session"
 
-export { API_BASE_URL, decodeJwtPayload } from "./session.ts"
+export { API_BASE_URL, decodeJwtPayload } from "./session"
 
 /**
  * Todo lo que puede fallar al hablar con el backend: una respuesta 4xx o 5xx, o no haber podido llegar a él

@@ -1,4 +1,4 @@
-import type { Poster, PosterArtist } from "./poster.ts"
+import type { Poster, PosterArtist } from "./poster"
 
 /**
  * Dibuja el cartel en un <canvas> 1080×1350 (PNG para compartir). Sin dependencias: se usa Canvas 2D

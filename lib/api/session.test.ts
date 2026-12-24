@@ -1,11 +1,9 @@
-import assert from "node:assert/strict"
-import { beforeEach, mock, test } from "node:test"
+import { beforeEach, expect, test, vi } from "vitest"
 
 // Cada test estrena módulos: la sesión vive en variables del módulo.
-let n = 0
 const fresh = async () => {
-  const session = await import(`./session.ts?${++n}`)
-  return session as typeof import("./session.ts")
+  vi.resetModules()
+  return import("./session")
 }
 
 const jwt = (seconds: number, id = "x") => {
@@ -16,7 +14,7 @@ const jwt = (seconds: number, id = "x") => {
 type Handler = (url: string, init: RequestInit) => Response | Promise<Response>
 let calls: string[] = []
 const backend = (handler: Handler) => {
-  mock.method(globalThis, "fetch", async (url: string, init: RequestInit = {}) => {
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     calls.push(url.replace(/^.*\/api\/v1/, ""))
     return handler(url, init)
   })
@@ -24,7 +22,6 @@ const backend = (handler: Handler) => {
 const token = (value: string) => new Response(JSON.stringify({ token: value }), { status: 200 })
 
 beforeEach(() => {
-  mock.restoreAll()
   calls = []
 })
 
@@ -39,9 +36,9 @@ test("al cargar recupera la sesión una sola vez aunque la pidan varios, y manda
 
   const tokens = await Promise.all([session.currentToken(), session.currentToken(), session.currentToken()])
 
-  assert.deepEqual(tokens, [good, good, good])
-  assert.deepEqual(calls, ["/auth/refresh"])
-  assert.equal(credentials, "include")
+  expect(tokens).toEqual([good, good, good])
+  expect(calls).toEqual(["/auth/refresh"])
+  expect(credentials).toBe("include")
 })
 
 test("un token a punto de caducar se renueva antes de usarlo", async () => {
@@ -50,35 +47,35 @@ test("un token a punto de caducar se renueva antes de usarlo", async () => {
   const session = await fresh()
   session.startSession(jwt(10))
 
-  assert.equal(await session.currentToken(), next)
+  expect(await session.currentToken()).toBe(next)
 })
 
 test("sin sesión no se vuelve a preguntar en cada petición", async () => {
   backend(() => new Response(null, { status: 401 }))
   const session = await fresh()
 
-  assert.equal(await session.currentToken(), null)
-  assert.equal(await session.currentToken(), null)
-  assert.equal(session.hasNoSession(), true)
-  assert.deepEqual(calls, ["/auth/refresh"])
+  expect(await session.currentToken()).toBeNull()
+  expect(await session.currentToken()).toBeNull()
+  expect(session.hasNoSession()).toBe(true)
+  expect(calls).toEqual(["/auth/refresh"])
 })
 
 test("si el backend falla al renovar, la sesión no se da por cerrada", async () => {
   backend(() => new Response(null, { status: 503 }))
   const session = await fresh()
 
-  assert.equal(await session.currentToken(), null)
-  assert.equal(session.hasNoSession(), false)
+  expect(await session.currentToken()).toBeNull()
+  expect(session.hasNoSession()).toBe(false)
 })
 
 test("tras un 401 usa el token que ya ha renovado otra petición", async () => {
-  backend(() => assert.fail("no hace falta renovar"))
+  backend(() => expect.unreachable("no hace falta renovar"))
   const session = await fresh()
   const old = jwt(900, "viejo")
   const current = jwt(900, "actual")
   session.startSession(current)
 
-  assert.equal(await session.tokenAfterRejection(old), current)
+  expect(await session.tokenAfterRejection(old)).toBe(current)
 })
 
 test("salir borra el token al momento y avisa al backend", async () => {
@@ -91,7 +88,7 @@ test("salir borra el token al momento y avisa al backend", async () => {
 
   await session.endSession()
 
-  assert.deepEqual(seen, [good, null])
-  assert.deepEqual(calls, ["/auth/logout"])
-  assert.equal(await session.currentToken(), null)
+  expect(seen).toEqual([good, null])
+  expect(calls).toEqual(["/auth/logout"])
+  expect(await session.currentToken()).toBeNull()
 })

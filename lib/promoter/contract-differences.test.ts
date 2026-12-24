@@ -1,8 +1,7 @@
-import assert from "node:assert/strict"
-import { test } from "node:test"
+import { expect, test } from "vitest"
 import type { ContractVersion } from "@/lib/api/types/contract"
-import { emptyForm, EMPTY_PARTY, toPayload, type ContractForm } from "../../components/promoter/contract/form.ts"
-import { contractDifferences } from "./contract-differences.ts"
+import { emptyForm, EMPTY_PARTY, toPayload, type ContractForm } from "../../components/promoter/contract/form"
+import { contractDifferences } from "./contract-differences"
 
 const version: ContractVersion = {
   id: "v", versionNumber: 2, status: "CURRENT", partyA: null, partyB: { ...EMPTY_PARTY, name: "Agencia Sur" },
@@ -18,25 +17,25 @@ const same = (): ContractForm => ({
 })
 
 test("un contrato que no ha cambiado no tiene diferencias", () => {
-  assert.deepEqual(contractDifferences(version, same(), "PERFORMANCE"), [])
+  expect(contractDifferences(version, same(), "PERFORMANCE")).toEqual([])
 })
 
 test("dice qué dato y qué cláusula han cambiado", () => {
   const now = { ...same(), feeAmount: "1800", jurisdiction: "", withholdingType: "IRPF_DOMESTIC" as const, clauses: [{ order: 1, title: "Objeto", content: "otro" }, { order: 2, title: "", content: "c" }] }
   const found = contractDifferences(version, now, "PERFORMANCE").map((d) => d.replaceAll("\u00a0", " "))
-  assert.deepEqual(found, [
+  expect(found).toEqual([
     "Caché: 1.500,00 € → 1.800,00 €", "Retención: Sin retención → IRPF (nacional)", "Jurisdicción: Madrid → vacío",
     "Cláusula modificada: Objeto", "Cláusula añadida: sin título", "Cláusula quitada: Pago",
   ])
 })
 
 test("de una versión antigua, sin jurisdicción ni firma, no se inventan cambios", () => {
-  assert.deepEqual(contractDifferences({ ...version, jurisdiction: null }, same(), "PERFORMANCE"), [])
+  expect(contractDifferences({ ...version, jurisdiction: null }, same(), "PERFORMANCE")).toEqual([])
 })
 
 test("un país a medio escribir no se envía", () => {
   const form = { ...same(), partyA: { ...EMPTY_PARTY, country: "E" }, partyB: { ...EMPTY_PARTY, country: "FR" } }
   const payload = toPayload(form, "PERFORMANCE")
-  assert.equal(payload.partyA?.country, null)
-  assert.equal(payload.partyB?.country, "FR")
+  expect(payload.partyA?.country).toBeNull()
+  expect(payload.partyB?.country).toBe("FR")
 })

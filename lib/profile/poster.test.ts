@@ -1,6 +1,5 @@
-import { test } from "node:test"
-import assert from "node:assert/strict"
-import { buildPoster, HEADLINERS, SUPPORT, type PosterShow } from "./poster.ts"
+import { expect, test } from "vitest"
+import { buildPoster, HEADLINERS, SUPPORT, type PosterShow } from "./poster"
 
 // Fechas a mediodía local: caen siempre en la noche de ese día (la noche empieza a las 06:00).
 const day = (d: number, hour = 21) => new Date(2026, 5, d, hour).getTime()
@@ -18,9 +17,9 @@ const show = (d: number, artists: PosterShow["artists"], extra: Partial<PosterSh
 
 test("sin historial devuelve un cartel vacío", () => {
   const p = buildPoster({ shows: [] })
-  assert.equal(p.empty, true)
-  assert.deepEqual(p.headliners, [])
-  assert.equal(p.totals.nights, 0)
+  expect(p.empty).toBe(true)
+  expect(p.headliners).toEqual([])
+  expect(p.totals.nights).toBe(0)
 })
 
 test("ordena por veces visto y reparte cabezas, segunda línea y letra pequeña", () => {
@@ -28,12 +27,12 @@ test("ordena por veces visto y reparte cabezas, segunda línea y letra pequeña"
   const p = buildPoster({
     shows: [show(1, [A, B]), show(2, [A, B]), show(3, [A]), show(4, [C]), show(1, extra, { eventId: "ex" })],
   })
-  assert.deepEqual(p.headliners.map((a) => a.name), ["Aurora Negra", "Bruma", "Cobre"])
-  assert.equal(p.headliners[0].count, 3)
-  assert.equal(p.headliners.length, HEADLINERS)
-  assert.equal(p.support.length, SUPPORT)
-  assert.equal(p.totals.artists, 15)
-  assert.equal(p.small.length, 15 - HEADLINERS - SUPPORT)
+  expect(p.headliners.map((a) => a.name)).toEqual(["Aurora Negra", "Bruma", "Cobre"])
+  expect(p.headliners[0].count).toBe(3)
+  expect(p.headliners.length).toBe(HEADLINERS)
+  expect(p.support.length).toBe(SUPPORT)
+  expect(p.totals.artists).toBe(15)
+  expect(p.small.length).toBe(15 - HEADLINERS - SUPPORT)
 })
 
 test("desempata por valoración media y luego por fecha reciente", () => {
@@ -45,15 +44,15 @@ test("desempata por valoración media y luego por fecha reciente", () => {
       show(4, [D]),
     ],
   })
-  assert.deepEqual(p.headliners.map((a) => a.name), ["Bruma", "Aurora Negra", "Dromedario"])
-  assert.equal(p.headliners[0].avgRating, 5)
-  assert.equal(p.support[0].name, "Cobre")
-  assert.equal(p.support[0].avgRating, null)
+  expect(p.headliners.map((a) => a.name)).toEqual(["Bruma", "Aurora Negra", "Dromedario"])
+  expect(p.headliners[0].avgRating).toBe(5)
+  expect(p.support[0].name).toBe("Cobre")
+  expect(p.support[0].avgRating).toBeNull()
 })
 
 test("un artista repetido dentro del mismo evento cuenta una vez", () => {
   const p = buildPoster({ shows: [show(1, [A, A, { id: "a", name: "Aurora Negra" }])] })
-  assert.equal(p.headliners[0].count, 1)
+  expect(p.headliners[0].count).toBe(1)
 })
 
 test("evento y diario de la misma noche cuentan una sola vez", () => {
@@ -61,9 +60,9 @@ test("evento y diario de la misma noche cuentan una sola vez", () => {
     shows: [show(1, [A], { rating: 4 })],
     journal: [{ ts: day(1, 23), artistId: "a", artistName: "Aurora Negra" }],
   })
-  assert.equal(p.headliners[0].count, 1)
-  assert.equal(p.headliners[0].avgRating, 4)
-  assert.equal(p.totals.nights, 1)
+  expect(p.headliners[0].count).toBe(1)
+  expect(p.headliners[0].avgRating).toBe(4)
+  expect(p.totals.nights).toBe(1)
 })
 
 test("el diario suma conciertos fuera de GresK y se une por nombre sin acentos ni mayúsculas", () => {
@@ -76,16 +75,16 @@ test("el diario suma conciertos fuera de GresK y se une por nombre sin acentos n
     ],
   })
   const aurora = p.headliners.find((a) => a.name === "Aurora Negra")
-  assert.equal(aurora?.count, 2)
+  expect(aurora?.count).toBe(2)
   const solo = p.headliners.find((a) => a.name === "Solo Diario")
-  assert.equal(solo?.count, 2)
-  assert.equal(p.totals.artists, 2)
+  expect(solo?.count).toBe(2)
+  expect(p.totals.artists).toBe(2)
 })
 
 test("ignora entradas del diario sin artista", () => {
   const p = buildPoster({ shows: [], journal: [{ ts: day(1), venue: "Sala X" }] })
-  assert.equal(p.empty, true)
-  assert.equal(p.totals.nights, 1)
+  expect(p.empty).toBe(true)
+  expect(p.totals.nights).toBe(1)
 })
 
 test("sello early solo si lo descubriste antes de verlo por primera vez", () => {
@@ -98,12 +97,12 @@ test("sello early solo si lo descubriste antes de verlo por primera vez", () => 
     ],
   })
   const by = (n: string) => [...p.headliners, ...p.support].find((a) => a.name === n)!
-  assert.deepEqual([by("Aurora Negra").discovered, by("Aurora Negra").early], [true, true])
-  assert.deepEqual([by("Bruma").discovered, by("Bruma").early], [true, false])
-  assert.deepEqual([by("Cobre").discovered, by("Cobre").early], [false, false])
-  assert.equal(p.totals.early, 1)
+  expect([by("Aurora Negra").discovered, by("Aurora Negra").early]).toEqual([true, true])
+  expect([by("Bruma").discovered, by("Bruma").early]).toEqual([true, false])
+  expect([by("Cobre").discovered, by("Cobre").early]).toEqual([false, false])
+  expect(p.totals.early).toBe(1)
   // La noche del 10 tiene descubrimiento (Aurora); la del 20 no.
-  assert.deepEqual(p.nights.map((n) => n.discovery), [true, false])
+  expect(p.nights.map((n) => n.discovery)).toEqual([true, false])
 })
 
 test("un concierto de madrugada pertenece a la noche anterior", () => {
@@ -113,7 +112,7 @@ test("un concierto de madrugada pertenece a la noche anterior", () => {
       { eventId: "e2", ts: new Date(2026, 5, 7, 1).getTime(), artists: [B] },
     ],
   })
-  assert.equal(p.totals.nights, 1)
+  expect(p.totals.nights).toBe(1)
 })
 
 test("salas y ciudades: top por frecuencia, sin duplicar por mayúsculas", () => {
@@ -126,18 +125,18 @@ test("salas y ciudades: top por frecuencia, sin duplicar por mayúsculas", () =>
       show(5, [D], { venue: "Kapital", city: "Madrid" }),
     ],
   })
-  assert.equal(p.venues[0].count, 2)
-  assert.equal(p.venues.length, 3)
-  assert.deepEqual(p.cities.map((c) => [c.name, c.count]), [["Barcelona", 3], ["Madrid", 2]])
-  assert.equal(p.totals.venues, 5 - 1)
+  expect(p.venues[0].count).toBe(2)
+  expect(p.venues.length).toBe(3)
+  expect(p.cities.map((c) => [c.name, c.count])).toEqual([["Barcelona", 3], ["Madrid", 2]])
+  expect(p.totals.venues).toBe(5 - 1)
 })
 
 test("ignora lo posterior a `now`", () => {
   const p = buildPoster({ shows: [show(1, [A]), show(20, [B])], now: day(10) })
-  assert.deepEqual(p.headliners.map((a) => a.name), ["Aurora Negra"])
-  assert.equal(p.totals.nights, 1)
+  expect(p.headliners.map((a) => a.name)).toEqual(["Aurora Negra"])
+  expect(p.totals.nights).toBe(1)
 })
 
 test("pasa los géneros tal cual", () => {
-  assert.deepEqual(buildPoster({ shows: [], genres: ["ROCK", "JAZZ"] }).genres, ["ROCK", "JAZZ"])
+  expect(buildPoster({ shows: [], genres: ["ROCK", "JAZZ"] }).genres).toEqual(["ROCK", "JAZZ"])
 })

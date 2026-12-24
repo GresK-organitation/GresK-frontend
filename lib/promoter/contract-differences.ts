@@ -1,5 +1,5 @@
 import type { ContractType, ContractVersion } from "@/lib/api/types/contract"
-import { hasPerformance, longDate, money, toNumber, WITHHOLDING_LABEL, type ContractForm } from "../../components/promoter/contract/form.ts"
+import { hasPerformance, longDate, money, toNumber, WITHHOLDING_LABEL, type ContractForm } from "../../components/promoter/contract/form"
 
 const date = (iso: string | null) => (iso ? longDate(iso) : "")
 const payments = (list: { percentage: number | null; description: string | null }[]) =>

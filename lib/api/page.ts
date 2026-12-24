@@ -1,4 +1,4 @@
-import type { PageResponse } from "./types/page.ts"
+import type { PageResponse } from "./types/page"
 
 /** Cuántas páginas hay, siempre al menos una. */
 export function totalPages({ total, size }: { total: number; size: number }): number {

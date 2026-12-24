@@ -1,4 +1,4 @@
-import { nightIndex } from "../utils/night.ts"
+import { nightIndex } from "../utils/night"
 
 /**
  * "Tu Cartel": agrega el historial del usuario (entradas de eventos pasados, diario y
