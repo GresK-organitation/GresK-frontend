@@ -6,6 +6,7 @@ Playwright recorre la app compilada contra el backend de verdad, con una base de
 |---|---|
 | `fan/registro` | Registro en cuatro pasos, recargar, salir y volver a entrar |
 | `fan/compra` | Encontrar un concierto en Explora, comprar y ver la entrada con su QR en Mi Noche |
+| `fan/pantallas` | Las pantallas de fan a 375 px: nada se sale de la pantalla |
 | `promotora/show` | Crear el show con sala nueva, ficha y viabilidad, abrir la venta, y que un fan lo encuentre |
 | `promotora/documentos` | Contrato y rider, de cero al PDF descargado |
 | `landing` | Encuesta de principio a fin y páginas legales |
