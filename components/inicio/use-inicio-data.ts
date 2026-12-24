@@ -97,10 +97,10 @@ async function load(isLoggedIn: boolean, accountId: string | null): Promise<Inic
     }
   }
 
-  const chronicles = await safe("las noticias", getChronicles({ page: 0, size: CHRONICLE_PAGE }), [])
+  const chronicles = await safe("las noticias", getChronicles({ page: 0, size: CHRONICLE_PAGE }), { content: [], page: 0, size: CHRONICLE_PAGE, total: 0 })
   const base: InicioData = {
     name: null, following: [], journal: [], reviews: empty(), community: { rows: [], loaded: true },
-    chronicles: { rows: chronicles, page: 1, hasMore: chronicles.length === CHRONICLE_PAGE },
+    chronicles: { rows: chronicles.content, page: 1, hasMore: chronicles.total > CHRONICLE_PAGE },
     creators: empty(), events: new Map(), lastVisit: null, failed, reveal: FIRST_REVEAL,
   }
   if (!isLoggedIn || !accountId) return base
@@ -196,7 +196,7 @@ export function useInicioData(isLoggedIn: boolean, accountId: string | null, rea
       setFetching(true)
       try {
         if (kind === "chronicles") {
-          const rows = await getChronicles({ page: data.chronicles.page, size: CHRONICLE_PAGE }).catch(() => [])
+          const rows = await getChronicles({ page: data.chronicles.page, size: CHRONICLE_PAGE }).then((r) => r.content).catch(() => [])
           update((d) => ({
             ...d,
             chronicles: {

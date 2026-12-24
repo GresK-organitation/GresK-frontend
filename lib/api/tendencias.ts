@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -27,7 +28,7 @@ export interface Chronicle {
   excerpt: string
   link: string
   sourceName: string
-  sourceUrl: string
+  sourceUrl: string | null
   originalPublishedAt: string
   ingestedAt: string
   /** Portada del artículo; el backend aún no la guarda (se añadirá junto con la ingesta). */
@@ -74,7 +75,7 @@ export interface EventHighestSellThrough {
 
 // ── Crónicas (público) ───────────────────────────────────────────────────────
 
-export async function getChronicles(params?: { page?: number; size?: number }): Promise<Chronicle[]> {
+export async function getChronicles(params?: { page?: number; size?: number }): Promise<PageResponse<Chronicle>> {
   const qs = new URLSearchParams()
   qs.set("page", String(params?.page ?? 0))
   qs.set("size", String(params?.size ?? 20))
@@ -195,11 +196,13 @@ export async function getHighestSellThroughEvents(params?: {
 // ── Administración de medios (rol ADMIN) ─────────────────────────────────────
 
 export async function listFeedSources(): Promise<FeedSource[]> {
-  const res = await authedFetch("/api/v1/tendencias/admin/feed-sources")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las fuentes")
-  }
-  return res.json()
+  return allPages<FeedSource>(async (page, size) => {
+    const res = await authedFetch(`/api/v1/tendencias/admin/feed-sources?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar las fuentes")
+    }
+    return res.json() as Promise<PageResponse<FeedSource>>
+  })
 }
 
 export async function createFeedSource(payload: CreateFeedSourcePayload): Promise<FeedSource> {

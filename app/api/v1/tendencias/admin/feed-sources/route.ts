@@ -14,7 +14,11 @@ export async function GET(request: Request) {
   if (!isAdmin(request)) {
     return NextResponse.json({ error: "Requiere rol ADMIN" }, { status: 403 })
   }
-  return NextResponse.json(store.feedSources)
+  const { searchParams } = new URL(request.url)
+  const page = parseInt(searchParams.get("page") ?? "0")
+  const size = parseInt(searchParams.get("size") ?? "20")
+  const content = store.feedSources.slice(page * size, (page + 1) * size)
+  return NextResponse.json({ content, page, size, total: store.feedSources.length })
 }
 
 export async function POST(request: Request) {

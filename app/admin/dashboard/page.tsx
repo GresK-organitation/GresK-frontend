@@ -231,7 +231,7 @@ export default function AdminDashboardPage() {
         getChronicles({ page: 0, size: 50 }),
       ])
       setFeedSources(sources)
-      setChronicles(chroniclesRes)
+      setChronicles(chroniclesRes.content)
     } catch {
       setFeedError("Error al cargar los medios")
     } finally {
