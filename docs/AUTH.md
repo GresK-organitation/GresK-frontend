@@ -1,6 +1,6 @@
 # GresK — Sesión y roles
 
-El backend decide quién entra y qué puede hacer cada rol (`docs/security.md` de gresk-backend). El frontend solo
+El backend decide quién entra y qué puede hacer cada rol ([`security.md`](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/security.md)). El frontend solo
 guarda la sesión, la renueva y adapta lo que enseña.
 
 ## Dónde vive cada cosa
@@ -13,6 +13,24 @@ guarda la sesión, la renueva y adapta lo que enseña.
 En `localStorage` no se guarda nada de la sesión. `AuthProvider` borra las claves que dejaba la versión anterior.
 
 ## Cómo funciona
+
+```mermaid
+sequenceDiagram
+    participant P as Pantalla
+    participant S as session.ts
+    participant A as API
+    Note over P,A: Al cargar la página
+    S->>A: POST /auth/refresh con la cookie
+    A-->>S: access token y cookie nueva
+    Note over P,A: Cada petición
+    P->>S: authedFetch
+    S->>A: petición con Bearer
+    alt 401
+        S->>A: POST /auth/refresh
+        S->>A: la misma petición, una vez más
+    end
+    A-->>P: respuesta
+```
 
 1. **Entrar**: `loginUser` recibe el access token en el cuerpo y la cookie aparte; `login(token)` lo guarda en memoria.
 2. **Cargar la página**: `AuthProvider` llama a `POST /auth/refresh`. Mientras no contesta, `isReady` es `false`: no
@@ -31,7 +49,9 @@ Cada refresh token vale una sola vez y repetirlo cierra la sesión, así que las
 const { isReady, isLoggedIn, role, accountId, login, logout } = useAuth()
 ```
 
-- Peticiones con sesión: siempre `authedFetch` (`lib/api/client.ts`). No leas ni guardes el token en otro sitio.
+- Peticiones con sesión: `request`, que devuelve el JSON y lanza `ApiError`, o `authedFetch` si hace falta la respuesta entera (`lib/api/client.ts`). No leas ni
+  guardes el token en otro sitio.
+- Tras entrar, el fan va a `/feed`, la promotora a `/promoter` y el administrador a `/admin/dashboard`.
 - `role` es `user`, `promoter` o `admin` y sale del access token. Sirve para elegir qué enseñar, no para proteger nada.
 
 ## Rutas

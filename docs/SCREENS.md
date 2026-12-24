@@ -1,0 +1,136 @@
+# GresK — Pantallas
+
+Qué enseña cada pantalla con comportamiento propio, en qué orden y por qué. El aspecto está en [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); las rutas, en
+[ARCHITECTURE.md](ARCHITECTURE.md#rutas).
+
+## Fan
+
+En las pantallas de las cuatro pestañas, tocar la pestaña activa vuelve arriba.
+
+### Inicio: tu gente y lo que se cuenta
+
+`app/(fan)/feed/page.tsx` → `components/fan/inicio/`. Columna `max-w-md`, sin filtros. En este orden:
+
+1. **Historias** (`stories.tsx`): reseñas y fotos o vídeos públicos del diario de los últimos 30 días, en color. Tocar avanza y deslizar abajo cierra. Las fotos de otros se
+   pueden reportar.
+2. **Recuadros deslizables** (`hero-carousel.tsx`) y portada `Se cuenta`.
+3. **Feed** de reseñas agrupadas por concierto, creadores y noticias de tres en tres (`model.ts`), con `Ya estás al día` y `Eso es todo`.
+
+Plan: `docs/planning/PLAN_INICIO.md`.
+
+### Explora: un recorrido hacia abajo
+
+`app/(fan)/explora/page.tsx` → `components/fan/explora/explora-view.tsx`. Columna `max-w-md`, sin preguntas previas ni botones de filtro. La cabecera se va al deslizar y su
+lupa lleva a `/descubre`. En este orden:
+
+1. Artista del día (`FeedCard` `hero`), que rota cada día.
+2. `Tocan (cerca) esta semana`: carteles con `ciudad · cambiar`, `usar mi ubicación` y `mapa`. La ubicación solo se pide al tocar el botón.
+3. Dos artistas y `Lo que mejor suena en directo`: los mejor valorados, con 3 reseñas como mínimo y enlace a `/tendencias`.
+4. Dos artistas, `Recién llegados`, `Alguien estuvo allí` (una reseña, solo con sesión) y `Salas con vida`.
+5. Más artistas, alternando tarjetas altas y cortas, hasta `Eso es todo por hoy`.
+
+- Los bloques entre artistas (`pulse.tsx`) usan datos reales de los últimos 30 días y, si no hay, del último año. **Un bloque sin datos no se pinta.**
+- Cada tarjeta dice por qué está ahí y lleva guardar y escuchar abajo a la derecha.
+- El orden lo da el backend con `sort=FEED`: primero quien tiene concierto, luego recién llegados y rotación diaria.
+- Al volver de una ficha se conserva la posición: caché de 10 minutos en `use-explora-data.ts`.
+- Lo guardado se ve en Perfil (`saved-artists.tsx`) y vive en `hooks/use-discovery-log.ts`.
+- Lo que se enseña de cada artista lo edita su promotora (`artist-explore-panel.tsx`): visibilidad, ciudad, hasta 3 etiquetas de estilo y hasta 2 `Suena a`.
+
+Planes: `docs/planning/PLAN_EXPLORA.md` y `PLAN_ALTA_GRUPOS.md`.
+
+### Mini reproductor
+
+`components/fan/player/mini-player.tsx` y `lib/player-context.tsx`, montados en `app/(fan)/layout.tsx`. Escuchar lo abre fijo abajo, sobre las pestañas, con el reproductor compacto
+de Spotify. Sigue al cambiar de pantalla, y `TicketPill` (el atajo a la entrada del día) sube para no quedar tapado. **No se añaden más barras fijas abajo.**
+
+### Mi Noche: la línea de tiempo de la semana
+
+`app/(fan)/my-tickets/page.tsx` → `components/fan/night/night-view.tsx`. Columna `max-w-xl`. En este orden:
+
+1. `AfterEventCard`, tras un concierto: valorarlo (+50 puntos) y el sello del pasaporte si se escaneó la entrada.
+2. QR del día (`TicketQrCards`), si faltan 6 horas o menos o es el mismo día.
+3. Buscador.
+4. **Última hora** (`last-minute.tsx`): sin ofertas no se pinta; con una, fila compacta; con varias, carrusel ordenado por lo que encaja contigo.
+5. `MIS ENTRADAS · n`.
+6. **Tu semana** (`your-week.tsx`): una frase, cifras y tira de 7 días. Naranja es tu entrada, negro es oferta y borde es «para ti». Tocar un día salta a esa noche. El día de
+   concierto empieza recogida.
+7. **Las 7 noches** (`night-timeline.tsx`), en una línea continua con el marcador `AHORA` y los huecos sin eventos.
+
+- Una noche va de 06:00 a 06:00 (`lib/utils/night.ts`).
+- Al pasar «Tu semana» aparece bajo la `Navbar` una cabecera compacta. Tocar la noche abre `NightSheet`, con las 7.
+- **Por qué sale algo** (`use-night-plan.ts`): está a 1,5 km o menos de tu concierto de esa noche, lo descubriste en Explora, es de un género de tu perfil o lo recomienda el
+  backend. Las ofertas salen de `/events/last-minute`.
+- **El buscador entiende frases** (`lib/utils/night-query.ts`). Al tocarlo propone tus géneros, tus tres últimas búsquedas (`localStorage`) y un ejemplo. Los resultados
+  (`night-results.tsx`) sustituyen a todo lo de debajo y enseñan qué se ha entendido.
+
+### Ficha de un concierto: una dirección, dos fichas
+
+`app/(fan)/events/[id]/page.tsx` → `components/fan/events/`. `hasEnded` (`lib/events/sheet.ts`: estado `FINISHED` o más de 8 horas desde el inicio) elige cuál.
+
+**Antes** (`event-before.tsx`): portada, título, fecha en hora local y el bloque de compra a la vista sin deslizar. Después, de qué va, quién toca, cómo es en directo, cómo llegar y
+`Pide una canción`. Al taparse el botón, una barra negra compacta **arriba**, nunca abajo.
+
+- `saleState` decide el bloque: a la venta (con oferta, precio tachado y `Acaba en…`), `Vas a ir`, `Agotado`, `Cancelado`, `Ya ha empezado` o `Aún no a la venta`. La venta se
+  cierra a la hora de inicio.
+- Si el servidor responde `paymentMode: SIMULATED`, la entrada avisa `Pago simulado (demo)`.
+- Iniciar sesión desde aquí no saca de la ficha (`AuthModal stay`).
+
+**Después** (`event-after.tsx`): la nota global y su reparto (solo asistencias verificadas, salvo que no haya), `Tú estuviste`, tu nota frente a la media, las fotos de la noche, lo que
+dice la gente (primero quien sigues) y `Vuelve a verlo`. Las fotos son tuyas y de quien sigues, nunca de desconocidos.
+
+`/my-events/[id]/review` sirve para valorar y para editar.
+
+### Perfil: tu cartel
+
+`app/(fan)/perfil/page.tsx` → `components/fan/profile/poster/profile-poster.tsx`.
+
+- **El cartel:** foto, nombre, sello de nivel, seguidores, `EVENTOS / MEDIA / PUNTOS`, progreso de nivel, franja naranja si hay algo por valorar, los artistas más vistos por tamaño (`✱` es
+  descubierto en Explora) y tus géneros.
+- **El reverso** (`?tab=adn|pasaporte`): ADN musical y pasaporte (`profile-swipe-tabs.tsx`), con el dedo, tocando o con ←/→.
+- **Debajo:** `Guardados`, si hay.
+- **Ajustes** (`ProfileSettingsSheet`): nombre, géneros y privacidad.
+- **Compartir** (`SharePosterButton`): PNG de 1080×1350 hecho en el navegador (`lib/profile/poster-canvas.ts`), sin salas ni ciudades.
+
+### Mis eventos
+
+`/my-events`, dentro de Perfil: `01 Resumen`, `02 Tu año en noches` (`year-in-nights.tsx`, `year-grid.tsx`), `03 Historial de asistencia` (solo conciertos ya empezados, por meses) y
+`04 Salas visitadas`.
+
+## Promotora
+
+### Producciones
+
+`/promoter/productions` es **una tarjeta por concierto** que une la producción (`Show`) con su ficha de venta (`Event`): etapa, alertas, ventas y una acción principal; el resto, en `[ … ]`.
+Las fichas siguen en `/promoter/shows/[id]` y `/promoter/events/[id]/quote`, y el menú marca «Producciones» en todas (`matchPrefixes`).
+
+- **Estados:** `BORRADOR → OPCION_HOLD → CONFIRMADO → EN_VENTA → EN_EJECUCION → FINALIZADO → LIQUIDADO`, y `CANCELADO` desde cualquiera anterior a `EN_EJECUCION`.
+- **La ficha de venta** se rellena en cualquier momento antes de vender, con `setShowListingDraft`. Abrir la venta solo publica esa ficha, y falla con 422 si no está.
+- **El recinto** (`Venue`) se copia al reservarlo: cambiarlo después no afecta a las producciones que ya lo tienen.
+
+### Nueva producción
+
+`/promoter/new-event`: un solo formulario con apartados que se abren y cierran (datos, recinto y aforo, ficha pública, rider, viabilidad). Cada uno se guarda por su cuenta y solo está
+bloqueado mientras le falte algo de otro. El panel `// VÍNCULOS` enseña qué falta: naranja es obligatorio y gris es opcional.
+
+- Recupera el borrador a medias de este navegador.
+- Al cambiar nombre, fecha o recinto los reenvía a la ficha pública (`lib/promoter/listing-sync.ts`): el backend no lo hace.
+
+Plan: `docs/planning/PLAN_PRODUCCIONES.md`.
+
+### Gastos y cierre
+
+`components/promoter/show/expenses/`, en la ficha de cada producción (`?tab=gastos`, `?tab=cierre`; `?tab=pagos` sigue valiendo). Finanzas enlaza ahí.
+
+- Cada gasto avisa una sola vez y los avisos repetidos se agrupan (`lib/promoter/expenses.ts`).
+- El caché sale del contrato, no se apunta a mano.
+- El coste va siempre sin IVA; lo pagado y lo que falta por pagar, con impuestos.
+
+## Landing
+
+`app/page.tsx`, para validar el producto con promotoras. Lenguaje editorial y cabecera propia.
+
+- **Capturas reales** del panel en `public/landing/`, sin pasar a grises. Se regeneran con `npm run landing:images`.
+- **Recorrido de un show** (`show-journey.tsx`): contrato, rider, producción, liquidación y «Y mucho más». Pestañas, ←/→ y Anterior/Siguiente. Las opciones de fecha y el modo evento
+  solo salen como «En camino».
+- **Encuesta** (`landing-survey.tsx` → `POST /api/landing-survey`): va a Google Sheets ([cómo](LANDING_SURVEY_SHEETS.md)). `?ref=` identifica a cada promotora.
+- **Vídeo y enlace para reservar llamada:** en `LANDING_CONFIG`.

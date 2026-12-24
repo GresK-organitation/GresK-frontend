@@ -1,17 +1,20 @@
-# GresK — Arquitectura Frontend
+# GresK — Arquitectura del frontend
 
-Next.js 16 (App Router), React 19, TypeScript estricto y Tailwind 4. El mapa de carpetas está en el [README](../README.md);
+Next.js 16 (App Router), React 19, TypeScript estricto y Tailwind 4. Habla con una sola API, la de
+[GresK-backend](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/architecture.md). El mapa de carpetas está en el [README](../README.md);
 aquí, las decisiones.
 
 ## Capas
 
-```
-app/ (rutas)  →  components/ (por dominio)  →  hooks/  →  lib/ (reglas)  →  lib/api/ (backend)
+```mermaid
+flowchart LR
+    app["app/<br/>rutas"] --> components["components/<br/>por dominio"] --> hooks["hooks/<br/>datos y navegador"] --> lib["lib/<br/>reglas"] --> api["lib/api/<br/>cliente"] --> backend["Backend<br/>/api/v1"]
 ```
 
 - Una página reúne datos y piezas. Si crece, sus partes van a `components/<dominio>/`.
 - `components/ui/` no conoce la API ni el negocio.
 - `lib/` no importa React, salvo los dos contextos (`auth-context.tsx`, `player-context.tsx`).
+- Solo `lib/api/` llama a `fetch`; lo vigila ESLint.
 - Las reglas que se puedan equivocar (dinero, fechas, estados) van a `lib/<dominio>/` con su test al lado.
 
 ## Servidor o cliente
@@ -69,86 +72,59 @@ datos ni pantallas, para no enseñar entradas o precios viejos.
 | Formularios y componentes con lógica | `*.test.tsx`, con Testing Library y la API simulada |
 | Recorridos completos, axe y ancho de móvil | `e2e/` |
 
----
+## Rutas
 
-## Rutas y roles
+No hay protección de rutas en el servidor: «quién» es a quién va dirigida, y quien no tenga permiso la verá vacía, porque los datos los niega el backend ([AUTH.md](AUTH.md)).
+Qué enseña cada pantalla: [SCREENS.md](SCREENS.md).
 
-| Ruta | Acceso | Descripción |
-|------|--------|-------------|
-| `/` | Público | Landing para promotoras |
-| `/feed` | Usuario | Inicio: su gente y lo que se cuenta |
-| `/explora`, `/descubre` | Usuario | Recorrido diario y buscador de artistas |
-| `/my-tickets` | Usuario | Mi Noche: entradas y qué hacer esta semana |
-| `/events/[id]` | Público | Detalle evento |
-| `/last-minute/[id]` | Público | Oferta de última hora |
-| `/my-events` | Usuario | Historial de asistencia |
-| `/my-events/[id]/review` | Usuario | Formulario valoración |
-| `/promoter` | Promotora | Dashboard KPIs + gestión |
-| `/promoter/new-event` | Promotora | Crear show — un solo formulario editorial con apartados colapsables (01 datos básicos, 02 recinto/aforo, ficha de venta pública con cartel, 04 rider técnico, 05 simulador P&L) y panel lateral "Vínculos"; recupera el borrador en curso en este navegador. Reenvía nombre/fecha/recinto a la ficha ya creada con `lib/promoter/listing-sync.ts` (el backend no lo hace). Plan de mejora y auditoría de vínculos: `docs/planning/PLAN_PRODUCCIONES.md` |
-| `/promoter/productions` | Promotora | Listado unificado: cifras de cartera, segmentos Próximas/En venta/Pasadas/Todas y una tarjeta por concierto con carril de etapa, alertas y una acción primaria (resto en `[ … ]`); combina el Show con su Event (ventas, flash deal). `/promoter/shows` y `/promoter/events` redirigen aquí |
-| `/promoter/shows/[id]` | Promotora | Ficha de show: hold/confirm/abrir venta/…, simulador, bitácora |
-| `/promoter/events/[id]/quote` | Promotora | Cotización del Event vinculado a una producción |
-| `/promoter/venues` | Promotora | Listado de recintos reutilizables |
-| `/promoter/venues/[id]` | Promotora | Ficha técnica: aforos, curfew, evacuación, licencia, carga/descarga |
-| `/promoter/artists/new` | Promotora | Crear artista (multi-step) |
+### Públicas
 
-### Show, Venue y Event
+| Ruta | Qué es |
+|---|---|
+| `/` | Landing para promotoras, con encuesta |
+| `/registro`, `/trabaja-con-nosotros` | Alta de fan y solicitud de promotora |
+| `/tendencias` | Clasificaciones y crónicas |
+| `/events/[id]`, `/last-minute/[id]` | Ficha de un concierto y oferta de última hora |
+| `/contracts/public/[shareToken]`, `/riders/public/[token]`, `/adn-musical/[shareToken]` | Lo que se abre desde un enlace compartido |
+| `/aviso-legal`, `/privacidad`, `/cookies` | Páginas legales |
 
-Un `Show` (`lib/api/show.ts`) es la producción operativa de un concierto:
-recinto+aforo elegido, simulador de viabilidad (P&L, no persiste los
-`costLineItems` — guardarlos en el formulario) y una máquina de estados
-`BORRADOR → OPCION_HOLD → CONFIRMADO → EN_VENTA → EN_EJECUCION → FINALIZADO →
-LIQUIDADO` (`CANCELADO` desde cualquier estado previo a `EN_EJECUCION`).
+### Fan
 
-La ficha de venta pública (precio, aforo a la venta, género, ubicación,
-descripción, cartel) ya **no** se rellena tras `open-sales` — se guarda en
-cualquier momento antes de `EN_VENTA` con `setShowListingDraft` (`PUT
-/api/v1/shows/{id}/listing`), que crea o actualiza el `Event` vinculado en
-`DRAFT` (`show.linkedMarketplaceEventId`). `open-sales` ahora solo publica ese
-`Event` ya existente — falla con 422 si el promotor no ha completado antes la
-ficha. Editar la ficha después de creada sigue siendo posible desde
-`/promoter/shows/[id]` (misma llamada) o directamente sobre el `Event` con
-`PUT /api/v1/events/{id}` (`updateEvent` en `lib/api/event.ts`, patch parcial:
-un campo omitido no se borra).
+| Ruta | Qué es |
+|---|---|
+| `/feed` | Inicio: su gente y lo que se cuenta |
+| `/explora` | Explora: recorrido diario |
+| `/descubre`, `/descubre/[artistId]` | Buscador y ficha de artista |
+| `/buscar` | Buscar artistas, conciertos y personas |
+| `/my-tickets`, `/my-tickets/entradas`, `/my-tickets/[id]` | Mi Noche, todas las entradas y una con su QR |
+| `/my-events`, `/my-events/[id]/review` | Historial de conciertos y valorar uno |
+| `/perfil`, `/perfil/[userId]`, `/perfil/social` | Su cartel, el de otra persona, y seguidores |
+| `/journal`, `/journal/new`, `/journal/[id]`, `/journal/import` | Diario |
+| `/lists`, `/lists/[id]` | Listas |
+| `/creadores`, `/tastemakers/[id]` | Creadores y la página de uno |
 
-`Show` y `Event` siguen siendo dos aggregates separados en el backend (y dos
-rutas de detalle separadas en el frontend) — eso no cambió. Lo que se unificó
-fue la **vista de listado**: `/promoter/productions` sustituye a los antiguos
-`/promoter/shows` y `/promoter/events` (ambos ahora redirigen ahí) con una
-tarjeta por concierto que combina el estado del Show con el del Event
-vinculado (ventas, flash deal) cuando existe. El menú lateral
-(`components/promoter/promoter-shell.tsx`) tiene un único ítem "Producciones"
-que además se marca activo en `/promoter/shows/*` y `/promoter/events/*` vía
-`matchPrefixes`, porque esas fichas de detalle siguen viviendo en sus rutas
-originales.
+### Promotora (`/promoter/…`)
 
-Un `Venue` (`lib/api/venue.ts`) es la ficha técnica del recinto (aforos
-modulares, curfew, plan de evacuación, licencia, carga/descarga), registrada
-una vez y reutilizada en varios shows como una foto fija (`show.venueBooking`)
-— editar el recinto después no afecta a shows ya confirmados.
+| Ruta | Qué es |
+|---|---|
+| `/promoter` | Inicio: qué toca hoy y cifras |
+| `productions`, `new-event`, `shows/[id]`, `events/[id]/quote` | Producciones, crear una, su ficha y su cotización |
+| `bookings`, `bookings/[id]`, `bookings/gantt` | Reservas de fecha, una, y por recinto |
+| `scan` | Modo evento: aforo, escáner y contactos |
+| `artists`, `artists/new` | Cartera de artistas |
+| `venues`, `venues/[id]`, `suppliers` | Directorio: recintos y proveedores |
+| `bring-them` | Demanda por ciudad |
+| `contracts`, `contracts/new`, `contracts/[id]` | Contratos |
+| `contracts/library`, `contracts/templates`, `contracts/templates/[id]`, `contracts/clause-templates`, `contracts/company` | Plantillas, cláusulas y datos de la empresa |
+| `riders`, `riders/new`, `riders/[riderId]/edit` | Riders |
+| `emails`, `emails/[id]`, `emails/settings` | Bandeja, un correo y conectar Gmail |
+| `unassigned` | Correos y contratos sin producción |
+| `finance`, `finance/[eventId]`, `finance/settlements`, `finance/settlements/[id]` | Finanzas, un concierto y liquidaciones |
+| `integrations` | Calendarios de Google y Outlook |
+| `pending` | Cuenta a la espera de aprobación |
 
----
+El calendario es un apartado del inicio, y `[...resto]` enseña el 404 dentro del panel. La logística de gira existe en el backend y todavía no tiene pantallas.
 
-## Patrones de código
+### Administración
 
-### Formularios multi-step
-```tsx
-const [step, setStep] = useState(1)
-const TOTAL_STEPS = 5
-// Cada step renderiza su sección, back/next en pie
-```
-Sigue vigente en `/promoter/artists/new`.
-
-### Formularios de apartados colapsables (sin pasos)
-Alternativa cuando el usuario necesita ver todo el formulario a la vez en vez
-de navegar paso a paso (`/promoter/new-event`): cada apartado es su propia
-sección con `open`/`setOpen` local (mismo patrón que ya usaba
-`SimulatorSection` en `/promoter/shows/[id]`) y se guarda de forma
-independiente contra su propio endpoint — no hay "siguiente" ni validación
-bloqueante entre apartados, solo un estado `disabled` mientras falte una
-dependencia (p.ej. el recinto no se puede elegir hasta que el show tenga id).
-```tsx
-const [open, setOpen] = useState(true)
-// <button onClick={() => setOpen(o => !o)}>{open ? "Ocultar" : "Mostrar"}</button>
-// {open && <div>...</div>}
-```
+`/admin/dashboard`: aprobar promotoras, suspender usuarios, revisar medios y sellos, nombrar creadores y atender lo reportado.

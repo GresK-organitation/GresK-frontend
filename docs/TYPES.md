@@ -11,12 +11,8 @@ Los tipos de la API viven en `lib/api/types/`, un archivo por módulo del backen
 ## Por qué no se generan desde OpenAPI
 
 Se evaluó `openapi-typescript` el 2026-12-24 contra `/v3/api-docs` del backend (340 rutas, 429 esquemas). Hoy empeoraría los
-tipos:
+tipos: ninguna de las 249 respuestas marca qué campos son obligatorios ni cuáles pueden ser `null`. Todos saldrían opcionales y
+habría que comprobarlos uno a uno.
 
-- Ninguna de las 249 respuestas marca qué campos son obligatorios ni cuáles pueden ser `null`: todos saldrían opcionales y
-  habría que comprobarlos uno a uno.
-- Hay clases distintas con el mismo nombre en dos módulos (`SettlementResponse`, `ContractSummaryResponse`). El contrato solo
-  guarda una y describe mal la otra.
-
-Merecerá la pena cuando el backend marque los campos obligatorios y dé un nombre único a cada esquema. Hasta entonces, el
+Merecerá la pena cuando el backend los marque. El otro inconveniente, dos clases con el mismo nombre, ya está resuelto. Hasta entonces, el
 contrato de un backend local (`/swagger-ui.html`) sirve para comprobar un tipo a mano.
