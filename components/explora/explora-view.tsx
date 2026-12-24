@@ -50,7 +50,7 @@ function Locator({ onResult }: { onResult: (coords: Coords | null) => void }) {
 /**
  * Explora: un solo recorrido hacia abajo, sin botones de filtro.
  * Artista del día, conciertos cercanos, artistas y recién llegados, con el pulso de la comunidad intercalado.
- * Plan y fases pendientes en `docs/PLAN_EXPLORA.md`.
+ * Plan y fases pendientes en `docs/planning/PLAN_EXPLORA.md`.
  */
 export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
   const { isLoggedIn } = useAuth()
