@@ -1,0 +1,43 @@
+# Cambios
+
+Lo que se nota al usar o desplegar la web. Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). El detalle técnico, con sus commits, está en el
+[plan de refactorización](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/engineering/refactor-plan.md).
+
+## [Sin publicar]
+
+## [0.1.0-mvp] - 2026-12-24
+
+Primera versión con la que enseñar GresK. Va con la versión del mismo nombre del [backend](https://github.com/GresK-organitation/GresK-backend/blob/dev/CHANGELOG.md).
+
+### Añadido
+
+- **Sesión que se renueva sola** y se comparte entre pestañas. Nada de ella se guarda en `localStorage`.
+- **Se puede instalar** como aplicación. Sin conexión solo enseña un aviso.
+- **Páginas legales** y analítica opcional sin cookies.
+- **Páginas de error, carga y «no encontrado»** en toda la web.
+- **Tests:** unitarios, de componentes y cinco recorridos con navegador contra el backend de verdad.
+
+### Cambiado
+
+- Etiquetas, contraste, foco de teclado y pantallas a 375 px revisados para cumplir WCAG 2.1 AA.
+- La landing y Descubre cargan más rápido.
+- La encuesta pide aceptar la política de privacidad y limita los envíos por IP.
+- Los errores explican qué ha pasado, y la venta se cierra cuando empieza el concierto.
+- Todo el código que habla con el backend está en `lib/api`.
+
+### Corregido
+
+- «1.500,50 €» se leía mal en el caché del artista.
+- `/descubre` sin sesión enseñaba un error en vez de invitar a entrar.
+- Con el backend caído, la web fingía haber iniciado sesión.
+- En producción, una encuesta sin destino configurado se perdía sin avisar.
+
+### Limitaciones conocidas
+
+- La logística de gira no tiene pantallas.
+- El pago es simulado, y la entrada lo dice.
+- El diario, las listas, los creadores y el registro siguen con el diseño anterior.
+- Los textos legales tienen datos por completar.
+
+[Sin publicar]: https://github.com/GresK-organitation/GresK-frontend/commits/dev
+[0.1.0-mvp]: https://github.com/GresK-organitation/GresK-frontend/tree/dev
