@@ -56,7 +56,7 @@ export function StoryRail({
               key={a.artistId}
               type="button"
               onClick={() => setOpenIndex(i)}
-              className="w-[4.5rem] shrink-0 text-left"
+              className="relative w-[4.5rem] shrink-0 text-left"
             >
               <span
                 className={`relative block h-[4.5rem] w-[4.5rem] overflow-hidden border-2 ${a.imageAssetId ? "bg-black" : toneFor(a.name)} ${

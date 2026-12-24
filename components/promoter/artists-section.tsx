@@ -964,7 +964,7 @@ function ArtistRow({
           <button
             onClick={onToggle}
             aria-expanded={expanded}
-            className="flex w-full items-center gap-3 text-left"
+            className="relative flex w-full items-center gap-3 text-left"
           >
             <span className="sr-only">{expanded ? "Ocultar" : "Ver"} ficha de </span>
             <span className="relative h-11 w-11 shrink-0 overflow-hidden border border-black bg-[#F4F1EA]">
