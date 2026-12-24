@@ -135,7 +135,10 @@ npm ci && npm run lint && npm run typecheck && npm run test:coverage && npm run 
 
 ## Despliegue
 
-Las `NEXT_PUBLIC_*` se pasan al construir la imagen, así que hay **una imagen por entorno**:
+**En Vercel.** Al subir a `main`, y si pasan los tests, [`deploy.yml`](.github/workflows/deploy.yml) publica la web y crea la etiqueta de la versión del `package.json`. Cómo se prepara la
+primera vez, qué variables lleva y cuánto cuesta está en la [guía de despliegue](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/deployment.md) del backend.
+
+**En cualquier otro sitio, con Docker.** Las `NEXT_PUBLIC_*` se pasan al construir la imagen, así que hay **una imagen por entorno**:
 
 ```bash
 docker build -t gresk-frontend --build-arg NEXT_PUBLIC_API_URL=https://api.gresk.es --build-arg NEXT_PUBLIC_SITE_URL=https://gresk.es .
@@ -147,8 +150,8 @@ docker run -p 3000:3000 -e LANDING_SURVEY_WEBHOOK_URL=https://script.google.com/
 
 - **La web y la API tienen que compartir dominio** (`gresk.es` y `api.gresk.es`). Si no, la sesión se pierde al recargar.
 - **El servidor de Next también llama a la API** (tendencias y enlaces compartidos): la dirección tiene que responder desde dentro del contenedor.
-- **Volver atrás** es publicar la imagen anterior: la web no guarda datos.
-- **El orden,** con el backend, está en su [guía de despliegue](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/deployment.md).
+- **Volver atrás** es publicar la versión anterior (en Vercel, *Instant Rollback*): la web no guarda datos.
+- **El orden:** primero el backend y después la web.
 
 Antes de publicar hay que rellenar lo marcado con `[COMPLETAR]` en `lib/legal.ts` y en las tres páginas legales.
 

@@ -5,6 +5,15 @@ Lo que se nota al usar o desplegar la web. Formato de [Keep a Changelog](https:/
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Errores en Sentry,** apagado mientras no haya `NEXT_PUBLIC_SENTRY_DSN`, sin datos personales.
+- **Despliegue en Vercel** desde `main`, con etiqueta de versión.
+
+### Corregido
+
+- La foto del artista no se veía en su ficha de Descubre, en el buscador ni en las recomendaciones.
+
 ## [0.1.0-mvp] - 2026-12-24
 
 Primera versión con la que enseñar GresK. Va con la versión del mismo nombre del [backend](https://github.com/GresK-organitation/GresK-backend/blob/dev/CHANGELOG.md).

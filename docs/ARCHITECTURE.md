@@ -46,6 +46,14 @@ pantalla; `error.tsx` es para lo inesperado.
 
 Las direcciones que cambiaron de sitio se redirigen en `MOVED` (`next.config.ts`).
 
+## Errores en Sentry
+
+`lib/monitoring` manda a Sentry los fallos inesperados del navegador y del servidor de Next, solo si hay `NEXT_PUBLIC_SENTRY_DSN`. No se mandan los errores de red ni los 4xx, y antes de
+salir se quitan usuario, IP, cookies y peticiones, y se tapan emails, tokens e ids de las direcciones. El navegador no descarga Sentry hasta el primer error. Para avisar de un fallo
+que se captura a mano: `reportError(error, ruta)`.
+
+El resto (logs, métricas y salud) es cosa del backend: [observability.md](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/observability.md).
+
 ## Imágenes
 
 Siempre `next/image`. Quien las reduce es Cloudinary, no el servidor de Next: `lib/utils/image-loader.ts` pide cada foto al
