@@ -33,10 +33,7 @@ jobs:
       # Los errores anteriores a la CI están congelados en eslint-suppressions.json
       - run: npm run lint
 
-      # Falla por componentes de components/ui sin sus dependencias: no bloquea hasta
-      # la Fase 19, que los corrige y quita este continue-on-error.
       - run: npm run typecheck
-        continue-on-error: true
 
       - run: npm test
 

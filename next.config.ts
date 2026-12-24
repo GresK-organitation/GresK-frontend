@@ -19,10 +19,6 @@ const nextConfig: NextConfig = {
   redirects: async () => MOVED.map(([source, destination]) => ({ source, destination, permanent: true })),
   // Servidor autocontenido en .next/standalone (lo usa el Dockerfile)
   output: "standalone",
-  typescript: {
-    // TODO Fase 19: quitar
-    ignoreBuildErrors: true,
-  },
   images: {
     // Con `unoptimized` el navegador pide cada imagen a su origen; remotePatterns
     // solo se aplica si algún día se activa el optimizador de Next.
