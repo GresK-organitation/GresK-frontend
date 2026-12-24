@@ -35,5 +35,8 @@ export default function config(phase: string): NextConfig {
   if (needsApi && !process.env.NEXT_PUBLIC_API_URL) {
     throw new Error("Falta NEXT_PUBLIC_API_URL, la URL del backend. Mira .env.example.")
   }
+  if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_SITE_URL) {
+    console.warn("Falta NEXT_PUBLIC_SITE_URL: el sitemap y la imagen al compartir apuntarán a localhost.")
+  }
   return nextConfig
 }

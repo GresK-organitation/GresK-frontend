@@ -20,21 +20,21 @@ const STEPS: Step[] = [
         label: "Tus contratos",
         caption: "Todos tus contratos y lo que necesita tu atención: pagos vencidos o shows sin firmar.",
         path: "promoter/contracts",
-        src: "/landing/contratos.jpg",
+        src: "/landing/contratos.webp",
         alt: "Listado de contratos con avisos de pagos vencidos y contratos sin firmar",
       },
       {
         label: "Crear",
         caption: "Elige el tipo y la plantilla, vincúlalo al show y al artista, y revisa el documento antes de enviarlo.",
         path: "promoter/contracts/new",
-        src: "/landing/contrato-nuevo.jpg",
+        src: "/landing/contrato-nuevo.webp",
         alt: "Creación de contrato en tres pasos: tipo, plantilla y partes",
       },
       {
         label: "Firma y pagos",
         caption: "Contrato firmado con su calendario de pagos al artista.",
         path: "promoter/contracts/…",
-        src: "/landing/contrato-pagos.jpg",
+        src: "/landing/contrato-pagos.webp",
         alt: "Contrato firmado con su calendario de pagos",
       },
     ],
@@ -48,21 +48,21 @@ const STEPS: Step[] = [
         label: "Tus riders",
         caption: "Los riders de tus artistas y los shows que aún tienen necesidades sin confirmar.",
         path: "promoter/riders",
-        src: "/landing/riders.jpg",
+        src: "/landing/riders.webp",
         alt: "Listado de riders con avisos de necesidades sin confirmar",
       },
       {
         label: "Crear",
         caption: "Empieza desde una plantilla (banda, DJ, dúo acústico) o copia un rider anterior del artista.",
         path: "promoter/riders/new",
-        src: "/landing/rider-nuevo.jpg",
+        src: "/landing/rider-nuevo.webp",
         alt: "Creación de rider: artista, nombre y plantilla de partida",
       },
       {
         label: "Editar",
         caption: "Cada necesidad con su cantidad y quién la pone: la sala, alquiler externo o el artista.",
         path: "promoter/riders/…/edit",
-        src: "/landing/rider.jpg",
+        src: "/landing/rider.webp",
         alt: "Editor de rider técnico con quién pone cada elemento",
       },
     ],
@@ -76,7 +76,7 @@ const STEPS: Step[] = [
         label: "Ficha del show",
         caption: "Sala, artista, contrato, rider, proveedores y presupuesto. Ves de un vistazo qué falta.",
         path: "promoter/shows/…",
-        src: "/landing/produccion.jpg",
+        src: "/landing/produccion.webp",
         alt: "Ficha de producción con sus fases, contratos, rider, pagos y emails",
       },
     ],
@@ -90,7 +90,7 @@ const STEPS: Step[] = [
         label: "Liquidación",
         caption: "Ingresos, costes, facturas de proveedores y reparto con el artista en una sola hoja.",
         path: "promoter/finance/settlements/…",
-        src: "/landing/liquidacion.jpg",
+        src: "/landing/liquidacion.webp",
         alt: "Liquidación con taquilla, comisiones y pago al artista",
       },
     ],
@@ -229,7 +229,7 @@ export function ShowJourney() {
           </div>
         )}
 
-        {/* La pantalla: todas las capturas apiladas, solo se ve la activa (sin parpadeo al cambiar). */}
+        {/* La captura activa y, ya cargadas detrás, la anterior y la siguiente: así no parpadea al cambiar. */}
         <div className="mt-6 border-2 border-black bg-white shadow-[8px_8px_0_#000] md:shadow-[12px_12px_0_#000]">
           <div className="flex items-center gap-2 border-b-2 border-black px-3.5 py-2.5" aria-hidden="true">
             <span className="size-2.5 rounded-full border-[1.5px] border-black" />
@@ -240,8 +240,9 @@ export function ShowJourney() {
             </span>
           </div>
           <div className={`relative bg-[#F4F1EA] ${screen ? "aspect-[16/10]" : ""}`}>
-            {ALL_SCREENS.map((s) => {
+            {ALL_SCREENS.map((s, i) => {
               const on = s === screen
+              if (Math.abs(i - frame) > 1) return null
               return (
                 <Image
                   key={s.src}

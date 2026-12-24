@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "analyze": "next experimental-analyze",
+    "landing:images": "node scripts/landing-images.mjs",
     "routes:update": "node scripts/update-backend-routes.mjs"
   },
   "dependencies": {
@@ -34,7 +36,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@next/bundle-analyzer": "^16.5.3",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",
@@ -49,6 +50,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.2",
     "jsdom": "^31.3.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.2"

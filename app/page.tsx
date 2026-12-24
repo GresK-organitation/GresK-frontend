@@ -1,4 +1,7 @@
+import type { Metadata } from "next"
 import Image from "next/image"
+import { Analytics } from "@/components/landing/analytics"
+import { LandingFooter } from "@/components/landing/landing-footer"
 import { LandingSession } from "@/components/landing/landing-session"
 import { LandingSurvey } from "@/components/landing/landing-survey"
 import { ShowJourney } from "@/components/landing/show-journey"
@@ -7,8 +10,24 @@ import { ShowJourney } from "@/components/landing/show-journey"
 // Con `videoSrc` o `callUrl` a null, su bloque o enlace no se pinta.
 
 const LANDING_CONFIG = {
+  /** Vídeo de demo en MP4: súbelo a public/landing/ y pon "/landing/demo.mp4", o una dirección https. */
   videoSrc: null as string | null,
+  /** Imagen fija del vídeo antes de darle a reproducir. */
+  videoPoster: "/landing/producciones-1080.webp",
+  /** Enlace de reserva (Cal.com, Calendly…): sale en la encuesta y al enviarla. */
   callUrl: null as string | null,
+}
+
+const TITLE = "GresK · Toda tu promotora en un panel"
+const DESCRIPTION =
+  "Shows, contratos, riders, correo y liquidaciones en un mismo sitio, conectados con el público que ya busca a qué concierto ir."
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { siteName: "GresK", locale: "es_ES", type: "website", url: "/", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 }
 
 // ── Contenido ────────────────────────────────────────────────────────────────
@@ -133,7 +152,7 @@ export default function LandingPage() {
               </span>
             </div>
             <Image
-              src="/landing/producciones.jpg"
+              src="/landing/producciones.webp"
               alt="Panel de GresK: listado de producciones con entradas vendidas, recaudación y avisos"
               width={2880}
               height={1800}
@@ -177,7 +196,7 @@ export default function LandingPage() {
           <h2 className={`${H2} max-w-[820px]`}>Menos tareas repetidas. Más tiempo para el show.</h2>
           <div className="relative mt-12 aspect-[16/8] overflow-hidden border-2 border-black shadow-[8px_8px_0_#000]">
             <Image
-              src="/landing/emails.jpg"
+              src="/landing/emails.webp"
               alt="Bandeja de entrada de GresK con cada correo clasificado y asociado a su show"
               fill
               sizes="(max-width: 1200px) 100vw, 1152px"
@@ -211,7 +230,7 @@ export default function LandingPage() {
                 <PhoneFrame>
                   <div className="relative h-full w-full">
                     <Image
-                      src="/landing/explora.jpg"
+                      src="/landing/explora.webp"
                       alt="Explora en el móvil: artista del día"
                       fill
                       sizes="260px"
@@ -294,9 +313,10 @@ export default function LandingPage() {
             <Eyebrow>05 / Míralo en 60 segundos</Eyebrow>
             <video
               src={cfg.videoSrc}
+              poster={cfg.videoPoster}
+              preload="none"
               controls
               playsInline
-              muted
               className="mt-6 aspect-video w-full border-2 border-black bg-black"
             />
           </section>
@@ -334,13 +354,8 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="bg-black py-10 text-white">
-        <div className={`${WRAP} flex flex-wrap items-center justify-between gap-4`}>
-          <span className="text-2xl font-black tracking-[-0.04em]">GresK</span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">Hecho para promotoras · 2026</span>
-        </div>
-      </footer>
-
+      <LandingFooter />
+      <Analytics />
     </div>
   )
 }

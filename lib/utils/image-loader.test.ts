@@ -12,7 +12,12 @@ test("una foto sin transformaciones conserva su versión y su carpeta", () => {
 })
 
 test("las firmadas y las de otros orígenes piden siempre el original", () => {
-  for (const src of [`${BASE}s--abc--/users/ana.png`, "https://i.scdn.co/image/ab67", "/landing/emails.jpg"]) {
+  for (const src of [`${BASE}s--abc--/users/ana.png`, "https://i.scdn.co/image/ab67"]) {
     expect(imageLoader({ src, width: 640 }).split("#")[0]).toBe(src)
   }
+})
+
+test("las capturas de la landing tienen cada ancho en su archivo", () => {
+  const widths = [96, 640, 1080, 1920, 3840].map((width) => imageLoader({ src: "/landing/emails.webp", width }))
+  expect(widths).toEqual(["640", "640", "1080", "1920", "1920"].map((w) => `/landing/emails-${w}.webp`))
 })
