@@ -26,6 +26,8 @@ beforeEach(() => {
   }
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const key = `${init?.method ?? "GET"} ${new URL(url).pathname}`
+    // La renovación de sesión puede llegar en cualquier momento y no es lo que se prueba.
+    if (key === "POST /api/v1/auth/refresh") return new Response(null, { status: 401 })
     if (init?.method && init.method !== "GET") sent.push({ method: init.method, path: new URL(url).pathname, body: init.body && JSON.parse(init.body as string) })
     return replies[key]?.() ?? Response.json({ content: [], total: 0, size: 100 })
   })
