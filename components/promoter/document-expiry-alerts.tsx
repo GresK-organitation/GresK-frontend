@@ -1,14 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { BellRing, Check, Loader2 } from "lucide-react"
 import {
-  type DocumentExpiryAlertResponse,
   type DocumentType,
   getDocumentExpiryAlerts,
   markDocumentExpiryAlertRead,
 } from "@/lib/api/band-members"
-import { ApiException } from "@/lib/api/client"
+import { useLoad } from "@/hooks/use-load"
+import { errorMessage } from "@/lib/toast"
 import { statusClasses } from "@/lib/status-colors"
 
 const DOCUMENT_LABELS: Record<DocumentType, string> = {
@@ -26,27 +25,16 @@ function severity(dateIso: string): "success" | "warning" | "error" {
 }
 
 export function DocumentExpiryAlerts() {
-  const [alerts, setAlerts] = useState<DocumentExpiryAlertResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  function load() {
-    setLoading(true)
-    setError(null)
-    getDocumentExpiryAlerts()
-      .then((all) => setAlerts(all.filter((a) => !a.read)))
-      .catch((e) => setError(e instanceof ApiException ? e.message : "No se pudieron cargar las alertas"))
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => { load() }, [])
+  const { data: alerts = [], error, loading, reload, setData: setAlerts } = useLoad("unread", async () =>
+    (await getDocumentExpiryAlerts()).filter((a) => !a.read),
+  )
 
   async function handleMarkRead(id: string) {
     setAlerts((prev) => prev.filter((a) => a.id !== id))
     try {
       await markDocumentExpiryAlertRead(id)
     } catch {
-      load()
+      reload()
     }
   }
 
@@ -64,7 +52,7 @@ export function DocumentExpiryAlerts() {
         </div>
       )}
 
-      {!loading && error && <p className="font-mono text-xs uppercase tracking-widest text-black/65">{error}</p>}
+      {!loading && error && <p className="font-mono text-xs uppercase tracking-widest text-black/65">{errorMessage(error, "No se pudieron cargar las alertas")}</p>}
 
       {!loading && !error && alerts.length === 0 && (
         <p className="font-mono text-xs uppercase tracking-widest text-black/65">Sin alertas de documentación pendientes.</p>

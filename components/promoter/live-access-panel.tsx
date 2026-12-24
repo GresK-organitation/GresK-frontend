@@ -83,7 +83,7 @@ export function LiveAccessPanel({ eventId }: { eventId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest">
           <span className="inline-block h-2.5 w-2.5 animate-pulse bg-[#FF3B00]" />
-          // En directo · acceso en puerta
+          {"// En directo · acceso en puerta"}
         </p>
         <Link
           href={`/promoter/scan?eventId=${eventId}`}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useParams } from "next/navigation"
 import { Sparkle } from "lucide-react"
 import { Navbar } from "@/components/dashboard/navbar"
@@ -12,9 +12,8 @@ import {
   followTastemaker,
   getFollowedTastemakers,
   unfollowTastemaker,
-  type TastemakerResponse,
-  type RecommendationResponse,
 } from "@/lib/api/tastemakers"
+import { useLoad } from "@/hooks/use-load"
 import { allPages } from "@/lib/api/page"
 import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/tastemakers/badges"
 import { FollowToggle } from "@/components/social/follow-toggle"
@@ -24,32 +23,15 @@ export default function TastemakerProfilePage() {
   const { id } = useParams<{ id: string }>()
   const { isReady, isLoggedIn } = useAuth()
 
-  const [tastemaker, setTastemaker] = useState<TastemakerResponse | null>(null)
-  const [recommendations, setRecommendations] = useState<RecommendationResponse[]>([])
-  const [isFollowing, setIsFollowing] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [notFound, setNotFound] = useState(false)
   const [authOpen, setAuthOpen] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setNotFound(false)
-    Promise.all([
+  const { data, loading } = useLoad(`${id}:${isLoggedIn}`, async () => {
+    const [tastemaker, recommendations, followed] = await Promise.all([
       getTastemaker(id).catch(() => null),
       allPages((page, size) => getTastemakerRecommendations(id, page, size)).catch(() => []),
       isLoggedIn ? getFollowedTastemakers().catch(() => []) : Promise.resolve<string[]>([]),
     ])
-      .then(([t, recs, followed]) => {
-        if (cancelled) return
-        if (!t) { setNotFound(true); return }
-        setTastemaker(t)
-        setRecommendations(recs)
-        setIsFollowing(followed.includes(id))
-      })
-      .finally(() => { if (!cancelled) setLoading(false) })
-    return () => { cancelled = true }
-  }, [id, isLoggedIn])
+    return { tastemaker, recommendations, isFollowing: followed.includes(id) }
+  })
 
   if (loading) {
     return (
@@ -62,7 +44,7 @@ export default function TastemakerProfilePage() {
     )
   }
 
-  if (notFound || !tastemaker) {
+  if (!data?.tastemaker) {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
@@ -73,6 +55,7 @@ export default function TastemakerProfilePage() {
     )
   }
 
+  const { tastemaker, recommendations, isFollowing } = data
   const revoked = tastemaker.status === "REVOKED"
 
   return (

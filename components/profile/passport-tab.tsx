@@ -1,12 +1,11 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
 import Image from "next/image"
 import { Medal, Award, Compass, Crown, Gem, Lock, CheckCircle2, MapPin, Calendar, Ticket, RotateCcw } from "lucide-react"
 import { EmptyBlock, SectionHeading, SkeletonBlock } from "@/components/ui/editorial"
+import { useLoad } from "@/hooks/use-load"
 import {
   getMyPassport,
-  type PassportResponse,
   type PassportLevel,
   type PassportBadge,
   type PassportBadgeCode,
@@ -34,22 +33,7 @@ function fmtStampDate(iso: string): string {
 }
 
 export function PassportTab() {
-  const [passport, setPassport] = useState<PassportResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-
-  const load = useCallback(() => {
-    let cancelled = false
-    setLoading(true)
-    setError(false)
-    getMyPassport()
-      .then((data) => { if (!cancelled) setPassport(data) })
-      .catch(() => { if (!cancelled) setError(true) })
-      .finally(() => { if (!cancelled) setLoading(false) })
-    return () => { cancelled = true }
-  }, [])
-
-  useEffect(() => load(), [load])
+  const { data: passport, error, loading, reload } = useLoad("mine", getMyPassport)
 
   if (loading) {
     return <SkeletonBlock className="h-40" />
@@ -60,7 +44,7 @@ export function PassportTab() {
       <div className="flex flex-col items-center gap-3 border border-black bg-white py-16 text-center">
         <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">No se ha podido cargar tu pasaporte.</p>
         <button
-          onClick={load}
+          onClick={reload}
           className="flex items-center gap-1.5 border-2 border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
         >
           <RotateCcw className="h-3.5 w-3.5" /> Reintentar

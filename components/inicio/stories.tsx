@@ -1,23 +1,18 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { X } from "lucide-react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { reportJournalEntry } from "@/lib/api/journal"
+import { useLocalPref } from "@/hooks/use-local-pref"
 import { photoUrl } from "@/lib/utils/image"
 import { PersonAvatar } from "./person-avatar"
 import { ago, rating, shortDate, type Person, type StoryItem } from "./model"
 
 const seenKey = (owner: string) => `gresk_stories_seen:${owner}`
 
-function readSeen(owner: string): Set<string> {
-  try {
-    return new Set<string>(JSON.parse(localStorage.getItem(seenKey(owner)) ?? "[]"))
-  } catch {
-    return new Set()
-  }
-}
+const NONE: string[] = []
 
 /** Fila de avatares con novedades; tocar uno abre lo último suyo a pantalla completa. */
 export function Stories({ people, owner, onReported }: {
@@ -25,34 +20,27 @@ export function Stories({ people, owner, onReported }: {
   owner: string
   onReported: (entryId: string) => void
 }) {
-  const [seen, setSeen] = useState<Set<string>>(new Set())
-  // El orden (sin ver primero) se fija al entrar para que los avatares no salten mientras miras.
-  const [order, setOrder] = useState<string[]>([])
+  const [seenKeys, setSeenKeys] = useLocalPref<string[]>(seenKey(owner), NONE)
+  const seen = useMemo(() => new Set(seenKeys), [seenKeys])
   const [open, setOpen] = useState<{ person: string; index: number } | null>(null)
 
-  useEffect(() => {
-    const stored = readSeen(owner)
-    setSeen(stored)
-    const unseen = (p: Person) => p.items.some((i) => !stored.has(i.key))
-    setOrder([...people].sort((a, b) => Number(unseen(b)) - Number(unseen(a))).map((p) => p.id))
-    // Solo al cambiar de usuario o de gente, no con cada reporte.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [owner, people.length])
+  // El orden (sin ver primero) se fija al entrar para que los avatares no salten mientras miras:
+  // solo cambia con el usuario o con la gente, no al ver una historia ni al reportarla.
+  const group = `${owner}:${people.length}`
+  const [order, setOrder] = useState<{ group: string; ids: string[] }>({ group: "", ids: [] })
+  if (order.group !== group) {
+    const unseen = (p: Person) => p.items.some((i) => !seen.has(i.key))
+    setOrder({ group, ids: [...people].sort((a, b) => Number(unseen(b)) - Number(unseen(a))).map((p) => p.id) })
+  }
 
-  const ordered = [...people].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+  const ordered = [...people].sort((a, b) => order.ids.indexOf(a.id) - order.ids.indexOf(b.id))
   const person = ordered.find((p) => p.id === open?.person) ?? null
   const item = person?.items[Math.min(open?.index ?? 0, person.items.length - 1)] ?? null
 
   useEffect(() => {
     if (!item || seen.has(item.key)) return
-    const next = new Set(seen).add(item.key)
-    setSeen(next)
-    try {
-      localStorage.setItem(seenKey(owner), JSON.stringify([...next].slice(-500)))
-    } catch {
-      // sin almacenamiento: "visto" dura solo la sesión
-    }
-  }, [item, seen, owner])
+    setSeenKeys((prev) => [...prev, item.key].slice(-500))
+  }, [item, seen, setSeenKeys])
 
   /** Al abrir se empieza por lo primero sin ver. */
   const startAt = (p: Person) => Math.max(p.items.findIndex((i) => !seen.has(i.key)), 0)

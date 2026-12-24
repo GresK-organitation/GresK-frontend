@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { getArtistDiscoveryDetail, type ArtistDiscoveryDetailResponse } from "@/lib/api/discovery"
+import { useLoad } from "@/hooks/use-load"
 
 type Detail = ArtistDiscoveryDetailResponse | null
 
@@ -10,36 +10,24 @@ type Detail = ArtistDiscoveryDetailResponse | null
 const cache = new Map<string, Detail>()
 const inflight = new Map<string, Promise<Detail>>()
 
-export function useArtistDetail(artistId: string, enabled: boolean) {
-  const [detail, setDetail] = useState<Detail>(cache.get(artistId) ?? null)
-  const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    if (!enabled) return
-    if (cache.has(artistId)) {
-      setDetail(cache.get(artistId) ?? null)
-      return
-    }
-
-    let cancelled = false
-    setLoading(true)
-    let promise = inflight.get(artistId)
-    if (!promise) {
-      promise = getArtistDiscoveryDetail(artistId).catch(() => null)
-      inflight.set(artistId, promise)
-    }
-    promise.then((d) => {
-      if (d) cache.set(artistId, d)
-      inflight.delete(artistId)
-      if (!cancelled) {
-        setDetail(d)
-        setLoading(false)
-      }
+function loadDetail(artistId: string): Promise<Detail> {
+  const pending = inflight.get(artistId)
+  if (pending) return pending
+  const promise = getArtistDiscoveryDetail(artistId)
+    .then((detail) => {
+      cache.set(artistId, detail)
+      return detail
     })
-    return () => {
-      cancelled = true
-    }
-  }, [artistId, enabled])
+    // Un fallo (p. ej. sin sesión) no se guarda: se reintenta la próxima vez.
+    .catch(() => null)
+    .finally(() => inflight.delete(artistId))
+  inflight.set(artistId, promise)
+  return promise
+}
 
-  return { detail, loading }
+export function useArtistDetail(artistId: string, enabled: boolean): { detail: Detail; loading: boolean } {
+  const known = cache.get(artistId)
+  const { data, loading } = useLoad(enabled && !known ? artistId : null, () => loadDetail(artistId))
+  if (known) return { detail: known, loading: false }
+  return { detail: enabled && !loading ? data ?? null : null, loading }
 }

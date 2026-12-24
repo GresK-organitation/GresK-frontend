@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { Flame } from "lucide-react"
 import { PromoterCalendar } from "@/components/promoter/promoter-calendar"
@@ -20,9 +20,9 @@ import { QuickActions } from "@/components/promoter/quick-actions"
 import { completeAgendaEntry, deleteAgendaEntry } from "@/lib/api/agenda"
 import { approveDraft, linkEmailToEvent } from "@/lib/api/emails"
 import { buildShowHealth, type HealthItem } from "@/lib/dashboard/show-health"
-import { useDashboardData } from "@/lib/dashboard/use-dashboard-data"
+import { useDashboardData } from "@/hooks/use-dashboard-data"
 import { errorMessage, toast } from "@/lib/toast"
-import { useLocalPref } from "@/lib/dashboard/use-local-pref"
+import { useLocalPref } from "@/hooks/use-local-pref"
 import {
   EDITORIAL_CARD,
   EmptyBlock,
@@ -77,7 +77,7 @@ export default function PromoterHomePage() {
   }, [])
 
   const data = useDashboardData(todayStr)
-  const { dashboard, shows, events, emails, drafts, pendingRiders, docAlerts, agendaItems, contracts, installments, gmailConnected, artistCount, contractCount } = data
+  const { dashboard, shows, events, emails, drafts, pendingRiders, docAlerts, agendaItems, contracts, installments, gmailConnected, artistCount, contractCount, setAgendaItems, reloadEmails } = data
 
   const greeting = useMemo(() => {
     const h = new Date().getHours()
@@ -110,17 +110,6 @@ export default function PromoterHomePage() {
     }
   }, [])
 
-  // "+ Crear > Nueva tarea" (barra superior) llega aquí con ?nueva-tarea=1: abre el formulario y limpia la URL.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get("nueva-tarea") === "1") {
-      setShowAgendaModal(true)
-      params.delete("nueva-tarea")
-      const qs = params.toString()
-      window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""))
-    }
-  }, [])
-
   // ── Atajos de teclado: N = nueva tarea (el atajo "/" lo gestiona el buscador global) ──
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -135,19 +124,19 @@ export default function PromoterHomePage() {
   }, [])
 
   // ── Acciones ──
-  async function handleCompleteTask(id: string) {
+  const handleCompleteTask = useCallback(async (id: string) => {
     try {
       await completeAgendaEntry(id)
-      data.setAgendaItems((prev) => prev && prev.map((item) => (item.id === id ? { ...item, completed: true } : item)))
+      setAgendaItems((prev) => prev && prev.map((item) => (item.id === id ? { ...item, completed: true } : item)))
     } catch (err) {
       toast.error(`No se pudo completar la tarea. ${errorMessage(err, "Inténtalo de nuevo.")}`)
     }
-  }
+  }, [setAgendaItems])
 
   async function handleDeleteEntry(id: string) {
     try {
       await deleteAgendaEntry(id)
-      data.setAgendaItems((prev) => prev && prev.filter((item) => item.id !== id))
+      setAgendaItems((prev) => prev && prev.filter((item) => item.id !== id))
     } catch (err) {
       toast.error(`No se pudo eliminar la entrada. ${errorMessage(err, "Inténtalo de nuevo.")}`)
     }
@@ -194,7 +183,7 @@ export default function PromoterHomePage() {
       eventId ? (shows ?? []).find((s) => s.linkedMarketplaceEventId === eventId)?.name : undefined
     const eventOptions = (events ?? []).map((e) => ({ value: e.id, label: e.title }))
 
-    for (const t of data.agendaItems ?? []) {
+    for (const t of agendaItems ?? []) {
       if (t.type === "TASK" && !t.completed && t.source !== "GRESK_EVENT") {
         items.push({
           id: `task-${t.id}`,
@@ -251,7 +240,7 @@ export default function PromoterHomePage() {
           placeholder: "Vincular a…",
           options: eventOptions,
           onSelect: (eventId) => {
-            linkEmailToEvent(e.id, eventId).then(data.reloadEmails).catch((err) => toast.error(`No se pudo vincular el email. ${errorMessage(err, "Inténtalo de nuevo.")}`))
+            linkEmailToEvent(e.id, eventId).then(reloadEmails).catch((err) => toast.error(`No se pudo vincular el email. ${errorMessage(err, "Inténtalo de nuevo.")}`))
           },
         },
       })
@@ -283,7 +272,7 @@ export default function PromoterHomePage() {
           label: "APROBAR",
           confirm: "Se aprobará y enviará esta respuesta. ¿Continuar?",
           onAction: () => {
-            approveDraft(d.id).then(data.reloadEmails).catch((err) => toast.error(`No se pudo aprobar el borrador. ${errorMessage(err, "Inténtalo de nuevo.")}`))
+            approveDraft(d.id).then(reloadEmails).catch((err) => toast.error(`No se pudo aprobar el borrador. ${errorMessage(err, "Inténtalo de nuevo.")}`))
           },
         },
       })
@@ -353,9 +342,7 @@ export default function PromoterHomePage() {
     }
 
     return items
-    // handleCompleteTask / reloadEmails son estables en la práctica; no se listan para no recalcular en cada render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [now, todayStr, data.agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts])
+  }, [now, todayStr, agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts, handleCompleteTask, reloadEmails])
 
   const loadingNow = [agendaItems, emails, drafts, shows, pendingRiders, installments, docAlerts].some((x) => x === null)
   const visibleNow = nowItems.filter((i) => showSnoozed || (snoozed[i.id] ?? 0) <= Date.now())

@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { Info, Loader2 } from "lucide-react"
-import { type TourHistoryEntry, getArtistTourHistory } from "@/lib/api/tour-history"
-import { ApiException } from "@/lib/api/client"
+import { getArtistTourHistory } from "@/lib/api/tour-history"
+import { useLoad } from "@/hooks/use-load"
+import { errorMessage } from "@/lib/toast"
 import { editorialStatusBadge } from "@/components/ui/editorial"
 
 function formatCurrency(amount: number | null, currency: string | null): string {
@@ -18,18 +18,7 @@ function contractStatusMeta(status: string): { label: string; severity: "success
 }
 
 export function ArtistTourHistoryPanel({ artistId }: { artistId: string }) {
-  const [entries, setEntries] = useState<TourHistoryEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setLoading(true)
-    setError(null)
-    getArtistTourHistory(artistId)
-      .then(setEntries)
-      .catch((e) => setError(e instanceof ApiException ? e.message : "No se pudo cargar el histórico"))
-      .finally(() => setLoading(false))
-  }, [artistId])
+  const { data: entries = [], error, loading } = useLoad(artistId, () => getArtistTourHistory(artistId))
 
   return (
     <div className="space-y-4">
@@ -45,7 +34,7 @@ export function ArtistTourHistoryPanel({ artistId }: { artistId: string }) {
       )}
 
       {!loading && error && (
-        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{error}</div>
+        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{errorMessage(error, "No se pudo cargar el histórico")}</div>
       )}
 
       {!loading && !error && entries.length === 0 && (

@@ -1,7 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
+import Image from "next/image"
 import { Camera, X } from "lucide-react"
+import { useObjectUrl } from "@/hooks/use-object-url"
 
 export const MAX_CONCERT_PHOTOS = 10
 /** Límite del backend para cada archivo. */
@@ -18,16 +20,7 @@ export function ConcertPhotos({ files, onChange, shared, onSharedChange, disable
   lockShared?: boolean
 }) {
   const input = useRef<HTMLInputElement>(null)
-  const [previews, setPreviews] = useState<string[]>([])
   const [tooBig, setTooBig] = useState(0)
-
-  useEffect(() => {
-    const urls = files.map((f) => URL.createObjectURL(f))
-    // Las URL son un recurso externo: se crean y se liberan a la vez que cambian los archivos.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPreviews(urls)
-    return () => urls.forEach((u) => URL.revokeObjectURL(u))
-  }, [files])
 
   function add(list: FileList | null) {
     const picked = Array.from(list ?? []).filter((f) => f.type.startsWith("image/"))
@@ -41,22 +34,16 @@ export function ConcertPhotos({ files, onChange, shared, onSharedChange, disable
     <div className="border border-black bg-white p-4">
       <input ref={input} type="file" accept="image/*" multiple onChange={(e) => add(e.target.files)} className="hidden" />
 
-      {previews.length > 0 && (
+      {files.length > 0 && (
         <ul className="mb-3 grid grid-cols-3 gap-2">
-          {previews.map((src, i) => (
-            <li key={src} className="relative aspect-square overflow-hidden border border-black">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`Foto ${i + 1}`} className="h-full w-full object-cover grayscale" />
-              <button
-                type="button"
-                onClick={() => onChange(files.filter((_, n) => n !== i))}
-                disabled={disabled}
-                aria-label={`Quitar foto ${i + 1}`}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center bg-black text-white"
-              >
-                <X className="h-4 w-4" aria-hidden />
-              </button>
-            </li>
+          {files.map((file, i) => (
+            <Thumbnail
+              key={`${file.name}-${file.lastModified}-${file.size}-${i}`}
+              file={file}
+              number={i + 1}
+              disabled={disabled}
+              onRemove={() => onChange(files.filter((_, n) => n !== i))}
+            />
           ))}
         </ul>
       )}
@@ -86,5 +73,23 @@ export function ConcertPhotos({ files, onChange, shared, onSharedChange, disable
         </label>
       )}
     </div>
+  )
+}
+
+function Thumbnail({ file, number, disabled, onRemove }: { file: File; number: number; disabled?: boolean; onRemove: () => void }) {
+  const src = useObjectUrl(file)
+  return (
+    <li className="relative aspect-square overflow-hidden border border-black">
+      {src && <Image src={src} alt={`Foto ${number}`} fill unoptimized className="object-cover grayscale" />}
+      <button
+        type="button"
+        onClick={onRemove}
+        disabled={disabled}
+        aria-label={`Quitar foto ${number}`}
+        className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center bg-black text-white"
+      >
+        <X className="h-4 w-4" aria-hidden />
+      </button>
+    </li>
   )
 }

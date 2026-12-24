@@ -1,5 +1,6 @@
 "use client"
 
+import { useMounted } from "@/hooks/use-mounted"
 import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -68,19 +69,79 @@ interface Saved { type: ContractType; showId: string; form: ContractForm; step: 
 
 const INITIAL: Saved = { type: "PERFORMANCE", showId: "", form: emptyForm(), step: 0, blueprintId: "" }
 
+/** Al elegir producción se rellenan sala, ciudad, fecha y hora (lo ya escrito se sustituye). */
+function withShow(s: Saved, id: string, show: ShowResponse | undefined): Saved {
+  if (!show) return { ...s, showId: id }
+  const date = show.scheduledDate ? new Date(show.scheduledDate) : null
+  return {
+    ...s,
+    showId: id,
+    form: {
+      ...s.form,
+      venue: show.venueBooking?.venueName ?? s.form.venue,
+      contractCity: s.form.contractCity || show.venueBooking?.city || "",
+      eventDate: date ? date.toLocaleDateString("en-CA") : s.form.eventDate,
+      showTime: date ? date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : s.form.showTime,
+    },
+  }
+}
+
 export default function NewContractPage() {
   return (
     <Suspense>
-      <NewContract />
+      <Draft />
     </Suspense>
   )
 }
 
-function NewContract() {
-  const router = useRouter()
+/** El borrador a medias vive en el navegador: el formulario se pinta cuando ya se puede leer. */
+function Draft() {
+  const mounted = useMounted()
   const requestedShow = useSearchParams().get("showId")
+  return mounted && <NewContract key={requestedShow} requestedShow={requestedShow} />
+}
 
-  const [state, setState] = useState<Saved | null>(null)
+function startDraft(requestedShow: string | null): Saved {
+  let start = INITIAL
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY)
+    if (raw && !requestedShow) start = JSON.parse(raw) as Saved
+  } catch { /* sin almacenamiento: se empieza de cero */ }
+  const today = new Date().toLocaleDateString("en-CA")
+  return { ...start, form: { ...emptyForm(), ...start.form, contractDate: start.form.contractDate || today } }
+}
+
+/**
+ * Copia la plantilla elegida: cláusulas, pagos, jurisdicción y aspecto. El logo y el color son siempre
+ * los de la promotora; de la plantilla salen la colocación y los textos.
+ */
+function withBlueprint(s: Saved, blueprint: Blueprint): Saved {
+  const brand = s.form.layout ?? DEFAULT_LAYOUT
+  const own = blueprint.layout
+  return {
+    ...s,
+    blueprintId: blueprint.id,
+    form: {
+      ...s.form,
+      clauses: blueprint.clauses.map((c, i) => ({ order: i + 1, title: c.title, content: c.content })),
+      paymentTerms: blueprint.paymentTerms.length ? blueprint.paymentTerms : s.form.paymentTerms,
+      jurisdiction: blueprint.jurisdiction ?? s.form.jurisdiction,
+      layout: !own ? brand : { ...own, logoId: brand.logoId, accentColor: brand.accentColor, footer: own.footer ?? brand.footer },
+    },
+  }
+}
+
+/** Mientras no se haya elegido una plantilla del tipo actual, se usa la de sistema. */
+function withDefaultBlueprint(s: Saved, blueprints: Blueprint[]): Saved {
+  if (blueprints.some((b) => b.id === s.blueprintId && b.type === s.type)) return s
+  const system = blueprints.find((b) => b.type === s.type && b.system)
+  return system ? withBlueprint(s, system) : s
+}
+
+function NewContract({ requestedShow }: { requestedShow: string | null }) {
+  const router = useRouter()
+
+  const [state, setState] = useState(() => startDraft(requestedShow))
   const [artists, setArtists] = useState<PromoterArtist[]>([])
   const [shows, setShows] = useState<ShowResponse[]>([])
   const [counterparties, setCounterparties] = useState<Counterparty[]>([])
@@ -93,22 +154,19 @@ function NewContract() {
   const autofilled = useRef<string | null>(null)
 
   const change = (patch: Partial<ContractForm>) =>
-    setState((s) => (s ? { ...s, form: { ...s.form, ...patch } } : s))
+    setState((s) => ({ ...s, form: { ...s.form, ...patch } }))
 
   useEffect(() => {
-    let start = INITIAL
-    try {
-      const raw = sessionStorage.getItem(STORAGE_KEY)
-      if (raw && !requestedShow) start = JSON.parse(raw) as Saved
-    } catch { /* sin almacenamiento: se empieza de cero */ }
-    const today = new Date().toLocaleDateString("en-CA")
-    setState({ ...start, form: { ...emptyForm(), ...start.form, contractDate: start.form.contractDate || today } })
-
     getMyArtists().then(setArtists).catch(loadFailed("los artistas"))
-    getBlueprints().then(setBlueprints).catch(loadFailed("las plantillas"))
+    getBlueprints()
+      .then((all) => {
+        setBlueprints(all)
+        setState((s) => withDefaultBlueprint(s, all))
+      })
+      .catch(loadFailed("las plantillas"))
     getBranding()
       .then((brand) => setState((s) => {
-        if (!s || s.form.layout?.logoId) return s
+        if (s.form.layout?.logoId) return s
         const layout = s.form.layout ?? DEFAULT_LAYOUT
         return { ...s, form: { ...s.form, layout: { ...layout, logoId: brand.logoId, accentColor: brand.accentColor, footer: layout.footer ?? brand.footerText } } }
       }))
@@ -118,84 +176,34 @@ function NewContract() {
       .then((profile) => {
         setHasCompany(!!profile?.name)
         if (!profile) return
-        setState((s) => s && !s.form.partyA.name
+        setState((s) => !s.form.partyA.name
           ? { ...s, form: { ...s.form, partyA: profile } }
           : s)
       })
       .catch(loadFailed("los datos de tu empresa"))
     getShows()
-      .then((all) => setShows(all.filter((s) => s.status !== "CANCELADO" && s.status !== "LIQUIDADO")))
+      .then((all) => {
+        const open = all.filter((s) => s.status !== "CANCELADO" && s.status !== "LIQUIDADO")
+        setShows(open)
+        // Llegada desde la ficha de una producción (?showId=…).
+        const asked = open.find((s) => s.id === requestedShow)
+        if (asked) setState((s) => withShow(s, asked.id, asked))
+      })
       .catch(loadFailed("las producciones"))
   }, [requestedShow])
 
-  /**
-   * Copia la plantilla elegida: cláusulas, pagos, jurisdicción y aspecto. El logo y el color son siempre
-   * los de la promotora; de la plantilla salen la colocación y los textos.
-   */
-  function applyBlueprint(blueprint: Blueprint) {
-    setState((s) => {
-      if (!s) return s
-      const brand = s.form.layout ?? DEFAULT_LAYOUT
-      const own = blueprint.layout
-      return {
-        ...s,
-        blueprintId: blueprint.id,
-        form: {
-          ...s.form,
-          clauses: blueprint.clauses.map((c, i) => ({ order: i + 1, title: c.title, content: c.content })),
-          paymentTerms: blueprint.paymentTerms.length ? blueprint.paymentTerms : s.form.paymentTerms,
-          jurisdiction: blueprint.jurisdiction ?? s.form.jurisdiction,
-          layout: !own ? brand : { ...own, logoId: brand.logoId, accentColor: brand.accentColor, footer: own.footer ?? brand.footer },
-        },
-      }
-    })
-  }
-
-  // Mientras no se haya elegido una plantilla del tipo actual, se usa la de sistema.
-  const type_ = state?.type
-  const chosen = state?.blueprintId
   useEffect(() => {
-    if (!type_ || !blueprints.length || blueprints.some((b) => b.id === chosen && b.type === type_)) return
-    const system = blueprints.find((b) => b.type === type_ && b.system)
-    if (system) applyBlueprint(system)
-  }, [type_, chosen, blueprints])
-
-  useEffect(() => {
-    if (!state) return
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)) } catch { /* sin almacenamiento */ }
   }, [state])
 
-  /** Al elegir producción se rellenan sala, ciudad, fecha y hora (lo ya escrito se sustituye). */
   function chooseShow(id: string) {
     const show = shows.find((s) => s.id === id)
-    setState((s) => {
-      if (!s) return s
-      const date = show?.scheduledDate ? new Date(show.scheduledDate) : null
-      return {
-        ...s,
-        showId: id,
-        form: !show ? s.form : {
-          ...s.form,
-          venue: show.venueBooking?.venueName ?? s.form.venue,
-          contractCity: s.form.contractCity || show.venueBooking?.city || "",
-          eventDate: date ? date.toLocaleDateString("en-CA") : s.form.eventDate,
-          showTime: date ? date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : s.form.showTime,
-        },
-      }
-    })
+    setState((s) => withShow(s, id, show))
   }
-
-  // Llegada desde la ficha de una producción (?showId=…).
-  const ready = !!state
-  useEffect(() => {
-    if (ready && requestedShow && shows.some((s) => s.id === requestedShow)) chooseShow(requestedShow)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, requestedShow, shows])
 
   /** Al elegir artista: su última contraparte (o su contacto) y su caché orientativo. */
   function chooseArtist(id: string) {
     const artist = artists.find((a) => a.id === id)
-    if (!state) return
     const previous = counterparties.find((c) => c.artistId === id)?.party
     const suggested = artist
       ? previous ?? { ...EMPTY_PARTY, name: artist.name, email: artist.contact?.includes("@") ? artist.contact : null }
@@ -212,12 +220,11 @@ function NewContract() {
   }
 
   function goTo(step: number) {
-    setState((s) => s && { ...s, step })
+    setState((s) => ({ ...s, step }))
     window.scrollTo({ top: 0 })
   }
 
   async function handleCreate() {
-    if (!state) return
     setCreating(true)
     try {
       const id = createdId.current ?? (await createContract({ type: state.type, partyAName: state.form.partyA.name })).id
@@ -235,9 +242,8 @@ function NewContract() {
     }
   }
 
-  const missing = useMemo(() => (state ? missingToSend(state.form, state.type) : []), [state])
+  const missing = useMemo(() => missingToSend(state.form, state.type), [state])
 
-  if (!state) return null
   const { form, type, step } = state
   const previousForArtist = counterparties.filter((c) => !form.artistId || c.artistId === form.artistId || !c.artistId)
 
@@ -261,7 +267,7 @@ function NewContract() {
               <div className="grid gap-3 sm:grid-cols-2">
                 {TYPES.map((t) => (
                   <label key={t.value} className={`flex cursor-pointer items-start gap-3 border p-4 ${type === t.value ? "border-black bg-[#F4F1EA]" : "border-black/30"}`}>
-                    <input type="radio" name="type" checked={type === t.value} onChange={() => setState({ ...state, type: t.value })} className="mt-1 accent-black" />
+                    <input type="radio" name="type" checked={type === t.value} onChange={() => setState((s) => withDefaultBlueprint({ ...s, type: t.value }, blueprints))} className="mt-1 accent-black" />
                     <span>
                       <span className="block text-sm font-black text-black">{TYPE_LABEL[t.value]}</span>
                       <span className="block text-xs text-black/70">{t.text}</span>
@@ -275,7 +281,7 @@ function NewContract() {
               <Field label="Empezar desde">
                 <select
                   value={state.blueprintId}
-                  onChange={(e) => { const b = blueprints.find((x) => x.id === e.target.value); if (b) applyBlueprint(b) }}
+                  onChange={(e) => { const b = blueprints.find((x) => x.id === e.target.value); if (b) setState((s) => withBlueprint(s, b)) }}
                   className={FIELD}
                 >
                   {blueprints.filter((b) => b.type === type).map((b) => (

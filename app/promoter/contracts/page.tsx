@@ -3,7 +3,7 @@
 import { SendDialog } from "@/components/promoter/sharing/send-dialog"
 import { ShareDialog } from "@/components/promoter/sharing/share-dialog"
 import { SignDialog } from "@/components/promoter/sharing/sign-dialog"
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -28,7 +28,7 @@ import {
   type AttentionItem,
   type RowAction,
 } from "@/components/promoter/list-toolbar"
-import { useShowNames } from "@/lib/hooks/use-show-names"
+import { useShowNames } from "@/hooks/use-show-names"
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage, type ContractStage } from "@/lib/contract-status-styles"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 import { getMyArtists } from "@/lib/api/artist"
@@ -126,11 +126,11 @@ export default function ContractsPage() {
   }
 
   /** Nombre legible: con quién · para qué producción · cuándo. */
-  function titleOf(c: ContractSummaryResponse) {
+  const titleOf = useCallback((c: ContractSummaryResponse) => {
     const who = (c.linkedArtistId && artistNames.get(c.linkedArtistId)) || c.partyBName || "Sin contraparte"
     const production = c.linkedShowId ? showNames?.get(c.linkedShowId) : undefined
     return [who, production, c.perfEventDate && formatDate(c.perfEventDate)].filter(Boolean).join(" · ")
-  }
+  }, [artistNames, showNames])
 
   // ── Acciones ────────────────────────────────────────────────────────────────
 
@@ -237,8 +237,7 @@ export default function ContractsPage() {
         : []
     })
     return [...late, ...upcoming, ...waiting]
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contracts, overdue, artistNames, showNames])
+  }, [contracts, overdue, titleOf])
 
   /** Todo lo filtrado menos la pestaña: de aquí salen los contadores. */
   const matching = useMemo(() => {
@@ -250,8 +249,7 @@ export default function ContractsPage() {
       if (!q) return true
       return normalize(`${c.referenceNumber} ${c.partyBName ?? ""} ${titleOf(c)}`).includes(q)
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contracts, query, view.closed, view.type, view.show, artistNames, showNames])
+  }, [contracts, query, view.closed, view.type, view.show, titleOf])
 
   const filtered = view.tab === "all" ? matching : matching.filter((c) => contractStage(c.status) === view.tab)
   const count = (stage: ContractStage) => matching.filter((c) => contractStage(c.status) === stage).length

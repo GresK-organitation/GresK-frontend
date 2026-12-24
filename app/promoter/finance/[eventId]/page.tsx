@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useLoad } from "@/hooks/use-load"
 import { useParams, useRouter } from "next/navigation"
 import { Loader2, Pencil, Trash2, ShieldAlert, Truck, AlertCircle } from "lucide-react"
 import { ApiException } from "@/lib/api/client"
@@ -69,19 +70,47 @@ const ROW_CARD = `flex flex-wrap items-center justify-between gap-3 p-4 ${EDITOR
 const LABEL = "font-mono text-[11px] font-bold uppercase tracking-widest text-black/65"
 const EMPTY_TEXT = "font-mono text-xs uppercase tracking-widest text-black/65"
 
-type PlanState = "loading" | "missing" | "exists" | "error"
+interface EventFinance {
+  pnl: EventPnlResponse
+  /** Sin presupuesto se enseña solo el desglose de gastos de la producción. */
+  planId: string | null
+  costLines: CostLine[]
+  supplierInvoices: SupplierInvoiceResponse[]
+}
+
+/** `null` si el evento todavía no tiene presupuesto. */
+async function loadFinance(eventId: string): Promise<EventFinance | null> {
+  try {
+    const pnl = await getEventPnl(eventId)
+    const plan = await getEventPlan(eventId).catch(() => null)
+    const supplierInvoices = await getEventSupplierInvoices(eventId).catch(() => [])
+    return { pnl, planId: plan?.id ?? null, costLines: plan?.costLines ?? [], supplierInvoices }
+  } catch (e) {
+    if (e instanceof ApiException && e.status === 404) return null
+    throw e
+  }
+}
 
 export default function EventFinancePage() {
   const { eventId } = useParams<{ eventId: string }>()
   const router = useRouter()
 
   const [event, setEvent] = useState<PromoterEvent | null>(null)
-  const [planState, setPlanState] = useState<PlanState>("loading")
-  const [pnl, setPnl] = useState<EventPnlResponse | null>(null)
-  const [planId, setPlanId] = useState<string | null>(null)
-  const [costLines, setCostLines] = useState<CostLine[]>([])
-
-  const [supplierInvoices, setSupplierInvoices] = useState<SupplierInvoiceResponse[]>([])
+  /** Si el evento tiene producción, sus gastos viven en la ficha. Esta página queda para los que no la tienen. */
+  const production = useLoad(eventId, async () => {
+    const all = await getExpensesSummary().catch(() => [])
+    return all.find((p) => p.production.eventId === eventId)?.production.id ?? null
+  })
+  const showId = production.data
+  const finance = useLoad(production.loading || showId ? null : eventId, () => loadFinance(eventId))
+  const { reload, setData } = finance
+  const planState = finance.error ? "error" : production.loading || showId || finance.loading ? "loading" : finance.data ? "exists" : "missing"
+  const { pnl = null, planId = null, costLines = [], supplierInvoices = [] } = finance.data ?? {}
+  const patch = (change: (prev: EventFinance) => Partial<EventFinance>) =>
+    setData((prev) => prev && { ...prev, ...change(prev) })
+  const setCostLines = (update: (prev: CostLine[]) => CostLine[]) => patch((prev) => ({ costLines: update(prev.costLines) }))
+  const setSupplierInvoices = (update: (prev: SupplierInvoiceResponse[]) => SupplierInvoiceResponse[]) =>
+    patch((prev) => ({ supplierInvoices: update(prev.supplierInvoices) }))
 
   const [creatingPlan, setCreatingPlan] = useState(false)
   const [threshold, setThreshold] = useState("10")
@@ -94,52 +123,19 @@ export default function EventFinancePage() {
     getPromoterEvents().then((events) => {
       setEvent(events.find((e) => e.id === eventId) ?? null)
     }).catch(() => {})
-    // Si el evento tiene producción, sus gastos viven en la ficha. Esta página queda para los que no la tienen.
-    getExpensesSummary()
-      .catch(() => [])
-      .then((all) => {
-        const show = all.find((p) => p.production.eventId === eventId)
-        if (show) router.replace(`/promoter/shows/${show.production.id}?tab=gastos`)
-        else load()
-      })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId])
 
-  async function load() {
-    try {
-      setPlanState("loading")
-      const pnlData = await getEventPnl(eventId)
-      setPnl(pnlData)
-      setPlanState("exists")
-
-      try {
-        const plan = await getEventPlan(eventId)
-        setPlanId(plan.id)
-        setCostLines(plan.costLines)
-      } catch {
-        // Sin presupuesto se enseña solo el desglose de gastos de la producción.
-        setPlanId(null)
-      }
-
-      setSupplierInvoices(await getEventSupplierInvoices(eventId).catch(() => []))
-    } catch (e) {
-      if (e instanceof ApiException && e.status === 404) {
-        setPlanState("missing")
-      } else {
-        setPlanState("error")
-      }
-    }
-  }
+  useEffect(() => {
+    if (showId) router.replace(`/promoter/shows/${showId}?tab=gastos`)
+  }, [showId, router])
 
   async function handleCreatePlan() {
     try {
       setCreatingPlan(true)
-      const plan = await createEventPlan(eventId, {
+      await createEventPlan(eventId, {
         deviationThresholdPercentage: threshold.trim() !== "" ? Number(threshold) : undefined,
       })
-      setPlanId(plan.id)
-      setCostLines(plan.costLines)
-      await load()
+      reload()
     } catch {
       // no-op
     } finally {
@@ -149,7 +145,7 @@ export default function EventFinancePage() {
 
   /** El resultado cambia con cada coste. */
   function refreshPnl() {
-    getEventPnl(eventId).then(setPnl).catch(loadFailed("el resultado"))
+    getEventPnl(eventId).then((updated) => patch(() => ({ pnl: updated }))).catch(loadFailed("el resultado"))
   }
 
   async function handleDeleteCostLine(costLineId: string) {

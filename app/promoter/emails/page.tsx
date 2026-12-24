@@ -7,7 +7,7 @@ import { Mail, Search, RefreshCw, AlertTriangle, Clock, CheckCircle2, XCircle, L
 import { SavedViews, type SavedView } from "@/components/promoter/saved-views"
 import { ShowChip } from "@/components/promoter/show-chip"
 import { ShowFilterSelect, matchesShowFilter, type ShowFilter } from "@/components/promoter/show-filter-select"
-import { useShowNames } from "@/lib/hooks/use-show-names"
+import { useShowNames } from "@/hooks/use-show-names"
 import { getPromoterEmails, type EmailResponse, type EmailClassification, type ProcessingStatus } from "@/lib/api/emails"
 import {
   EDITORIAL_BTN,

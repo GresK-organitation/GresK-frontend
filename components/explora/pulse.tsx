@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Poster } from "@/components/explora/feed-card"
 import { ShelfTitle } from "@/components/explora/shelves"
-import { usePhotoRef } from "@/lib/feed-photos"
+import { useArtistPhoto } from "@/hooks/use-artist-photo"
 import { getEvent } from "@/lib/api/events"
 import { getEventReviews, type ReviewResponse } from "@/lib/api/reviews"
 import {
@@ -91,7 +91,7 @@ export function usePulse(sessionKey: string): Pulse {
 }
 
 function TopRow({ artist }: { artist: ArtistTopRated }) {
-  const image = usePhotoRef("artist", artist.artistId)
+  const image = useArtistPhoto(artist.artistId)
 
   return (
     <li className="border-t border-black/15">

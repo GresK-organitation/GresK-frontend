@@ -1,5 +1,5 @@
 import Link from "next/link"
-import type { DashboardInstallment } from "@/lib/dashboard/use-dashboard-data"
+import type { DashboardInstallment } from "@/hooks/use-dashboard-data"
 import { EDITORIAL_CARD, EmptyBlock, SkeletonBlock } from "@/components/ui/editorial"
 
 const DAY_MS = 86_400_000

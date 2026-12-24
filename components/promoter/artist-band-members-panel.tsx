@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Plus, IdCard, ChevronDown, Loader2 } from "lucide-react"
 import {
   type BandMemberResponse,
@@ -9,6 +9,8 @@ import {
   addBandMember,
   updateBandMemberDocument,
 } from "@/lib/api/band-members"
+import { useLoad } from "@/hooks/use-load"
+import { errorMessage } from "@/lib/toast"
 import { ApiException } from "@/lib/api/client"
 import { editorialStatusBadge } from "@/components/ui/editorial"
 
@@ -32,21 +34,8 @@ function expirySeverity(dateIso: string): "success" | "warning" | "error" {
 }
 
 export function ArtistBandMembersPanel({ artistId }: { artistId: string }) {
-  const [members, setMembers] = useState<BandMemberResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: members = [], error, loading, reload } = useLoad(artistId, () => getBandMembers(artistId))
   const [showAdd, setShowAdd] = useState(false)
-
-  function load() {
-    setLoading(true)
-    setError(null)
-    getBandMembers(artistId)
-      .then(setMembers)
-      .catch((e) => setError(e instanceof ApiException ? e.message : "No se pudo cargar la banda"))
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => { load() }, [artistId])
 
   return (
     <div className="space-y-4">
@@ -66,7 +55,7 @@ export function ArtistBandMembersPanel({ artistId }: { artistId: string }) {
       {showAdd && (
         <AddMemberForm
           artistId={artistId}
-          onDone={() => { setShowAdd(false); load() }}
+          onDone={() => { setShowAdd(false); reload() }}
           onCancel={() => setShowAdd(false)}
         />
       )}
@@ -79,7 +68,7 @@ export function ArtistBandMembersPanel({ artistId }: { artistId: string }) {
       )}
 
       {!loading && error && (
-        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{error}</div>
+        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{errorMessage(error, "No se pudo cargar la banda")}</div>
       )}
 
       {!loading && !error && members.length === 0 && (
@@ -91,7 +80,7 @@ export function ArtistBandMembersPanel({ artistId }: { artistId: string }) {
       {!loading && !error && members.length > 0 && (
         <div className="space-y-3">
           {members.map((m) => (
-            <BandMemberRow key={m.id} artistId={artistId} member={m} onChanged={load} />
+            <BandMemberRow key={m.id} artistId={artistId} member={m} onChanged={reload} />
           ))}
         </div>
       )}

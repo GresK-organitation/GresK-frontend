@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { photoUrl } from "@/lib/utils/image"
+import { useLocalPref } from "@/hooks/use-local-pref"
 import { X } from "lucide-react"
 import { useArtistDetail } from "@/hooks/use-artist-detail"
 import { artistBlurb, artistReason } from "@/lib/discovery/artist-blurb"
@@ -11,23 +12,8 @@ import { toneFor } from "@/components/discovery/artist-story-card"
 import { GENRE_LABELS, type DiscoveryArtistSummaryResponse, type MusicGenre } from "@/lib/api/discovery"
 
 const SEEN_KEY = "gresk_explora_seen"
+const NONE: string[] = []
 const STORY_MS = 6000
-
-export function loadSeen(): Set<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]") as string[])
-  } catch {
-    return new Set()
-  }
-}
-
-function saveSeen(seen: Set<string>) {
-  try {
-    localStorage.setItem(SEEN_KEY, JSON.stringify([...seen].slice(-200)))
-  } catch {
-    // almacenamiento no disponible: el estado "visto" dura solo la sesión
-  }
-}
 
 function initials(name: string): string {
   return name
@@ -41,25 +27,17 @@ function initials(name: string): string {
 /** Fila de "historias": un cuadrado por artista; borde naranja si aún no lo has visto. */
 export function StoryRail({
   artists,
-  favoriteGenres,
 }: {
   artists: DiscoveryArtistSummaryResponse[]
-  favoriteGenres: string[]
 }) {
-  const [seen, setSeen] = useState<Set<string>>(new Set())
+  const [seenIds, setSeenIds] = useLocalPref<string[]>(SEEN_KEY, NONE)
+  const seen = new Set(seenIds)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
-  // Se lee tras montar para que el HTML del servidor y el del cliente coincidan.
-  useEffect(() => setSeen(loadSeen()), [])
-
-  const markSeen = useCallback((id: string) => {
-    setSeen((prev) => {
-      if (prev.has(id)) return prev
-      const next = new Set(prev).add(id)
-      saveSeen(next)
-      return next
-    })
-  }, [])
+  const markSeen = useCallback(
+    (id: string) => setSeenIds((prev) => (prev.includes(id) ? prev : [...prev, id].slice(-200))),
+    [setSeenIds],
+  )
 
   if (artists.length === 0) return null
   const unseen = artists.filter((a) => !seen.has(a.artistId)).length
@@ -105,7 +83,6 @@ export function StoryRail({
         <StoryViewer
           artists={artists}
           startIndex={openIndex}
-          favoriteGenres={favoriteGenres}
           onSeen={markSeen}
           onClose={() => setOpenIndex(null)}
         />
@@ -117,18 +94,17 @@ export function StoryRail({
 function StoryViewer({
   artists,
   startIndex,
-  favoriteGenres,
   onSeen,
   onClose,
 }: {
   artists: DiscoveryArtistSummaryResponse[]
   startIndex: number
-  favoriteGenres: string[]
   onSeen: (id: string) => void
   onClose: () => void
 }) {
   const [index, setIndex] = useState(startIndex)
   const [progress, setProgress] = useState(0)
+  const elapsedRef = useRef(0)
   const pausedRef = useRef(false)
   const downAt = useRef(0)
 
@@ -138,10 +114,10 @@ function StoryViewer({
   const go = useCallback(
     (delta: number) => {
       const target = index + delta
-      if (target < 0) return setProgress(0)
       if (target >= artists.length) return onClose()
-      setIndex(target)
+      elapsedRef.current = 0
       setProgress(0)
+      setIndex(Math.max(0, target))
     },
     [index, artists.length, onClose],
   )
@@ -155,14 +131,12 @@ function StoryViewer({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const id = setInterval(() => {
       if (pausedRef.current) return
-      setProgress((p) => Math.min(1, p + 50 / STORY_MS))
+      elapsedRef.current += 50
+      if (elapsedRef.current >= STORY_MS) go(1)
+      else setProgress(elapsedRef.current / STORY_MS)
     }, 50)
     return () => clearInterval(id)
-  }, [])
-
-  useEffect(() => {
-    if (progress >= 1) go(1)
-  }, [progress, go])
+  }, [go])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -230,7 +204,7 @@ function StoryViewer({
 
       <div className="pointer-events-none relative flex items-center justify-between px-4">
         <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
-          [ {artistReason(artist, favoriteGenres)} ]
+          [ {artistReason(artist)} ]
         </p>
         <button
           type="button"

@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { useLoad } from "@/hooks/use-load"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { Loader2 } from "lucide-react"
@@ -53,28 +54,12 @@ function formatMoney(amount: number | null, currency = "EUR") {
 export default function SettlementDetailPage() {
   const { id } = useParams<{ id: string }>()
 
-  const [settlement, setSettlement] = useState<SettlementResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: settlement, loading, error: loadError, setData } = useLoad(id, () => getSettlement(id))
+  const setSettlement = (updated: SettlementResponse) => setData(() => updated)
+  const [actionError, setError] = useState<string | null>(null)
+  const error = loadError ? "No se pudo cargar la liquidación" : actionError
   const [acting, setActing] = useState(false)
   const [showApproveConfirm, setShowApproveConfirm] = useState(false)
-
-  useEffect(() => {
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
-
-  async function load() {
-    try {
-      setLoading(true)
-      const data = await getSettlement(id)
-      setSettlement(data)
-    } catch {
-      setError("No se pudo cargar la liquidación")
-    } finally {
-      setLoading(false)
-    }
-  }
 
   async function handleRecalculate() {
     if (!settlement) return

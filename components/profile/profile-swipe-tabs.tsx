@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 
 export interface SwipeTab {
   id: string
@@ -50,12 +50,11 @@ export function ProfileSwipeTabs({ tabs, initialId, onChange }: ProfileSwipeTabs
     [onChange, tabs],
   )
 
-  // Posición inicial (p. ej. ?tab=adn) sin animación.
-  useEffect(() => {
+  // Posición inicial (p. ej. ?tab=adn) sin animación, solo al montar.
+  const showInitial = useEffectEvent(() => {
     if (initialIndex > 0) goTo(initialIndex, false)
-    // solo al montar
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  })
+  useEffect(() => showInitial(), [])
 
   // Sincroniza pestaña activa con el scroll (swipe o tap), notificando al asentarse.
   function handleScroll() {

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { X } from "lucide-react"
-import { useLocalPref } from "@/lib/dashboard/use-local-pref"
+import { useLocalPref } from "@/hooks/use-local-pref"
 import { EDITORIAL_BTN } from "@/components/ui/editorial"
 
 export interface SavedView<T> {

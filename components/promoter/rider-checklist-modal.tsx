@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { X, CheckCircle2, Circle, Loader2, AlertCircle, Link2 } from "lucide-react"
 import {
   getEventChecklist,
@@ -11,8 +11,9 @@ import {
   type ChecklistResponse,
   type ChecklistEntryResponse,
 } from "@/lib/api/riders"
-import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
-import { getArtistRiders, type RiderResponse } from "@/lib/api/riders"
+import { useLoad } from "@/hooks/use-load"
+import { getMyArtists } from "@/lib/api/artist"
+import { getArtistRiders } from "@/lib/api/riders"
 import { errorMessage, toast } from "@/lib/toast"
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -32,63 +33,29 @@ export function RiderChecklistModal({
   hasRider,
   onClose,
 }: RiderChecklistModalProps) {
-  const [checklist, setChecklist] = useState<ChecklistResponse | null>(null)
-  const [loading, setLoading]     = useState(true)
-  const [error, setError]         = useState<string | null>(null)
+  const loaded = useLoad(hasRider ? eventId : null, () => getEventChecklist(eventId))
+  const [updated, setChecklist] = useState<ChecklistResponse | null>(null)
+  const checklist = updated ?? loaded.data ?? null
+  const loading = loaded.loading
+  const [actionError, setError] = useState<string | null>(null)
+  const error = loaded.error ? "No se pudo cargar el checklist" : actionError
   const [confirming, setConfirming] = useState<string | null>(null)
 
   // Link rider flow
   const [showLinkFlow, setShowLinkFlow] = useState(!hasRider)
-  const [artists, setArtists]           = useState<PromoterArtist[]>([])
-  const [riders, setRiders]             = useState<RiderResponse[]>([])
   const [selectedArtist, setSelectedArtist] = useState("")
   const [selectedRider, setSelectedRider]   = useState("")
   const [linking, setLinking] = useState(false)
-
-  useEffect(() => {
-    if (hasRider) {
-      loadChecklist()
-    } else {
-      loadArtists()
-      setLoading(false)
-    }
-  }, [hasRider]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  async function loadChecklist() {
-    try {
-      setLoading(true)
-      const data = await getEventChecklist(eventId)
-      setChecklist(data)
-    } catch {
-      setError("No se pudo cargar el checklist")
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function loadArtists() {
-    try {
-      const data = await getMyArtists()
-      setArtists(data)
-    } catch {
-      // non-critical
-    }
-  }
-
-  async function loadRidersForArtist(artistId: string) {
-    try {
-      const data = await getArtistRiders(artistId)
-      setRiders(data.filter((r) => r.status === "PUBLISHED" && !r.archived))
-    } catch {
-      setRiders([])
-    }
-  }
+  const { data: artists = [] } = useLoad(showLinkFlow ? "artists" : null, getMyArtists)
+  const artistRiders = useLoad(selectedArtist || null, async () => {
+    const all = await getArtistRiders(selectedArtist)
+    return all.filter((r) => r.status === "PUBLISHED" && !r.archived)
+  })
+  const riders = artistRiders.loading || artistRiders.error ? [] : artistRiders.data ?? []
 
   function handleArtistChange(artistId: string) {
     setSelectedArtist(artistId)
     setSelectedRider("")
-    if (artistId) loadRidersForArtist(artistId)
-    else setRiders([])
   }
 
   async function handleLinkRider() {
@@ -214,7 +181,9 @@ export function RiderChecklistModal({
                     <label className="text-xs font-bold uppercase tracking-widest text-gray-600 block mb-1.5">
                       Rider
                     </label>
-                    {riders.length === 0 ? (
+                    {artistRiders.loading ? (
+                      <p className="py-2 text-xs text-gray-600">Cargando riders…</p>
+                    ) : riders.length === 0 ? (
                       <p className="text-xs text-gray-600 py-2">
                         No hay riders listos para este artista.
                       </p>
@@ -264,7 +233,7 @@ export function RiderChecklistModal({
                 </div>
               )}
               <button
-                onClick={() => { setShowLinkFlow(true); void loadArtists() }}
+                onClick={() => setShowLinkFlow(true)}
                 className="text-sm font-semibold underline underline-offset-4"
               >
                 Cambiar de rider

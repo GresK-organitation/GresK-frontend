@@ -156,7 +156,7 @@ export function InicioView() {
     <div className="flex flex-col gap-7">
       <header className="flex items-center justify-between gap-3">
         <h1 className="min-w-0 truncate font-sans text-xl! font-black uppercase tracking-tight text-black">
-          <span className="text-[#FF3B00]">//</span> {data?.name ? `Hola, ${data.name.split(" ")[0]}` : "Inicio"}
+          <span className="text-[#FF3B00]">{"//"}</span> {data?.name ? `Hola, ${data.name.split(" ")[0]}` : "Inicio"}
         </h1>
         {isLoggedIn && (
           <Link href="/buscar" aria-label="Buscar personas" className="flex h-11 w-11 shrink-0 items-center justify-center border border-black bg-white text-black!">

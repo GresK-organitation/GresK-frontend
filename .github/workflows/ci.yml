@@ -30,7 +30,6 @@ jobs:
 
       - run: npm ci
 
-      # Los errores anteriores a la CI están congelados en eslint-suppressions.json
       - run: npm run lint
 
       - run: npm run typecheck

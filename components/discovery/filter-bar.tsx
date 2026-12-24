@@ -81,7 +81,7 @@ export function FilterBar({
             >
               <SheetHeader>
                 <SheetTitle className="font-sans font-black uppercase tracking-tight text-black">
-                  <span className="text-[#FF3B00]">//</span> Filtros
+                  <span className="text-[#FF3B00]">{"//"}</span> Filtros
                 </SheetTitle>
                 <SheetDescription className="sr-only">Filtros de artistas</SheetDescription>
               </SheetHeader>

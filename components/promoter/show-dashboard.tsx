@@ -168,7 +168,7 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           {pnl && (
             <div className={`${EDITORIAL_CARD} p-5`}>
-              <p className={LABEL}>// De ingresos a resultado</p>
+              <p className={LABEL}>{"// De ingresos a resultado"}</p>
               <div className="mt-4 space-y-3">
                 {waterfall.map((w) => (
                   <div key={w.label}>
@@ -193,7 +193,7 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
           {budgeted.length > 0 && (
             <div className={`${EDITORIAL_CARD} p-5`}>
               <div className="flex items-baseline justify-between">
-                <p className={LABEL}>// Gasto facturado vs presupuesto</p>
+                <p className={LABEL}>{"// Gasto facturado vs presupuesto"}</p>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-widest">
                   {money(totalSpent)} / {money(totalBudget)}
                 </p>

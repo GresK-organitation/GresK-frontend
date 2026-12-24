@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { getMyMusicDna, getUserMusicDna, DIMENSION_ORDER, toRadarPoints, type UserMusicDnaResponse } from "@/lib/api/music-dna"
+import { useLoad } from "@/hooks/use-load"
+import { getMyMusicDna, getUserMusicDna, DIMENSION_ORDER, toRadarPoints } from "@/lib/api/music-dna"
 import { MusicDnaRadarChart } from "@/components/profile/music-dna-radar-chart"
 
 interface MusicDnaComparisonProps {
@@ -10,39 +10,17 @@ interface MusicDnaComparisonProps {
 }
 
 export function MusicDnaComparison({ otherUserId, otherUserName }: MusicDnaComparisonProps) {
-  const [myDna, setMyDna] = useState<UserMusicDnaResponse | null>(null)
-  const [otherDna, setOtherDna] = useState<UserMusicDnaResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setError(false)
-    Promise.all([getMyMusicDna(), getUserMusicDna(otherUserId)])
-      .then(([mine, other]) => {
-        if (cancelled) return
-        setMyDna(mine)
-        setOtherDna(other)
-      })
-      .catch(() => {
-        if (!cancelled) setError(true)
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [otherUserId])
+  const { data, error, loading } = useLoad(otherUserId, () => Promise.all([getMyMusicDna(), getUserMusicDna(otherUserId)]))
 
   if (loading) {
     return <div className="mx-auto h-64 w-64 animate-pulse border border-black/15 bg-black/5" />
   }
 
-  if (error) {
+  if (error || !data) {
     return <p className="border border-black bg-white py-8 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">No se ha podido cargar la comparación.</p>
   }
+
+  const [myDna, otherDna] = data
 
   // Caso borde: no se puede comparar si a alguno le falta el ADN, pero se muestra
   // el radar simple del que sí tiene datos en vez de ocultar la sección entera.

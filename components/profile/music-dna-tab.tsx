@@ -1,46 +1,20 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { CalendarClock, RotateCcw } from "lucide-react"
-import { getMyMusicDna, DIMENSION_ORDER, toRadarPoints, type UserMusicDnaResponse } from "@/lib/api/music-dna"
+import { useLoad } from "@/hooks/use-load"
+import { getMyMusicDna, DIMENSION_ORDER, toRadarPoints } from "@/lib/api/music-dna"
 import { MusicDnaRadarChart } from "@/components/profile/music-dna-radar-chart"
 import { MusicDnaEmptyState, MusicDnaInsufficientState } from "@/components/profile/music-dna-empty-state"
 import { MusicDnaShareButton } from "@/components/profile/music-dna-share-button"
 import { MusicDnaHistory } from "@/components/profile/music-dna-history"
 
 export function MusicDnaTab() {
-  const [dna, setDna] = useState<UserMusicDnaResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [empty, setEmpty] = useState(false)
-  const [error, setError] = useState(false)
-
-  const load = useCallback(() => {
-    let cancelled = false
-    setLoading(true)
-    setError(false)
-    setEmpty(false)
-    getMyMusicDna()
-      .then((res) => {
-        if (cancelled) return
-        if (res === null) setEmpty(true)
-        else setDna(res)
-      })
-      .catch(() => {
-        if (!cancelled) setError(true)
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  useEffect(() => load(), [load])
+  const { data: dna, error, loading, reload } = useLoad("mine", getMyMusicDna)
 
   if (loading) return <MusicDnaSkeleton />
-  if (error) return <MusicDnaError onRetry={load} />
-  if (empty || !dna) return <MusicDnaEmptyState />
+  if (error) return <MusicDnaError onRetry={reload} />
+  if (!dna) return <MusicDnaEmptyState />
   if (dna.dataSufficiency === "INSUFFICIENT") return <MusicDnaInsufficientState dna={dna} />
 
   const updatedAt = new Date(dna.calculatedAt).toLocaleDateString("es-ES", {

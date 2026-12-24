@@ -63,7 +63,7 @@ import {
   type ContractResponse,
 } from "@/lib/api/contracts"
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage } from "@/lib/contract-status-styles"
-import { useAutosave } from "@/lib/hooks/use-autosave"
+import { useAutosave } from "@/hooks/use-autosave"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 
 const PROGRESS = ["Borrador", "Pendiente de firma", "Firmado"]

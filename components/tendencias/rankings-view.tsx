@@ -4,10 +4,10 @@ import { useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { EditorialBackLink } from "@/components/ui/editorial"
 import {
-  RankingHeroCard,
+  RankingCard,
   RANKINGS,
   RANKING_WINDOW_DAYS,
-} from "@/components/tendencias/ranking-teaser-card"
+} from "@/components/tendencias/ranking-card"
 
 const PERIODS = [
   { days: 7, label: "7D" },
@@ -39,7 +39,7 @@ export function RankingsView() {
     <>
       <div className="mb-4 flex h-11 items-center justify-between gap-3">
         <h1 className="min-w-0 truncate font-sans text-lg! font-black uppercase tracking-tight text-black">
-          <span className="text-[#FF3B00]">//</span> RANKINGS
+          <span className="text-[#FF3B00]">{"//"}</span> RANKINGS
         </h1>
         <EditorialBackLink href="/feed" label="INICIO" className="mb-0" />
       </div>
@@ -70,13 +70,12 @@ export function RankingsView() {
       <div className="grid grid-cols-1 gap-px border border-black bg-black md:grid-cols-2">
         {ordered.map((r, i) => (
           <div key={r.id} className={selectedId && i === 0 ? "md:col-span-2" : undefined}>
-            <RankingHeroCard
+            <RankingCard
               id={r.id}
               label={r.label}
               limit={10}
               days={days}
               minReviews={minReviews}
-              fallback={false}
               note={r.id === "artists-top-rated" ? `HISTÓRICO · MÍN. ${minReviews} RESEÑAS` : `ÚLTIMOS ${days} DÍAS`}
             />
           </div>

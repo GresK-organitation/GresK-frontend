@@ -1,35 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { Users, CalendarDays, Loader2, Music2, TrendingUp, Disc3 } from "lucide-react"
-import { type TractionSnapshot, getArtistTraction } from "@/lib/api/traction"
-import { type ArtistSpotifyMetrics, getArtistSpotifyMetrics } from "@/lib/api/spotify-metrics"
-import { ApiException } from "@/lib/api/client"
+import { getArtistTraction } from "@/lib/api/traction"
+import { getArtistSpotifyMetrics } from "@/lib/api/spotify-metrics"
+import { useLoad } from "@/hooks/use-load"
+import { errorMessage } from "@/lib/toast"
 
 export function ArtistTractionPanel({ artistId }: { artistId: string }) {
-  const [snapshot, setSnapshot] = useState<TractionSnapshot | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const [spotify, setSpotify] = useState<ArtistSpotifyMetrics | null>(null)
-  const [spotifyLoading, setSpotifyLoading] = useState(true)
-  const [spotifyError, setSpotifyError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setLoading(true)
-    setError(null)
-    getArtistTraction(artistId)
-      .then(setSnapshot)
-      .catch((e) => setError(e instanceof ApiException ? e.message : "No se pudo cargar la tracción"))
-      .finally(() => setLoading(false))
-
-    setSpotifyLoading(true)
-    setSpotifyError(null)
-    getArtistSpotifyMetrics(artistId)
-      .then(setSpotify)
-      .catch((e) => setSpotifyError(e instanceof ApiException ? e.message : "No se pudieron cargar las métricas de Spotify"))
-      .finally(() => setSpotifyLoading(false))
-  }, [artistId])
+  const { data: snapshot, error, loading } = useLoad(artistId, () => getArtistTraction(artistId))
+  const { data: spotify, error: spotifyError, loading: spotifyLoading } = useLoad(artistId, () => getArtistSpotifyMetrics(artistId))
 
   return (
     <div className="space-y-6">
@@ -47,7 +26,7 @@ export function ArtistTractionPanel({ artistId }: { artistId: string }) {
         )}
 
         {!spotifyLoading && spotifyError && (
-          <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{spotifyError}</div>
+          <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{errorMessage(spotifyError, "No se pudieron cargar las métricas de Spotify")}</div>
         )}
 
         {!spotifyLoading && !spotifyError && !spotify && (
@@ -114,7 +93,7 @@ export function ArtistTractionPanel({ artistId }: { artistId: string }) {
       )}
 
       {!loading && error && (
-        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{error}</div>
+        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{errorMessage(error, "No se pudo cargar la tracción")}</div>
       )}
 
       {!loading && !error && !snapshot && (

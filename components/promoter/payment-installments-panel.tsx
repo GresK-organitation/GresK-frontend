@@ -3,7 +3,7 @@
 import {
   editorialStatusBadge,
 } from "@/components/ui/editorial"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Plus, Loader2, AlertCircle, X, Check, Ban } from "lucide-react"
 import {
   getContractInstallments,
@@ -15,6 +15,7 @@ import {
   type InstallmentStatus,
   type WithholdingKind,
 } from "@/lib/api/finance"
+import { useLoad } from "@/hooks/use-load"
 import { toDateInput } from "@/lib/utils/date-input"
 import { eur } from "@/lib/promoter/expenses"
 import { errorMessage, toast } from "@/lib/toast"
@@ -47,29 +48,13 @@ interface PaymentInstallmentsPanelProps {
 }
 
 export function PaymentInstallmentsPanel({ contractId }: PaymentInstallmentsPanelProps) {
-  const [installments, setInstallments] = useState<PaymentInstallmentResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: installments = [], error, loading, setData: setInstallments } = useLoad(contractId, () =>
+    getContractInstallments(contractId),
+  )
 
   const [showDepositForm, setShowDepositForm] = useState(false)
   const [payingId, setPayingId] = useState<string | null>(null)
   const [actionId, setActionId] = useState<string | null>(null)
-
-  useEffect(() => {
-    load()
-  }, [contractId])
-
-  async function load() {
-    try {
-      setLoading(true)
-      const data = await getContractInstallments(contractId)
-      setInstallments(data)
-    } catch {
-      setError("No se pudo cargar el calendario de pagos")
-    } finally {
-      setLoading(false)
-    }
-  }
 
   async function handleCancel(id: string) {
     try {
@@ -103,10 +88,10 @@ export function PaymentInstallmentsPanel({ contractId }: PaymentInstallmentsPane
         </div>
       )}
 
-      {error && (
+      {!loading && error && (
         <div className="flex items-center gap-2 bg-[#F4F1EA] p-4 font-mono text-xs uppercase tracking-widest text-black/60">
           <AlertCircle className="h-4 w-4 shrink-0" />
-          {error}
+          No se pudo cargar el calendario de pagos
         </div>
       )}
 

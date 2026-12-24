@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { BookOpen, ChevronLeft, ChevronRight, Plus, Upload } from "lucide-react"
 import { Navbar } from "@/components/dashboard/navbar"
 import { JournalEntryCard, GENRE_LABELS } from "@/components/journal/journal-entry-card"
-import { getMyJournalEntries, type JournalEntryResponse, type MusicGenre } from "@/lib/api/journal"
+import { useLoad } from "@/hooks/use-load"
+import { getMyJournalEntries, type MusicGenre } from "@/lib/api/journal"
 import { totalPages as pagesOf } from "@/lib/api/page"
 
 const GENRE_FILTERS = Object.entries(GENRE_LABELS).map(([value, label]) => ({
@@ -16,35 +17,13 @@ const GENRE_FILTERS = Object.entries(GENRE_LABELS).map(([value, label]) => ({
 const PAGE_SIZE = 10
 
 export default function JournalPage() {
-  const [entries, setEntries] = useState<JournalEntryResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [genre, setGenre] = useState<MusicGenre | null>(null)
   const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(1)
-  const [total, setTotal] = useState(0)
-
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setError(null)
-    getMyJournalEntries({ genre: genre ?? undefined, page, size: PAGE_SIZE })
-      .then((res) => {
-        if (cancelled) return
-        setEntries(res.content)
-        setTotalPages(pagesOf(res))
-        setTotal(res.total)
-      })
-      .catch(() => {
-        if (!cancelled) setError("Error al cargar tu diario.")
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [genre, page])
+  const { data, error, loading } = useLoad(`${genre}:${page}`, () =>
+    getMyJournalEntries({ genre: genre ?? undefined, page, size: PAGE_SIZE }),
+  )
+  const entries = data?.content ?? []
+  const totalPages = data ? pagesOf(data) : 1
 
   return (
     <div className="min-h-screen bg-white">
@@ -56,7 +35,7 @@ export default function JournalPage() {
               <BookOpen className="h-3 w-3" /> Diario musical
             </p>
             <h1 className="mt-1 text-3xl font-black md:text-4xl">Tu historial de conciertos</h1>
-            <p className="mt-1 text-sm font-medium text-gray-500">{total} entradas</p>
+            <p className="mt-1 text-sm font-medium text-gray-500">{data?.total ?? 0} entradas</p>
           </div>
           <div className="flex gap-2">
             <Link
@@ -105,7 +84,7 @@ export default function JournalPage() {
         {loading ? (
           <p className="py-16 text-center text-sm font-semibold text-gray-400">Cargando…</p>
         ) : error ? (
-          <p className="py-16 text-center text-sm font-semibold text-red-600">{error}</p>
+          <p className="py-16 text-center text-sm font-semibold text-red-600">Error al cargar tu diario.</p>
         ) : entries.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-gray-300 bg-gray-50 py-16 text-center">
             <p className="text-sm font-bold text-black">Todavía no tienes entradas</p>

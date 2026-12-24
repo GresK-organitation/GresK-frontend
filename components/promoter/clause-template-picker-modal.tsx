@@ -1,8 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { X, BookText, Loader2 } from "lucide-react"
-import { getClauseTemplates, type ClauseTemplate } from "@/lib/api/clause-templates"
+import { useLoad } from "@/hooks/use-load"
+import { errorMessage } from "@/lib/toast"
+import { getClauseTemplates } from "@/lib/api/clause-templates"
 import type { ContractType } from "@/lib/api/contracts"
 
 interface Props {
@@ -12,26 +14,8 @@ interface Props {
 }
 
 export function ClauseTemplatePickerModal({ contractType, onClose, onInsert }: Props) {
-  const [templates, setTemplates] = useState<ClauseTemplate[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: templates = [], error, loading } = useLoad(contractType, () => getClauseTemplates(contractType))
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-
-  useEffect(() => {
-    load()
-  }, [contractType])
-
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      setTemplates(await getClauseTemplates(contractType))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al cargar las cláusulas")
-    } finally {
-      setLoading(false)
-    }
-  }
 
   function toggle(id: string) {
     setSelectedIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])
@@ -66,9 +50,9 @@ export function ClauseTemplatePickerModal({ contractType, onClose, onInsert }: P
             </div>
           )}
 
-          {error && (
+          {!loading && error && (
             <p className={`px-4 py-3 text-center text-xs font-bold bg-white text-[#FF3B00]`}>
-              {error}
+              {errorMessage(error, "Error al cargar las cláusulas")}
             </p>
           )}
 

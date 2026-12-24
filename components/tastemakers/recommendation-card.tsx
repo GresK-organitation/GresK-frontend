@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import { CalendarDays, ListMusic, MapPin, Mic2, Sparkle } from "lucide-react"
+import { useLoad } from "@/hooks/use-load"
 import { getEvent } from "@/lib/api/events"
 import { getArtistDiscoveryDetail } from "@/lib/api/discovery"
 import { getVenue } from "@/lib/api/venues"
@@ -78,24 +78,11 @@ interface Props {
 }
 
 export function RecommendationCard({ recommendation, tastemaker, showTastemaker = true, showStatus = false }: Props) {
-  const [target, setTarget] = useState<TargetPreview | null>(null)
-  const [author, setAuthor] = useState<TastemakerResponse | null>(tastemaker ?? null)
-
-  useEffect(() => {
-    let cancelled = false
-    resolveTarget(recommendation).then((t) => { if (!cancelled) setTarget(t) })
-    return () => { cancelled = true }
-  }, [recommendation])
-
-  useEffect(() => {
-    if (tastemaker) { setAuthor(tastemaker); return }
-    if (!showTastemaker) return
-    let cancelled = false
-    getTastemaker(recommendation.tastemakerId)
-      .then((t) => { if (!cancelled) setAuthor(t) })
-      .catch(() => {})
-    return () => { cancelled = true }
-  }, [recommendation.tastemakerId, tastemaker, showTastemaker])
+  const { data: target } = useLoad(recommendation.id, () => resolveTarget(recommendation))
+  const { data: loadedAuthor } = useLoad(showTastemaker && !tastemaker ? recommendation.tastemakerId : null, () =>
+    getTastemaker(recommendation.tastemakerId),
+  )
+  const author = tastemaker ?? loadedAuthor
 
   const Icon = TARGET_ICONS[recommendation.targetType]
   const targetLabel = RECOMMENDATION_TARGET_LABELS[recommendation.targetType]

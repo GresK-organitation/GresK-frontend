@@ -13,6 +13,7 @@ import { useArtistPages, useUpcomingEvents } from "@/components/explora/use-expl
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_INPUT, EmptyBlock, SkeletonBlock } from "@/components/ui/editorial"
 import { useDiscoveryLog } from "@/hooks/use-discovery-log"
 import { distanceMeters, useGeolocation, type Coords } from "@/hooks/use-geolocation"
+import { useLocalText } from "@/hooks/use-local-pref"
 import { useAuth } from "@/lib/auth-context"
 import { usePlayer } from "@/lib/player-context"
 import { GENRE_LABELS, type DiscoveryArtistSummaryResponse, type MusicGenre } from "@/lib/api/discovery"
@@ -22,7 +23,6 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const MAP_RADIUS = 5000
 
 // La ciudad y la posición sobreviven a la visita a una ficha.
-let cachedCity = ""
 let savedScroll = 0
 
 // Mapbox pesa mucho: solo se descarga si el usuario abre el mapa.
@@ -57,8 +57,9 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
   const log = useDiscoveryLog()
   const { events, thisWeek } = useUpcomingEvents()
   const pulse = usePulse(String(isLoggedIn))
-  const [city, setCity] = useState(cachedCity)
-  const [cityDraft, setCityDraft] = useState(cachedCity)
+  const [savedCity, saveCity] = useLocalText(CITY_KEY)
+  const city = savedCity ?? ""
+  const [cityDraft, setCityDraft] = useState("")
   const [cityOpen, setCityOpen] = useState(false)
   const player = usePlayer()
   const [authOpen, setAuthOpen] = useState(false)
@@ -71,30 +72,16 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
   const sentinelRef = useRef<HTMLDivElement>(null)
   const restoredRef = useRef(false)
 
-  // La ciudad solo existe en el navegador: se restaura tras montar.
-  useEffect(() => {
-    try {
-      cachedCity = localStorage.getItem(CITY_KEY) ?? ""
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCity(cachedCity)
-      setCityDraft(cachedCity)
-    } catch {
-      // sin almacenamiento: se explora sin ciudad
-    }
-  }, [])
-
   function applyCity(next: string) {
     const value = next.trim()
-    cachedCity = value
     savedScroll = 0
-    setCity(value)
-    setCityDraft(value)
+    saveCity(value)
     setCityOpen(false)
-    try {
-      localStorage.setItem(CITY_KEY, value)
-    } catch {
-      // la preferencia dura solo la sesión
-    }
+  }
+
+  function toggleCity() {
+    setCityDraft(city)
+    setCityOpen((o) => !o)
   }
 
   const reloadKey = String(isLoggedIn)
@@ -253,7 +240,7 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
           <section aria-label="Conciertos de la semana">
             <ShelfTitle>{coords || city ? "Tocan cerca esta semana" : "Tocan esta semana"}</ShelfTitle>
             <div className="mb-2 flex flex-wrap items-center gap-x-4">
-              <button type="button" onClick={() => setCityOpen((o) => !o)} aria-expanded={cityOpen} className={link}>
+              <button type="button" onClick={toggleCity} aria-expanded={cityOpen} className={link}>
                 {city ? `En ${city}` : "Cualquier ciudad"} · cambiar
               </button>
               {!coords && (

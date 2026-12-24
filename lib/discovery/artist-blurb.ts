@@ -1,8 +1,6 @@
 import {
-  GENRE_LABELS,
   type ArtistDiscoveryDetailResponse,
   type DiscoveryArtistSummaryResponse,
-  type MusicGenre,
 } from "@/lib/api/discovery"
 
 export function shortDate(iso: string): string {
@@ -12,9 +10,7 @@ export function shortDate(iso: string): string {
 }
 
 /** Motivo corto de la recomendación (`[ POR QUÉ ]`), calculado solo con datos que ya tenemos. */
-export function artistReason(artist: DiscoveryArtistSummaryResponse, favoriteGenres: string[]): string {
-  const shared = artist.genres.find((g) => favoriteGenres.includes(g))
-  if (shared) return `POR TU GÉNERO: ${(GENRE_LABELS[shared as MusicGenre] ?? shared).toUpperCase()}`
+export function artistReason(artist: DiscoveryArtistSummaryResponse): string {
   if (artist.greskDemandCount > 0) return "LA COMUNIDAD LO PIDE"
   if (["NO_SPOTIFY", "MICRO", "SMALL"].includes(artist.sizeTier)) return "DESCUBRIMIENTO"
   if (artist.sizeTier === "EMERGING") return "EMERGENTE"

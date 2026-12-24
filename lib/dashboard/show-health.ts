@@ -2,7 +2,7 @@ import type { ShowResponse } from "@/lib/api/shows"
 import type { PromoterEvent } from "@/lib/api/promoter"
 import type { PendingRiderResponse } from "@/lib/api/riders"
 import type { ContractResponse } from "@/lib/api/contracts"
-import type { DashboardInstallment } from "./use-dashboard-data"
+import type { DashboardInstallment } from "@/hooks/use-dashboard-data"
 
 export type HealthState = "ok" | "warn" | "bad"
 

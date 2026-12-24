@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useLoad } from "@/hooks/use-load"
+import { useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Loader2, CheckCircle2, Circle, Building2 } from "lucide-react"
@@ -62,16 +63,18 @@ export default function BookingDetailPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
 
-  const [booking, setBooking] = useState<BookingResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: booking, loading, error: loadError, setData } = useLoad(id, () => getBooking(id))
+  const setBooking = (updated: BookingResponse) => setData(() => updated)
+  const [actionError, setError] = useState<string | null>(null)
+  const error = loadError ? "No se pudo cargar la reserva" : actionError
 
   const [promoting, setPromoting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [confirmingMilestone, setConfirmingMilestone] = useState<string | null>(null)
 
   const [showReschedule, setShowReschedule] = useState(false)
-  const [newDate, setNewDate] = useState("")
+  const [pickedDate, setNewDate] = useState<string | null>(null)
+  const newDate = pickedDate ?? (booking ? toDateInput(booking.eventDate) : "")
   const [rescheduling, setRescheduling] = useState(false)
 
   // Pasar a segunda opción necesita una caducidad nueva
@@ -83,24 +86,6 @@ export default function BookingDetailPage() {
   const [daySheetText, setDaySheetText] = useState("")
   const [daySheetLoaded, setDaySheetLoaded] = useState(false)
   const [savingDaySheet, setSavingDaySheet] = useState(false)
-
-  useEffect(() => {
-    load()
-  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  async function load() {
-    try {
-      setLoading(true)
-      setError(null)
-      const data = await getBooking(id)
-      setBooking(data)
-      setNewDate(toDateInput(data.eventDate))
-    } catch {
-      setError("No se pudo cargar la reserva")
-    } finally {
-      setLoading(false)
-    }
-  }
 
   async function loadDaySheet() {
     try {

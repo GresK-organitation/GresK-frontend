@@ -2,39 +2,25 @@
 
 import { HelpTip } from "@/components/ui/help-tip"
 import { EditorialPageTitle, PromoterPage } from "@/components/ui/editorial"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Flame, Loader2, AlertCircle, Music2, BadgeCheck } from "lucide-react"
-import { getPromoterBringThemLeads, type BringThemLead } from "@/lib/api/promoter"
+import { useLoad } from "@/hooks/use-load"
+import { getPromoterBringThemLeads } from "@/lib/api/promoter"
 import { BRUTAL_CARD } from "@/lib/ui"
 
 export default function PromoterBringThemPage() {
-  const [leads, setLeads] = useState<BringThemLead[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [citySlug, setCitySlug] = useState("")
   const [minVotes, setMinVotes] = useState("")
-
-  useEffect(() => {
-    load()
-  }, [])
-
-  async function load() {
-    try {
-      setLoading(true)
-      setError(null)
-      const data = await getPromoterBringThemLeads({
-        citySlug: citySlug.trim() || undefined,
-        minVotes: minVotes.trim() ? Number(minVotes) : undefined,
-      })
-      setLeads(data)
-    } catch {
-      setError("No se pudo cargar la demanda de Bring Them")
-    } finally {
-      setLoading(false)
-    }
-  }
+  /** Lo que se pidió al pulsar «Filtrar»; escribir en los campos no busca. */
+  const [filters, setFilters] = useState({ citySlug: "", minVotes: "" })
+  const { data: leads = [], error, loading, reload } = useLoad(JSON.stringify(filters), () =>
+    getPromoterBringThemLeads({
+      citySlug: filters.citySlug || undefined,
+      minVotes: filters.minVotes ? Number(filters.minVotes) : undefined,
+    }),
+  )
 
   return (
     <PromoterPage>
@@ -49,7 +35,8 @@ export default function PromoterBringThemPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            load()
+            setFilters({ citySlug: citySlug.trim(), minVotes: minVotes.trim() })
+            reload()
           }}
           className="mb-6 flex flex-wrap items-center gap-3"
         >
@@ -84,7 +71,7 @@ export default function PromoterBringThemPage() {
         {!loading && error && (
           <div className="flex items-center gap-3 rounded-3xl border border-gray-200 bg-gray-50 p-6 text-sm text-gray-600">
             <AlertCircle className="h-5 w-5 shrink-0" />
-            {error}
+            No se pudo cargar la demanda de Bring Them
           </div>
         )}
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Plus, Mail, Phone, Star, Pencil, UserMinus, ChevronDown, Loader2 } from "lucide-react"
 import {
   type RosterMemberResponse,
@@ -11,6 +11,8 @@ import {
   updateRosterMember,
   deactivateRosterMember,
 } from "@/lib/api/roster"
+import { useLoad } from "@/hooks/use-load"
+import { errorMessage } from "@/lib/toast"
 import { ApiException } from "@/lib/api/client"
 
 const ROLE_LABELS: Record<RosterRole, string> = {
@@ -35,23 +37,10 @@ const EMPTY_FORM: RosterMemberPayload = {
 }
 
 export function ArtistRosterPanel({ artistId }: { artistId: string }) {
-  const [members, setMembers] = useState<RosterMemberResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: members = [], error, loading, reload } = useLoad(artistId, () => getRosterMembers(artistId))
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<RosterMemberResponse | null>(null)
   const [showInactive, setShowInactive] = useState(false)
-
-  function load() {
-    setLoading(true)
-    setError(null)
-    getRosterMembers(artistId)
-      .then(setMembers)
-      .catch((e) => setError(e instanceof ApiException ? e.message : "No se pudo cargar el roster"))
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => { load() }, [artistId])
 
   const visible = members.filter((m) => showInactive || m.active)
 
@@ -74,7 +63,7 @@ export function ArtistRosterPanel({ artistId }: { artistId: string }) {
         <RosterMemberForm
           artistId={artistId}
           initial={editing}
-          onDone={() => { setShowForm(false); setEditing(null); load() }}
+          onDone={() => { setShowForm(false); setEditing(null); reload() }}
           onCancel={() => { setShowForm(false); setEditing(null) }}
         />
       )}
@@ -87,7 +76,7 @@ export function ArtistRosterPanel({ artistId }: { artistId: string }) {
       )}
 
       {!loading && error && (
-        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{error}</div>
+        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{errorMessage(error, "No se pudo cargar el roster")}</div>
       )}
 
       {!loading && !error && (
@@ -112,7 +101,7 @@ export function ArtistRosterPanel({ artistId }: { artistId: string }) {
                   key={m.id}
                   member={m}
                   onEdit={() => { setEditing(m); setShowForm(false) }}
-                  onDeactivated={load}
+                  onDeactivated={reload}
                   artistId={artistId}
                 />
               ))}

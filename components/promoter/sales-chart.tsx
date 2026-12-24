@@ -53,7 +53,7 @@ export function SalesChart({
   if (!m) {
     return (
       <div className={`${EDITORIAL_CARD} p-5`}>
-        <p className={LABEL}>// Ventas por día</p>
+        <p className={LABEL}>{"// Ventas por día"}</p>
         <p className="mt-4 font-mono text-xs font-bold uppercase tracking-widest text-black/65">
           Aún no hay ventas: la gráfica aparecerá con la primera entrada vendida.
         </p>
@@ -79,7 +79,7 @@ export function SalesChart({
   return (
     <div className={`${EDITORIAL_CARD} p-5`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className={LABEL}>// Ventas acumuladas</p>
+        <p className={LABEL}>{"// Ventas acumuladas"}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] font-bold uppercase tracking-widest">
           <span className="flex items-center gap-1.5"><i className="inline-block h-0.5 w-5 bg-black" />Real</span>
           <span className="flex items-center gap-1.5"><i className="inline-block h-0 w-5 border-t-2 border-dashed border-black" />Proyección</span>

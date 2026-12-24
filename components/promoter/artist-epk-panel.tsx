@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import {
   FileText,
   Upload,
@@ -22,6 +22,8 @@ import {
   revokeEpkShareLink,
   getEpkPublicDownloadUrl,
 } from "@/lib/api/epk"
+import { useLoad } from "@/hooks/use-load"
+import { errorMessage } from "@/lib/toast"
 import { ApiException } from "@/lib/api/client"
 
 const TYPE_LABELS: Record<EpkAssetType, string> = {
@@ -38,21 +40,8 @@ function formatBytes(bytes: number): string {
 }
 
 export function ArtistEpkPanel({ artistId }: { artistId: string }) {
-  const [assets, setAssets] = useState<EpkAssetResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: assets = [], error, loading, reload } = useLoad(artistId, () => getEpkAssets(artistId))
   const [showUpload, setShowUpload] = useState(false)
-
-  function load() {
-    setLoading(true)
-    setError(null)
-    getEpkAssets(artistId)
-      .then(setAssets)
-      .catch((e) => setError(e instanceof ApiException ? e.message : "No se pudo cargar el EPK"))
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => { load() }, [artistId])
 
   return (
     <div className="space-y-4">
@@ -72,7 +61,7 @@ export function ArtistEpkPanel({ artistId }: { artistId: string }) {
       {showUpload && (
         <UploadAssetForm
           artistId={artistId}
-          onDone={() => { setShowUpload(false); load() }}
+          onDone={() => { setShowUpload(false); reload() }}
           onCancel={() => setShowUpload(false)}
         />
       )}
@@ -86,7 +75,7 @@ export function ArtistEpkPanel({ artistId }: { artistId: string }) {
 
       {!loading && error && (
         <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">
-          {error}
+          {errorMessage(error, "No se pudo cargar el EPK")}
         </div>
       )}
 
@@ -99,7 +88,7 @@ export function ArtistEpkPanel({ artistId }: { artistId: string }) {
       {!loading && !error && assets.length > 0 && (
         <div className="space-y-3">
           {assets.map((asset) => (
-            <EpkAssetCard key={asset.id} artistId={artistId} asset={asset} onChanged={load} />
+            <EpkAssetCard key={asset.id} artistId={artistId} asset={asset} onChanged={reload} />
           ))}
         </div>
       )}

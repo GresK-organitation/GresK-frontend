@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 import { Loader2 } from "lucide-react"
 import { calculateWithholding, type WithholdingKind } from "@/lib/api/finance"
 
@@ -27,34 +27,35 @@ export function WithholdingCalculator({
   onRatePercentageChange,
 }: WithholdingCalculatorProps) {
   const [calculating, setCalculating] = useState(false)
-  const [netAmount, setNetAmount] = useState<number | null>(null)
+  const [result, setResult] = useState<{ key: string; net: number } | null>(null)
+
+  const applies = withholdingKind !== "NONE" && taxBaseAmount > 0
+  const key = `${withholdingKind}:${taxBaseAmount}`
+  const netAmount = applies && result?.key === key ? result.net : null
+
+  // Solo se pide al cambiar el tipo o la base: la tasa que edita el usuario no lanza otra llamada.
+  const calculate = useEffectEvent(async () => {
+    setCalculating(true)
+    try {
+      const res = await calculateWithholding({
+        taxBaseAmount,
+        withholdingKind,
+        ratePercentageOverride: ratePercentage.trim() !== "" ? Number(ratePercentage) : undefined,
+      })
+      onRatePercentageChange(String(res.ratePercentage))
+      setResult({ key, net: res.netAmount })
+    } catch {
+      setResult(null)
+    } finally {
+      setCalculating(false)
+    }
+  })
 
   useEffect(() => {
-    if (withholdingKind === "NONE" || taxBaseAmount <= 0) {
-      setNetAmount(null)
-      return
-    }
-    const timer = setTimeout(async () => {
-      try {
-        setCalculating(true)
-        const result = await calculateWithholding({
-          taxBaseAmount,
-          withholdingKind,
-          ratePercentageOverride: ratePercentage.trim() !== "" ? Number(ratePercentage) : undefined,
-        })
-        onRatePercentageChange(String(result.ratePercentage))
-        setNetAmount(result.netAmount)
-      } catch {
-        setNetAmount(null)
-      } finally {
-        setCalculating(false)
-      }
-    }, 400)
+    if (!applies) return
+    const timer = setTimeout(() => void calculate(), 400)
     return () => clearTimeout(timer)
-    // Solo se recalcula la tasa orientativa al cambiar el tipo o la base — el
-    // ratePercentage editado a mano por el usuario no debe disparar otra llamada.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [withholdingKind, taxBaseAmount])
+  }, [applies, key])
 
   return (
     <div className="space-y-3 bg-[#F4F1EA] p-4">

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronRight, QrCode, X } from "lucide-react"
@@ -34,9 +34,6 @@ export function TicketPill() {
   const { tickets } = useEnrichedTickets(enabled)
   const now = useNow()
   const [, bump] = useState(0)
-
-  // Si se descartó en otra pestaña/montaje, que se reevalúe al navegar.
-  useEffect(() => bump((n) => n + 1), [pathname])
 
   if (!enabled) return null
   const dayOf = dayOfTickets(tickets, now)

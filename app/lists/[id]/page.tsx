@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { ChevronLeft, Lock, Pencil, Plus, Trash2, Users } from "lucide-react"
@@ -11,7 +11,6 @@ import {
   followList,
   getListFollowers,
   unfollowList,
-  type CuratedListResponse,
   type CuratedListItem,
 } from "@/lib/api/curated-lists"
 import { getJournalEntry } from "@/lib/api/journal"
@@ -20,59 +19,50 @@ import { FollowToggle } from "@/components/social/follow-toggle"
 import { CreateListModal } from "@/components/lists/create-list-modal"
 import { AddItemModal } from "@/components/lists/add-item-modal"
 import { ReorderItemsPanel, type ResolvedListItem } from "@/components/lists/reorder-items-panel"
+import { useLoad } from "@/hooks/use-load"
+
+async function resolveItems(items: CuratedListItem[]): Promise<ResolvedListItem[]> {
+  const resolved = await Promise.all(
+    items.map(async (item): Promise<ResolvedListItem> => {
+      if (item.entryType === "JOURNAL_ENTRY") {
+        try {
+          const entry = await getJournalEntry(item.entryId)
+          return { item, title: entry.artistName ?? "Entrada de diario", subtitle: entry.date }
+        } catch {
+          return { item, title: "Entrada no disponible" }
+        }
+      }
+      // El backend no tiene GET /api/v1/reviews/{id}: de una reseña solo se sabe que está verificada.
+      return { item, title: "Reseña verificada", subtitle: "Detalle no disponible" }
+    }),
+  )
+  return resolved.sort((a, b) => a.item.position - b.item.position)
+}
+
+async function loadList(id: string) {
+  const [list, followers] = await Promise.all([getCuratedList(id), getListFollowers(id, 0, 100)])
+  return { list, followers, items: await resolveItems(list.items) }
+}
 
 export default function CuratedListDetailPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const { accountId } = useAuth()
-  const [list, setList] = useState<CuratedListResponse | null>(null)
-  const [resolvedItems, setResolvedItems] = useState<ResolvedListItem[]>([])
-  const [followerCount, setFollowerCount] = useState(0)
-  const [isFollowing, setIsFollowing] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data, loading, error: loadError, reload, setData } = useLoad(id, () => loadList(id))
+  const [actionError, setActionError] = useState<string | null>(null)
   const [showEdit, setShowEdit] = useState(false)
   const [showAddItem, setShowAddItem] = useState(false)
 
-  async function resolveItems(items: CuratedListItem[]) {
-    const resolved = await Promise.all(
-      items.map(async (item): Promise<ResolvedListItem> => {
-        if (item.entryType === "JOURNAL_ENTRY") {
-          try {
-            const entry = await getJournalEntry(item.entryId)
-            return { item, title: entry.artistName ?? "Entrada de diario", subtitle: entry.date }
-          } catch {
-            return { item, title: "Entrada no disponible" }
-          }
-        }
-        // No existe GET /api/v1/reviews/{id} individual en el backend todavía —
-        // limitación real documentada en el plan, no un fallo de esta implementación.
-        return { item, title: "Reseña verificada", subtitle: "Detalle no disponible" }
-      })
-    )
-    setResolvedItems(resolved.sort((a, b) => a.item.position - b.item.position))
-  }
+  const list = data?.list ?? null
+  const resolvedItems = data?.items ?? []
+  const followerCount = data?.followers.total ?? 0
+  const isFollowing = !!accountId && !!data?.followers.content.includes(accountId)
+  const error = loadError ? "No se ha podido cargar la lista." : actionError
 
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      const [l, followers] = await Promise.all([getCuratedList(id), getListFollowers(id, 0, 100)])
-      setList(l)
-      setFollowerCount(followers.total)
-      setIsFollowing(accountId ? followers.content.includes(accountId) : false)
-      await resolveItems(l.items)
-    } catch {
-      setError("No se ha podido cargar la lista.")
-    } finally {
-      setLoading(false)
-    }
+  async function handleReorder(items: CuratedListItem[]) {
+    const resolved = await resolveItems(items)
+    setData((prev) => ({ ...prev, items: resolved }))
   }
-
-  useEffect(() => {
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id])
 
   const isOwner = !!list && !!accountId && list.ownerId === accountId
 
@@ -82,7 +72,7 @@ export default function CuratedListDetailPage() {
       await deleteCuratedList(list.listId)
       router.push("/lists")
     } catch {
-      setError("Error al borrar la lista.")
+      setActionError("Error al borrar la lista.")
     }
   }
 
@@ -179,7 +169,7 @@ export default function CuratedListDetailPage() {
               <p className="text-sm text-gray-500">Esta lista todavía no tiene elementos.</p>
             </div>
           ) : (
-            <ReorderItemsPanel listId={list.listId} items={resolvedItems} isOwner={isOwner} onChange={resolveItems} />
+            <ReorderItemsPanel listId={list.listId} items={resolvedItems} isOwner={isOwner} onChange={handleReorder} />
           )}
         </div>
       </main>
@@ -190,7 +180,7 @@ export default function CuratedListDetailPage() {
           onClose={() => setShowEdit(false)}
           onSaved={() => {
             setShowEdit(false)
-            load()
+            reload()
           }}
         />
       )}
@@ -201,7 +191,7 @@ export default function CuratedListDetailPage() {
           onClose={() => setShowAddItem(false)}
           onAdded={() => {
             setShowAddItem(false)
-            load()
+            reload()
           }}
         />
       )}

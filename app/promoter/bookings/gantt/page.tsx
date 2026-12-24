@@ -1,9 +1,9 @@
 "use client"
 
 import { HelpTip } from "@/components/ui/help-tip"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { getVenueGantt, type BookingStatus, type VenueGanttRow } from "@/lib/api/bookings"
+import { getVenueGantt, type BookingStatus } from "@/lib/api/bookings"
 import {
   EDITORIAL_BTN_INVERSE,
   EDITORIAL_CARD,
@@ -14,6 +14,7 @@ import {
   PromoterPage,
   SkeletonBlock,
 } from "@/components/ui/editorial"
+import { useLoad } from "@/hooks/use-load"
 import { endOfDay, toDateInput, toInstant } from "@/lib/utils/date-input"
 
 const STATUS_BAR: Record<BookingStatus, string> = {
@@ -44,26 +45,16 @@ export default function VenueGanttPage() {
 
   const [from, setFrom] = useState(todayIso())
   const [to, setTo] = useState(addDaysIso(todayIso(), 90))
-  const [rows, setRows] = useState<VenueGanttRow[]>([])
+  /** Lo que se está viendo: solo cambia al pulsar «Aplicar». */
   const [range, setRange] = useState({ from, to })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data, loading, error, reload } = useLoad(`${range.from}/${range.to}`, () =>
+    getVenueGantt({ from: toInstant(range.from, "00:00"), to: endOfDay(range.to) }),
+  )
+  const rows = data ?? []
 
-  useEffect(() => {
-    load()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  async function load() {
-    try {
-      setLoading(true)
-      setError(null)
-      setRows(await getVenueGantt({ from: toInstant(from, "00:00"), to: endOfDay(to) }))
-      setRange({ from, to })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo cargar el Gantt")
-    } finally {
-      setLoading(false)
-    }
+  function apply() {
+    if (range.from === from && range.to === to) reload()
+    else setRange({ from, to })
   }
 
   const totalDays = dayOffset(range.from, range.to) + 1
@@ -95,14 +86,14 @@ export default function VenueGanttPage() {
             className={`mt-1.5 ${EDITORIAL_INPUT}`}
           />
         </div>
-        <button onClick={load} className={EDITORIAL_BTN_INVERSE}>
+        <button onClick={apply} className={EDITORIAL_BTN_INVERSE}>
           Aplicar
         </button>
       </div>
 
       {loading && <SkeletonBlock className="h-48" />}
 
-      {error && <EmptyBlock title={error} />}
+      {error && <EmptyBlock title={error.message} />}
 
       {!loading && !error && rows.length === 0 && <EmptyBlock title="Sin reservas en este rango" />}
 

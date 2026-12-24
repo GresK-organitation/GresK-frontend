@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useEffectEvent, useState } from "react"
 import { ApiException } from "@/lib/api/client"
 import { getDiscoveryArtists, type DiscoveryArtistFilters, type DiscoveryArtistSummaryResponse } from "@/lib/api/discovery"
 import { getEvents, type EventResponse } from "@/lib/api/events"
@@ -10,7 +10,12 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 // Memoria entre visitas: al volver de una ficha el feed reaparece igual y se puede restaurar la posición.
 const CACHE_MS = 10 * 60 * 1000
-const pageCache = new Map<string, { artists: DiscoveryArtistSummaryResponse[]; page: number; totalPages: number; at: number }>()
+interface Pages {
+  artists: DiscoveryArtistSummaryResponse[]
+  page: number
+  totalPages: number
+}
+const pageCache = new Map<string, Pages & { at: number }>()
 let eventsCache: { events: EventResponse[]; thisWeek: EventResponse[] } = { events: [], thisWeek: [] }
 
 function freshPages(key: string) {
@@ -24,68 +29,62 @@ export function feedErrorOf(e: unknown): FeedError {
   return e instanceof ApiException && (e.status === 401 || e.status === 403) ? "login" : "failed"
 }
 
+interface Feed extends Pages {
+  key: string
+  /** Página que se está pidiendo, o `null` si no hay ninguna en camino. */
+  pending: number | null
+  error: FeedError
+}
+
+function startFeed(key: string): Feed {
+  const hit = freshPages(key)
+  return hit
+    ? { key, artists: hit.artists, page: hit.page, totalPages: hit.totalPages, pending: null, error: null }
+    : { key, artists: [], page: 0, totalPages: 1, pending: 0, error: null }
+}
+
 /** Lista paginada de artistas. Los géneros favoritos suben posiciones dentro de cada página, no filtran. */
 export function useArtistPages(filters: DiscoveryArtistFilters, favoriteGenres: string[], reloadKey: string) {
   const key = `${JSON.stringify(filters)}|${reloadKey}`
-  const [initial] = useState(() => freshPages(key))
-  const [artists, setArtists] = useState<DiscoveryArtistSummaryResponse[]>(initial?.artists ?? [])
-  const [page, setPage] = useState(initial?.page ?? 0)
-  const [totalPages, setTotalPages] = useState(initial?.totalPages ?? 1)
-  const [loading, setLoading] = useState(!initial)
-  const [error, setError] = useState<FeedError>(null)
-  const requestRef = useRef(0)
-  const favsRef = useRef(favoriteGenres)
-  favsRef.current = favoriteGenres
+  const [feed, setFeed] = useState(() => startFeed(key))
+  // Al cambiar de filtros se parte de lo guardado o de cero, sin enseñar antes los artistas de los anteriores.
+  if (feed.key !== key) setFeed(startFeed(key))
 
-  const load = useCallback(
-    (nextPage: number) => {
-      const request = ++requestRef.current
-      setLoading(true)
-      setError(null)
-      getDiscoveryArtists({ ...filters, page: nextPage, size: 10 })
-        .then((res) => {
-          if (request !== requestRef.current) return
-          const fits = (a: DiscoveryArtistSummaryResponse) => a.genres.some((g) => favsRef.current.includes(g))
-          const ordered = [...res.content].sort((a, b) => Number(fits(b)) - Number(fits(a)))
-          const previous = nextPage === 0 ? [] : (pageCache.get(key)?.artists ?? [])
-          const all = [...previous, ...ordered]
-          pageCache.set(key, { artists: all, page: nextPage, totalPages: pagesOf(res), at: Date.now() })
-          setArtists(all)
-          setPage(nextPage)
-          setTotalPages(pagesOf(res))
-          setLoading(false)
-        })
-        .catch((e) => {
-          if (request !== requestRef.current) return
-          setError(feedErrorOf(e))
-          setLoading(false)
-        })
-    },
-    // filters se compara por contenido a través de la clave
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [key],
-  )
+  const fetchPage = useEffectEvent(async (page: number): Promise<Pages> => {
+    const res = await getDiscoveryArtists({ ...filters, page, size: 10 })
+    const fits = (a: DiscoveryArtistSummaryResponse) => a.genres.some((g) => favoriteGenres.includes(g))
+    const ordered = [...res.content].sort((a, b) => Number(fits(b)) - Number(fits(a)))
+    const previous = page === 0 ? [] : feed.artists
+    return { artists: [...previous, ...ordered], page, totalPages: pagesOf(res) }
+  })
 
   useEffect(() => {
-    const hit = freshPages(key)
-    if (hit) {
-      requestRef.current++
-      setArtists(hit.artists)
-      setPage(hit.page)
-      setTotalPages(hit.totalPages)
-      setError(null)
-      setLoading(false)
-      return
-    }
-    setArtists([])
-    load(0)
-  }, [key, load])
+    if (feed.pending === null) return
+    let cancelled = false
+    fetchPage(feed.pending).then(
+      (pages) => {
+        if (cancelled) return
+        pageCache.set(feed.key, { ...pages, at: Date.now() })
+        setFeed({ key: feed.key, ...pages, pending: null, error: null })
+      },
+      (e: unknown) => {
+        if (!cancelled) setFeed((prev) => ({ ...prev, pending: null, error: feedErrorOf(e) }))
+      },
+    )
+    return () => { cancelled = true }
+  }, [feed.key, feed.pending])
 
-  const hasMore = page < totalPages - 1
-  const loadMore = useCallback(() => load(page + 1), [load, page])
-  const retry = useCallback(() => load(0), [load])
+  const loadMore = useCallback(() => setFeed((prev) => ({ ...prev, pending: prev.page + 1, error: null })), [])
+  const retry = useCallback(() => setFeed((prev) => ({ ...prev, pending: 0, error: null })), [])
 
-  return { artists, loading, error, hasMore, loadMore, retry }
+  return {
+    artists: feed.artists,
+    loading: feed.pending !== null,
+    error: feed.error,
+    hasMore: feed.page < feed.totalPages - 1,
+    loadMore,
+    retry,
+  }
 }
 
 /** Próximos eventos publicados, del más cercano al más lejano. Es público: también lo ven los visitantes. */

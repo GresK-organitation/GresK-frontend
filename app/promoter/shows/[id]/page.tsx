@@ -1,5 +1,6 @@
 "use client"
 
+import { useLocalPref } from "@/hooks/use-local-pref"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
@@ -397,34 +398,25 @@ function HoldCountdown({ expiresAt, onExpire }: { expiresAt: string; onExpire: (
 
 // ── Simulador (recalculable) ────────────────────────────────────────────────
 
+interface SimulatorDraft {
+  costLineItems: CostLineItem[]
+  avgTicketPrice: string
+  expectedSelloutPercent: string
+}
+
+const EMPTY_DRAFT: SimulatorDraft = { costLineItems: [], avgTicketPrice: "", expectedSelloutPercent: "70" }
+
 function SimulatorSection({ showId, capacity }: { showId: string; capacity: number }) {
-  const storageKey = `gresk_show_costs_${showId}`
-  const [costLineItems, setCostLineItems] = useState<CostLineItem[]>([])
-  const [avgTicketPrice, setAvgTicketPrice] = useState("")
-  const [expectedSelloutPercent, setExpectedSelloutPercent] = useState("70")
+  const [draft, setDraft] = useLocalPref<Partial<SimulatorDraft>>(`gresk_show_costs_${showId}`, EMPTY_DRAFT)
+  const { costLineItems, avgTicketPrice, expectedSelloutPercent } = { ...EMPTY_DRAFT, ...draft }
+  const change = (patch: Partial<SimulatorDraft>) => setDraft((prev) => ({ ...prev, ...patch }))
+  const setCostLineItems = (update: (items: CostLineItem[]) => CostLineItem[]) => change({ costLineItems: update(costLineItems) })
+  const setAvgTicketPrice = (value: string) => change({ avgTicketPrice: value })
+  const setExpectedSelloutPercent = (value: string) => change({ expectedSelloutPercent: value })
   const [report, setReport] = useState<FinancialViabilityReport | null>(null)
   const [calculating, setCalculating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey)
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        setCostLineItems(parsed.costLineItems ?? [])
-        setAvgTicketPrice(parsed.avgTicketPrice ?? "")
-        setExpectedSelloutPercent(parsed.expectedSelloutPercent ?? "70")
-      }
-    } catch { /* localStorage no disponible */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({ costLineItems, avgTicketPrice, expectedSelloutPercent }))
-    } catch { /* localStorage no disponible */ }
-  }, [costLineItems, avgTicketPrice, expectedSelloutPercent, storageKey])
 
   function addLineItem() {
     setCostLineItems((p) => [...p, { category: "VENUE_RENTAL", label: "", amount: 0, nature: "FIXED" }])

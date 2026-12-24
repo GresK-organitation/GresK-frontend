@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useCallback, useEffect, useState } from "react"
+import { Suspense, useCallback, useEffect, useEffectEvent, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
@@ -820,9 +820,11 @@ function SimulatorSection({
   const [pricePrefilled, setPricePrefilled] = useState<number | null>(null)
   const eventId = show?.linkedMarketplaceEventId ?? null
 
+  const hasPrice = useEffectEvent(() => avgTicketPrice.trim() !== "")
+
   // Si todavía no hay precio medio, usa el de la ficha pública (misma producción).
   useEffect(() => {
-    if (!eventId || avgTicketPrice.trim()) return
+    if (!eventId || hasPrice()) return
     let cancelled = false
     getEvent(eventId).then((e) => {
       if (cancelled || !e.amount) return
@@ -830,7 +832,7 @@ function SimulatorSection({
       setPricePrefilled(e.amount)
     }).catch(() => {})
     return () => { cancelled = true }
-  }, [eventId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [eventId])
 
   function addLineItem() {
     setCostLineItems((p) => [...p, { category: "VENUE_RENTAL", label: "", amount: 0, nature: "FIXED" }])

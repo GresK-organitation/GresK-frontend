@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import { MapPin, Star } from "lucide-react"
 import { getMyPassport, type PassportStamp } from "@/lib/api/passport"
-import { getUserAttendedEvents, type AttendedEventResponse } from "@/lib/api/reviews"
+import { getUserAttendedEvents } from "@/lib/api/reviews"
+import { useLoad } from "@/hooks/use-load"
 import { fmtDate, splitTickets, type EnrichedTicket } from "@/hooks/use-enriched-tickets"
 
 /** Cuánto tiempo después del evento Mi Noche sigue invitando a reseñar. */
@@ -43,20 +43,13 @@ function StampBadge({ stamp }: { stamp: PassportStamp }) {
  * del pasaporte que se ganó al entrar. Muestra el evento reciente más cercano sin reseñar.
  */
 export function AfterEventCard({ tickets, now }: { tickets: EnrichedTicket[]; now: number }) {
-  const [attended, setAttended] = useState<AttendedEventResponse[] | null>(null)
-  const [stamps, setStamps] = useState<PassportStamp[]>([])
-
   const recent = splitTickets(tickets, now).past.filter(
     ({ event }) => event?.eventDate && now - new Date(event.eventDate).getTime() <= AFTER_WINDOW_MS,
   )
 
-  useEffect(() => {
-    if (recent.length === 0) return
-    getUserAttendedEvents().then(setAttended).catch(() => setAttended([]))
-    getMyPassport().then((p) => setStamps(p.stamps)).catch(() => {})
-    // Solo depende de si hay eventos recientes: no hace falta recargar cada minuto.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recent.length > 0])
+  const key = recent.length > 0 ? "recent" : null
+  const { data: attended } = useLoad(key, () => getUserAttendedEvents().catch(() => []))
+  const { data: stamps = [] } = useLoad<PassportStamp[]>(key, () => getMyPassport().then((p) => p.stamps))
 
   if (!attended || recent.length === 0) return null
 

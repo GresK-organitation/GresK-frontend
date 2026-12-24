@@ -22,8 +22,6 @@ Verificación antes de subir cambios:
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-Los errores de ESLint anteriores a la CI están congelados en `eslint-suppressions.json`: uno nuevo rompe `npm run lint`.
-Al corregir uno, actualiza el fichero con `npx eslint --prune-suppressions`.
 
 ## Docker
 

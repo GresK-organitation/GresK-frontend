@@ -1,33 +1,33 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useLoad } from "@/hooks/use-load"
 
 export type Coords = { lat: number; lng: number }
 
 // Puerta del Sol, Madrid — usado solo si el navegador deniega o no soporta geolocalización.
-export const FALLBACK_COORDS: Coords = { lat: 40.4168, lng: -3.7038 }
+const FALLBACK_COORDS: Coords = { lat: 40.4168, lng: -3.7038 }
 
-export function useGeolocation() {
-  const [coords, setCoords] = useState<Coords | null>(null)
-  const [denied, setDenied] = useState(false)
+interface Position {
+  coords: Coords
+  /** El navegador no puede o no quiere decir dónde está: `coords` es una posición por defecto. */
+  denied: boolean
+}
 
-  useEffect(() => {
-    if (!("geolocation" in navigator)) {
-      setDenied(true)
-      setCoords(FALLBACK_COORDS)
-      return
-    }
+function locate(): Promise<Position> {
+  return new Promise((resolve) => {
+    const fallback = () => resolve({ coords: FALLBACK_COORDS, denied: true })
+    if (!("geolocation" in navigator)) return fallback()
     navigator.geolocation.getCurrentPosition(
-      (pos) => setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => {
-        setDenied(true)
-        setCoords(FALLBACK_COORDS)
-      },
+      ({ coords }) => resolve({ coords: { lat: coords.latitude, lng: coords.longitude }, denied: false }),
+      fallback,
       { enableHighAccuracy: false, timeout: 8000 },
     )
-  }, [])
+  })
+}
 
-  return { coords, denied }
+export function useGeolocation(): { coords: Coords | null; denied: boolean } {
+  const { data } = useLoad("position", locate)
+  return { coords: data?.coords ?? null, denied: data?.denied ?? false }
 }
 
 /** Distancia en metros entre dos puntos (haversine). */

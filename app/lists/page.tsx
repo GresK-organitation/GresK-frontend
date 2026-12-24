@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { ListMusic, Plus } from "lucide-react"
 import { Navbar } from "@/components/dashboard/navbar"
 import { ListCard } from "@/components/lists/list-card"
 import { CreateListModal } from "@/components/lists/create-list-modal"
-import { getMyLists, getDiscoverLists, getFollowingLists, type CuratedListResponse } from "@/lib/api/curated-lists"
+import { useLoad } from "@/hooks/use-load"
+import { getMyLists, getDiscoverLists, getFollowingLists } from "@/lib/api/curated-lists"
 
 type Tab = "mine" | "discover" | "following"
 
@@ -15,24 +16,12 @@ const TAB_LABELS: Record<Tab, string> = {
   following: "Siguiendo",
 }
 
+const LOADERS = { mine: getMyLists, discover: getDiscoverLists, following: getFollowingLists }
+
 export default function ListsPage() {
   const [tab, setTab] = useState<Tab>("mine")
-  const [lists, setLists] = useState<CuratedListResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data: lists = [], error, loading, reload } = useLoad(tab, async () => (await LOADERS[tab](0, 50)).content)
   const [showCreate, setShowCreate] = useState(false)
-
-  function load() {
-    setLoading(true)
-    setError(null)
-    const fetcher = tab === "mine" ? getMyLists : tab === "discover" ? getDiscoverLists : getFollowingLists
-    fetcher(0, 50)
-      .then((res) => setLists(res.content))
-      .catch(() => setError("Error al cargar las listas."))
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(load, [tab])
 
   return (
     <div className="min-h-screen bg-white">
@@ -72,7 +61,7 @@ export default function ListsPage() {
         {loading ? (
           <p className="py-16 text-center text-sm font-semibold text-gray-400">Cargando…</p>
         ) : error ? (
-          <p className="py-16 text-center text-sm font-semibold text-red-600">{error}</p>
+          <p className="py-16 text-center text-sm font-semibold text-red-600">Error al cargar las listas.</p>
         ) : lists.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-gray-300 bg-gray-50 py-16 text-center">
             <p className="text-sm font-bold text-black">
@@ -97,7 +86,7 @@ export default function ListsPage() {
           onClose={() => setShowCreate(false)}
           onSaved={() => {
             setShowCreate(false)
-            load()
+            reload()
           }}
         />
       )}

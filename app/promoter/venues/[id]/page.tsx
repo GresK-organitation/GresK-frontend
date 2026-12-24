@@ -1,5 +1,6 @@
 "use client"
 
+import { useLoad } from "@/hooks/use-load"
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import {
@@ -27,7 +28,7 @@ import {
   type LicenseType,
 } from "@/lib/api/venues"
 import { loadFailed } from "@/lib/toast"
-import { getVenueGantt, type BookingStatus, type VenueGanttRow } from "@/lib/api/bookings"
+import { getVenueGantt, type BookingStatus } from "@/lib/api/bookings"
 import {
   EDITORIAL_CARD,
   EditorialBackLink,
@@ -236,36 +237,26 @@ function formatShortDate(iso: string) {
   return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
 }
 
+/** Reservas del recinto, desde hace un año hasta dentro de dos. */
+async function loadBookings(venueId: string) {
+  const from = new Date()
+  from.setFullYear(from.getFullYear() - 1)
+  const to = new Date()
+  to.setFullYear(to.getFullYear() + 2)
+  try {
+    const rows = await getVenueGantt({ from: from.toISOString(), to: to.toISOString(), venueId })
+    return rows.flatMap((row) => row.bars).sort((a, b) => a.start.localeCompare(b.start))
+  } catch {
+    loadFailed("las reservas")()
+    return []
+  }
+}
+
 function BookingsSection({ venueId }: { venueId: string }) {
   const router = useRouter()
-  const [bookings, setBookings] = useState<VenueGanttRow["bars"]>([])
-  const [loading, setLoading] = useState(true)
+  const { data, loading, reload } = useLoad(venueId, () => loadBookings(venueId))
+  const bookings = data ?? []
   const [showCreateModal, setShowCreateModal] = useState(false)
-
-  useEffect(() => {
-    load()
-  }, [venueId]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  async function load() {
-    setLoading(true)
-    try {
-      const from = new Date()
-      from.setFullYear(from.getFullYear() - 1)
-      const to = new Date()
-      to.setFullYear(to.getFullYear() + 2)
-      const data = await getVenueGantt({
-        from: from.toISOString(),
-        to: to.toISOString(),
-        venueId,
-      })
-      setBookings(data.flatMap((row) => row.bars).sort((a, b) => a.start.localeCompare(b.start)))
-    } catch {
-      setBookings([])
-      loadFailed("las reservas")()
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const active = bookings.filter((b) => b.status !== "CANCELLED" && b.status !== "EXPIRED")
 
@@ -312,7 +303,7 @@ function BookingsSection({ venueId }: { venueId: string }) {
           onClose={() => setShowCreateModal(false)}
           onCreated={() => {
             setShowCreateModal(false)
-            load()
+            reload()
           }}
         />
       )}
