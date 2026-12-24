@@ -1,12 +1,12 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { Euro, Percent, TrendingUp, Wallet, ArrowDownToLine, ArrowUpFromLine, PiggyBank, AlertTriangle } from "lucide-react"
 import { getPromoterDashboard, getPromoterEvents } from "@/lib/api/promoter"
 import type { PromoterDashboard, PromoterEvent } from "@/lib/api/types/promoter"
 import { CashFlowCalendar } from "@/components/promoter/cash-flow-calendar"
-import { KpiSparkline } from "@/components/promoter/kpi-sparkline"
 import {
   loadFinanceOverview,
   type EventHealth,
@@ -22,6 +22,9 @@ import {
   SkeletonBlock,
   editorialTabClass,
 } from "@/components/ui/editorial"
+
+/** La librería de gráficos se descarga aparte: las cifras no la esperan. */
+const KpiSparkline = dynamic(() => import("@/components/promoter/kpi-sparkline").then((m) => m.KpiSparkline), { ssr: false })
 
 function formatEventDate(isoDate: string): string {
   try {
@@ -182,7 +185,7 @@ export default function FinancePage() {
             </p>
             <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">{dashboard?.totalEvents ?? 0} eventos</p>
             {kpiSeries.revenue.length >= 2 && (
-              <div className="mt-3">
+              <div className="mt-3 min-h-10">
                 <KpiSparkline data={kpiSeries.revenue} color="#000000" heightClass="h-10" />
               </div>
             )}

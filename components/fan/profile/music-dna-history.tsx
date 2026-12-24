@@ -1,10 +1,13 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { useState } from "react"
 import { ChevronDown, ChevronUp, TrendingUp, TrendingDown, Minus } from "lucide-react"
-import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 import { getMyMusicDnaHistory, DIMENSION_ORDER } from "@/lib/api/musicdna"
 import type { UserMusicDnaResponse } from "@/lib/api/types/musicdna"
+
+/** La librería de gráficos pesa: se descarga al abrir la sección. */
+const MusicDnaChart = dynamic(() => import("./music-dna-chart").then((m) => m.MusicDnaChart), { ssr: false })
 
 const averageScore = (dna: UserMusicDnaResponse) =>
   DIMENSION_ORDER.reduce((sum, { key }) => sum + dna[key].score, 0) / DIMENSION_ORDER.length
@@ -59,17 +62,7 @@ export function MusicDnaHistory() {
           ) : (
             <>
               <div className="h-32 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -24 }}>
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#000000" }} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 10]} tick={{ fontSize: 10, fill: "#000000" }} axisLine={false} tickLine={false} width={24} />
-                    <Tooltip
-                      contentStyle={{ fontSize: 12, borderRadius: 0, border: "1px solid #000000" }}
-                      formatter={(value) => [Number(value).toFixed(1), "Puntuación media"]}
-                    />
-                    <Line type="monotone" dataKey="score" stroke="#FF3B00" strokeWidth={2} dot={{ r: 3, fill: "#000000" }} />
-                  </LineChart>
-                </ResponsiveContainer>
+                <MusicDnaChart data={chartData} />
               </div>
 
               {oldest && latest && (
