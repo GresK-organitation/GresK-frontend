@@ -11,9 +11,8 @@ import {
   type ChecklistResponse,
   type ChecklistEntryResponse,
 } from "@/lib/api/riders"
-import { getMyArtists } from "@/lib/api/artist"
+import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
 import { getArtistRiders, type RiderResponse } from "@/lib/api/riders"
-import type { PromoterArtist } from "@/lib/mock-data"
 import { errorMessage, toast } from "@/lib/toast"
 
 // ── Props ─────────────────────────────────────────────────────────────────────

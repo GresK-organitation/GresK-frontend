@@ -34,8 +34,7 @@ import {
   SkeletonBlock,
   editorialTabClass,
 } from "@/components/ui/editorial"
-import { type PromoterArtist, type ArtistStatus } from "@/lib/mock-data"
-import { deleteArtist, getMyArtists, updateArtistStatus } from "@/lib/api/artist"
+import { type PromoterArtist, type ArtistStatus, deleteArtist, getMyArtists, updateArtistStatus } from "@/lib/api/artist"
 import { buildArtistsCsv, downloadCsv } from "@/lib/artist-csv"
 import { useAuth } from "@/lib/auth-context"
 import { ApiException } from "@/lib/api/client"

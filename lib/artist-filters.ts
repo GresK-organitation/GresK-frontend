@@ -1,4 +1,4 @@
-import type { PromoterArtist } from "@/lib/mock-data"
+import type { PromoterArtist } from "@/lib/api/artist"
 
 /**
  * El caché y los seguidores llegan como texto libre ("800–1.200€", "12.4K").

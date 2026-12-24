@@ -49,10 +49,6 @@ test("sin cuerpo legible usa el texto de quien llama, salvo que la app tenga uno
   assert.match((await apiError(response(502), "Error al votar")).message, /servidor no responde/)
 })
 
-test("sigue leyendo el formato { error } de las rutas mock", async () => {
-  assert.equal((await apiError(response(400, { error: "Falta el nombre" }), "Error")).message, "Falta el nombre")
-})
-
 test("ante un 401 renueva la sesión y reintenta una vez con el token nuevo", async () => {
   const sent: string[] = []
   mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {

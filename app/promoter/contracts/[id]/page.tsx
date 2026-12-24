@@ -44,7 +44,7 @@ import { LayoutFields } from "@/components/promoter/contract/layout-fields"
 import { DEFAULT_LAYOUT } from "@/components/promoter/contract/layout"
 import { unfilledTokens } from "@/components/promoter/contract/tokens"
 import { createBlueprint } from "@/lib/api/blueprints"
-import { getMyArtists } from "@/lib/api/artist"
+import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
 import { getShows, type ShowResponse } from "@/lib/api/shows"
 import { getArtistRiders, type RiderResponse } from "@/lib/api/riders"
 import {
@@ -65,7 +65,6 @@ import {
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage } from "@/lib/contract-status-styles"
 import { useAutosave } from "@/lib/hooks/use-autosave"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
-import type { PromoterArtist } from "@/lib/mock-data"
 
 const PROGRESS = ["Borrador", "Pendiente de firma", "Firmado"]
 

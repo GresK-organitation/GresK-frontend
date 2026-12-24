@@ -12,9 +12,8 @@ import {
   PromoterPage,
 } from "@/components/ui/editorial"
 import { HelpTip } from "@/components/ui/help-tip"
-import { getMyArtists } from "@/lib/api/artist"
+import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
 import { cloneRider, createRider, createRiderFromTemplate, getArtistRiders, type RiderResponse, type RiderTemplate, updateRider } from "@/lib/api/riders"
-import type { PromoterArtist } from "@/lib/mock-data"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 
 /** De dónde parte el rider nuevo: en blanco, una plantilla o un rider anterior del artista. */

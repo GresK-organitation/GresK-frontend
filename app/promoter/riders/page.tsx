@@ -26,7 +26,7 @@ import {
   type RowAction,
 } from "@/components/promoter/list-toolbar"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
-import { getMyArtists } from "@/lib/api/artist"
+import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
 import { getShows } from "@/lib/api/shows"
 import {
   getMyRiders,
@@ -37,7 +37,6 @@ import {
   type PendingRiderResponse,
   type RiderResponse,
 } from "@/lib/api/riders"
-import type { PromoterArtist } from "@/lib/mock-data"
 
 const DAY_MS = 86_400_000
 const UPCOMING_DAYS = 30

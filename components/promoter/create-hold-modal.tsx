@@ -9,11 +9,10 @@ import {
   type MilestoneBlueprint,
   type ExclusivityConflict,
 } from "@/lib/api/bookings"
-import { getMyArtists } from "@/lib/api/artist"
+import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
 import { getVenues, type VenueResponse } from "@/lib/api/venues"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, editorialTabClass } from "@/components/ui/editorial"
 import { ApiException } from "@/lib/api/client"
-import type { PromoterArtist } from "@/lib/mock-data"
 import { loadFailed } from "@/lib/toast"
 import { endOfDay, toInstant } from "@/lib/utils/date-input"
 

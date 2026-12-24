@@ -14,8 +14,6 @@ interface ProblemDetail {
   code?: string
   errors?: FieldProblem[]
   traceId?: string
-  /** Formato de las rutas mock de `app/api`. */
-  error?: string
 }
 
 /**
@@ -54,7 +52,7 @@ function messageOf(status: number, body: ProblemDetail, fallback: string): strin
   const generic = body.code !== undefined && GENERIC_CODES.has(body.code)
   // Los formularios que no marcan cada campo enseñan solo el mensaje: tiene que decir qué falla.
   if (body.errors?.length) return body.errors.map((e) => `${e.field}: ${e.message}`).join(", ")
-  const explained = generic ? undefined : body.detail ?? body.error
+  const explained = generic ? undefined : body.detail
   if (explained) return explained
   return hasFriendlyMessage(status) ? "" : fallback
 }

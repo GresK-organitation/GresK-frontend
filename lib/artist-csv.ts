@@ -1,4 +1,4 @@
-import type { PromoterArtist } from "@/lib/mock-data"
+import type { PromoterArtist } from "@/lib/api/artist"
 
 const STATUS_LABEL: Record<PromoterArtist["status"], string> = {
   confirmed: "Confirmado",

@@ -1,6 +1,49 @@
 import { authedFetch, apiError } from "./client"
 import { allPages, type PageResponse } from "./page"
-import type { PromoterArtist } from "@/lib/mock-data"
+
+export type ArtistStatus = "confirmed" | "negotiating" | "available" | "inactive"
+
+export interface ArtistNextGig {
+  kind: "EVENT" | "BOOKING"
+  refId: string
+  title: string
+  city?: string
+  /** Fecha ISO */
+  date: string
+}
+
+export interface PromoterArtist {
+  id: string
+  name: string
+  imageUrl: string
+  genres: string[]
+  origin: string
+  bio: string
+  status: ArtistStatus
+  fee: string        // caché aproximado
+  eventsPlayed: number
+  avgRating: number
+  followers: string  // seguidores en redes
+  contact: string    // email o manager
+  socialSpotify?: string
+  socialInstagram?: string
+  tags: string[]     // etiquetas libres
+  /** Caché en euros (lectura numérica de `fee`); null si el texto no contiene cifras. */
+  feeMin?: number | null
+  feeMax?: number | null
+  /** Próximo bolo con la promotora (evento o booking activo). */
+  nextGig?: ArtistNextGig
+  /** Fecha ISO del último bolo ya celebrado. */
+  lastEventDate?: string
+  /** Alertas de documentos por caducar sin leer. */
+  pendingDocAlerts?: number
+  /** Contratos vinculados que aún no están firmados. */
+  openContracts?: number
+  createdAt: string
+  spotifyLinked?: boolean
+  spotifyArtistId?: string
+  spotifyName?: string
+}
 
 // Respuesta → label display (para toPromoterArtist)
 const ENUM_TO_GENRE: Record<string, string> = {

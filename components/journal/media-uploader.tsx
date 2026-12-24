@@ -48,7 +48,7 @@ export function MediaUploader({ items, onChange, maxPhotos = 10, maxVideos = 5 }
       setVideoError(`Máximo ${maxVideos} vídeos por entrada`)
       return
     }
-    // Validación de duración solo en cliente: el backend mock no puede inspeccionar
+    // Validación de duración solo en cliente: el backend no puede inspeccionar
     // el fichero server-side (ver limitación documentada en el plan de implementación).
     const video = document.createElement("video")
     video.preload = "metadata"
