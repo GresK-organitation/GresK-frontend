@@ -2,28 +2,28 @@
 
 import { useState } from "react"
 import { Heart } from "lucide-react"
-import { followTastemaker, unfollowTastemaker } from "@/lib/api/tastemakers"
 
 interface Props {
-  tastemakerId: string
   initiallyFollowing: boolean
-  disabled?: boolean
+  follow: () => Promise<unknown>
+  unfollow: () => Promise<unknown>
 }
 
-export function FollowTastemakerButton({ tastemakerId, initiallyFollowing, disabled }: Props) {
+/** Botón de seguir una lista o a un creador. Para personas, que pueden tener la cuenta privada, `FollowUserButton`. */
+export function FollowToggle({ initiallyFollowing, follow, unfollow }: Props) {
   const [following, setFollowing] = useState(initiallyFollowing)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function toggle() {
-    if (loading || disabled) return
+    if (loading) return
     setLoading(true)
     setError(null)
     const next = !following
     setFollowing(next)
     try {
-      if (next) await followTastemaker(tastemakerId)
-      else await unfollowTastemaker(tastemakerId)
+      if (next) await follow()
+      else await unfollow()
     } catch {
       setFollowing(!next)
       setError("No se ha podido actualizar. Inténtalo de nuevo.")
@@ -36,7 +36,7 @@ export function FollowTastemakerButton({ tastemakerId, initiallyFollowing, disab
     <div>
       <button
         onClick={toggle}
-        disabled={loading || disabled}
+        disabled={loading}
         className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-widest transition-all disabled:opacity-60 ${
           following ? "border border-gray-300 bg-white text-black hover:border-black" : "bg-black text-white hover:bg-gray-800"
         }`}

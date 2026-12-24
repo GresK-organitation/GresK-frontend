@@ -5,7 +5,7 @@ import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, SkeletonBlock } from "@/component
 import { HelpTip } from "@/components/ui/help-tip"
 import { createShare, getShare, publicUrl, revokeShare, type DocumentKind, type ShareInfo } from "@/lib/api/sharing"
 import { errorMessage, toast } from "@/lib/toast"
-import { Dialog, FIELD, VALIDITY } from "./dialog"
+import { DocumentDialog, FIELD, VALIDITY } from "./document-dialog"
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
@@ -42,7 +42,7 @@ export function ShareDialog({ kind, id, onClose }: { kind: DocumentKind; id: str
   const active = share?.token && !share.expired ? share : null
 
   return (
-    <Dialog title="Enlace público" onClose={onClose}>
+    <DocumentDialog title="Enlace público" onClose={onClose}>
       <p className="flex items-center gap-2 text-sm text-black/70">
         Cualquiera que tenga el enlace puede verlo, sin cuenta. <HelpTip term="enlacepublico" />
       </p>
@@ -85,6 +85,6 @@ export function ShareDialog({ kind, id, onClose }: { kind: DocumentKind; id: str
           </button>
         </div>
       )}
-    </Dialog>
+    </DocumentDialog>
   )
 }

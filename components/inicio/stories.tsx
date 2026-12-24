@@ -6,7 +6,7 @@ import { X } from "lucide-react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { reportJournalEntry } from "@/lib/api/journal"
 import { photoUrl } from "@/lib/utils/image"
-import { Avatar } from "./avatar"
+import { PersonAvatar } from "./person-avatar"
 import { ago, rating, shortDate, type Person, type StoryItem } from "./model"
 
 const seenKey = (owner: string) => `gresk_stories_seen:${owner}`
@@ -87,7 +87,7 @@ export function Stories({ people, owner, onReported }: {
                 className="flex w-16 flex-col items-center gap-1.5"
               >
                 <span className={`rounded-full! border-solid p-0.5 ${fresh ? "border-[3px] border-[#FF3B00]" : "border border-black/40"}`}>
-                  <Avatar name={p.name} url={p.avatarUrl} className="h-12 w-12 text-sm" />
+                  <PersonAvatar name={p.name} url={p.avatarUrl} className="h-12 w-12 text-sm" />
                 </span>
                 <span className="w-full truncate font-sans text-xs font-bold text-black">{p.name.split(" ")[0]}</span>
               </button>
@@ -172,7 +172,7 @@ function StoryScreen({ person, item, index, onNext, onPrevious, onClose, onRepor
 
       <div className="flex items-center justify-between gap-3 px-3 py-2">
         <Link href={`/perfil/${person.id}?name=${encodeURIComponent(person.name)}`} className="flex min-w-0 items-center gap-2.5">
-          <Avatar name={person.name} url={person.avatarUrl} className="h-9 w-9 text-xs" />
+          <PersonAvatar name={person.name} url={person.avatarUrl} className="h-9 w-9 text-xs" />
           <span className="truncate font-sans text-sm">
             <strong>{person.name}</strong> <span className="text-white/65">{ago(item.createdAt)}</span>
           </span>

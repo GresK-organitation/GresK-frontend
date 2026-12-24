@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Check, Clock } from "lucide-react"
 import { followUser, unfollowUser } from "@/lib/api/social"
 
-interface FollowButtonProps {
+interface FollowUserButtonProps {
   userId: string
   initialIsFollowing: boolean
   initialHasPendingRequest: boolean
@@ -12,13 +12,13 @@ interface FollowButtonProps {
   onChange?: (state: { isFollowing: boolean; hasPendingRequest: boolean }) => void
 }
 
-export function FollowButton({
+export function FollowUserButton({
   userId,
   initialIsFollowing,
   initialHasPendingRequest,
   size = "md",
   onChange,
-}: FollowButtonProps) {
+}: FollowUserButtonProps) {
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing)
   const [hasPendingRequest, setHasPendingRequest] = useState(initialHasPendingRequest)
   const [hovering, setHovering] = useState(false)

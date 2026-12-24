@@ -53,7 +53,7 @@ import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/shows"
 import { SESSION_EXPIRED_EVENT } from "@/lib/api/client"
 import { getUnassigned, UNASSIGNED_CHANGED_EVENT } from "@/lib/api/overview"
 import { toast } from "@/lib/toast"
-import { GlobalSearch } from "@/components/promoter/global-search"
+import { CommandPaletteButton } from "@/components/promoter/command-palette-button"
 import { PromoterCommands } from "@/components/promoter/promoter-commands"
 import { ModalA11y } from "@/components/promoter/modal-a11y"
 import { usePromoterCommands } from "@/components/promoter/command-palette"
@@ -263,7 +263,7 @@ function PromoterTopBar() {
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b-2 border-black bg-[#F4F1EA] px-4">
       <SidebarTrigger className="rounded-none hover:bg-black hover:text-white" />
 
-      <GlobalSearch />
+      <CommandPaletteButton />
 
       <div className="ml-auto flex items-center gap-2">
         <DropdownMenu>

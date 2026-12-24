@@ -8,13 +8,15 @@ import { useAuth } from "@/lib/auth-context"
 import {
   getCuratedList,
   deleteCuratedList,
+  followList,
   getListFollowers,
+  unfollowList,
   type CuratedListResponse,
   type CuratedListItem,
 } from "@/lib/api/curated-lists"
 import { getJournalEntry } from "@/lib/api/journal"
 import { Navbar } from "@/components/dashboard/navbar"
-import { FollowButton } from "@/components/lists/follow-button"
+import { FollowToggle } from "@/components/social/follow-toggle"
 import { CreateListModal } from "@/components/lists/create-list-modal"
 import { AddItemModal } from "@/components/lists/add-item-modal"
 import { ReorderItemsPanel, type ResolvedListItem } from "@/components/lists/reorder-items-panel"
@@ -132,7 +134,11 @@ export default function CuratedListDetailPage() {
                 </button>
               </>
             ) : (
-              <FollowButton listId={list.listId} initiallyFollowing={isFollowing} />
+              <FollowToggle
+                initiallyFollowing={isFollowing}
+                follow={() => followList(list.listId)}
+                unfollow={() => unfollowList(list.listId)}
+              />
             )}
           </div>
         </div>

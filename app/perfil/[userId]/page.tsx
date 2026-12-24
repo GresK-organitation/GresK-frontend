@@ -7,7 +7,7 @@ import { User } from "lucide-react"
 import { EditorialShell, EditorialBackLink } from "@/components/ui/editorial"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { MusicDnaComparison } from "@/components/profile/music-dna-comparison"
-import { FollowButton } from "@/components/social/follow-button"
+import { FollowUserButton } from "@/components/social/follow-user-button"
 import { FollowList } from "@/components/social/follow-list"
 import { getFollowStats, type FollowStats } from "@/lib/api/social"
 
@@ -75,7 +75,7 @@ export default function OtherUserProfilePage() {
         </div>
 
         {stats && (
-          <FollowButton
+          <FollowUserButton
             userId={userId}
             initialIsFollowing={stats.viewerIsFollowing}
             initialHasPendingRequest={stats.viewerHasPendingRequest}

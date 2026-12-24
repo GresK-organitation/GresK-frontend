@@ -4,7 +4,7 @@ import { useState } from "react"
 import { EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 import { signContract, uploadSignedPdf, type ContractResponse } from "@/lib/api/contracts"
 import { errorMessage, toast } from "@/lib/toast"
-import { Dialog } from "./dialog"
+import { DocumentDialog } from "./document-dialog"
 
 /** La firma se hace fuera: aquí se sube el PDF firmado, que deja el contrato como firmado. */
 export function SignDialog({
@@ -32,7 +32,7 @@ export function SignDialog({
   }
 
   return (
-    <Dialog title="Registrar firma" onClose={onClose}>
+    <DocumentDialog title="Registrar firma" onClose={onClose}>
       <p className="text-sm text-black">Sube el PDF ya firmado por las dos partes. El contrato quedará como firmado y no se podrá deshacer.</p>
       <input type="file" accept="application/pdf,.pdf" aria-label="PDF firmado" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-sm" />
       <p className="text-xs text-black/65">PDF de hasta 15 MB.</p>
@@ -46,6 +46,6 @@ export function SignDialog({
           Marcar como firmado sin PDF
         </button>
       </p>
-    </Dialog>
+    </DocumentDialog>
   )
 }

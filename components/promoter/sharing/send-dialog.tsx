@@ -6,7 +6,7 @@ import { EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 import { getGmailStatus } from "@/lib/api/emails"
 import { sendByEmail, type DocumentKind } from "@/lib/api/sharing"
 import { errorMessage, toast } from "@/lib/toast"
-import { Dialog, FIELD, VALIDITY } from "./dialog"
+import { DocumentDialog, FIELD, VALIDITY } from "./document-dialog"
 
 /** Envío desde el Gmail de la promotora, con el PDF adjunto, el enlace o ambos. */
 export function SendDialog({
@@ -56,7 +56,7 @@ export function SendDialog({
   }
 
   return (
-    <Dialog title={kind === "contract" ? "Enviar contrato" : "Enviar rider"} onClose={onClose}>
+    <DocumentDialog title={kind === "contract" ? "Enviar contrato" : "Enviar rider"} onClose={onClose}>
       {gmail && !gmail.connected && (
         <p className="border border-[#FF3B00] px-3 py-2 text-sm text-black">
           Para enviar desde aquí, <Link href="/promoter/emails/settings" className="font-semibold underline">conecta tu Gmail</Link>.
@@ -103,6 +103,6 @@ export function SendDialog({
           </button>
         </p>
       )}
-    </Dialog>
+    </DocumentDialog>
   )
 }

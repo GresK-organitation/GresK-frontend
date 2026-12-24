@@ -4,7 +4,7 @@ import { useState } from "react"
 import { photoUrl } from "@/lib/utils/image"
 
 /** Foto de la persona en grises; sin foto (o si falla), sus iniciales. */
-export function Avatar({ name, url, className = "h-14 w-14 text-sm" }: {
+export function PersonAvatar({ name, url, className = "h-14 w-14 text-sm" }: {
   name: string
   url: string | null
   className?: string

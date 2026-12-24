@@ -8,7 +8,7 @@ import { searchUsers, type UserSearchResult } from "@/lib/api/social"
 import { getDiscoveryArtists, type DiscoveryArtistSummaryResponse } from "@/lib/api/discovery"
 import { getEvents, type EventResponse } from "@/lib/api/events"
 import { UserRow } from "@/components/social/user-row"
-import { FollowButton } from "@/components/social/follow-button"
+import { FollowUserButton } from "@/components/social/follow-user-button"
 
 type Scope = "all" | "artists" | "events" | "users"
 
@@ -146,7 +146,7 @@ export function GlobalSearch() {
                 key={r.user.id}
                 user={r.user}
                 action={
-                  <FollowButton
+                  <FollowUserButton
                     userId={r.user.id}
                     initialIsFollowing={r.viewerIsFollowing}
                     initialHasPendingRequest={r.viewerHasPendingRequest}

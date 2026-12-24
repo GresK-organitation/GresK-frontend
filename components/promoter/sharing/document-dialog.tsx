@@ -2,8 +2,8 @@
 
 import { X } from "lucide-react"
 
-/** Cuadro común: ModalA11y le da foco, Tab atrapado y cierre con Esc (usa el botón «Cerrar»). */
-export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+/** Cuadro de las acciones sobre un documento (enviar, compartir, firmar): ModalA11y le da foco, Tab atrapado y cierre con Esc (usa el botón «Cerrar»). */
+export function DocumentDialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col border-2 border-black bg-white">

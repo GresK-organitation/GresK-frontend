@@ -7,7 +7,7 @@ import { usePromoterCommands } from "@/components/promoter/command-palette"
  * "Buscador" de la barra superior: un botón con aspecto de campo que abre la paleta de comandos
  * (la misma que ⌘K y `/`), así hay un solo sitio donde buscar y ejecutar acciones.
  */
-export function GlobalSearch() {
+export function CommandPaletteButton() {
   const { openPalette } = usePromoterCommands()
   return (
     <button

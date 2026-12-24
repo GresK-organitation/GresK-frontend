@@ -9,13 +9,15 @@ import { useAuth } from "@/lib/auth-context"
 import {
   getTastemaker,
   getTastemakerRecommendations,
+  followTastemaker,
   getFollowedTastemakers,
+  unfollowTastemaker,
   type TastemakerResponse,
   type RecommendationResponse,
 } from "@/lib/api/tastemakers"
 import { allPages } from "@/lib/api/page"
 import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/tastemakers/badges"
-import { FollowTastemakerButton } from "@/components/tastemakers/follow-tastemaker-button"
+import { FollowToggle } from "@/components/social/follow-toggle"
 import { RecommendationCard } from "@/components/tastemakers/recommendation-card"
 
 export default function TastemakerProfilePage() {
@@ -97,7 +99,11 @@ export default function TastemakerProfilePage() {
 
           {!revoked && isReady && (
             isLoggedIn ? (
-              <FollowTastemakerButton tastemakerId={tastemaker.id} initiallyFollowing={isFollowing} />
+              <FollowToggle
+                initiallyFollowing={isFollowing}
+                follow={() => followTastemaker(tastemaker.id)}
+                unfollow={() => unfollowTastemaker(tastemaker.id)}
+              />
             ) : (
               <button
                 onClick={() => setAuthOpen(true)}
