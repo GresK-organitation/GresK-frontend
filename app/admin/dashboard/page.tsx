@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, type FormEvent } from "react"
-import { Navbar } from "@/components/dashboard/navbar"
+import { Navbar } from "@/components/navigation/navbar"
 import { listPromoters, approvePromoter, listUsers, suspendUser, activateUser } from "@/lib/api/account"
 import type { AdminAccount } from "@/lib/api/types/account"
 import {

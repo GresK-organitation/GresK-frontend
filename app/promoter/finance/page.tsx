@@ -11,7 +11,7 @@ import {
   loadFinanceOverview,
   type EventHealth,
   type FinanceOverview,
-} from "@/lib/finance-overview"
+} from "@/lib/promoter/finance-overview"
 import {
   EDITORIAL_BTN,
   EDITORIAL_CARD,

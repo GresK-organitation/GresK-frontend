@@ -3,9 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { PlayerProvider } from "@/lib/player-context";
-import { MiniPlayer } from "@/components/player/mini-player";
+import { MiniPlayer } from "@/components/fan/player/mini-player";
 import { MobileTabBar } from "@/components/navigation/mobile-tab-bar";
-import { TicketPill } from "@/components/tickets/ticket-pill";
+import { TicketPill } from "@/components/fan/tickets/ticket-pill";
 import { EditorialToaster } from "@/components/ui/editorial-toaster";
 
 const geistSans = Geist({

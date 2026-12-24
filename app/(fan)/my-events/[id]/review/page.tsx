@@ -21,7 +21,7 @@ import {
 import { getUserAttendedEvents, submitReview, updateReview } from "@/lib/api/review"
 import type { AttendedEventResponse } from "@/lib/api/types/review"
 import { createJournalEntry, uploadJournalMedia } from "@/lib/api/journal"
-import { ConcertPhotos } from "@/components/journal/concert-photos"
+import { ConcertPhotos } from "@/components/fan/journal/concert-photos"
 
 type RatingsKey = "artista" | "sonido" | "ambiente" | "sala" | "repertorio"
 

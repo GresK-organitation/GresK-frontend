@@ -5,7 +5,7 @@ import type { DocumentType } from "@/lib/api/types/artist"
 import { getDocumentExpiryAlerts, markDocumentExpiryAlertRead } from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
 import { errorMessage } from "@/lib/toast"
-import { statusClasses } from "@/lib/status-colors"
+import { statusClasses } from "@/lib/promoter/status-colors"
 
 const DOCUMENT_LABELS: Record<DocumentType, string> = {
   NATIONAL_ID: "DNI",

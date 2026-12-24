@@ -14,7 +14,7 @@ import {
   EDITORIAL_CHIP,
   editorialTabClass,
 } from "@/components/ui/editorial"
-import { TicketCard } from "@/components/tickets/ticket-card"
+import { TicketCard } from "@/components/fan/tickets/ticket-card"
 import { fmtDate, fmtTime, splitTickets, useEnrichedTickets, whenLabel } from "@/hooks/use-enriched-tickets"
 
 export default function MisEntradasPage() {

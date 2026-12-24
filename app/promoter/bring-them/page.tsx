@@ -8,7 +8,7 @@ import Link from "next/link"
 import { Flame, Loader2, AlertCircle, Music2, BadgeCheck } from "lucide-react"
 import { useLoad } from "@/hooks/use-load"
 import { getPromoterBringThemLeads } from "@/lib/api/promoter"
-import { BRUTAL_CARD } from "@/lib/ui"
+import { BRUTAL_CARD } from "@/lib/promoter/brutal"
 
 export default function PromoterBringThemPage() {
   const [citySlug, setCitySlug] = useState("")

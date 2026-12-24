@@ -1,7 +1,7 @@
 "use client"
 
-import { Navbar } from "@/components/dashboard/navbar"
-import { GlobalSearch } from "@/components/search/global-search"
+import { Navbar } from "@/components/navigation/navbar"
+import { GlobalSearch } from "@/components/fan/search/global-search"
 
 export default function BuscarPage() {
   return (

@@ -19,7 +19,7 @@ import { GettingStarted, type StartStep } from "@/components/promoter/dashboard/
 import { QuickActions } from "@/components/promoter/quick-actions"
 import { completeAgendaEntry, deleteAgendaEntry } from "@/lib/api/agenda"
 import { approveDraft, linkEmailToEvent } from "@/lib/api/email"
-import { buildShowHealth, type HealthItem } from "@/lib/dashboard/show-health"
+import { buildShowHealth, type HealthItem } from "@/lib/promoter/show-health"
 import { useDashboardData } from "@/hooks/use-dashboard-data"
 import { errorMessage, toast } from "@/lib/toast"
 import { useLocalPref } from "@/hooks/use-local-pref"

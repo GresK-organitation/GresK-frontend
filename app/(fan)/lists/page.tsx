@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import { ListMusic, Plus } from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
-import { ListCard } from "@/components/lists/list-card"
-import { CreateListModal } from "@/components/lists/create-list-modal"
+import { Navbar } from "@/components/navigation/navbar"
+import { ListCard } from "@/components/fan/lists/list-card"
+import { CreateListModal } from "@/components/fan/lists/create-list-modal"
 import { useLoad } from "@/hooks/use-load"
 import { getMyLists, getDiscoverLists, getFollowingLists } from "@/lib/api/curation"
 

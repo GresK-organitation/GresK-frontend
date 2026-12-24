@@ -6,7 +6,7 @@ import type { ShowResponse } from "@/lib/api/types/show"
 import type { PromoterEvent } from "@/lib/api/types/promoter"
 import type { PendingRiderResponse } from "@/lib/api/types/rider"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
-import type { HealthItem } from "@/lib/dashboard/show-health"
+import type { HealthItem } from "@/lib/promoter/show-health"
 import { ShowHealthRow } from "@/components/promoter/dashboard/show-health-row"
 
 function countdown(iso: string): { label: string; today: boolean } {

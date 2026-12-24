@@ -7,9 +7,9 @@ import Link from "next/link"
 import { ChevronLeft, Pencil, Trash2, Calendar, MapPin, Check, X } from "lucide-react"
 import { getJournalEntry, updateJournalEntry, deleteJournalEntry, deleteJournalMedia } from "@/lib/api/journal"
 import type { JournalEntryResponse, JournalVisibility, MusicGenre, DatePrecision } from "@/lib/api/types/journal"
-import { RatingCriteriaEditor } from "@/components/journal/rating-criteria-editor"
-import { GENRE_LABELS, fmtJournalDate } from "@/components/journal/journal-entry-card"
-import { Navbar } from "@/components/dashboard/navbar"
+import { RatingCriteriaEditor } from "@/components/fan/journal/rating-criteria-editor"
+import { GENRE_LABELS, fmtJournalDate } from "@/components/fan/journal/journal-entry-card"
+import { Navbar } from "@/components/navigation/navbar"
 
 const GENRE_OPTIONS = Object.entries(GENRE_LABELS).map(([value, label]) => ({ value: value as MusicGenre, label }))
 

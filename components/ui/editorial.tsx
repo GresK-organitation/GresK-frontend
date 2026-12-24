@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Navbar } from "@/components/dashboard/navbar"
+import { Navbar } from "@/components/navigation/navbar"
 
 /**
  * Primitivas del lenguaje "Brutalismo Editorial / Digital Swiss Style" de Inicio

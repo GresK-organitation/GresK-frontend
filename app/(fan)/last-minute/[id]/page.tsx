@@ -20,7 +20,7 @@ import {
 } from "lucide-react"
 import { getEvent, purchaseTicket, purchasedTicketHref, formatGenres } from "@/lib/api/event"
 import type { EventResponse } from "@/lib/api/types/event"
-import { Navbar } from "@/components/dashboard/navbar"
+import { Navbar } from "@/components/navigation/navbar"
 import { EditorialShell, EditorialBackLink, EmptyBlock, SectionHeading, EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"

@@ -1,4 +1,4 @@
-import type { HealthItem } from "@/lib/dashboard/show-health"
+import type { HealthItem } from "@/lib/promoter/show-health"
 
 /** Fila de semáforo de un show. `dark` para usarla sobre fondo negro. */
 export function ShowHealthRow({ items, dark = false }: { items: HealthItem[]; dark?: boolean }) {

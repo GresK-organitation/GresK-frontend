@@ -12,7 +12,7 @@ import {
   Share2,
   XCircle,
 } from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
+import { Navbar } from "@/components/navigation/navbar"
 import { ApiError } from "@/lib/api/client"
 import { getTicketQrImage } from "@/lib/api/ticket"
 import { getEvent, formatGenres } from "@/lib/api/event"

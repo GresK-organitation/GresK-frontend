@@ -1,5 +1,5 @@
-import { Navbar } from "@/components/dashboard/navbar"
-import { InicioView } from "@/components/inicio/inicio-view"
+import { Navbar } from "@/components/navigation/navbar"
+import { InicioView } from "@/components/fan/inicio/inicio-view"
 
 // Brutalismo Editorial / Digital Swiss Style — contenido de Inicio únicamente;
 // Navbar y MobileTabBar (globales, compartidos con el resto de la app) no cambian.

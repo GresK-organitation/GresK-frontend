@@ -51,7 +51,7 @@ import type { ShowResponse } from "@/lib/api/types/show"
 import { getArtistRiders } from "@/lib/api/rider"
 import type { RiderResponse } from "@/lib/api/types/rider"
 import type { ContractResponse } from "@/lib/api/types/contract"
-import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage } from "@/lib/contract-status-styles"
+import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage } from "@/lib/promoter/contract-status-styles"
 import { useAutosave } from "@/hooks/use-autosave"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 

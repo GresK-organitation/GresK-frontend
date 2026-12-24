@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Clock, ArrowRight } from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
+import { Navbar } from "@/components/navigation/navbar"
 
 export default function PromoterPendingPage() {
   return (

@@ -12,8 +12,8 @@ import type {
   DatePrecision,
   JournalVisibility,
 } from "@/lib/api/types/journal"
-import { RatingCriteriaEditor } from "@/components/journal/rating-criteria-editor"
-import { MediaUploader, type PendingMedia } from "@/components/journal/media-uploader"
+import { RatingCriteriaEditor } from "@/components/fan/journal/rating-criteria-editor"
+import { MediaUploader, type PendingMedia } from "@/components/fan/journal/media-uploader"
 
 // Mismo enum MusicGenre que el backend — duplicado localmente siguiendo la
 // convención existente de GENRES en app/promoter/artists/new/page.tsx.

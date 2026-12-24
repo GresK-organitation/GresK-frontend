@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useParams } from "next/navigation"
 import { Sparkle } from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
+import { Navbar } from "@/components/navigation/navbar"
 import { AuthModal } from "@/components/auth/auth-modal"
 import { useAuth } from "@/lib/auth-context"
 import {
@@ -15,9 +15,9 @@ import {
 } from "@/lib/api/tastemaker"
 import { useLoad } from "@/hooks/use-load"
 import { allPages } from "@/lib/api/page"
-import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/tastemakers/badges"
-import { FollowToggle } from "@/components/social/follow-toggle"
-import { RecommendationCard } from "@/components/tastemakers/recommendation-card"
+import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/fan/tastemakers/badges"
+import { FollowToggle } from "@/components/fan/social/follow-toggle"
+import { RecommendationCard } from "@/components/fan/tastemakers/recommendation-card"
 
 export default function TastemakerProfilePage() {
   const { id } = useParams<{ id: string }>()

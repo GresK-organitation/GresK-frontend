@@ -6,7 +6,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ExternalLink, Heart, Music2 } from "lucide-react"
 import { AuthModal } from "@/components/auth/auth-modal"
-import { ProfileSwipeTabs } from "@/components/profile/profile-swipe-tabs"
+import { ProfileSwipeTabs } from "@/components/fan/profile/profile-swipe-tabs"
 import {
   EDITORIAL_BTN,
   EDITORIAL_BTN_INVERSE,

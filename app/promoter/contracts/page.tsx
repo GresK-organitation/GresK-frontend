@@ -29,7 +29,7 @@ import {
   type RowAction,
 } from "@/components/promoter/list-toolbar"
 import { useShowNames } from "@/hooks/use-show-names"
-import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage, type ContractStage } from "@/lib/contract-status-styles"
+import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage, type ContractStage } from "@/lib/promoter/contract-status-styles"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 import { getMyArtists } from "@/lib/api/artist"
 import { getContractInstallments } from "@/lib/api/finance"

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { EditorialShell } from "@/components/ui/editorial"
-import { RankingsView, type RankingsParams } from "@/components/tendencias/rankings-view"
+import { RankingsView, type RankingsParams } from "@/components/fan/tendencias/rankings-view"
 
 export const metadata: Metadata = {
   title: "Rankings · GresK",

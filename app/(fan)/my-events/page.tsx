@@ -13,9 +13,9 @@ import {
   SkeletonBlock,
   editorialTabClass,
 } from "@/components/ui/editorial"
-import { Poster } from "@/components/explora/feed-card"
+import { Poster } from "@/components/fan/explora/feed-card"
 import { decimal } from "@/lib/events/sheet"
-import { YearInNights } from "@/components/profile/year-in-nights"
+import { YearInNights } from "@/components/fan/profile/year-in-nights"
 import { getUserAttendedEvents } from "@/lib/api/review"
 import type { AttendedEventResponse } from "@/lib/api/types/review"
 

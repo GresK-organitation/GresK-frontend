@@ -3,8 +3,8 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { Sparkles } from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
-import { ShareCardButton } from "@/components/profile/share-card-button"
+import { Navbar } from "@/components/navigation/navbar"
+import { ShareCardButton } from "@/components/fan/profile/share-card-button"
 import { getPublicMusicDnaCard } from "@/lib/api/musicdna"
 
 interface Props {

@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/editorial"
 import type { PromoterArtist, ArtistStatus } from "@/lib/api/types/artist"
 import { deleteArtist, getMyArtists, updateArtistStatus } from "@/lib/api/artist"
-import { buildArtistsCsv, downloadCsv } from "@/lib/artist-csv"
+import { buildArtistsCsv, downloadCsv } from "@/lib/promoter/artist-csv"
 import { useAuth } from "@/lib/auth-context"
 import { ApiError } from "@/lib/api/client"
 import {
@@ -47,7 +47,7 @@ import {
   originCity,
   parseFollowers,
   shortDate,
-} from "@/lib/artist-filters"
+} from "@/lib/promoter/artist-filters"
 import { ArtistExplorePanel } from "@/components/promoter/artist-explore-panel"
 import { ArtistEpkPanel } from "@/components/promoter/artist-epk-panel"
 import { ArtistRosterPanel } from "@/components/promoter/artist-roster-panel"

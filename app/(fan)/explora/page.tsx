@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ExploraView } from "@/components/explora/explora-view"
+import { ExploraView } from "@/components/fan/explora/explora-view"
 import { useAuth } from "@/lib/auth-context"
 import { getUserDashboard } from "@/lib/api/user"
 

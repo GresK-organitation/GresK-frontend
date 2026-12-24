@@ -12,7 +12,7 @@ import { searchSuppliers } from "@/lib/api/supplier"
 import type { SupplierResponse, SupplierCategory } from "@/lib/api/types/supplier"
 import { RIDER_ITEM_CATEGORY_LABELS, FULFILLMENT_SOURCE_LABELS } from "@/lib/api/rider"
 import type { RiderItemCategory } from "@/lib/api/types/rider"
-import { BRUTAL_CARD, BRUTAL_BTN_PRIMARY } from "@/lib/ui"
+import { BRUTAL_CARD, BRUTAL_BTN_PRIMARY } from "@/lib/promoter/brutal"
 
 // Best-effort mapping from rider line item categories to supplier categories,
 // used to pre-filter the manual assignment dropdown.

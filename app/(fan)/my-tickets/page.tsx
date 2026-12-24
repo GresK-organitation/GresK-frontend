@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { ChevronRight, QrCode } from "lucide-react"
 import { EditorialShell, SkeletonBlock } from "@/components/ui/editorial"
-import { NightView } from "@/components/night/night-view"
-import { AfterEventCard } from "@/components/night/after-event-card"
-import { TicketQrCards } from "@/components/tickets/ticket-qr-card"
+import { NightView } from "@/components/fan/night/night-view"
+import { AfterEventCard } from "@/components/fan/night/after-event-card"
+import { TicketQrCards } from "@/components/fan/tickets/ticket-qr-card"
 import { dayOfTickets, splitTickets, useEnrichedTickets, useNow, whenLabel } from "@/hooks/use-enriched-tickets"
 
 export default function MyTicketsPage() {

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import type { CashFlowEntry } from "@/lib/finance-overview"
+import type { CashFlowEntry } from "@/lib/promoter/finance-overview"
 import { EDITORIAL_CARD, EmptyBlock, editorialTabClass } from "@/components/ui/editorial"
 
 const HORIZONS = [30, 60, 90] as const

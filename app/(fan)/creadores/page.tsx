@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { Sparkle, Plus, ShieldOff } from "lucide-react"
-import { Navbar } from "@/components/dashboard/navbar"
+import { Navbar } from "@/components/navigation/navbar"
 import {
   getMyTastemakerProfile,
   getFollowedTastemakers,
@@ -18,8 +18,8 @@ import {
 } from "@/lib/api/tastemaker"
 import type { TastemakerResponse, RecommendationResponse, RecommendationTargetType } from "@/lib/api/types/tastemaker"
 import { allPages } from "@/lib/api/page"
-import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/tastemakers/badges"
-import { RecommendationCard } from "@/components/tastemakers/recommendation-card"
+import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/fan/tastemakers/badges"
+import { RecommendationCard } from "@/components/fan/tastemakers/recommendation-card"
 
 const TARGET_TYPES: RecommendationTargetType[] = ["EVENT", "ARTIST", "VENUE", "CURATED_LIST"]
 
