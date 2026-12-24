@@ -28,6 +28,21 @@ de la app sigue con las reglas de abajo hasta que se migre.
 
 ---
 
+## Accesibilidad (toda la app)
+
+El objetivo es WCAG 2.1 AA. Lo vigilan ESLint (`jsx-a11y`) y axe en los recorridos e2e.
+
+- **Naranja en texto pequeño:** `#FF3B00` no llega a 4,5:1 sobre blanco ni crema. Ahí se usa `#c42e00`. El `#FF3B00` queda para fondos, títulos grandes, iconos y texto sobre negro.
+- **Sobre fondo `#FF3B00` el texto es negro**, no blanco.
+- **Texto secundario:** `text-black/60` como mínimo sobre blanco o crema. No se baja la opacidad de un bloque con texto: para «inactivo» se usa borde discontinuo.
+- **Foco:** contorno negro con anillo blanco, definido en `globals.css`. No se quita con `outline-none` sin poner otro.
+- **Campos:** cada uno con su `<label>` o `aria-label`. El texto de ejemplo no es una etiqueta.
+- **Botones de solo icono:** `aria-label`. Si el botón tiene texto, el nombre accesible empieza por ese texto o lo contiene.
+- **Modales:** `components/ui/modal-a11y.tsx` les da foco, Tab atrapado y Esc, en el panel y en la app de fan.
+- **Movimiento:** con `prefers-reduced-motion` no hay animaciones.
+
+---
+
 ## Panel de promotora: piel y reglas (2026-11-25)
 
 `PromoterShell` marca su contenedor con `data-promoter-ui` y `app/globals.css` aplica ahí una **piel** (bloque "PIEL DEL PANEL DE PROMOTORA") sobre las primitivas de `components/ui/editorial.tsx`, que llevan clases marcadoras (`editorial-btn`, `editorial-btn-inverse`, `editorial-tab`, `editorial-title`, `editorial-brand`, `editorial-section-title`, `editorial-empty-title`, `editorial-badge`, `editorial-eyebrow`). La app de usuario (`/feed`, `/perfil`, `/explora`…) no la recibe y sigue como está.
@@ -43,7 +58,7 @@ Reglas:
 - **Ayuda en el momento justo**: `components/ui/help-tip.tsx` + `lib/glossary.ts`. Cada término técnico (opción, rider, liquidación, Bring Them, ficha pública…) tiene una definición de una frase. Se usa un `?` junto al título o al término; se abre al pasar el cursor, y con clic/teclado queda fija (nunca solo hover).
 - **Navegación por tareas** (`promoter-shell.tsx`): Inicio · Producir (Producciones, Reservas de fecha, Calendario, Modo evento) · Gente (Artistas, Directorio, Bring Them) · Papeleo (Contratos, Riders, Emails, Sin asignar) · Dinero (Finanzas). Integraciones y cerrar sesión están en el menú de cuenta. `+ Crear` (producción, contrato, tarea, artista) está en la barra superior.
 - **Lenguaje**: "Opción" (antes "Hold") para la reserva provisional de una fecha; "Reservas de fecha" (antes "Bookings").
-- **Accesibilidad**: "Saltar al contenido" al empezar la página; los modales (cuadro sobre fondo `fixed inset-0 bg-black/…`) reciben diálogo, foco, Tab atrapado y Esc de `ModalA11y`, sin repetir lógica; un modal que ya declara `role="dialog"` se gestiona solo. Texto secundario mínimo `text-black/55` sobre crema (contraste ≥ 4,5:1); no usar `text-black/45` ni menos, ni `text-gray-400` o más claro, para texto.
+- **Accesibilidad**: "Saltar al contenido" al empezar la página; los modales (cuadro sobre fondo `fixed inset-0 bg-black/…`) reciben diálogo, foco, Tab atrapado y Esc de `ModalA11y`, sin repetir lógica; un modal que ya declara `role="dialog"` se gestiona solo. Texto secundario mínimo `text-black/60` sobre crema (contraste ≥ 4,5:1); no usar menos, ni `text-gray-400` o más claro, para texto.
 - **Teclado**: `⌘K` / `Ctrl+K` o `/` abren la paleta (buscar y ejecutar acciones), `C` crea, `N` nueva tarea, `?` lista los atajos (`SHORTCUTS` en `promoter-commands.tsx`). Cualquier atajo nuevo se añade a esa lista para que la ayuda no se quede atrás.
 - **Vistas guardadas**: `SavedViews` en las listas con filtros; atajos ya preparados más los que guarda cada promotora.
 - **Avisos**: `lib/toast.ts` + `EditorialToaster` (sin dependencias); `toast.error(...)` para acciones que fallan.

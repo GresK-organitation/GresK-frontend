@@ -8,7 +8,7 @@ React 19, TypeScript y Tailwind 4. Los datos salen de la API de
 
 ## Puesta en marcha
 
-Node 24 (`.nvmrc`) y npm. Los tests usan el soporte de TypeScript de Node, que no existe en la 20.
+Node 24 (`.nvmrc`) y npm.
 
 ```bash
 npm ci
@@ -24,6 +24,24 @@ Antes de subir cambios, lo mismo que ejecuta la CI:
 ```bash
 npm ci && npm run lint && npm run typecheck && npm test && npm run build
 ```
+
+Los cinco recorridos con navegador (registro, compra, show, contrato y rider, encuesta) van contra el backend en Docker y tienen
+su propio workflow. Cómo lanzarlos: [e2e/README.md](e2e/README.md).
+
+| Comando | Para qué |
+|---|---|
+| `npm run test:watch` | Tests mientras se trabaja (Vitest y Testing Library) |
+| `npm run test:coverage` | Cobertura de `lib/`. Por debajo del 70 % la CI falla |
+| `npm run e2e` | Recorridos con Playwright y axe |
+| `npm run analyze` | Qué pesa en cada página |
+| `npm run landing:images` | Regenera las capturas de la landing y la imagen para compartir |
+
+### Antes de publicar
+
+- `NEXT_PUBLIC_SITE_URL`: la dirección pública. De ella salen el sitemap, `robots.txt` y la imagen al compartir.
+- `LANDING_SURVEY_WEBHOOK_URL`: sin ella, en producción la encuesta avisa de que no puede guardar la respuesta.
+- `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`: opcional. Sin ella no hay analítica.
+- `lib/legal.ts` y las tres páginas legales: quedan datos marcados con `[COMPLETAR]`.
 
 ## Dónde está cada cosa
 
@@ -42,6 +60,7 @@ components/          Por dominio
 ├── auth/, navigation/, admin/
 └── ui/              Piezas sin lógica de negocio: editorial.tsx, diálogos, menús
 hooks/               Hooks que usan varias pantallas. El que solo usa una vive junto a ella
+e2e/                 Recorridos con navegador
 lib/
 ├── api/             Lo único que habla con el backend (ver abajo)
 ├── promoter/, events/, tickets/, profile/, discovery/   Reglas de cada dominio, sin React y con sus tests

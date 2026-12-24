@@ -48,6 +48,27 @@ Las direcciones que cambiaron de sitio se redirigen en `MOVED` (`next.config.ts`
 Siempre `next/image`. Quien las reduce es Cloudinary, no el servidor de Next: `lib/utils/image-loader.ts` pide cada foto al
 ancho que hace falta. La única excepción es `AvatarImage` de Radix, que pinta su propio `<img>`.
 
+## Peso y velocidad
+
+- Lo que no se ve al entrar se descarga cuando hace falta: gráficos, mapa y el diálogo de entrada
+  (`auth-modal.tsx` carga `auth-dialog.tsx` al abrirse).
+- La sesión se pide al cargar el código (`auth-context.tsx`), y el navegador abre antes la conexión con la API (`app/layout.tsx`).
+- Los enlaces fijos precargan las otras pantallas tres segundos después (`useLatePrefetch`), para no quitarle red a la actual.
+- El único mapa es Mapbox. Pesa 1,7 MB sin comprimir y solo se descarga donde hay un mapa.
+
+## Instalable (PWA)
+
+`app/manifest.ts` y `public/sw.js` permiten instalar la app. El service worker solo guarda la página de «sin conexión»: no guarda
+datos ni pantallas, para no enseñar entradas o precios viejos.
+
+## Tests
+
+| Qué | Dónde |
+|---|---|
+| Reglas y cliente de la API | `lib/**/*.test.ts`, junto al código. Mínimo del 70 % en CI |
+| Formularios y componentes con lógica | `*.test.tsx`, con Testing Library y la API simulada |
+| Recorridos completos, axe y ancho de móvil | `e2e/` |
+
 ---
 
 ## Rutas y roles
