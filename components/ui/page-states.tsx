@@ -1,7 +1,9 @@
 "use client"
 
+import { useEffect } from "react"
 import Link from "next/link"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EditorialPageTitle } from "@/components/ui/editorial"
+import { reportError } from "@/lib/monitoring/report"
 
 interface Exit {
   label: string
@@ -16,6 +18,7 @@ export interface ErrorPageProps {
 
 /** Una pantalla que ha fallado: qué ha pasado, cómo reintentar y cómo salir. */
 export function PageError({ error, retry, exit }: ErrorPageProps & { exit: Exit }) {
+  useEffect(() => void reportError(error, window.location.pathname), [error])
   return (
     <div role="alert">
       <EditorialPageTitle

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next"
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants"
+import { version } from "./package.json"
 
 /** Direcciones que cambiaron de sitio y siguen en enlaces guardados. */
 const MOVED: [from: string, to: string][] = [
@@ -18,6 +19,8 @@ const MOVED: [from: string, to: string][] = [
 
 const nextConfig: NextConfig = {
   redirects: async () => MOVED.map(([source, destination]) => ({ source, destination, permanent: true })),
+  // La versión que acompaña a cada error en Sentry.
+  env: { NEXT_PUBLIC_APP_VERSION: version },
   // Servidor autocontenido en .next/standalone (lo usa el Dockerfile)
   output: "standalone",
   images: {

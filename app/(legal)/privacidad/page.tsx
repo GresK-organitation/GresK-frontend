@@ -28,6 +28,7 @@ const PROCESSORS = [
   ["Anthropic", "Solo si una promotora conecta su Gmail: clasificar y resumir sus correos y proponer respuestas con inteligencia artificial", "Estados Unidos. [COMPLETAR: contrato de encargo y garantías]"],
   ["Mapbox", "Mapas: recibe tu IP y la zona que miras", "Estados Unidos. [COMPLETAR: garantías]"],
   ["Spotify", "Reproductor, solo cuando pulsas «escuchar»", "Suecia y otros países, según su política"],
+  ["Sentry", "Avisos de fallos técnicos: qué ha fallado y en qué pantalla, sin tu cuenta ni tus datos", "Unión Europea. [COMPLETAR: contrato de encargo]"],
   ["Plausible", "Estadísticas de visitas de la portada, sin cookies ni perfiles", "Unión Europea"],
 ]
 
