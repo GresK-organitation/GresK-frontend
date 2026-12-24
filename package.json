@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "e2e:build": "NEXT_PUBLIC_API_URL=http://localhost:18080 NEXT_PUBLIC_SITE_URL=http://localhost:3100 next build",
+    "e2e": "playwright test",
     "analyze": "next experimental-analyze",
     "landing:images": "node scripts/landing-images.mjs",
     "routes:update": "node scripts/update-backend-routes.mjs"
