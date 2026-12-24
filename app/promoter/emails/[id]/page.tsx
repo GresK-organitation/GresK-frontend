@@ -17,7 +17,7 @@ import {
   editDraft,
   approveDraft,
   discardDraft,
-  getLatestRider,
+  confirmRiderVersion,
   getRiderVersions,
   getPendingDrafts,
   getEmailThread,
@@ -71,6 +71,13 @@ function formatDate(iso: string): string {
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
+const PROCESSING_ERRORS: Record<NonNullable<EmailDetailResponse["lastError"]>, string> = {
+  AI_UNAVAILABLE: "la IA no está disponible",
+  AI_BAD_RESPONSE: "la IA ha dado una respuesta que no se entiende",
+  AI_LIMIT_REACHED: "hoy ya se ha usado toda la IA disponible para tu cuenta. Mañana se clasifica solo",
+  UNEXPECTED: "ha fallado algo por nuestra parte",
+}
+
 export default function EmailDetailPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
@@ -79,8 +86,10 @@ export default function EmailDetailPage() {
   const [draft, setDraft]           = useState<DraftReplyResponse | null>(null)
   const [thread, setThread]         = useState<EmailDetailResponse[]>([])
   const [reprocessing, setReprocessing] = useState(false)
-  const [rider, setRider]           = useState<RiderVersionResponse | null>(null)
   const [riderVersions, setRiderVersions] = useState<RiderVersionResponse[]>([])
+  const [confirmingRider, setConfirmingRider] = useState(false)
+  // La más reciente, aunque sea una propuesta de la IA sin confirmar
+  const rider = riderVersions[0] ?? null
   const [loading, setLoading]       = useState(true)
 
   const [showBody, setShowBody]     = useState(true)
@@ -106,12 +115,7 @@ export default function EmailDetailPage() {
         if (relatedDraft) setEditedBody(relatedDraft.editedBody ?? relatedDraft.body)
 
         if (emailData.eventId) {
-          const [latestRider, versions] = await Promise.all([
-            getLatestRider(emailData.eventId),
-            getRiderVersions(emailData.eventId),
-          ])
-          setRider(latestRider)
-          setRiderVersions(versions)
+          setRiderVersions(await getRiderVersions(emailData.eventId))
         }
       } catch {
         router.push("/promoter/emails")
@@ -165,6 +169,19 @@ export default function EmailDetailPage() {
     getEmailThread(id).then(setThread).catch(() => {})
   }
 
+  async function handleConfirmRider(version: RiderVersionResponse) {
+    setConfirmingRider(true)
+    try {
+      const confirmed = await confirmRiderVersion(version.eventId, version.id)
+      setRiderVersions((all) => all.map((v) => (v.id === confirmed.id ? confirmed : v)))
+      toast.success("Rider confirmado")
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo confirmar el rider."))
+    } finally {
+      setConfirmingRider(false)
+    }
+  }
+
   async function handleSaveDraft() {
     if (!draft) return
     setSaving(true)
@@ -173,6 +190,8 @@ export default function EmailDetailPage() {
       setDraft(updated)
       setEditMode(false)
       setActionMsg("Borrador actualizado")
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo guardar el borrador."))
     } finally {
       setSaving(false)
       setTimeout(() => setActionMsg(null), 2500)
@@ -187,6 +206,8 @@ export default function EmailDetailPage() {
       setDraft(updated)
       setEditMode(false)
       setActionMsg("Respuesta enviada correctamente")
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo enviar la respuesta."))
     } finally {
       setSending(false)
       setTimeout(() => setActionMsg(null), 3000)
@@ -200,6 +221,8 @@ export default function EmailDetailPage() {
       await discardDraft(draft.id)
       setDraft((prev) => prev ? { ...prev, status: "DISCARDED" } : prev)
       setActionMsg("Borrador descartado")
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo descartar el borrador."))
     } finally {
       setDiscarding(false)
       setTimeout(() => setActionMsg(null), 2500)
@@ -424,7 +447,7 @@ export default function EmailDetailPage() {
                           : "El pipeline de IA encontró un error. Se reintentará automáticamente."}
                       </p>
                       {email.lastError && (
-                        <p className="mt-2 break-words font-mono text-[11px] text-black/65">Motivo: {email.lastError}</p>
+                        <p className="mt-2 break-words font-mono text-[11px] text-black/65">Motivo: {PROCESSING_ERRORS[email.lastError]}</p>
                       )}
                       <button
                         onClick={handleReprocess}
@@ -534,6 +557,18 @@ export default function EmailDetailPage() {
                     </p>
                   )}
 
+                  {!rider.confirmedAt && (
+                    <div className="mt-3 border-t border-black/15 pt-3">
+                      <p className="text-xs font-bold text-[#FF3B00]">
+                        Lo ha sacado la IA de un email. No es el rider del evento hasta que lo confirmes.
+                      </p>
+                      <button onClick={() => handleConfirmRider(rider)} disabled={confirmingRider} className={`${EDITORIAL_BTN_INVERSE} mt-3`}>
+                        {confirmingRider && <Loader2 className="h-3 w-3 animate-spin" />}
+                        Confirmar rider
+                      </button>
+                    </div>
+                  )}
+
                   {/* Version history */}
                   {riderVersions.length > 1 && (
                     <button
@@ -556,7 +591,7 @@ export default function EmailDetailPage() {
                         >
                           <span className="text-xs font-bold text-black/70">v{v.versionNumber}</span>
                           <span className="text-[11px] font-bold text-black/65">
-                            {v.createdBy === "AI" ? "IA" : "Manual"} · {new Date(v.createdAt).toLocaleDateString("es-ES")}
+                            {v.createdBy === "AI" ? "IA" : "Manual"}{!v.confirmedAt && " · sin confirmar"} · {new Date(v.createdAt).toLocaleDateString("es-ES")}
                           </span>
                         </div>
                       ))}

@@ -13,8 +13,7 @@ export async function GET(
   const emails = store.emails
     .filter((e) => e.promoterId === "mock-promoter-id" && e.eventId === eventId)
     .sort((a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime())
-    .slice(page * size, (page + 1) * size)
     .map(({ bodyText: _b, bodyHtml: _h, ...rest }) => rest)
 
-  return NextResponse.json(emails)
+  return NextResponse.json({ content: emails.slice(page * size, (page + 1) * size), page, size, total: emails.length })
 }

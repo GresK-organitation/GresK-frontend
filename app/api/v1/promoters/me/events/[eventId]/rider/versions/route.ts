@@ -10,5 +10,5 @@ export async function GET(
     .filter((v) => v.eventId === eventId && v.promoterId === "mock-promoter-id")
     .sort((a, b) => b.versionNumber - a.versionNumber)
 
-  return NextResponse.json(versions)
+  return NextResponse.json({ content: versions, page: 0, size: 100, total: versions.length })
 }

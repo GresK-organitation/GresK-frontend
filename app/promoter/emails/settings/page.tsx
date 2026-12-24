@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Mail, CheckCircle2, Unlink, Loader2, ShieldCheck, Zap, GitBranch } from "lucide-react"
-import { getGmailStatus, getGmailAuthUrl, disconnectGmail } from "@/lib/api/emails"
+import { getGmailStatus, getGmailAuthUrl, disconnectGmail, type GmailStatus } from "@/lib/api/emails"
+import { errorMessage, toast } from "@/lib/toast"
 import {
   EDITORIAL_BTN,
   EDITORIAL_BTN_INVERSE,
@@ -22,43 +23,45 @@ export default function GmailSettingsPage() {
   )
 }
 
+/** Por qué ha vuelto de Google sin conectar. */
+const CONNECT_ERRORS: Record<string, string> = {
+  GMAIL_ACCESS_DENIED: "No has dado permiso para usar tu Gmail",
+  GMAIL_NOT_CONNECTED: "Google no ha dado un permiso duradero. Vuelve a conectar y acepta los dos permisos",
+  INVALID_OAUTH_STATE: "La conexión ha caducado. Vuelve a empezar",
+}
+const CONNECT_FAILED = "No se ha podido conectar Gmail. Prueba dentro de un rato"
+
+const SYNC_ERRORS: Record<NonNullable<GmailStatus["lastError"]>, string> = {
+  AUTHORIZATION_LOST: "Google ha retirado el permiso. Vuelve a conectar para seguir recibiendo y enviando emails.",
+  GMAIL_UNAVAILABLE: "Gmail no contestó en la última lectura. Lo volvemos a intentar solos.",
+  MESSAGES_PENDING: "Algún mensaje no se pudo traer. Lo volvemos a intentar solos.",
+  UNEXPECTED: "La última lectura falló. Lo volvemos a intentar solos.",
+}
+
 function GmailSettingsContent() {
   const searchParams = useSearchParams()
+  const justConnected = searchParams.get("connected") === "true"
+  const connectError = searchParams.get("error")
 
-  const [connected, setConnected]         = useState(false)
-  const [gmailAddress, setGmailAddress]   = useState<string | null>(null)
+  const [gmail, setGmail]                 = useState<GmailStatus | null>(null)
   const [loading, setLoading]             = useState(true)
   const [connecting, setConnecting]       = useState(false)
   const [disconnecting, setDisconnecting] = useState(false)
-  const [successMsg, setSuccessMsg]       = useState<string | null>(null)
+  const connected = gmail?.connected ?? false
 
   useEffect(() => {
-    async function load() {
-      try {
-        const status = await getGmailStatus()
-        setConnected(status.connected)
-        setGmailAddress(status.gmailAddress)
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-
-    // Handle OAuth callback redirect with ?connected=true
-    if (searchParams.get("connected") === "true") {
-      setSuccessMsg("Gmail conectado correctamente")
-      setConnected(true)
-      setGmailAddress("promotor@gresk.es")
-      setTimeout(() => setSuccessMsg(null), 4000)
-    }
-  }, [searchParams])
+    getGmailStatus()
+      .then(setGmail)
+      .catch((e) => toast.error(errorMessage(e, "No se ha podido cargar el estado de Gmail.")))
+      .finally(() => setLoading(false))
+  }, [])
 
   async function handleConnect() {
     setConnecting(true)
     try {
-      const url = await getGmailAuthUrl()
-      window.location.href = url
-    } catch {
+      window.location.href = await getGmailAuthUrl()
+    } catch (e) {
+      toast.error(errorMessage(e, CONNECT_FAILED))
       setConnecting(false)
     }
   }
@@ -67,8 +70,9 @@ function GmailSettingsContent() {
     setDisconnecting(true)
     try {
       await disconnectGmail()
-      setConnected(false)
-      setGmailAddress(null)
+      setGmail(null)
+    } catch (e) {
+      toast.error(errorMessage(e, "No se ha podido desconectar Gmail."))
     } finally {
       setDisconnecting(false)
     }
@@ -83,10 +87,16 @@ function GmailSettingsContent() {
           <EditorialPageTitle eyebrow="Configuración" title="Conexión Gmail" />
 
           {/* Success banner */}
-          {successMsg && (
+          {justConnected && connected && (
             <div className="mb-6 flex items-center gap-2 border border-black bg-black px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              {successMsg}
+              Gmail conectado correctamente
+            </div>
+          )}
+
+          {connectError && (
+            <div role="alert" className="mb-6 border border-[#FF3B00] bg-white px-4 py-3 text-sm font-bold text-[#FF3B00]">
+              {CONNECT_ERRORS[connectError] ?? CONNECT_FAILED}
             </div>
           )}
 
@@ -107,14 +117,17 @@ function GmailSettingsContent() {
                     </div>
                     <div>
                       <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">
-                        {connected ? "Gmail conectado" : "Gmail no conectado"}
+                        {connected ? "Gmail conectado" : gmail?.status === "EXPIRED" ? "Hay que volver a conectar Gmail" : "Gmail no conectado"}
                       </h2>
-                      {connected && gmailAddress ? (
-                        <p className="mt-0.5 font-mono text-xs text-black/60">{gmailAddress}</p>
+                      {gmail?.gmailAddress ? (
+                        <p className="mt-0.5 font-mono text-xs text-black/65">{gmail.gmailAddress}</p>
                       ) : (
                         <p className="mt-0.5 font-mono text-xs text-black/60">
                           Conecta tu cuenta para empezar a recibir emails
                         </p>
+                      )}
+                      {gmail?.lastError && (
+                        <p className="mt-2 text-xs font-bold text-[#FF3B00]">{SYNC_ERRORS[gmail.lastError]}</p>
                       )}
                     </div>
                   </div>
@@ -160,7 +173,7 @@ function GmailSettingsContent() {
               {/* How it works */}
               <div className={`p-6 ${EDITORIAL_CARD}`}>
                 <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
-                  Cómo funciona el EIE
+                  Cómo funciona
                 </p>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
@@ -170,7 +183,7 @@ function GmailSettingsContent() {
                     <div>
                       <p className="font-sans text-sm font-black uppercase tracking-tight text-black">Gmail notifica emails nuevos</p>
                       <p className="mt-0.5 font-mono text-[11px] text-black/60">
-                        A través de Google Pub/Sub, el sistema recibe una notificación al instante cuando llega un email nuevo.
+                        Google nos avisa cuando llega un email nuevo. Además, leemos la bandeja cada 15 minutos.
                       </p>
                     </div>
                   </div>
@@ -181,7 +194,7 @@ function GmailSettingsContent() {
                     <div>
                       <p className="font-sans text-sm font-black uppercase tracking-tight text-black">Pipeline de clasificación IA</p>
                       <p className="mt-0.5 font-mono text-[11px] text-black/60">
-                        Reglas → Ollama (local) → Claude. Cada email se clasifica y se extrae información estructurada.
+                        Primero unas reglas y, solo si hacen falta, la IA. Se clasifica cada email y se sacan los datos importantes. La IA no recibe la dirección completa de quien escribe.
                       </p>
                     </div>
                   </div>
@@ -208,13 +221,13 @@ function GmailSettingsContent() {
                 </div>
                 <div className="border border-black bg-white p-4">
                   <Zap className="h-5 w-5 text-black mb-2" />
-                  <p className="font-sans text-xs font-black uppercase tracking-tight text-black">Rate Limiter</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-black/60">10 llamadas/s a Claude API</p>
+                  <p className="font-sans text-xs font-black uppercase tracking-tight text-black">Límite diario</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-black/60">La IA tiene un tope de uso por cuenta y día</p>
                 </div>
                 <div className="border border-black bg-white p-4">
                   <GitBranch className="h-5 w-5 text-black mb-2" />
-                  <p className="font-sans text-xs font-black uppercase tracking-tight text-black">Circuit Breaker</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-black/60">Protección ante caídas de API</p>
+                  <p className="font-sans text-xs font-black uppercase tracking-tight text-black">Nada sale solo</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-black/60">Ninguna respuesta se envía sin que la apruebes</p>
                 </div>
               </div>
             </div>

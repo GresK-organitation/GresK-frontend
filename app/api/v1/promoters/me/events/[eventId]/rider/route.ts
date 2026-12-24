@@ -7,7 +7,7 @@ export async function GET(
 ) {
   const { eventId } = await params
   const versions = store.riderVersions
-    .filter((v) => v.eventId === eventId && v.promoterId === "mock-promoter-id")
+    .filter((v) => v.eventId === eventId && v.promoterId === "mock-promoter-id" && v.confirmedAt)
     .sort((a, b) => b.versionNumber - a.versionNumber)
 
   if (versions.length === 0) return new NextResponse(null, { status: 204 })
@@ -28,13 +28,13 @@ export async function PUT(
   const prevVersion = existing[0] ?? null
   const versionNumber = (prevVersion?.versionNumber ?? 0) + 1
 
-  const diffFromPrev: Record<string, unknown> = {}
-  if (prevVersion) {
-    for (const key of Object.keys(riderData)) {
-      if (prevVersion.riderData[key] !== riderData[key]) {
-        diffFromPrev[key] = { from: prevVersion.riderData[key], to: riderData[key] }
-      }
-    }
+  const before: Record<string, unknown> = prevVersion?.riderData ?? {}
+  const diffFromPrev = prevVersion && {
+    added: Object.keys(riderData).filter((key) => !(key in before)).map((key) => `${key}: ${riderData[key]}`),
+    removed: Object.keys(before).filter((key) => !(key in riderData)).map((key) => `${key}: ${before[key]}`),
+    modified: Object.keys(riderData)
+      .filter((key) => key in before && before[key] !== riderData[key])
+      .map((key) => ({ field: key, oldValue: String(before[key]), newValue: String(riderData[key]) })),
   }
 
   const newVersion = {
@@ -44,10 +44,11 @@ export async function PUT(
     versionNumber,
     sourceEmailId: null,
     riderData,
-    diffFromPrev: Object.keys(diffFromPrev).length > 0 ? diffFromPrev : null,
+    diffFromPrev,
     createdBy: "MANUAL" as const,
     notes: notes ?? null,
     createdAt: new Date().toISOString(),
+    confirmedAt: new Date().toISOString(),
   }
 
   store.addRiderVersion(newVersion)

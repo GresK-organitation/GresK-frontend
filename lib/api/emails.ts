@@ -1,4 +1,5 @@
 import { authedFetch, ApiException, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Enums ────────────────────────────────────────────────────────────────────
 
@@ -21,6 +22,8 @@ export type ProcessingStatus =
   | "DONE"
   | "FAILED"
   | "DEAD_LETTER"
+
+export type ProcessingError = "AI_UNAVAILABLE" | "AI_BAD_RESPONSE" | "AI_LIMIT_REACHED" | "UNEXPECTED"
 
 export type DraftStatus = "PENDING_REVIEW" | "APPROVED" | "SENT" | "DISCARDED"
 
@@ -57,8 +60,8 @@ export interface EmailDetailResponse extends EmailResponse {
   toAddresses: string[]
   bodyText: string
   bodyHtml: string | null
-  /** Motivo del último fallo de procesado IA (null si no hubo). */
-  lastError: string | null
+  /** Por qué falló la última clasificación (null si no falló). */
+  lastError: ProcessingError | null
 }
 
 export interface DraftReplyResponse {
@@ -85,10 +88,18 @@ export interface RiderVersionResponse {
   versionNumber: number
   sourceEmailId: string | null
   riderData: Record<string, unknown>
-  diffFromPrev: Record<string, unknown> | null
+  diffFromPrev: RiderDiff | null
   createdBy: RiderVersionSource
   notes: string | null
   createdAt: string
+  /** null si es una propuesta de la IA que la promotora todavía no ha dado por buena. */
+  confirmedAt: string | null
+}
+
+export interface RiderDiff {
+  added: string[]
+  removed: string[]
+  modified: { field: string; oldValue: string; newValue: string }[]
 }
 
 export interface EventEmailSummary {
@@ -142,20 +153,30 @@ export async function disconnectGmail(): Promise<void> {
   }
 }
 
-export async function getGmailStatus(): Promise<{ connected: boolean; gmailAddress: string | null }> {
+export interface GmailStatus {
+  /** Si se puede leer y enviar ahora mismo. */
+  connected: boolean
+  gmailAddress: string | null
+  /** EXPIRED: Google ha retirado el permiso y hay que volver a conectar. null si nunca se ha conectado. */
+  status: "CONNECTED" | "ERROR" | "EXPIRED" | null
+  lastError: "AUTHORIZATION_LOST" | "GMAIL_UNAVAILABLE" | "MESSAGES_PENDING" | "UNEXPECTED" | null
+  lastSyncedAt: string | null
+}
+
+export async function getGmailStatus(): Promise<GmailStatus> {
   const res = await authedFetch("/api/v1/email/gmail/status")
-  if (!res.ok) return { connected: false, gmailAddress: null }
+  if (!res.ok) throw await apiError(res, "Error al cargar el estado de Gmail")
   return res.json()
 }
 
 // ── Inbox ─────────────────────────────────────────────────────────────────────
 
 export async function getPromoterEmails(): Promise<EmailResponse[]> {
-  const res = await authedFetch("/api/v1/promoters/me/emails")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar emails")
-  }
-  return res.json()
+  return allPages(async (page, size): Promise<PageResponse<EmailResponse>> => {
+    const res = await authedFetch(`/api/v1/promoters/me/emails?page=${page}&size=${size}`)
+    if (!res.ok) throw await apiError(res, "Error al cargar emails")
+    return res.json()
+  })
 }
 
 export async function getEmailDetail(emailId: string): Promise<EmailDetailResponse> {
@@ -237,9 +258,11 @@ export async function getEmailAttachments(emailId: string): Promise<EmailAttachm
 
 /** Documentos (adjuntos de emails) de una producción. */
 export async function getShowDocuments(showId: string): Promise<EmailAttachment[]> {
-  const res = await authedFetch(`/api/v1/promoters/me/shows/${showId}/documents`)
-  if (!res.ok) throw await attachmentError(res, "Error al cargar los documentos")
-  return res.json()
+  return allPages(async (page, size): Promise<PageResponse<EmailAttachment>> => {
+    const res = await authedFetch(`/api/v1/promoters/me/shows/${showId}/documents?page=${page}&size=${size}`)
+    if (!res.ok) throw await apiError(res, "Error al cargar los documentos")
+    return res.json()
+  })
 }
 
 /** Descarga un adjunto: el backend firma una URL temporal y el navegador baja el fichero directamente. */
@@ -326,9 +349,11 @@ export async function refreshEmailNegotiation(emailId: string): Promise<Negotiat
 
 /** Negociaciones de los hilos vinculados a una producción. */
 export async function getShowNegotiations(showId: string): Promise<Negotiation[]> {
-  const res = await authedFetch(`/api/v1/promoters/me/shows/${showId}/negotiations`)
-  if (!res.ok) throw await attachmentError(res, "Error al cargar las negociaciones")
-  return res.json()
+  return allPages(async (page, size): Promise<PageResponse<Negotiation>> => {
+    const res = await authedFetch(`/api/v1/promoters/me/shows/${showId}/negotiations?page=${page}&size=${size}`)
+    if (!res.ok) throw await apiError(res, "Error al cargar las negociaciones")
+    return res.json()
+  })
 }
 
 /** Límites de lo que se adjunta a una respuesta; el backend los vuelve a comprobar y revisa el contenido. */
@@ -375,11 +400,11 @@ export async function reprocessEmail(emailId: string): Promise<EmailDetailRespon
 
 /** Conversación completa del email (recibidos y enviados), de más antiguo a más reciente. */
 export async function getEmailThread(emailId: string): Promise<EmailDetailResponse[]> {
-  const res = await authedFetch(`/api/v1/promoters/me/emails/${emailId}/thread`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar la conversación")
-  }
-  return res.json()
+  return allPages(async (page, size): Promise<PageResponse<EmailDetailResponse>> => {
+    const res = await authedFetch(`/api/v1/promoters/me/emails/${emailId}/thread?page=${page}&size=${size}`)
+    if (!res.ok) throw await apiError(res, "Error al cargar la conversación")
+    return res.json()
+  })
 }
 
 export interface ShowSuggestion {
@@ -405,7 +430,7 @@ export async function getEventEmails(
   eventId: string,
   page = 0,
   size = 20,
-): Promise<EmailResponse[]> {
+): Promise<PageResponse<EmailResponse>> {
   const res = await authedFetch(
     `/api/v1/promoters/me/events/${eventId}/emails?page=${page}&size=${size}`,
   )
@@ -426,11 +451,11 @@ export async function getEventEmailSummary(eventId: string): Promise<EventEmailS
 // ── Drafts ────────────────────────────────────────────────────────────────────
 
 export async function getPendingDrafts(): Promise<DraftReplyResponse[]> {
-  const res = await authedFetch("/api/v1/promoters/me/drafts")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar borradores")
-  }
-  return res.json()
+  return allPages(async (page, size): Promise<PageResponse<DraftReplyResponse>> => {
+    const res = await authedFetch(`/api/v1/promoters/me/drafts?page=${page}&size=${size}`)
+    if (!res.ok) throw await apiError(res, "Error al cargar borradores")
+    return res.json()
+  })
 }
 
 export async function getDraftDetail(draftId: string): Promise<DraftDetailResponse> {
@@ -489,10 +514,17 @@ export async function getLatestRider(eventId: string): Promise<RiderVersionRespo
 }
 
 export async function getRiderVersions(eventId: string): Promise<RiderVersionResponse[]> {
-  const res = await authedFetch(`/api/v1/promoters/me/events/${eventId}/rider/versions`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar versiones del rider")
-  }
+  return allPages(async (page, size): Promise<PageResponse<RiderVersionResponse>> => {
+    const res = await authedFetch(`/api/v1/promoters/me/events/${eventId}/rider/versions?page=${page}&size=${size}`)
+    if (!res.ok) throw await apiError(res, "Error al cargar versiones del rider")
+    return res.json()
+  })
+}
+
+/** Da por buena una versión que ha propuesto la IA: desde ahora es el rider del evento. */
+export async function confirmRiderVersion(eventId: string, versionId: string): Promise<RiderVersionResponse> {
+  const res = await authedFetch(`/api/v1/promoters/me/events/${eventId}/rider/versions/${versionId}/confirm`, { method: "POST" })
+  if (!res.ok) throw await apiError(res, "No se pudo confirmar el rider")
   return res.json()
 }
 

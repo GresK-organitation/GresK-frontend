@@ -1141,10 +1141,11 @@ export interface MockRiderVersion {
   versionNumber: number
   sourceEmailId: string | null
   riderData: Record<string, unknown>
-  diffFromPrev: Record<string, unknown> | null
+  diffFromPrev: { added: string[]; removed: string[]; modified: { field: string; oldValue: string; newValue: string }[] } | null
   createdBy: string
   notes: string | null
   createdAt: string
+  confirmedAt: string | null
 }
 
 const SEED_EMAILS: MockEmail[] = [
@@ -1156,7 +1157,7 @@ const SEED_EMAILS: MockEmail[] = [
     threadIdExternal: "thread-ext-1",
     fromAddress: "booking@sevdaliza.com",
     fromName: "Sevdaliza Management",
-    toAddresses: ["promotor@gresk.es"],
+    toAddresses: ["promotora@example.com"],
     subject: "Re: Rider técnico — Razzmatazz 20 JUN",
     bodyText:
       "Hola,\n\nTe enviamos el rider técnico actualizado para la fecha del 20 de junio en Razzmatazz.\n\nSistema de PA: Line Array 10kW mínimo\nMónitores: 6 wedge en escenario\nMesas de mezcla: SSL Live 6 (FOH y monitor)\nIluminación: Moving heads × 12, haze machine\nHospitalidad: 2 camerinos con catering vegano, 2 habitaciones de hotel 4*\n\nConfirmadme disponibilidad de backline.\n\nSaludos,\nEquipo Sevdaliza",
@@ -1175,7 +1176,7 @@ const SEED_EMAILS: MockEmail[] = [
     threadIdExternal: "thread-ext-2",
     fromAddress: "management@ctangana.com",
     fromName: "C. Tangana Management",
-    toAddresses: ["promotor@gresk.es"],
+    toAddresses: ["promotora@example.com"],
     subject: "Propuesta caché — Wizink Center",
     bodyText:
       "Buenos días,\n\nRespecto a la actuación en el Wizink Center, el caché acordado es de 85.000€ + IVA, pagadero en dos plazos: 50% a la firma del contrato y 50% 48h antes del evento.\n\nNecesitamos confirmar antes del viernes.\n\nAtentamente,\nGestión C. Tangana",
@@ -1194,7 +1195,7 @@ const SEED_EMAILS: MockEmail[] = [
     threadIdExternal: "thread-ext-1",
     fromAddress: "booking@sevdaliza.com",
     fromName: "Sevdaliza Management",
-    toAddresses: ["promotor@gresk.es"],
+    toAddresses: ["promotora@example.com"],
     subject: "Re: Re: Rider técnico — confirmación soundcheck",
     bodyText:
       "Perfecto. Confirmamos soundcheck a las 17:00h. La banda llegará a las 15:30h para montaje.\n\nPor favor, aseguraos de que el catering esté listo antes de las 16h.\n\nGracias",
@@ -1213,7 +1214,7 @@ const SEED_EMAILS: MockEmail[] = [
     threadIdExternal: "thread-ext-4",
     fromAddress: "booking@nuevaartista.com",
     fromName: "Nueva Artista Booking",
-    toAddresses: ["promotor@gresk.es"],
+    toAddresses: ["promotora@example.com"],
     subject: "Propuesta colaboración festival verano",
     bodyText:
       "Hola, nos gustaría proponer una actuación de nuestra artista para tu festival de verano. ¿Podemos hablar esta semana?",
@@ -1232,7 +1233,7 @@ const SEED_EMAILS: MockEmail[] = [
     threadIdExternal: "thread-ext-5",
     fromAddress: "produccion@wizink.es",
     fromName: "Producción Wizink Center",
-    toAddresses: ["promotor@gresk.es"],
+    toAddresses: ["promotora@example.com"],
     subject: "Documentación técnica — Wizink Center",
     bodyText:
       "Adjuntamos el protocolo de carga/descarga y los accesos para el día del evento. La entrada de producción es por Puerta 7. Necesitamos lista de crew antes del miércoles.",
@@ -1251,7 +1252,7 @@ const SEED_EMAILS: MockEmail[] = [
     threadIdExternal: "thread-ext-6",
     fromAddress: "noreply@someservice.com",
     fromName: "Some Service",
-    toAddresses: ["promotor@gresk.es"],
+    toAddresses: ["promotora@example.com"],
     subject: "Newsletter semanal",
     bodyText: "Novedades de la industria musical esta semana...",
     bodyHtml: null,
@@ -1312,6 +1313,7 @@ const SEED_RIDER_VERSIONS: MockRiderVersion[] = [
     createdBy: "AI",
     notes: "Extraído automáticamente del email de rider técnico",
     createdAt: new Date(Date.now() - 2 * 3600000 + 12000).toISOString(),
+    confirmedAt: null,
   },
 ]
 
@@ -1775,7 +1777,7 @@ if (!g._mockAgenda)          g._mockAgenda           = []
 if (!g._mockEmails)          g._mockEmails           = [...SEED_EMAILS]
 if (!g._mockDrafts)          g._mockDrafts           = [...SEED_DRAFTS]
 if (!g._mockRiderVersions)   g._mockRiderVersions    = [...SEED_RIDER_VERSIONS]
-if (!g._mockGmailConnection) g._mockGmailConnection  = { connected: true, gmailAddress: "promotor@gresk.es" }
+if (!g._mockGmailConnection) g._mockGmailConnection  = { connected: true, gmailAddress: "promotora@example.com" }
 if (!g._mockJournalEntries)     g._mockJournalEntries     = [...SEED_JOURNAL_ENTRIES]
 if (!g._mockJournalMedia)       g._mockJournalMedia       = [...SEED_JOURNAL_MEDIA]
 if (!g._mockCuratedLists)       g._mockCuratedLists       = [...SEED_CURATED_LISTS]

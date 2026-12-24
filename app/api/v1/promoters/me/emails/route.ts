@@ -7,5 +7,5 @@ export async function GET() {
     .sort((a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime())
     .map(({ bodyText: _b, bodyHtml: _h, ...rest }) => rest)
 
-  return NextResponse.json(emails)
+  return NextResponse.json({ content: emails, page: 0, size: 100, total: emails.length })
 }
