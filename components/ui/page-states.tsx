@@ -11,11 +11,11 @@ interface Exit {
 /** Lo que reciben los `error.tsx` de Next. */
 export interface ErrorPageProps {
   error: Error & { digest?: string }
-  unstable_retry: () => void
+  retry: () => void
 }
 
 /** Una pantalla que ha fallado: qué ha pasado, cómo reintentar y cómo salir. */
-export function PageError({ error, unstable_retry, exit }: ErrorPageProps & { exit: Exit }) {
+export function PageError({ error, retry, exit }: ErrorPageProps & { exit: Exit }) {
   return (
     <div role="alert">
       <EditorialPageTitle
@@ -25,7 +25,7 @@ export function PageError({ error, unstable_retry, exit }: ErrorPageProps & { ex
         description="No hemos podido enseñar esta pantalla. Inténtalo de nuevo; si sigue igual, vuelve en unos minutos."
       />
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={unstable_retry} className={EDITORIAL_BTN_INVERSE}>Reintentar</button>
+        <button type="button" onClick={retry} className={EDITORIAL_BTN_INVERSE}>Reintentar</button>
         <Link href={exit.href} className={EDITORIAL_BTN}>{exit.label}</Link>
       </div>
       {error.digest && <p className="mt-6 font-mono text-xs text-black/65">Código del error: {error.digest}</p>}
