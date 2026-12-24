@@ -143,7 +143,7 @@ export function ListingSection({
 
   if (!show) {
     return (
-      <section className={`mb-6 border-dashed p-6 opacity-60 ${EDITORIAL_CARD}`}>
+      <section className={`mb-6 border-dashed p-6 ${EDITORIAL_CARD}`}>
         <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black/60">Ficha de venta pública</h2>
         <p className="mt-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Guarda antes los datos básicos del show.</p>
       </section>

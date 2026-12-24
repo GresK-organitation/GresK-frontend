@@ -63,7 +63,7 @@ export function HeroCarousel({ night, info, photo }: {
         )}
 
         <article className={`${CARD} min-h-64 gap-3.5 p-4 pt-5`}>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">Tu círculo</p>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">Tu círculo</p>
           <h2 className="font-sans text-3xl! font-black uppercase leading-none text-white!">Encuentra a tu gente</h2>
           <p className="font-sans text-[15px] leading-relaxed text-white/85">
             Busca a tus amigos y síguelos. Sus reseñas y sus fotos aparecerán aquí.

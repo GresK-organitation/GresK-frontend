@@ -18,7 +18,7 @@ export function TicketCard({ ticket, event, past = false }: EnrichedTicket & { p
     <Link
       href={notice ? `/events/${ticket.eventId}` : `/my-tickets/${ticket.id}?eventId=${ticket.eventId}`}
       className={`group flex min-h-24 items-stretch border border-black bg-white transition-colors hover:bg-[#F4F1EA] ${
-        past ? "opacity-70" : ""
+        past ? "border-black/40" : ""
       }`}
     >
       {imageUrl ? (

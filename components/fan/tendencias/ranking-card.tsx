@@ -146,12 +146,12 @@ async function Rows({ id, query }: { id: RankingId; query: RankingQuery }) {
     <>
       <MaybeLink
         href={first.href}
-        className="group -mx-5 mt-3 flex items-center gap-4 bg-[#FF3B00] px-5 py-5 text-black transition-colors hover:bg-black"
+        className="group -mx-5 mt-3 flex items-center gap-4 bg-[#FF3B00] px-5 py-5 text-black transition-colors hover:bg-black hover:text-white"
       >
         <span className="font-mono text-5xl font-black leading-none">#01</span>
         <div className="min-w-0 flex-1">
           <p className="break-words font-sans text-2xl font-black uppercase leading-tight">{first.label}</p>
-          <p className="mt-1 font-mono text-xs font-bold text-white/80">{first.value}</p>
+          <p className="mt-1 font-mono text-xs font-bold">{first.value}</p>
         </div>
         {first.href && <span className="shrink-0 font-mono text-2xl font-black">-&gt;</span>}
       </MaybeLink>

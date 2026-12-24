@@ -97,6 +97,7 @@ export default function CuratedListDetailPage() {
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/lists"
+            aria-label="Volver a las listas"
             className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 hover:border-black"
           >
             <ChevronLeft className="h-5 w-5 text-black" />

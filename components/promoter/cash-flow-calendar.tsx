@@ -119,7 +119,7 @@ export function CashFlowCalendar({ entries }: { entries: CashFlowEntry[] }) {
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-sans text-sm font-black uppercase tracking-tight">{e.label}</span>
-                      <span className="block truncate font-mono text-[11px] uppercase tracking-widest opacity-60">{e.detail}</span>
+                      <span className="block truncate font-mono text-[11px] uppercase tracking-widest opacity-75">{e.detail}</span>
                     </span>
                   </span>
                   <span className="font-mono text-sm font-bold">

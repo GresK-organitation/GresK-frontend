@@ -94,7 +94,7 @@ export function SupplierQuoteRequest({ supplier, itemName }: { supplier: Supplie
                     className="block border border-black px-2 py-1.5 font-mono text-[11px] uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
                   >
                     {s.name}
-                    <span className="block text-[11px] opacity-60">{formatDate(s.scheduledDate)}</span>
+                    <span className="block text-[11px] opacity-75">{formatDate(s.scheduledDate)}</span>
                   </a>
                 </li>
               ))}

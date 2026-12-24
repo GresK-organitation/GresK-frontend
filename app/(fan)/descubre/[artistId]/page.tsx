@@ -458,7 +458,7 @@ function EventsTab({ artist, events }: { artist: ArtistDiscoveryDetailResponse; 
           >
             <div className="min-w-0">
               <p className="truncate font-sans text-base font-black uppercase">{artist.nextEvent.title}</p>
-              <p className="font-mono text-[10px] uppercase tracking-widest opacity-60">
+              <p className="font-mono text-[10px] uppercase tracking-widest opacity-75">
                 {formatDate(artist.nextEvent.eventDate, true)} · {artist.nextEvent.city}
               </p>
             </div>

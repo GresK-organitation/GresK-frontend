@@ -153,6 +153,7 @@ export default function NewJournalEntryPage() {
           ) : (
             <Link
               href="/journal"
+              aria-label="Volver al diario"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 transition-colors hover:border-black"
             >
               <ChevronLeft className="h-5 w-5 text-black" />

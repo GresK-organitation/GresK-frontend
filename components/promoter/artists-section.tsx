@@ -964,9 +964,9 @@ function ArtistRow({
           <button
             onClick={onToggle}
             aria-expanded={expanded}
-            aria-label={`${expanded ? "Ocultar" : "Ver"} ficha de ${artist.name}`}
             className="flex w-full items-center gap-3 text-left"
           >
+            <span className="sr-only">{expanded ? "Ocultar" : "Ver"} ficha de </span>
             <span className="relative h-11 w-11 shrink-0 overflow-hidden border border-black bg-[#F4F1EA]">
               {artist.imageUrl ? (
                 <Image src={artist.imageUrl} alt="" fill sizes="44px" className="object-cover grayscale" />

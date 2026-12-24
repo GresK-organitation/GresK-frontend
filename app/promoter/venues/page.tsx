@@ -67,11 +67,11 @@ export default function VenuesPage() {
                 <Plus className="h-6 w-6" />
               </div>
               <div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] opacity-50">{"// Recintos"}</p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] opacity-75">{"// Recintos"}</p>
                 <h2 className="mt-1 font-sans text-2xl font-black uppercase tracking-tight md:text-3xl">
                   {isAdmin ? "Registrar nuevo recinto" : "Proponer un recinto"}
                 </h2>
-                <p className="mt-1 max-w-lg font-mono text-xs opacity-60">
+                <p className="mt-1 max-w-lg font-mono text-xs opacity-75">
                   {isAdmin
                     ? "Nombre y dirección para empezar — luego completas aforos, hora límite, licencia y carga/descarga en su ficha."
                     : "Nombre y dirección para empezar. Queda pendiente hasta que el equipo de Gresk verifique su ficha técnica."}

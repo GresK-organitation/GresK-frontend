@@ -475,7 +475,7 @@ export default function PromoterHomePage() {
                   {dashboard.bringThemLeadsInMyCity}{" "}
                   {dashboard.bringThemLeadsInMyCity === 1 ? "artista con demanda" : "artistas con demanda"} en tu ciudad
                 </p>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-widest opacity-50">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest opacity-75">
                   +{dashboard.bringThemNewVotesLast7Days} votos nuevos esta semana
                 </p>
               </div>

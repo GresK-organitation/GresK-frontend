@@ -132,7 +132,7 @@ function RosterMemberRow({
   }
 
   return (
-    <div className={`border border-black bg-white p-4 ${!member.active ? "opacity-60" : ""}`}>
+    <div className={`border border-black bg-white p-4 ${!member.active ? "border-dashed" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

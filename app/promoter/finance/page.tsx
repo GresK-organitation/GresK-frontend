@@ -151,7 +151,7 @@ export default function FinancePage() {
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-sans text-sm font-black uppercase tracking-tight">{item.title}</span>
-                      <span className="block font-mono text-[11px] uppercase tracking-widest opacity-60">{item.detail}</span>
+                      <span className="block font-mono text-[11px] uppercase tracking-widest opacity-75">{item.detail}</span>
                     </span>
                     <span className="font-mono text-[11px] font-bold uppercase tracking-widest">RESOLVER →</span>
                   </Link>

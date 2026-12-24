@@ -86,6 +86,7 @@ export default function JournalImportPage() {
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-6 py-5">
           <Link
             href="/journal"
+            aria-label="Volver al diario"
             className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 hover:border-black"
           >
             <ChevronLeft className="h-5 w-5 text-black" />
@@ -121,26 +122,26 @@ export default function JournalImportPage() {
 
         <div className="space-y-3">
           {rows.map((row) => (
-            <div key={row.key} className="grid grid-cols-12 gap-2 rounded-2xl border border-gray-200 bg-white p-3">
+            <div key={row.key} className="grid grid-cols-2 gap-2 rounded-2xl border border-gray-200 bg-white p-3 sm:grid-cols-12">
               <input
                 aria-label="Artista"
                 value={row.artistName}
                 onChange={(e) => updateRow(row.key, { artistName: e.target.value })}
                 placeholder="Artista"
-                className="col-span-3 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                className="col-span-2 rounded-xl border border-gray-200 px-3 py-2 text-sm sm:col-span-3 focus:border-black focus:outline-none"
               />
               <input
                 aria-label="Fecha"
                 type="date"
                 value={row.date}
                 onChange={(e) => updateRow(row.key, { date: e.target.value })}
-                className="col-span-2 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                className="min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-sm sm:col-span-2 focus:border-black focus:outline-none"
               />
               <select
                 aria-label="Precisión de la fecha"
                 value={row.datePrecision}
                 onChange={(e) => updateRow(row.key, { datePrecision: e.target.value as DatePrecision })}
-                className="col-span-2 rounded-xl border border-gray-200 px-2 py-2 text-xs focus:border-black focus:outline-none"
+                className="min-w-0 rounded-xl border border-gray-200 px-2 py-2 text-xs sm:col-span-2 focus:border-black focus:outline-none"
               >
                 <option value="EXACT_DATE">Exacta</option>
                 <option value="MONTH">Mes</option>
@@ -151,19 +152,19 @@ export default function JournalImportPage() {
                 value={row.venueName}
                 onChange={(e) => updateRow(row.key, { venueName: e.target.value })}
                 placeholder="Sala"
-                className="col-span-2 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                className="min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-sm sm:col-span-2 focus:border-black focus:outline-none"
               />
               <input
                 aria-label="Ciudad"
                 value={row.city}
                 onChange={(e) => updateRow(row.key, { city: e.target.value })}
                 placeholder="Ciudad"
-                className="col-span-2 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                className="min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-sm sm:col-span-2 focus:border-black focus:outline-none"
               />
               <button
                 aria-label="Quitar fila"
                 onClick={() => removeRow(row.key)}
-                className="col-span-1 flex items-center justify-center text-gray-500 hover:text-black"
+                className="col-span-2 flex items-center justify-center py-2 text-gray-500 hover:text-black sm:col-span-1 sm:py-0"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

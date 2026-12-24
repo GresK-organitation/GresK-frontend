@@ -117,7 +117,7 @@ function BadgeCard({ code, earned }: { code: PassportBadgeCode; earned?: Passpor
   return (
     <div
       className={`flex items-center gap-3 border border-black p-4 ${
-        earned ? "bg-white" : "bg-[#F4F1EA] opacity-60"
+        earned ? "bg-white" : "border-dashed bg-[#F4F1EA]"
       }`}
     >
       <div className={`flex h-11 w-11 shrink-0 items-center justify-center ${

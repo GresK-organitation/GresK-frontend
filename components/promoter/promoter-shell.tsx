@@ -220,7 +220,7 @@ export function PromoterShell({ children }: { children: React.ReactNode }) {
         </SidebarContent>
       </Sidebar>
 
-      <SidebarInset className="bg-[#F4F1EA]">
+      <SidebarInset className="min-w-0 bg-[#F4F1EA]">
         <PromoterTopBar />
         {children}
       </SidebarInset>

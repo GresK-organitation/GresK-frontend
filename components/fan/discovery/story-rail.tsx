@@ -57,7 +57,6 @@ export function StoryRail({
               type="button"
               onClick={() => setOpenIndex(i)}
               className="w-[4.5rem] shrink-0 text-left"
-              aria-label={`Ver historia de ${a.name}`}
             >
               <span
                 className={`relative block h-[4.5rem] w-[4.5rem] overflow-hidden border-2 ${a.imageAssetId ? "bg-black" : toneFor(a.name)} ${
@@ -67,13 +66,13 @@ export function StoryRail({
                 {a.imageAssetId ? (
                   <Image src={photoUrl(a.imageAssetId, { w: 200 })!} alt="" fill sizes="80px" className="object-cover grayscale" />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center font-sans text-xl font-black text-white">
+                  <span aria-hidden className="flex h-full w-full items-center justify-center font-sans text-xl font-black text-white">
                     {initials(a.name)}
                   </span>
                 )}
               </span>
               <span className="mt-1 block truncate font-mono text-[10px] font-bold uppercase tracking-wider text-black">
-                {a.name}
+                <span className="sr-only">Ver historia de </span>{a.name}
               </span>
             </button>
           )
