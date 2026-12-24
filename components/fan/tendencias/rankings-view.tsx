@@ -78,7 +78,7 @@ export function RankingsView({ params }: { params: RankingsParams }) {
 
       <div className="grid grid-cols-1 gap-px border border-black bg-black md:grid-cols-2">
         {ordered.map((r, i) => (
-          <div key={r.id} className={selectedId && i === 0 ? "md:col-span-2" : undefined}>
+          <div key={r.id} className={`bg-white ${selectedId && i === 0 ? "md:col-span-2" : ""}`}>
             <RankingCard
               id={r.id}
               label={r.label}

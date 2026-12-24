@@ -255,7 +255,7 @@ function BookingsSection({ venueId }: { venueId: string }) {
   return (
     <section className={`sticky top-8 p-6 ${EDITORIAL_CARD}`}>
       <div className="mb-4 flex items-center justify-between">
-        <SectionHeader icon={CalendarClock} title="Reservas de fecha" />
+        <SectionHeader icon={CalendarClock} title="Reservas" />
         <button
           onClick={() => setShowCreateModal(true)}
           className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"

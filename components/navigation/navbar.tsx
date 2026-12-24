@@ -182,7 +182,7 @@ export function Navbar() {
                   onClick={() => setAuthOpen(true)}
                   className="rounded-full bg-black text-white text-sm font-semibold hover:bg-gray-800"
                 >
-                  Login
+                  Entrar
                 </Button>
               )}
 
@@ -204,7 +204,7 @@ export function Navbar() {
                   onClick={() => setAuthOpen(true)}
                   className="rounded-full bg-black text-white text-sm font-semibold hover:bg-gray-800"
                 >
-                  Login
+                  Entrar
                 </Button>
               )}
 

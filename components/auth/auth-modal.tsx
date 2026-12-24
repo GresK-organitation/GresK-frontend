@@ -25,7 +25,7 @@ interface AuthModalProps {
 export function AuthModal({ open, onClose, stay = false }: AuthModalProps) {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="border border-gray-200 bg-white shadow-xl sm:max-w-sm sm:rounded-3xl">
+      <DialogContent aria-describedby={undefined} className="border border-gray-200 bg-white shadow-xl sm:max-w-sm sm:rounded-3xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-black tracking-tighter text-black">
             GresK

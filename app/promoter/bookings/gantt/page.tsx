@@ -63,7 +63,7 @@ export default function VenueGanttPage() {
 
   return (
     <PromoterPage>
-      <EditorialBackLink href="/promoter/bookings" label="BOOKINGS" />
+      <EditorialBackLink href="/promoter/bookings" label="RESERVAS DE FECHA" />
       <EditorialPageTitle eyebrow="Panel de promotora" title="Reservas por recinto" help={<HelpTip term="gantt" />} />
       <p className="-mt-4 mb-8 font-mono text-xs text-black/60 sm:-mt-6">
         Las reservas de cada recinto, fecha a fecha

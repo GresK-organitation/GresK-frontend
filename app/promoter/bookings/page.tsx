@@ -115,7 +115,7 @@ export default function BookingsPage() {
         <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Filtrar:</span>
         {(["all", ...COLUMNS] as const).map((s) => (
           <button key={s} onClick={() => setStatusFilter(s)} className={editorialTabClass(statusFilter === s)}>
-            {s === "all" ? "Todos" : BOOKING_STATUS_LABEL[s]}
+            {s === "all" ? "Todas" : BOOKING_STATUS_LABEL[s]}
           </button>
         ))}
       </div>
