@@ -24,7 +24,7 @@ function StampBadge({ stamp }: { stamp: PassportStamp }) {
   return (
     <div
       aria-label="Sello del pasaporte conseguido"
-      className="relative flex h-28 w-28 shrink-0 -rotate-6 flex-col items-center justify-center border-4 border-double border-[#FF3B00] px-2 text-center text-[#FF3B00]"
+      className="relative flex h-28 w-28 shrink-0 -rotate-6 flex-col items-center justify-center border-4 border-double border-[#FF3B00] px-2 text-center text-[#c42e00]"
     >
       <span className="font-mono text-[9px] font-black uppercase tracking-[0.2em]">Sello</span>
       <span className="my-0.5 line-clamp-2 font-sans text-[11px] font-black uppercase leading-tight">
@@ -72,7 +72,7 @@ export function AfterEventCard({ tickets, now }: { tickets: EnrichedTicket[]; no
 
       <div className="flex items-center gap-4 p-4">
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/50">¿Qué tal estuvo?</p>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">¿Qué tal estuvo?</p>
           <h2 className="mt-1 font-sans text-xl! font-black uppercase leading-tight tracking-tight text-black">
             {t.event?.title ?? "Tu evento"}
           </h2>
@@ -95,7 +95,7 @@ export function AfterEventCard({ tickets, now }: { tickets: EnrichedTicket[]; no
         {stamp && (
           <Link
             href="/perfil?tab=pasaporte"
-            className="flex min-h-11 items-center justify-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+            className="flex min-h-11 items-center justify-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
           >
             Ver sello en mi pasaporte -&gt;
           </Link>

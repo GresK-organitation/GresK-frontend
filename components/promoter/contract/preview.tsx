@@ -17,7 +17,7 @@ const DOCUMENT_TITLE: Record<ContractType, string> = {
   PRIVATE_FESTIVAL: "festival privado",
 }
 
-const gap = <span className="text-[#FF3B00]">[sin rellenar]</span>
+const gap = <span className="text-[#c42e00]">[sin rellenar]</span>
 
 /** Sustituye los datos entre corchetes; los que no tienen valor se ven en naranja. */
 function Filled({ text, values }: { text: string; values: Record<Token, string> }) {
@@ -27,7 +27,7 @@ function Filled({ text, values }: { text: string; values: Record<Token, string> 
         const key = part.slice(1, -1)
         if (!part.startsWith("[") || !(key in values)) return <Fragment key={i}>{part}</Fragment>
         const value = values[key as Token]
-        return value ? <Fragment key={i}>{value}</Fragment> : <span key={i} className="text-[#FF3B00]">{part}</span>
+        return value ? <Fragment key={i}>{value}</Fragment> : <span key={i} className="text-[#c42e00]">{part}</span>
       })}
     </>
   )

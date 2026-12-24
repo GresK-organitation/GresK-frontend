@@ -65,7 +65,7 @@ export function LinkPicker({
           </button>
         </div>
         <div className="overflow-y-auto">
-          {error && <p className="p-4 text-sm font-semibold text-[#FF3B00]">{error}</p>}
+          {error && <p className="p-4 text-sm font-semibold text-[#c42e00]">{error}</p>}
           {!error && !queue && <p className="p-4 text-sm text-black/65">Cargando…</p>}
           {queue && rows.length === 0 && (
             <p className="p-6 text-center text-sm text-black/65">No queda nada sin asignar.</p>

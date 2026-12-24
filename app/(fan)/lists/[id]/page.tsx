@@ -74,7 +74,7 @@ export default function CuratedListDetailPage() {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <p className="pt-32 text-center text-sm font-semibold text-gray-400">Cargando…</p>
+        <p className="pt-32 text-center text-sm font-semibold text-gray-500">Cargando…</p>
       </div>
     )
   }

@@ -243,7 +243,7 @@ export default function ShowDetailPage() {
       <ShowStageBar status={show.status} />
 
       <NextStepCard show={show} requirements={requirements} busy={acting} now={now} onRun={runStep} />
-      {actionError && <p className="mb-6 text-sm font-semibold text-[#FF3B00]">{actionError}</p>}
+      {actionError && <p className="mb-6 text-sm font-semibold text-[#c42e00]">{actionError}</p>}
 
       {showDuplicateModal && (
         <DuplicateShowModal
@@ -358,7 +358,7 @@ export default function ShowDetailPage() {
 function OverviewError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#FF3B00] bg-white px-4 py-3">
-      <p className="text-sm font-semibold text-[#FF3B00]">{message}</p>
+      <p className="text-sm font-semibold text-[#c42e00]">{message}</p>
       <button onClick={onRetry} className={EDITORIAL_BTN}>Reintentar</button>
     </div>
   )
@@ -394,7 +394,7 @@ function HoldCountdown({ expiresAt, onExpire }: { expiresAt: string; onExpire: (
   const ss = String(totalSeconds % 60).padStart(2, "0")
 
   return (
-    <div className="mt-4 inline-block border border-[#FF3B00] px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+    <div className="mt-4 inline-block border border-[#FF3B00] px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
       La opción caduca en {hh}:{mm}:{ss}
     </div>
   )
@@ -454,7 +454,7 @@ function SimulatorSection({ showId, capacity }: { showId: string; capacity: numb
     <section className={`mb-6 p-6 ${EDITORIAL_CARD}`}>
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between text-left">
         <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">
-          <span className="text-[#FF3B00]">{"//"}</span> Simulador de viabilidad
+          <span className="text-[#c42e00]">{"//"}</span> Simulador de viabilidad
         </h2>
         <span className="font-mono text-xs font-bold uppercase tracking-widest text-black">{open ? "Ocultar" : "Mostrar"}</span>
       </button>
@@ -462,15 +462,15 @@ function SimulatorSection({ showId, capacity }: { showId: string; capacity: numb
       {open && (
         <div className="mt-5">
           {!capacity && (
-            <p className="mb-4 flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+            <p className="mb-4 flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
               <AlertTriangle className="h-3.5 w-3.5" />
               Asigna un recinto y aforo antes de simular.
             </p>
           )}
 
           <div className="mb-2 flex items-center justify-between">
-            <label className={LABEL}>Costes</label>
-            <button onClick={addLineItem} className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]">
+            <span className={LABEL}>Costes</span>
+            <button onClick={addLineItem} className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#c42e00]">
               <Plus className="h-3 w-3" />
               Añadir coste
             </button>
@@ -478,16 +478,16 @@ function SimulatorSection({ showId, capacity }: { showId: string; capacity: numb
           <div className="space-y-2">
             {costLineItems.map((item, idx) => (
               <div key={idx} className="grid grid-cols-12 items-center gap-2 border border-black bg-white p-2">
-                <select value={item.category} onChange={(e) => updateLineItem(idx, { category: e.target.value as CostLineItem["category"] })} className="col-span-3 border border-black bg-white px-1.5 py-1 font-mono text-[11px] font-bold uppercase text-black focus:outline-none">
+                <select aria-label="Categoría" value={item.category} onChange={(e) => updateLineItem(idx, { category: e.target.value as CostLineItem["category"] })} className="col-span-3 border border-black bg-white px-1.5 py-1 font-mono text-[11px] font-bold uppercase text-black focus:outline-none">
                   {COST_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
-                <input value={item.label} onChange={(e) => updateLineItem(idx, { label: e.target.value })} placeholder="Concepto" className="col-span-4 bg-transparent font-mono text-xs text-black placeholder:text-black/60 focus:outline-none" />
-                <input type="number" min="0" step="0.01" value={item.amount || ""} onChange={(e) => updateLineItem(idx, { amount: parseFloat(e.target.value) || 0 })} placeholder="0.00" className="col-span-2 bg-transparent font-mono text-xs font-bold text-black placeholder:text-black/60 focus:outline-none" />
-                <select value={item.nature} onChange={(e) => updateLineItem(idx, { nature: e.target.value as CostLineItem["nature"] })} className="col-span-2 border border-black bg-white px-1.5 py-1 font-mono text-[9px] font-bold uppercase text-black focus:outline-none">
+                <input aria-label="Concepto" value={item.label} onChange={(e) => updateLineItem(idx, { label: e.target.value })} placeholder="Concepto" className="col-span-4 bg-transparent font-mono text-xs text-black placeholder:text-black/60 focus:outline-none" />
+                <input aria-label="Importe" type="number" min="0" step="0.01" value={item.amount || ""} onChange={(e) => updateLineItem(idx, { amount: parseFloat(e.target.value) || 0 })} placeholder="0.00" className="col-span-2 bg-transparent font-mono text-xs font-bold text-black placeholder:text-black/60 focus:outline-none" />
+                <select aria-label="Tipo de coste" value={item.nature} onChange={(e) => updateLineItem(idx, { nature: e.target.value as CostLineItem["nature"] })} className="col-span-2 border border-black bg-white px-1.5 py-1 font-mono text-[9px] font-bold uppercase text-black focus:outline-none">
                   <option value="FIXED">Fijo</option>
                   <option value="VARIABLE_PER_ATTENDEE">Por asistente</option>
                 </select>
-                <button onClick={() => removeLineItem(idx)} aria-label="Quitar coste" className="col-span-1 flex justify-end text-black/65 hover:text-[#FF3B00]">
+                <button onClick={() => removeLineItem(idx)} aria-label="Quitar coste" className="col-span-1 flex justify-end text-black/65 hover:text-[#c42e00]">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -495,17 +495,17 @@ function SimulatorSection({ showId, capacity }: { showId: string; capacity: numb
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className={LABEL}>Precio medio de entrada (€)</label>
+            <label className="block">
+              <span className={LABEL}>Precio medio de entrada (€)</span>
               <input type="number" min="0" step="0.5" value={avgTicketPrice} onChange={(e) => setAvgTicketPrice(e.target.value)} className={`mt-1.5 ${EDITORIAL_INPUT}`} />
-            </div>
-            <div>
-              <label className={LABEL}>% de aforo esperado</label>
+            </label>
+            <label className="block">
+              <span className={LABEL}>% de aforo esperado</span>
               <input type="number" min="1" max="100" value={expectedSelloutPercent} onChange={(e) => setExpectedSelloutPercent(e.target.value)} className={`mt-1.5 ${EDITORIAL_INPUT}`} />
-            </div>
+            </label>
           </div>
 
-          {error && <p className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] {error}</p>}
+          {error && <p className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] {error}</p>}
 
           <button
             onClick={handleCalculate}
@@ -538,7 +538,7 @@ function Stat({ label, value, negative }: { label: string; value: string; negati
   return (
     <div className="bg-white p-4">
       <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">{label}</p>
-      <p className={`mt-1 font-sans text-xl font-black ${negative ? "text-[#FF3B00]" : "text-black"}`}>{value}</p>
+      <p className={`mt-1 font-sans text-xl font-black ${negative ? "text-[#c42e00]" : "text-black"}`}>{value}</p>
     </div>
   )
 }
@@ -582,12 +582,14 @@ function TimelineSection({ showId, refreshKey }: { showId: string; refreshKey: s
 
       <div className="flex flex-wrap gap-2">
         <input
+          aria-label="Autor"
           value={actor}
           onChange={(e) => setActor(e.target.value)}
           placeholder="Autor"
           className={`${EDITORIAL_INPUT} w-32`}
         />
         <input
+          aria-label="Añadir nota a la bitácora"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()}

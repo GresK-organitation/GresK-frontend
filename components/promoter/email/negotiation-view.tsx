@@ -100,7 +100,7 @@ export function NegotiationView({
 
         {negotiation.openPoints.length > 0 && (
           <section aria-label="Puntos abiertos">
-            <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">Por cerrar</p>
+            <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">Por cerrar</p>
             <ul className="list-disc space-y-1 pl-5 text-sm text-black/80">
               {negotiation.openPoints.map((p, i) => <li key={i}>{p}</li>)}
             </ul>

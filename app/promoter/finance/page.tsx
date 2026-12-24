@@ -44,7 +44,7 @@ const BADGE = "inline-block px-2 py-1 font-mono text-[11px] font-bold uppercase 
 const HEALTH: Record<EventHealth, { label: string; cls: string }> = {
   profit: { label: "Rentable", cls: `${BADGE} border border-black bg-black text-white` },
   risk: { label: "En riesgo", cls: `${BADGE} border border-black bg-white text-black` },
-  loss: { label: "Pérdidas", cls: `${BADGE} border border-[#FF3B00] bg-white text-[#FF3B00]` },
+  loss: { label: "Pérdidas", cls: `${BADGE} border border-[#FF3B00] bg-white text-[#c42e00]` },
   "no-plan": { label: "Sin gastos", cls: `${BADGE} border border-black/40 bg-white text-black/60` },
 }
 const ATTENTION_VISIBLE = 5
@@ -136,7 +136,7 @@ export default function FinancePage() {
           <SkeletonBlock className="mb-10 h-28" />
         ) : overview && overview.attention.length > 0 ? (
           <section className="mb-10 border-2 border-[#FF3B00] bg-white">
-            <div className="flex items-center gap-2 border-b border-[#FF3B00] px-5 py-3 text-[#FF3B00]">
+            <div className="flex items-center gap-2 border-b border-[#FF3B00] px-5 py-3 text-[#c42e00]">
               <AlertTriangle className="h-4 w-4" />
               <span className="font-mono text-[11px] font-bold uppercase tracking-widest">
                 Requiere tu atención · {overview.attention.length}
@@ -161,7 +161,7 @@ export default function FinancePage() {
             {overview.attention.length > ATTENTION_VISIBLE && (
               <button
                 onClick={() => setShowAllAttention((v) => !v)}
-                className="w-full border-t border-black/10 px-5 py-2 text-left font-mono text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-[#FF3B00]"
+                className="w-full border-t border-black/10 px-5 py-2 text-left font-mono text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-[#c42e00]"
               >
                 {showAllAttention ? "Ver menos" : `Ver ${overview.attention.length - ATTENTION_VISIBLE} Más`}
               </button>
@@ -200,7 +200,7 @@ export default function FinancePage() {
               <SkeletonBlock className="mt-3 h-10" />
             ) : (
               <>
-                <p className={`mt-3 font-sans text-4xl font-black tracking-tight ${overview && overview.netProfit < 0 ? "text-[#FF3B00]" : "text-black"}`}>
+                <p className={`mt-3 font-sans text-4xl font-black tracking-tight ${overview && overview.netProfit < 0 ? "text-[#c42e00]" : "text-black"}`}>
                   {formatMoney(overview?.netProfit ?? 0)}
                 </p>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">
@@ -219,7 +219,7 @@ export default function FinancePage() {
               <SkeletonBlock className="mt-3 h-10" />
             ) : (
               <>
-                <p className={`mt-3 font-sans text-4xl font-black tracking-tight ${overview?.margin != null && overview.margin < 0 ? "text-[#FF3B00]" : "text-black"}`}>
+                <p className={`mt-3 font-sans text-4xl font-black tracking-tight ${overview?.margin != null && overview.margin < 0 ? "text-[#c42e00]" : "text-black"}`}>
                   {overview?.margin != null ? `${(overview.margin * 100).toFixed(0)}%` : "—"}
                 </p>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">beneficio / ingresos</p>
@@ -356,7 +356,7 @@ export default function FinancePage() {
                         <td className="px-4 py-3 text-right font-mono text-xs text-black">
                           {fin?.totalCosts != null ? formatMoney(fin.totalCosts) : "—"}
                         </td>
-                        <td className={`px-4 py-3 text-right font-mono text-xs font-bold ${fin?.margin != null && fin.margin < 0 ? "text-[#FF3B00]" : "text-black"}`}>
+                        <td className={`px-4 py-3 text-right font-mono text-xs font-bold ${fin?.margin != null && fin.margin < 0 ? "text-[#c42e00]" : "text-black"}`}>
                           {fin?.margin != null ? `${(fin.margin * 100).toFixed(0)}%` : "—"}
                         </td>
                         <td className="px-4 py-3 text-right font-mono text-xs text-black">
@@ -364,7 +364,7 @@ export default function FinancePage() {
                             fin.breakEven.covered ? (
                               <span className="font-bold">Cubierto</span>
                             ) : (
-                              <span className={fin.breakEven.upcoming ? "font-bold text-[#FF3B00]" : "font-bold"}>
+                              <span className={fin.breakEven.upcoming ? "font-bold text-[#c42e00]" : "font-bold"}>
                                 {fin.breakEven.upcoming ? `Faltan ${fin.breakEven.missingTickets}` : "No alcanzado"}
                               </span>
                             )
@@ -387,7 +387,7 @@ export default function FinancePage() {
                         <td className="px-4 py-3 text-right">
                           <Link
                             href={fin?.href ?? `/promoter/finance/${event.id}`}
-                            className="whitespace-nowrap font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
+                            className="whitespace-nowrap font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]"
                           >
                             Gastos →
                           </Link>

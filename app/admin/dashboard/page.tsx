@@ -33,7 +33,7 @@ function statusBadge(status: string) {
     PENDING:   "bg-gray-100 text-gray-600",
     ACTIVE:    "bg-black text-white",
     SUSPENDED: "bg-gray-300 text-gray-800",
-    DELETED:   "bg-gray-100 text-gray-400 line-through",
+    DELETED:   "bg-gray-100 text-gray-500 line-through",
   }
   const labels: Record<string, string> = {
     PENDING:   "Pendiente",
@@ -51,7 +51,7 @@ function statusBadge(status: string) {
 function tastemakerStatusBadge(status: string) {
   const classes: Record<string, string> = {
     VERIFIED: "bg-black text-white",
-    REVOKED:  "bg-gray-100 text-gray-400 line-through",
+    REVOKED:  "bg-gray-100 text-gray-500 line-through",
   }
   const labels: Record<string, string> = {
     VERIFIED: "Verificado",
@@ -70,7 +70,7 @@ function feedSourceStatusBadge(status: string) {
   const classes: Record<string, string> = {
     PENDING_APPROVAL: "bg-gray-100 text-gray-600",
     APPROVED:         "bg-black text-white",
-    REJECTED:         "bg-gray-100 text-gray-400 line-through",
+    REJECTED:         "bg-gray-100 text-gray-500 line-through",
   }
   const labels: Record<string, string> = {
     PENDING_APPROVAL: "Pendiente",
@@ -466,6 +466,7 @@ export default function AdminDashboardPage() {
             {/* Filters */}
             <div className="flex flex-wrap gap-3 mb-6">
               <select
+                aria-label="Estado"
                 value={promoStatus}
                 onChange={e => { setPromoStatus(e.target.value); setPromoPage(0) }}
                 className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
@@ -476,6 +477,7 @@ export default function AdminDashboardPage() {
                 ))}
               </select>
               <select
+                aria-label="Ciudad"
                 value={promoCity}
                 onChange={e => { setPromoCity(e.target.value); setPromoPage(0) }}
                 className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
@@ -493,7 +495,7 @@ export default function AdminDashboardPage() {
             )}
 
             {!promoLoading && !promoError && promoters.length === 0 && (
-              <p className="text-sm text-gray-400">Sin resultados</p>
+              <p className="text-sm text-gray-500">Sin resultados</p>
             )}
 
             {!promoLoading && promoters.length > 0 && (
@@ -545,6 +547,7 @@ export default function AdminDashboardPage() {
             {/* Filters */}
             <div className="flex flex-wrap gap-3 mb-6">
               <select
+                aria-label="Estado"
                 value={userStatus}
                 onChange={e => { setUserStatus(e.target.value); setUserPage(0) }}
                 className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
@@ -555,6 +558,7 @@ export default function AdminDashboardPage() {
                 ))}
               </select>
               <select
+                aria-label="Ciudad"
                 value={userCity}
                 onChange={e => { setUserCity(e.target.value); setUserPage(0) }}
                 className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
@@ -572,7 +576,7 @@ export default function AdminDashboardPage() {
             )}
 
             {!usersLoading && !usersError && users.length === 0 && (
-              <p className="text-sm text-gray-400">Sin resultados</p>
+              <p className="text-sm text-gray-500">Sin resultados</p>
             )}
 
             {!usersLoading && users.length > 0 && (
@@ -635,8 +639,8 @@ export default function AdminDashboardPage() {
               onSubmit={handleCreateSource}
               className="mb-8 flex flex-wrap items-end gap-3 rounded-3xl border border-gray-200 bg-gray-50 p-4"
             >
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Nombre</label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Nombre</span>
                 <input
                   type="text"
                   required
@@ -645,9 +649,9 @@ export default function AdminDashboardPage() {
                   placeholder="Mondo Sonoro"
                   className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
                 />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Dirección RSS</label>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Dirección RSS</span>
                 <input
                   type="url"
                   required
@@ -656,9 +660,9 @@ export default function AdminDashboardPage() {
                   placeholder="https://medio.example/feed/"
                   className="w-64 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
                 />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Web (opcional)</label>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Web (opcional)</span>
                 <input
                   type="url"
                   value={newSourceUrl}
@@ -666,7 +670,7 @@ export default function AdminDashboardPage() {
                   placeholder="https://medio.example"
                   className="w-56 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
                 />
-              </div>
+              </label>
               <button
                 type="submit"
                 disabled={creatingSource}
@@ -729,7 +733,7 @@ export default function AdminDashboardPage() {
                       ))}
                       {feedSources.length === 0 && (
                         <tr>
-                          <td colSpan={4} className="px-5 py-8 text-center text-sm text-gray-400">Sin medios registrados</td>
+                          <td colSpan={4} className="px-5 py-8 text-center text-sm text-gray-500">Sin medios registrados</td>
                         </tr>
                       )}
                     </tbody>
@@ -768,7 +772,7 @@ export default function AdminDashboardPage() {
                       ))}
                       {chronicles.length === 0 && (
                         <tr>
-                          <td colSpan={3} className="px-5 py-8 text-center text-sm text-gray-400">Sin crónicas publicadas</td>
+                          <td colSpan={3} className="px-5 py-8 text-center text-sm text-gray-500">Sin crónicas publicadas</td>
                         </tr>
                       )}
                     </tbody>
@@ -792,8 +796,8 @@ export default function AdminDashboardPage() {
               onSubmit={handleInviteTastemaker}
               className="mb-8 flex flex-wrap items-end gap-3 rounded-2xl border border-gray-200 p-6"
             >
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">ID de cuenta</label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">ID de cuenta</span>
                 <input
                   value={inviteAccountId}
                   onChange={(e) => setInviteAccountId(e.target.value)}
@@ -801,9 +805,9 @@ export default function AdminDashboardPage() {
                   required
                   className="w-56 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-black focus:outline-none focus:border-black"
                 />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Tipo</label>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Tipo</span>
                 <select
                   value={inviteType}
                   onChange={(e) => setInviteType(e.target.value as TastemakerType)}
@@ -813,9 +817,9 @@ export default function AdminDashboardPage() {
                     <option key={t} value={t}>{TASTEMAKER_TYPE_LABELS[t]}</option>
                   ))}
                 </select>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Nombre visible</label>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Nombre visible</span>
                 <input
                   value={inviteDisplayName}
                   onChange={(e) => setInviteDisplayName(e.target.value)}
@@ -823,16 +827,16 @@ export default function AdminDashboardPage() {
                   required
                   className="w-48 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-black focus:outline-none focus:border-black"
                 />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Bio (opcional)</label>
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Bio (opcional)</span>
                 <input
                   value={inviteBio}
                   onChange={(e) => setInviteBio(e.target.value)}
                   placeholder="Breve descripción"
                   className="w-56 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-black focus:outline-none focus:border-black"
                 />
-              </div>
+              </label>
               <button
                 type="submit"
                 disabled={inviting}
@@ -898,7 +902,7 @@ export default function AdminDashboardPage() {
                     ))}
                     {tastemakers.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="px-5 py-8 text-center text-sm text-gray-400">Sin creadores registrados</td>
+                        <td colSpan={4} className="px-5 py-8 text-center text-sm text-gray-500">Sin creadores registrados</td>
                       </tr>
                     )}
                   </tbody>
@@ -916,21 +920,21 @@ export default function AdminDashboardPage() {
               Esta acción no se puede deshacer.
             </p>
             <form onSubmit={handleRevokeStamp} className="space-y-4 rounded-2xl border border-gray-200 p-6">
-              <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
                   ID del sello
-                </label>
+                </span>
                 <input
                   value={stampId}
                   onChange={(e) => setStampId(e.target.value)}
                   placeholder="UUID del sello"
                   className="w-full rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-black focus:outline-none focus:border-black"
                 />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
                   Motivo
-                </label>
+                </span>
                 <select
                   value={reasonCode}
                   onChange={(e) => setReasonCode(e.target.value)}
@@ -942,18 +946,18 @@ export default function AdminDashboardPage() {
                   <option value="ADMIN_ERROR">Error administrativo</option>
                   <option value="OTHER">Otro</option>
                 </select>
-              </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
                   Detalle (opcional)
-                </label>
+                </span>
                 <textarea
                   value={revokeDetail}
                   onChange={(e) => setRevokeDetail(e.target.value)}
                   rows={3}
                   className="w-full resize-none rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-black focus:outline-none focus:border-black"
                 />
-              </div>
+              </label>
               {revokeError && <p className="text-xs font-bold text-red-600">{revokeError}</p>}
               {revokeSuccess && <p className="text-xs font-bold text-black">Sello revocado correctamente.</p>}
               <button

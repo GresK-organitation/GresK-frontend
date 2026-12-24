@@ -460,7 +460,7 @@ export function ArtistsSection() {
         <div role="alert" className="border-2 border-[#FF3B00] bg-white px-6 py-10 text-center">
           {loadStatus === 401 || loadStatus === 403 ? (
             <>
-              <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#FF3B00]">
+              <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#c42e00]">
                 {loadStatus === 401 ? "Tu sesión ha caducado" : "Esta cuenta no es de promotora"}
               </p>
               <p className="mx-auto mt-2 max-w-sm font-mono text-xs text-black/60">
@@ -477,7 +477,7 @@ export function ArtistsSection() {
             </>
           ) : (
             <>
-              <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#FF3B00]">
+              <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#c42e00]">
                 No se pudieron cargar tus artistas
               </p>
               <p className="mx-auto mt-2 max-w-sm font-mono text-xs text-black/60">{loadError}</p>
@@ -575,9 +575,10 @@ export function ArtistsSection() {
                   <button
                     onClick={() => setSearch("")}
                     aria-label="Limpiar búsqueda"
-                    className="font-mono text-xs font-bold text-black/65 hover:text-[#FF3B00]"
+                    className="font-mono text-xs font-bold text-black/65 hover:text-[#c42e00]"
                   >
-                    [ X ]
+                    <span aria-hidden>[ X ]</span>
+              <span className="sr-only">Cerrar aviso</span>
                   </button>
                 ) : (
                   <kbd
@@ -688,7 +689,7 @@ export function ArtistsSection() {
                 {activeFilters > 0 && (
                   <button
                     onClick={clearFilters}
-                    className="ml-3 text-black underline decoration-black/30 underline-offset-4 hover:text-[#FF3B00]"
+                    className="ml-3 text-black underline decoration-black/30 underline-offset-4 hover:text-[#c42e00]"
                   >
                     Limpiar · {activeFilters}
                   </button>
@@ -812,13 +813,13 @@ export function ArtistsSection() {
         ))}
         {actionError && (
           <div className="flex items-start justify-between gap-4 border-2 border-[#FF3B00] bg-white px-4 py-3">
-            <p className="font-mono text-xs text-[#FF3B00]">{actionError}</p>
+            <p className="font-mono text-xs text-[#c42e00]">{actionError}</p>
             <button
               onClick={() => setActionError(null)}
-              aria-label="Cerrar aviso"
-              className="shrink-0 font-mono text-xs font-bold text-black/60 hover:text-[#FF3B00]"
+              className="shrink-0 font-mono text-xs font-bold text-black/60 hover:text-[#c42e00]"
             >
-              [ X ]
+              <span aria-hidden>[ X ]</span>
+              <span className="sr-only">Cerrar aviso</span>
             </button>
           </div>
         )}
@@ -892,7 +893,7 @@ function ArtistTable({
                 >
                   <button
                     onClick={() => onSort(col.key)}
-                    className={`flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-[#FF3B00] ${
+                    className={`flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-[#c42e00] ${
                       active ? "text-black" : "text-black/65"
                     }`}
                   >
@@ -1102,7 +1103,7 @@ function CopyEmailButton({ email, name }: { email: string; name: string }) {
         state === "copied"
           ? "bg-black text-white"
           : state === "failed"
-            ? "border-[#FF3B00] text-[#FF3B00]"
+            ? "border-[#FF3B00] text-[#c42e00]"
             : "bg-white text-black hover:bg-black hover:text-white"
       }`}
     >
@@ -1132,7 +1133,7 @@ function Kpi({
   const body = (
     <>
       <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{label}</p>
-      <p className={`mt-1 font-sans text-3xl font-black leading-none ${alert ? "text-[#FF3B00]" : "text-black"}`}>
+      <p className={`mt-1 font-sans text-3xl font-black leading-none ${alert ? "text-[#c42e00]" : "text-black"}`}>
         {value}
       </p>
       <p className="mt-1.5 truncate font-mono text-[11px] uppercase tracking-widest text-black/65">{hint}</p>
@@ -1182,7 +1183,7 @@ function PendingBadges({ artist, className = "" }: { artist: PromoterArtist; cla
       {docs > 0 && (
         <span
           title={`${docs} ${docs === 1 ? "documento por caducar" : "documentos por caducar"}`}
-          className="border border-[#FF3B00] px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]"
+          className="border border-[#FF3B00] px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]"
         >
           {docs} {docs === 1 ? "doc" : "docs"}
         </span>
@@ -1374,7 +1375,7 @@ function ArtistCard({
         <button
           onClick={onToggle}
           aria-expanded={expanded}
-          className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
+          className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]"
         >
           {expanded ? "Ver menos" : "Ver ficha completa"}
           <ChevronDown
@@ -1471,7 +1472,7 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
               </p>
               <a
                 href={`mailto:${artist.contact}`}
-                className="mt-1.5 flex items-center gap-2 font-mono text-sm font-bold text-black transition-colors hover:text-[#FF3B00]"
+                className="mt-1.5 flex items-center gap-2 font-mono text-sm font-bold text-black transition-colors hover:text-[#c42e00]"
               >
                 <Mail className="h-3.5 w-3.5" />
                 {artist.contact}

@@ -66,7 +66,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-4 text-left">
         <div>
           <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">
-            <span className="text-[#FF3B00]">{"//"}</span> Acceso anticipado
+            <span className="text-[#c42e00]">{"//"}</span> Acceso anticipado
           </h2>
           <p className="mt-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
             Da acceso anticipado a fans con nivel de Pasaporte Digital suficiente.
@@ -83,7 +83,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Nivel mínimo</label>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Nivel mínimo</span>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {LEVELS.map((l) => (
                   <button
@@ -96,8 +96,8 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
                 ))}
               </div>
             </div>
-            <div>
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Cupo</label>
+            <label className="block">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Cupo</span>
               <input
                 type="number"
                 min="0"
@@ -105,11 +105,11 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
                 onChange={(e) => setQuota(e.target.value)}
                 className={`mt-1.5 ${EDITORIAL_INPUT}`}
               />
-            </div>
+            </label>
           </div>
 
           {error && (
-            <p className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+            <p className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               {error}
             </p>

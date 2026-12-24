@@ -40,7 +40,7 @@ function Field({ label, value }: { label: string; value?: string | number | null
   if (!value && value !== 0) return null
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</p>
       <p className="text-sm font-semibold text-black">{value}</p>
     </div>
   )
@@ -62,9 +62,9 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
 
   if (!rider) return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white text-center px-4">
-      <AlertCircle className="h-10 w-10 text-gray-300" />
+      <AlertCircle className="h-10 w-10 text-gray-500" />
       <p className="font-black text-black">Rider no disponible</p>
-      <p className="text-sm text-gray-400">Este enlace puede haber expirado o ser incorrecto.</p>
+      <p className="text-sm text-gray-500">Este enlace puede haber expirado o ser incorrecto.</p>
     </div>
   )
 
@@ -74,7 +74,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
       {/* Header */}
       <header className="border-b border-gray-200 px-4 py-6 md:px-8">
         <div className="mx-auto max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-widest text-gray-400">
+          <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
             Rider · GresK
           </p>
           <h1 className="text-3xl font-black text-black">{rider.name}</h1>
@@ -82,7 +82,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
             <span className="rounded-full bg-black px-3 py-0.5 text-xs font-bold text-white">
               {rider.status === "PUBLISHED" ? "Listo" : "Borrador"}
             </span>
-            <span className="text-xs text-gray-400">Actualizado el {new Date(rider.updatedAt).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}</span>
+            <span className="text-xs text-gray-500">Actualizado el {new Date(rider.updatedAt).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}</span>
           </div>
         </div>
       </header>
@@ -110,7 +110,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
             <Section key={title} icon={<Layers className="h-3.5 w-3.5" />} title={title}>
               {[...new Set(items.map((i) => i.category))].map((cat) => (
                 <div key={cat} className="mb-4 last:mb-0">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-500">
                     {RIDER_ITEM_CATEGORY_LABELS[cat]}
                   </p>
                   <div className="space-y-2">
@@ -121,7 +121,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
                             {item.quantity > 1 ? `${item.quantity}× ` : ""}{item.description}
                           </span>
                           {(item.attributes.brand || item.attributes.model) && (
-                            <span className="ml-2 text-gray-400">
+                            <span className="ml-2 text-gray-500">
                               {[item.attributes.brand, item.attributes.model].filter(Boolean).join(" · ")}
                             </span>
                           )}
@@ -166,12 +166,12 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
 
             {rider.stageElements.length > 0 && (
               <div>
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-500">
                   Plano de escenario ({rider.stageElements.length} elementos)
                 </p>
                 {/* Visual stage plot */}
                 <div className="rounded-2xl border border-gray-200 bg-gray-50 p-1">
-                  <div className="py-1 text-center text-[10px] font-bold uppercase tracking-widest text-gray-400">Público</div>
+                  <div className="py-1 text-center text-[10px] font-bold uppercase tracking-widest text-gray-500">Público</div>
                   <div className="relative h-56 w-full rounded-xl bg-white border border-gray-100 overflow-hidden">
                     <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] font-bold uppercase tracking-widest text-gray-200">
                       Escenario
@@ -200,7 +200,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
                       </div>
                     ))}
                   </div>
-                  <div className="py-1 text-center text-[10px] font-bold uppercase tracking-widest text-gray-400">Fondo escenario</div>
+                  <div className="py-1 text-center text-[10px] font-bold uppercase tracking-widest text-gray-500">Fondo escenario</div>
                 </div>
               </div>
             )}
@@ -213,7 +213,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
             <div className="grid grid-cols-2 gap-3">
               {rider.staff.map((member, i) => (
                 <div key={i} className="rounded-2xl bg-gray-50 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{member.role}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{member.role}</p>
                   <p className="font-semibold text-black">{member.name}</p>
                 </div>
               ))}
@@ -229,7 +229,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
         )}
 
         {/* Footer */}
-        <div className="pt-4 text-center text-xs text-gray-300">
+        <div className="pt-4 text-center text-xs text-gray-500">
           Generado con GresK
         </div>
       </main>

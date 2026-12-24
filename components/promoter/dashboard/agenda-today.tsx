@@ -34,11 +34,11 @@ export function AgendaToday({
       ) : visible.length === 0 ? (
         <p className="font-mono text-xs uppercase tracking-widest text-black/65">
           Sin entradas para hoy.{" "}
-          <button onClick={onAdd} className="font-bold text-black underline underline-offset-4 hover:text-[#FF3B00]">
+          <button onClick={onAdd} className="font-bold text-black underline underline-offset-4 hover:text-[#c42e00]">
             Añadir tarea
           </button>{" "}
           ·{" "}
-          <a href="#calendario" className="font-bold text-black underline underline-offset-4 hover:text-[#FF3B00]">
+          <a href="#calendario" className="font-bold text-black underline underline-offset-4 hover:text-[#c42e00]">
             Ver calendario
           </a>
         </p>
@@ -84,7 +84,7 @@ export function AgendaToday({
                     <button
                       onClick={() => onDelete(item.id)}
                       aria-label="Eliminar entrada"
-                      className="invisible shrink-0 text-black/60 hover:text-[#FF3B00] group-hover:visible"
+                      className="invisible shrink-0 text-black/60 hover:text-[#c42e00] group-hover:visible"
                     >
                       <X className="h-3 w-3" />
                     </button>

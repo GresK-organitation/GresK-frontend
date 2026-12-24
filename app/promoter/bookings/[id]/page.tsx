@@ -237,7 +237,7 @@ export default function BookingDetailPage() {
           {booking.venueId ? (
             <Link
               href={`/promoter/venues/${booking.venueId}`}
-              className="inline-flex items-center gap-1 font-bold text-black underline underline-offset-2 hover:text-[#FF3B00]"
+              className="inline-flex items-center gap-1 font-bold text-black underline underline-offset-2 hover:text-[#c42e00]"
             >
               <Building2 className="h-3.5 w-3.5" />
               {booking.venueName}
@@ -267,7 +267,7 @@ export default function BookingDetailPage() {
       )}
 
       {error && (
-        <p className="mb-4 border border-[#FF3B00] bg-white px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+        <p className="mb-4 border border-[#FF3B00] bg-white px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
           {error}
         </p>
       )}
@@ -287,7 +287,7 @@ export default function BookingDetailPage() {
           <button
             onClick={handleCancel}
             disabled={cancelling}
-            className="inline-flex items-center justify-center gap-2 border-2 border-[#FF3B00] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00] transition-colors hover:bg-[#FF3B00] hover:text-black disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 border-2 border-[#FF3B00] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00] transition-colors hover:bg-[#FF3B00] hover:text-black disabled:opacity-50"
           >
             {cancelling && <Loader2 className="h-4 w-4 animate-spin" />}
             Cancelar
@@ -318,11 +318,12 @@ export default function BookingDetailPage() {
 
       {showReschedule && (
         <div className={`mb-8 p-5 ${EDITORIAL_CARD}`}>
-          <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
             Nueva fecha del evento
-          </label>
+          </span>
           <div className="mt-1.5 flex gap-3">
             <input
+              aria-label="Fecha nueva"
               type="date"
               value={newDate}
               onChange={(e) => setNewDate(e.target.value)}
@@ -374,7 +375,7 @@ export default function BookingDetailPage() {
                     ) : m.status === "COMPLETED" ? (
                       <CheckCircle2 className="h-5 w-5 text-black" />
                     ) : (
-                      <Circle className="h-5 w-5 text-black/60 hover:text-[#FF3B00]" />
+                      <Circle className="h-5 w-5 text-black/60 hover:text-[#c42e00]" />
                     )}
                   </button>
                   <div className="min-w-0 flex-1">
@@ -389,7 +390,7 @@ export default function BookingDetailPage() {
                     <button
                       onClick={() => handleSkipMilestone(m.milestoneId)}
                       disabled={confirmingMilestone === m.milestoneId}
-                      className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65 transition-colors hover:text-[#FF3B00]"
+                      className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65 transition-colors hover:text-[#c42e00]"
                     >
                       Omitir
                     </button>
@@ -412,6 +413,7 @@ export default function BookingDetailPage() {
           {daySheetLoaded && (
             <>
               <textarea
+                aria-label="Hoja de ruta"
                 value={daySheetText}
                 onChange={(e) => setDaySheetText(e.target.value)}
                 rows={8}

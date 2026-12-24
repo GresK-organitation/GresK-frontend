@@ -41,14 +41,14 @@ export function RatingCriteriaEditor({ criteria, onChange }: Props) {
                     type="button"
                     onClick={() => updateValue(i, v)}
                     className={`h-7 w-7 rounded-full text-xs font-bold transition-all ${
-                      v <= c.value ? "bg-black text-white" : "border border-gray-300 bg-white text-gray-400"
+                      v <= c.value ? "bg-black text-white" : "border border-gray-300 bg-white text-gray-500"
                     }`}
                   >
                     {v}
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={() => removeCriterion(i)} className="text-gray-400 hover:text-black">
+              <button aria-label={`Quitar ${c.label}`} type="button" onClick={() => removeCriterion(i)} className="text-gray-500 hover:text-black">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -57,6 +57,7 @@ export function RatingCriteriaEditor({ criteria, onChange }: Props) {
       )}
       <div className="mt-3 flex items-center gap-2 rounded-2xl border border-gray-200 bg-white p-3 focus-within:border-black">
         <input
+          aria-label="Criterio nuevo"
           type="text"
           value={label}
           onChange={(e) => setLabel(e.target.value)}
@@ -68,9 +69,10 @@ export function RatingCriteriaEditor({ criteria, onChange }: Props) {
           }}
           placeholder="Ej: Sonido, Ambiente…"
           maxLength={60}
-          className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+          className="flex-1 bg-transparent text-sm text-black placeholder:text-gray-500 focus:outline-none"
         />
         <button
+          aria-label="Añadir criterio"
           type="button"
           onClick={addCriterion}
           disabled={!label.trim()}

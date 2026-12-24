@@ -48,7 +48,7 @@ export function SeCuentaTrio({ chronicles, continued = false }: {
     <section aria-label="Se cuenta" className={continued ? "-mt-7" : undefined}>
       {!continued && (
         <h2 className="border-b-2 border-black pb-2 font-sans text-lg! font-black uppercase text-black">
-          <span className="text-[#FF3B00]">{"//"}</span> Se cuenta
+          <span className="text-[#c42e00]">{"//"}</span> Se cuenta
         </h2>
       )}
       <ul>

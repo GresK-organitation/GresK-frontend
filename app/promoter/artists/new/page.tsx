@@ -184,7 +184,7 @@ export default function NewArtistPage() {
             {saving ? "Guardando…" : "Guardar artista"} <Zap className="h-4 w-4" />
           </button>
           {saveError && (
-            <p className="text-center font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">{saveError}</p>
+            <p className="text-center font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">{saveError}</p>
           )}
           {!canSave && !saveError && (
             <p className="text-center font-mono text-[11px] text-black/65">
@@ -394,6 +394,7 @@ function IdentitySection({
                 </p>
               </div>
               <button
+                aria-label="Desvincular de Spotify"
                 onClick={handleSpotifyUnlink}
                 className="flex h-8 w-8 shrink-0 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
                 title="Desvincular"
@@ -408,6 +409,7 @@ function IdentitySection({
               <div className="flex flex-1 items-center gap-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
                 <Search className="h-4 w-4 shrink-0 text-black/60" />
                 <input
+                  aria-label="Nombre del artista en Spotify"
                   type="text"
                   value={spotifyQuery}
                   onChange={(e) => setSpotifyQuery(e.target.value)}
@@ -484,7 +486,7 @@ function IdentitySection({
 
       {/* Nombre + origen */}
       <div className="mt-6 space-y-4">
-        <div>
+        <label className="block">
           <Label>Nombre artístico</Label>
           <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <input
@@ -496,8 +498,8 @@ function IdentitySection({
               className="w-full bg-transparent font-sans text-lg font-black uppercase text-black outline-none placeholder:text-black/55"
             />
           </div>
-        </div>
-        <div>
+        </label>
+        <label className="block">
           <Label>Ciudad / Origen</Label>
           <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <div className="flex items-center gap-2">
@@ -514,7 +516,7 @@ function IdentitySection({
               </select>
             </div>
           </div>
-        </div>
+        </label>
       </div>
 
       {/* Foto */}
@@ -636,7 +638,7 @@ function ProfessionalSection({
       complete={complete}
     >
       {/* Biografía */}
-      <div>
+      <label className="block">
         <Label>Biografía</Label>
         <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
           <textarea
@@ -650,7 +652,7 @@ function ProfessionalSection({
             {draft.bio.length}/600
           </p>
         </div>
-      </div>
+      </label>
 
       {/* Status */}
       <div className="mt-8">
@@ -680,7 +682,7 @@ function ProfessionalSection({
 
       {/* Caché + Seguidores */}
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div>
+        <label className="block">
           <Label>Caché aproximado</Label>
           <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <div className="flex items-center gap-2">
@@ -694,8 +696,8 @@ function ProfessionalSection({
               />
             </div>
           </div>
-        </div>
-        <div>
+        </label>
+        <label className="block">
           <Label>Seguidores (aprox.)</Label>
           <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
             <div className="flex items-center gap-2">
@@ -709,7 +711,7 @@ function ProfessionalSection({
               />
             </div>
           </div>
-        </div>
+        </label>
       </div>
 
       {/* Tags */}
@@ -719,6 +721,7 @@ function ProfessionalSection({
           <div className="flex items-center gap-2">
             <Tag className="h-4 w-4 text-black/60" />
             <input
+              aria-label="Etiqueta nueva"
               type="text"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
@@ -726,7 +729,7 @@ function ProfessionalSection({
               placeholder="Ej: rider sencillo, versátil…"
               className="flex-1 bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/55"
             />
-            <button onClick={addTag} disabled={!tagInput.trim()}
+            <button aria-label="Añadir etiqueta" onClick={addTag} disabled={!tagInput.trim()}
               className="flex h-8 w-8 items-center justify-center border border-black bg-black text-white transition-colors hover:bg-[#FF3B00] hover:text-black disabled:border-black/20 disabled:bg-black/10 disabled:text-black/30"
             >
               <Plus className="h-4 w-4" />
@@ -737,7 +740,7 @@ function ProfessionalSection({
               {draft.tags.map((t) => (
                 <span key={t} className="flex items-center gap-1.5 border border-black bg-black px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-white">
                   {t}
-                  <button onClick={() => update("tags", draft.tags.filter((x) => x !== t))}>
+                  <button aria-label={`Quitar la etiqueta ${t}`} onClick={() => update("tags", draft.tags.filter((x) => x !== t))}>
                     <X className="h-3 w-3" />
                   </button>
                 </span>
@@ -777,7 +780,7 @@ function ContactSection({
       complete={complete}
     >
       {/* Email */}
-      <div>
+      <label className="block">
         <Label>Email de contacto / Representante *</Label>
         <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
           <div className="flex items-center gap-2">
@@ -791,10 +794,10 @@ function ContactSection({
             />
           </div>
         </div>
-      </div>
+      </label>
 
       {/* Instagram */}
-      <div className="mt-8">
+      <label className="block mt-8">
         <Label>Instagram (opcional)</Label>
         <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
           <div className="flex items-center gap-2">
@@ -808,7 +811,7 @@ function ContactSection({
             />
           </div>
         </div>
-      </div>
+      </label>
 
       {/* Resumen Spotify si ya está vinculado desde Identidad */}
       {draft.spotifyArtistId && (
@@ -915,8 +918,8 @@ function PreviewSection({ draft }: { draft: ArtistDraft }) {
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+    <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
       {children}
-    </label>
+    </span>
   )
 }

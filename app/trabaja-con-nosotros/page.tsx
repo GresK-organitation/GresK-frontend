@@ -155,6 +155,7 @@ export default function TrabajaConNosotrosPage() {
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-6 py-5">
           {step > 1 ? (
             <button
+              aria-label="Volver al paso anterior"
               onClick={goBack}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 transition-colors hover:border-black"
             >
@@ -163,6 +164,7 @@ export default function TrabajaConNosotrosPage() {
           ) : (
             <Link
               href="/"
+              aria-label="Volver a la portada"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 transition-colors hover:border-black"
             >
               <ChevronLeft className="h-5 w-5 text-black" />
@@ -184,7 +186,7 @@ export default function TrabajaConNosotrosPage() {
           {step < TOTAL_STEPS && (
             <button
               onClick={() => setStep(TOTAL_STEPS)}
-              className="shrink-0 text-sm font-semibold text-gray-400 transition-colors hover:text-black"
+              className="shrink-0 text-sm font-semibold text-gray-500 transition-colors hover:text-black"
             >
               Saltar
             </button>
@@ -281,7 +283,7 @@ function StepCredentials({
             placeholder="Ej. Razzmatazz, Apolo, Primavera Sound…"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
         </FormRow>
         <FormRow label="Correo electrónico">
@@ -290,7 +292,7 @@ function StepCredentials({
             placeholder="hola@tupromotora.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
         </FormRow>
         <FormRow label="Contraseña">
@@ -299,12 +301,12 @@ function StepCredentials({
             placeholder={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
         </FormRow>
       </div>
 
-      <p className="mt-8 text-xs text-gray-400">
+      <p className="mt-8 text-xs text-gray-500">
         ¿Ya tienes cuenta?{" "}
         <Link href="/" className="font-semibold text-black underline underline-offset-2">
           Inicia sesión
@@ -399,7 +401,7 @@ function StepUbicacion({
               value={street}
               onChange={(e) => setStreet(e.target.value)}
               autoFocus
-              className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+              className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
             />
           </FormRow>
         </div>
@@ -495,11 +497,12 @@ function StepContacto({
               </span>
             )}
             <input
+              aria-label="Teléfono"
               type="tel"
               placeholder="600 000 000"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              className="flex-1 bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+              className="flex-1 bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
             />
           </div>
         </FormRow>
@@ -507,13 +510,13 @@ function StepContacto({
         {/* Web con prefijo https:// */}
         <FormRow label="Sitio web">
           <div className="flex items-center gap-1">
-            <span className="shrink-0 text-sm font-bold text-gray-400">https://</span>
+            <span className="shrink-0 text-sm font-bold text-gray-500">https://</span>
             <input
               type="text"
               placeholder="www.tupromotora.com"
               value={webSuffix}
               onChange={(e) => setWebSuffix(e.target.value.replace(/^https?:\/\//, ""))}
-              className="flex-1 bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+              className="flex-1 bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
             />
           </div>
         </FormRow>
@@ -549,6 +552,7 @@ function StepIdentidad({
       {/* Logo */}
       <div className="mt-10 flex items-center gap-5">
         <button
+          aria-label="Subir logo"
           type="button"
           onClick={() => fileInputRef.current?.click()}
           className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:border-black"
@@ -556,7 +560,7 @@ function StepIdentidad({
           {preview ? (
             <Image src={preview} alt="Vuestro logo" fill className="object-cover grayscale" />
           ) : (
-            <Building2 className="h-8 w-8 text-gray-300" />
+            <Building2 className="h-8 w-8 text-gray-500" />
           )}
         </button>
         <div>
@@ -574,7 +578,7 @@ function StepIdentidad({
             <button
               type="button"
               onClick={() => setLogo(null)}
-              className="ml-3 text-xs font-semibold text-gray-400 underline underline-offset-2 hover:text-black"
+              className="ml-3 text-xs font-semibold text-gray-500 underline underline-offset-2 hover:text-black"
             >
               Eliminar
             </button>
@@ -593,20 +597,21 @@ function StepIdentidad({
       <div className="mt-8">
         <div className="rounded-3xl border border-gray-200 bg-gray-50 p-6">
           <textarea
+            aria-label="Sobre vosotros"
             value={description}
             onChange={(e) => setDescription(e.target.value.slice(0, MAX))}
             placeholder="Cuéntanos quiénes sois, qué tipo de eventos organizáis y qué buscáis en GresK…"
             rows={5}
-            className="w-full resize-none bg-transparent text-base font-medium text-black placeholder:text-gray-400 focus:outline-none"
+            className="w-full resize-none bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
           <div className="mt-3 flex items-center justify-between border-t border-gray-200 pt-3">
-            <span className="text-xs text-gray-400">Máximo {MAX} caracteres</span>
-            <span className={`text-xs font-bold ${description.length > MAX * 0.85 ? "text-black" : "text-gray-400"}`}>
+            <span className="text-xs text-gray-500">Máximo {MAX} caracteres</span>
+            <span className={`text-xs font-bold ${description.length > MAX * 0.85 ? "text-black" : "text-gray-500"}`}>
               {description.length}/{MAX}
             </span>
           </div>
         </div>
-        <p className="mt-4 text-xs text-gray-400">
+        <p className="mt-4 text-xs text-gray-500">
           Una vez enviada la solicitud, el equipo de GresK la revisará y activará tu cuenta.
         </p>
       </div>
@@ -618,9 +623,9 @@ function StepIdentidad({
 
 function FormRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-b border-gray-200 py-5">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</p>
-      <div className="mt-2">{children}</div>
-    </div>
+    <label className="block border-b border-gray-200 py-5">
+      <span className="block text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</span>
+      <span className="mt-2 block">{children}</span>
+    </label>
   )
 }

@@ -65,26 +65,27 @@ export function EditProfileModal({
   onSave: () => void
   onClose: () => void
 }) {
-  const labelClass = "mb-1 block font-mono text-[10px] font-bold uppercase tracking-widest text-black/50"
+  const labelClass = "mb-1 block font-mono text-[10px] font-bold uppercase tracking-widest text-black/60"
   return (
     <ModalFrame title="Editar perfil" onClose={onClose}>
       <div className="space-y-4">
-        <div>
-          <label className={labelClass}>Nombre</label>
+        <label className="block">
+          <span className={labelClass}>Nombre</span>
           <input type="text" value={name} onChange={(e) => onNameChange(e.target.value)} className={EDITORIAL_INPUT} />
-        </div>
-        <div>
-          <label className={labelClass}>Ciudad</label>
+        </label>
+        <label className="block">
+          <span className={labelClass}>Ciudad</span>
           <input type="text" value={city} onChange={(e) => onCityChange(e.target.value)} className={EDITORIAL_INPUT} />
-        </div>
+        </label>
         <div className="flex items-center justify-between gap-3 border border-black bg-white px-4 py-3">
           <div>
             <p className="font-sans text-sm font-black uppercase text-black">Cuenta privada</p>
-            <p className="mt-0.5 font-mono text-[11px] text-black/50">
+            <p className="mt-0.5 font-mono text-[11px] text-black/60">
               Solo los seguidores que aceptes verán tu lista de seguidores/seguidos.
             </p>
           </div>
           <button
+            aria-label="Cuenta privada"
             onClick={() => onTogglePrivacy(!isPrivate)}
             disabled={privacySaving}
             role="switch"

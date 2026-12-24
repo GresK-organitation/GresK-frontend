@@ -57,8 +57,8 @@ const STATUS_ICON: Record<ProcessingStatus, React.ReactNode> = {
   PENDING:     <Clock className="h-4 w-4 text-black/60" />,
   PROCESSING:  <Loader2 className="h-4 w-4 animate-spin text-black/60" />,
   DONE:        <CheckCircle2 className="h-4 w-4 text-black/60" />,
-  FAILED:      <AlertTriangle className="h-4 w-4 text-[#FF3B00]" />,
-  DEAD_LETTER: <XCircle className="h-4 w-4 text-[#FF3B00]" />,
+  FAILED:      <AlertTriangle className="h-4 w-4 text-[#c42e00]" />,
+  DEAD_LETTER: <XCircle className="h-4 w-4 text-[#c42e00]" />,
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -297,7 +297,7 @@ export default function EmailDetailPage() {
                       </span>
                     )}
                     {email.linkStatus === "UNASSIGNED" && (
-                      <span className="border border-[#FF3B00] bg-white px-2.5 py-0.5 text-xs font-bold text-[#FF3B00]">
+                      <span className="border border-[#FF3B00] bg-white px-2.5 py-0.5 text-xs font-bold text-[#c42e00]">
                         Sin producción
                       </span>
                     )}
@@ -359,6 +359,7 @@ export default function EmailDetailPage() {
                   <div className="px-6 py-5">
                     {editMode ? (
                       <textarea
+                        aria-label="Respuesta"
                         value={editedBody}
                         onChange={(e) => setEditedBody(e.target.value)}
                         rows={10}
@@ -410,7 +411,7 @@ export default function EmailDetailPage() {
                           <button
                             onClick={handleDiscard}
                             disabled={discarding}
-                            className="inline-flex items-center justify-center gap-2 border-2 border-[#FF3B00] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00] transition-colors hover:bg-[#FF3B00] hover:text-black disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-2 border-2 border-[#FF3B00] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00] transition-colors hover:bg-[#FF3B00] hover:text-black disabled:opacity-50"
                           >
                             {discarding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                             Descartar
@@ -439,9 +440,9 @@ export default function EmailDetailPage() {
               {(email.processingStatus === "FAILED" || email.processingStatus === "DEAD_LETTER") && (
                 <div className="border-2 border-[#FF3B00] bg-white px-6 py-5">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B00]" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#c42e00]" />
                     <div>
-                      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">Error en el procesamiento IA</p>
+                      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">Error en el procesamiento IA</p>
                       <p className="mt-1 font-mono text-[11px] text-black/70">
                         {email.processingStatus === "DEAD_LETTER"
                           ? "Este email superó el límite de reintentos y no pudo ser procesado."
@@ -560,7 +561,7 @@ export default function EmailDetailPage() {
 
                   {!rider.confirmedAt && (
                     <div className="mt-3 border-t border-black/15 pt-3">
-                      <p className="text-xs font-bold text-[#FF3B00]">
+                      <p className="text-xs font-bold text-[#c42e00]">
                         Lo ha sacado la IA de un email. No es el rider del evento hasta que lo confirmes.
                       </p>
                       <button onClick={() => handleConfirmRider(rider)} disabled={confirmingRider} className={`${EDITORIAL_BTN_INVERSE} mt-3`}>

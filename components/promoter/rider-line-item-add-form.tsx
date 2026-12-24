@@ -66,6 +66,7 @@ export function RiderLineItemAddForm({ categories, onAdd }: RiderLineItemAddForm
     <div className="space-y-3 border border-dashed border-black/40 p-4">
       <div className="flex items-center gap-3">
         <select
+          aria-label="Categoría"
           value={category}
           onChange={(e) => setCategory(e.target.value as RiderItemCategory)}
           className="border border-black bg-white px-3 py-1.5 font-mono font-mono text-xs font-bold text-black outline-none focus:bg-[#F4F1EA]"
@@ -97,6 +98,7 @@ export function RiderLineItemAddForm({ categories, onAdd }: RiderLineItemAddForm
 
       <div className="grid grid-cols-3 gap-3">
         <input
+          aria-label="Cantidad"
           type="number"
           min={1}
           value={quantity}
@@ -105,6 +107,7 @@ export function RiderLineItemAddForm({ categories, onAdd }: RiderLineItemAddForm
           className="border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
         />
         <input
+          aria-label="Marca"
           type="text"
           value={brand}
           onChange={(e) => setBrand(e.target.value)}
@@ -112,6 +115,7 @@ export function RiderLineItemAddForm({ categories, onAdd }: RiderLineItemAddForm
           className="border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
         />
         <input
+          aria-label="Modelo"
           type="text"
           value={model}
           onChange={(e) => setModel(e.target.value)}
@@ -121,6 +125,7 @@ export function RiderLineItemAddForm({ categories, onAdd }: RiderLineItemAddForm
       </div>
 
       <input
+        aria-label="Notas"
         type="text"
         value={notes}
         onChange={(e) => setNotes(e.target.value)}

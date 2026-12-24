@@ -78,7 +78,7 @@ export function CashFlowCalendar({ entries }: { entries: CashFlowEntry[] }) {
             </div>
             <div className={`p-5 ${EDITORIAL_CARD}`}>
               <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Saldo previsto</p>
-              <p className={`mt-2 font-sans text-3xl font-black ${net < 0 ? "text-[#FF3B00]" : "text-black"}`}>{money(net)}</p>
+              <p className={`mt-2 font-sans text-3xl font-black ${net < 0 ? "text-[#c42e00]" : "text-black"}`}>{money(net)}</p>
             </div>
           </div>
 
@@ -114,7 +114,7 @@ export function CashFlowCalendar({ entries }: { entries: CashFlowEntry[] }) {
               <li key={e.id}>
                 <Link href={e.href} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-black hover:text-white">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span className={`w-16 shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest ${e.overdue ? "text-[#FF3B00]" : ""}`}>
+                    <span className={`w-16 shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest ${e.overdue ? "text-[#c42e00]" : ""}`}>
                       {e.overdue ? "VENCIDO" : shortDate(e.date)}
                     </span>
                     <span className="min-w-0">

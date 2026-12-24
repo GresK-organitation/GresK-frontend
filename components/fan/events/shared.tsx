@@ -41,13 +41,13 @@ export function SheetTopBar({ eventId, title }: { eventId: string; title: string
       <button
         type="button"
         onClick={() => (window.history.length > 1 ? router.back() : router.push("/explora"))}
-        className="min-h-11 font-mono text-xs font-bold uppercase tracking-widest hover:text-[#FF3B00]"
+        className="min-h-11 font-mono text-xs font-bold uppercase tracking-widest hover:text-[#c42e00]"
       >
         [ &lt;- Volver ]
       </button>
       <div className="flex items-center gap-2">
         <span role="status" className="font-sans text-sm">{notice}</span>
-        <button type="button" onClick={share} aria-label="Compartir" className="-mr-3 flex h-11 w-11 items-center justify-center hover:text-[#FF3B00]">
+        <button type="button" onClick={share} aria-label="Compartir" className="-mr-3 flex h-11 w-11 items-center justify-center hover:text-[#c42e00]">
           <Share className="h-5 w-5" aria-hidden />
         </button>
       </div>
@@ -71,4 +71,4 @@ export const SHEET_BTN =
 export const SHEET_BTN_INVERSE =
   "flex min-h-12 w-full items-center justify-center border-2 border-black bg-black px-4 text-center font-mono text-[13px] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#FF3B00] hover:text-black disabled:opacity-60"
 export const SHEET_LINK =
-  "inline-flex min-h-11 items-center self-start font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#FF3B00]"
+  "inline-flex min-h-11 items-center self-start font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#c42e00]"

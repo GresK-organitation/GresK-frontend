@@ -85,7 +85,7 @@ export function AttachmentRow({
           {attachment.emailSubject ? ` · ${attachment.emailSubject}` : ""}
         </p>
         {blocked && attachment.blockReason && (
-          <p className="mt-0.5 text-xs font-medium text-[#FF3B00]">{attachment.blockReason}</p>
+          <p className="mt-0.5 text-xs font-medium text-[#c42e00]">{attachment.blockReason}</p>
         )}
       </div>
 

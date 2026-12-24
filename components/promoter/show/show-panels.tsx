@@ -30,7 +30,7 @@ const money = (n: number, cur: string) =>
 
 const dayLabel = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
 
-const REMOVE_LINK = "text-xs font-semibold text-black/65 underline underline-offset-4 hover:text-[#FF3B00]"
+const REMOVE_LINK = "text-xs font-semibold text-black/65 underline underline-offset-4 hover:text-[#c42e00]"
 
 function PanelHeader({ title, note, children }: { title: string; note?: string; children?: React.ReactNode }) {
   return (
@@ -67,7 +67,7 @@ export function SummaryTiles({ overview, onOpen }: { overview: ShowOverview; onO
       {tiles.map((t) => (
         <button key={t.label} onClick={() => onOpen(t.tab)} className="bg-white p-4 text-left transition-colors hover:bg-[#F4F1EA]">
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{t.label}</p>
-          <p className={`mt-1 text-2xl font-extrabold ${t.alert ? "text-[#FF3B00]" : "text-black"}`}>{t.value}</p>
+          <p className={`mt-1 text-2xl font-extrabold ${t.alert ? "text-[#c42e00]" : "text-black"}`}>{t.value}</p>
           <p className="text-xs text-black/65">{t.hint}</p>
         </button>
       ))}

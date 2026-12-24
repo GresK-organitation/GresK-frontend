@@ -83,7 +83,7 @@ export default function JournalPage() {
         </div>
 
         {loading ? (
-          <p className="py-16 text-center text-sm font-semibold text-gray-400">Cargando…</p>
+          <p className="py-16 text-center text-sm font-semibold text-gray-500">Cargando…</p>
         ) : error ? (
           <p className="py-16 text-center text-sm font-semibold text-red-600">Error al cargar tu diario.</p>
         ) : entries.length === 0 ? (
@@ -102,6 +102,7 @@ export default function JournalPage() {
         {totalPages > 1 && (
           <div className="mt-8 flex items-center justify-center gap-4">
             <button
+              aria-label="Página anterior"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 disabled:opacity-30"
@@ -112,6 +113,7 @@ export default function JournalPage() {
               Página {page + 1} de {totalPages}
             </span>
             <button
+              aria-label="Página siguiente"
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 disabled:opacity-30"

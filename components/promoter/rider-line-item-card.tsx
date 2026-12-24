@@ -89,7 +89,7 @@ export function RiderLineItemCard({
           onClick={() => run(onRemove)}
           disabled={busy}
           aria-label={`Quitar ${item.description}`}
-          className="shrink-0 text-black/60 transition-colors hover:text-[#FF3B00] disabled:opacity-40"
+          className="shrink-0 text-black/60 transition-colors hover:text-[#c42e00] disabled:opacity-40"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
         </button>
@@ -120,6 +120,7 @@ export function RiderLineItemCard({
       <div className="flex items-center gap-2">
         <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Quién lo pone</span>
         <select
+          aria-label="Quién lo pone"
           value={item.fulfillmentSource}
           onChange={(e) => run(() => onSetFulfillment(e.target.value as FulfillmentSource))}
           disabled={busy}
@@ -137,7 +138,7 @@ export function RiderLineItemCard({
           {!item.equivalence && !showSubForm && (
             <button
               onClick={() => setShowSubForm(true)}
-              className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+              className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" /> Proponer sustitución
             </button>
@@ -146,6 +147,7 @@ export function RiderLineItemCard({
           {!item.equivalence && showSubForm && (
             <div className="space-y-2">
               <input
+                aria-label="Alternativa propuesta"
                 type="text"
                 value={altText}
                 onChange={(e) => setAltText(e.target.value)}
@@ -153,6 +155,7 @@ export function RiderLineItemCard({
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
               <input
+                aria-label="Notas"
                 type="text"
                 value={altNotes}
                 onChange={(e) => setAltNotes(e.target.value)}
@@ -193,7 +196,7 @@ export function RiderLineItemCard({
                     item.equivalence.status === "APPROVED"
                       ? "border border-black bg-black text-white"
                       : item.equivalence.status === "REJECTED"
-                        ? "border border-[#FF3B00] bg-white text-[#FF3B00]"
+                        ? "border border-[#FF3B00] bg-white text-[#c42e00]"
                         : "border border-black bg-white text-black"
                   }`}
                 >

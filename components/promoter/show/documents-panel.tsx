@@ -51,7 +51,7 @@ export function DocumentsPanel({ showId }: { showId: string }) {
         <>
           {pending.length > 0 && (
             <section aria-label="Por validar">
-              <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+              <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
                 Por validar · {pending.length}
               </p>
               <ul className={`divide-y divide-black/15 ${EDITORIAL_CARD}`}>

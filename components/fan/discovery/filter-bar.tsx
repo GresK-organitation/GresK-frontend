@@ -77,14 +77,14 @@ export function FilterBar({
             >
               <SheetHeader>
                 <SheetTitle className="font-sans font-black uppercase tracking-tight text-black">
-                  <span className="text-[#FF3B00]">{"//"}</span> Filtros
+                  <span className="text-[#c42e00]">{"//"}</span> Filtros
                 </SheetTitle>
                 <SheetDescription className="sr-only">Filtros de artistas</SheetDescription>
               </SheetHeader>
 
               <div className="space-y-5 px-4 pb-6">
                 <div>
-                  <span className="mb-2 block font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                  <span className="mb-2 block font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                     Género
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -101,7 +101,7 @@ export function FilterBar({
                 </div>
 
                 <div>
-                  <span className="mb-2 block font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                  <span className="mb-2 block font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                     Ordenar por
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -117,7 +117,7 @@ export function FilterBar({
                   <button
                     type="button"
                     onClick={() => setMoreOpen((o) => !o)}
-                    className="flex w-full items-center justify-between font-mono text-xs font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]"
+                    className="flex w-full items-center justify-between font-mono text-xs font-bold uppercase tracking-widest text-black hover:text-[#c42e00]"
                   >
                     <span>
                       Más opciones{advancedCount > 0 ? ` · ${advancedCount}` : ""}
@@ -179,7 +179,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={clearAll}
-            className="ml-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50 underline underline-offset-2 hover:text-[#FF3B00]"
+            className="ml-1 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60 underline underline-offset-2 hover:text-[#c42e00]"
           >
             Limpiar
           </button>

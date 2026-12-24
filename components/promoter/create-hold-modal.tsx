@@ -189,8 +189,8 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
 
         <div className="max-h-[70vh] overflow-y-auto px-6 py-5 space-y-5">
           {/* Artista */}
-          <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Artista *</label>
+          <label className="block">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Artista *</span>
             <select
               value={artistId}
               onChange={(e) => setArtistId(e.target.value)}
@@ -201,12 +201,13 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                 <option key={a.id} value={a.id}>{a.name}</option>
               ))}
             </select>
-          </div>
+          </label>
 
           {/* Recinto */}
           <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Recinto *</label>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Recinto *</span>
             <select
+              aria-label="Recinto"
               value={selectedVenueId}
               onChange={(e) => setSelectedVenueId(e.target.value)}
               className="mt-1.5 w-full px-4 py-3 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
@@ -227,6 +228,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
             {isCustomVenue && (
               <div className="mt-2 space-y-2">
                 <input
+                  aria-label="Nombre del recinto"
                   type="text"
                   value={customVenueName}
                   onChange={(e) => setCustomVenueName(e.target.value)}
@@ -235,6 +237,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
+                    aria-label="País"
                     type="text"
                     value={customCountry}
                     onChange={(e) => setCustomCountry(e.target.value)}
@@ -242,6 +245,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                     className="w-full px-4 py-2.5 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
                   />
                   <input
+                    aria-label="Ciudad"
                     type="text"
                     value={customCity}
                     onChange={(e) => setCustomCity(e.target.value)}
@@ -253,6 +257,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
             )}
 
             <input
+              aria-label="Región o provincia"
               type="text"
               value={region}
               onChange={(e) => setRegion(e.target.value)}
@@ -263,17 +268,17 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
 
           {/* Fecha del evento + nivel de hold */}
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Fecha del evento *</label>
+            <label className="block">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Fecha del evento *</span>
               <input
                 type="date"
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
                 className="mt-1.5 w-full px-4 py-3 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
+            </label>
             <div>
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Nivel</label>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Nivel</span>
               <div className="mt-1.5 flex gap-2">
                 {HOLD_LEVELS.map((lvl) => (
                   <button
@@ -289,17 +294,17 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
           </div>
 
           {/* Expiración del hold */}
-          <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          <label className="block">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               La opción caduca el *
-            </label>
+            </span>
             <input
               type="date"
               value={holdExpiresAt}
               onChange={(e) => setHoldExpiresAt(e.target.value)}
               className="mt-1.5 w-full px-4 py-3 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
             />
-          </div>
+          </label>
 
           {/* Exclusividad */}
           <div>
@@ -307,8 +312,8 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
               Exclusividad territorial
             </p>
             <div className="grid grid-cols-3 gap-2">
-              <div>
-                <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Días antes</label>
+              <label className="block">
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Días antes</span>
                 <input
                   type="number"
                   min={0}
@@ -316,9 +321,9 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                   onChange={(e) => setDaysBefore(Number(e.target.value))}
                   className="mt-1 w-full px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
                 />
-              </div>
-              <div>
-                <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Días después</label>
+              </label>
+              <label className="block">
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Días después</span>
                 <input
                   type="number"
                   min={0}
@@ -326,9 +331,9 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                   onChange={(e) => setDaysAfter(Number(e.target.value))}
                   className="mt-1 w-full px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
                 />
-              </div>
-              <div>
-                <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Radio (km)</label>
+              </label>
+              <label className="block">
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Radio (km)</span>
                 <input
                   type="number"
                   min={0}
@@ -337,7 +342,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                   placeholder="—"
                   className="mt-1 w-full px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
                 />
-              </div>
+              </label>
             </div>
 
             {checkingConflicts && (
@@ -346,7 +351,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
 
             {conflicts.length > 0 && (
               <div className="mt-3 border-2 border-[#FF3B00] bg-white p-4">
-                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   Conflictos de exclusividad detectados
                 </div>
@@ -376,7 +381,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
               <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Hitos</p>
               <button
                 onClick={addMilestone}
-                className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
+                className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]"
               >
                 <Plus className="h-3 w-3" />
                 Añadir
@@ -386,6 +391,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
               {milestones.map((m, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <input
+                    aria-label="Título del hito"
                     type="text"
                     value={m.title}
                     onChange={(e) => updateMilestone(i, { title: e.target.value })}
@@ -393,6 +399,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                     className="flex-1 px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
                   />
                   <input
+                    aria-label="Días respecto al evento (negativo = antes)"
                     type="number"
                     value={m.offsetDays}
                     onChange={(e) => updateMilestone(i, { offsetDays: Number(e.target.value) })}
@@ -400,6 +407,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
                     className="w-20 px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
                   />
                   <button
+                    aria-label="Quitar hito"
                     onClick={() => removeMilestone(i)}
                     className="flex h-8 w-8 shrink-0 items-center justify-center border border-black text-black transition-colors hover:bg-[#FF3B00]"
                   >
@@ -411,7 +419,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
           </div>
 
           {error && (
-            <p className="border border-[#FF3B00] bg-white px-4 py-3 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+            <p className="border border-[#FF3B00] bg-white px-4 py-3 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
               {error}
             </p>
           )}

@@ -142,7 +142,7 @@ export function PaymentFields({ form, change, hideFee }: { form: ContractForm; c
             {fee !== null ? money((fee * term.percentage) / 100, form.feeCurrency) : "—"}
           </span>
           <button type="button" aria-label="Quitar pago" onClick={() => change({ paymentTerms: form.paymentTerms.filter((_, x) => x !== i) })}
-            className="text-black/60 hover:text-[#FF3B00]">
+            className="text-black/60 hover:text-[#c42e00]">
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
@@ -154,7 +154,7 @@ export function PaymentFields({ form, change, hideFee }: { form: ContractForm; c
           + Añadir pago
         </button>
         {form.paymentTerms.length > 0 && (
-          <span className={`text-sm font-semibold ${total === 100 ? "text-black" : "text-[#FF3B00]"}`}>
+          <span className={`text-sm font-semibold ${total === 100 ? "text-black" : "text-[#c42e00]"}`}>
             Suma {total} %{total === 100 ? "" : " · debe ser 100 %"}
           </span>
         )}

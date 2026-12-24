@@ -22,7 +22,7 @@ export function ListCard({ list }: { list: CuratedListResponse }) {
         <p className="truncate text-base font-black text-black">{list.title}</p>
         {list.description && <p className="mt-1 line-clamp-2 text-xs text-gray-500">{list.description}</p>}
       </div>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
         {list.items.length} {list.items.length === 1 ? "elemento" : "elementos"}
       </p>
     </Link>

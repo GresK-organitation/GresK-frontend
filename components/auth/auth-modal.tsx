@@ -83,7 +83,7 @@ function FormField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required={required}
-        className="mt-1 w-full bg-transparent text-sm font-medium text-black placeholder:text-gray-300 focus:outline-none"
+        className="mt-1 w-full bg-transparent text-sm font-medium text-black placeholder:text-gray-500 focus:outline-none"
       />
     </div>
   )
@@ -139,7 +139,7 @@ function LoginForm({ onClose, stay }: { onClose: () => void; stay: boolean }) {
       />
 
       {errorMsg && (
-        <p className="pt-3 text-center text-xs font-bold text-red-600">{errorMsg}</p>
+        <p role="alert" className="pt-3 text-center text-xs font-bold text-red-600">{errorMsg}</p>
       )}
 
       <div className="pt-5">

@@ -89,7 +89,7 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {error && (
-            <div className="flex items-center gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#FF3B00]">
+            <div className="flex items-center gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#c42e00]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {error}
             </div>
@@ -106,10 +106,10 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
           ) : contracts.length === 0 ? (
             <p className="font-mono text-xs uppercase tracking-widest text-black/60">No tienes contratos firmados todavía.</p>
           ) : (
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Contrato firmado
-              </label>
+              </span>
               <select
                 value={linkedContractId}
                 onChange={(e) => setLinkedContractId(e.target.value)}
@@ -122,13 +122,13 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
           )}
 
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Tipo de acuerdo
-            </label>
+            </span>
             <select
               value={dealType}
               onChange={(e) => setDealType(e.target.value as SettlementDealType)}
@@ -138,13 +138,13 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
                 <option key={d} value={d}>{DEAL_TYPE_LABEL[d]}</option>
               ))}
             </select>
-          </div>
+          </label>
 
           {needsGuaranteed && (
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Importe garantizado (€)
-              </label>
+              </span>
               <input
                 type="number"
                 min="0"
@@ -153,14 +153,14 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
                 onChange={(e) => setGuaranteedAmount(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
+            </label>
           )}
 
           {needsPercentage && (
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 % del artista
-              </label>
+              </span>
               <input
                 type="number"
                 min="0"
@@ -170,14 +170,14 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
                 onChange={(e) => setArtistPercentage(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
+            </label>
           )}
 
           {needsThreshold && (
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Umbral de ingresos (€)
-              </label>
+              </span>
               <input
                 type="number"
                 min="0"
@@ -186,7 +186,7 @@ export function SettlementAgreementModal({ onClose, onCreated }: SettlementAgree
                 onChange={(e) => setRevenueThreshold(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
+            </label>
           )}
 
           <button

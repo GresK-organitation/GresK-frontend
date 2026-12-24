@@ -10,9 +10,9 @@ function Row({ href, label, hint }: { href: string; label: string; hint?: string
     >
       <div className="min-w-0">
         <p className="font-sans text-base font-black uppercase leading-tight text-black group-hover:text-white">{label}</p>
-        {hint && <p className="mt-0.5 font-mono text-xs text-black/50 group-hover:text-white/60">{hint}</p>}
+        {hint && <p className="mt-0.5 font-mono text-xs text-black/60 group-hover:text-white/60">{hint}</p>}
       </div>
-      <span className="shrink-0 font-mono text-sm font-bold text-black group-hover:text-[#FF3B00]">-&gt;</span>
+      <span className="shrink-0 font-mono text-sm font-bold text-black group-hover:text-[#c42e00]">-&gt;</span>
     </Link>
   )
 }
@@ -38,7 +38,7 @@ export function ProfileAccountPanel({
       <div className="flex items-center justify-between gap-3 border-b border-black px-5 py-4">
         <div>
           <p className="font-sans text-base font-black uppercase leading-tight text-black">Cuenta privada</p>
-          <p className="mt-0.5 font-mono text-xs text-black/50">
+          <p className="mt-0.5 font-mono text-xs text-black/60">
             Solo tus seguidores aceptados ven tus seguidores y seguidos.
           </p>
         </div>

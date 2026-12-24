@@ -27,7 +27,7 @@ export function JournalEntryCard({ entry }: { entry: JournalEntryResponse }) {
         {entry.media[0] ? (
           <Image src={entry.media[0].url} alt="" width={64} height={64} className="h-full w-full object-cover grayscale" />
         ) : (
-          <ImageIcon className="h-5 w-5 text-gray-300" />
+          <ImageIcon className="h-5 w-5 text-gray-500" />
         )}
       </div>
       <div className="min-w-0 flex-1">
@@ -50,7 +50,7 @@ export function JournalEntryCard({ entry }: { entry: JournalEntryResponse }) {
           </span>
         )}
         {entry.visibility === "PUBLIC" && (
-          <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Público</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Público</span>
         )}
       </div>
     </Link>

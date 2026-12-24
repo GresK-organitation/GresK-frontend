@@ -54,7 +54,7 @@ function ReviewItem({ review, followed }: { review: ReviewResponse; followed: bo
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 font-sans">
           {review.authorId ? (
-            <Link href={`/perfil/${review.authorId}?name=${encodeURIComponent(name)}`} className="block truncate text-base font-bold hover:text-[#FF3B00]">{name}</Link>
+            <Link href={`/perfil/${review.authorId}?name=${encodeURIComponent(name)}`} className="block truncate text-base font-bold hover:text-[#c42e00]">{name}</Link>
           ) : (
             <p className="truncate text-base font-bold">{name}</p>
           )}

@@ -113,7 +113,7 @@ export function NextStepCard({
           <>
             <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{step.title}</p>
             <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <p className={`max-w-xl text-sm ${holdExpired ? "font-semibold text-[#FF3B00]" : "text-black/80"}`}>
+              <p className={`max-w-xl text-sm ${holdExpired ? "font-semibold text-[#c42e00]" : "text-black/80"}`}>
                 {holdExpired ? "La opción ha caducado: confírmala o descarta la producción para liberar la fecha." : step.hint}
               </p>
               <button
@@ -125,7 +125,7 @@ export function NextStepCard({
               </button>
             </div>
             {missingRequired.length > 0 && (
-              <p className="mt-3 text-sm font-semibold text-[#FF3B00]">
+              <p className="mt-3 text-sm font-semibold text-[#c42e00]">
                 Para poder hacerlo falta: {missingRequired.map((r) => r.label.toLowerCase()).join(", ")}.
               </p>
             )}
@@ -136,7 +136,7 @@ export function NextStepCard({
           <ul className="mt-4 grid gap-x-6 gap-y-1 border-t border-black/15 pt-4 sm:grid-cols-2">
             {reqs.map((r) => (
               <li key={r.key} className="flex items-start gap-2 text-sm">
-                <span aria-hidden className={`mt-0.5 font-mono text-xs ${r.done ? "text-black" : r.required ? "text-[#FF3B00]" : "text-black/55"}`}>
+                <span aria-hidden className={`mt-0.5 font-mono text-xs ${r.done ? "text-black" : r.required ? "text-[#c42e00]" : "text-black/55"}`}>
                   {r.done ? "✓" : "○"}
                 </span>
                 <span className={r.done ? "text-black" : r.required ? "font-semibold text-black" : "text-black/65"}>
@@ -161,7 +161,7 @@ export function NextStepCard({
         </button>
         {canDiscard && !overdue && (
           <button onClick={() => onRun("cancel")} disabled={busy}
-            className="ml-auto text-sm font-semibold text-black/65 underline underline-offset-4 hover:text-[#FF3B00]">
+            className="ml-auto text-sm font-semibold text-black/65 underline underline-offset-4 hover:text-[#c42e00]">
             Descartar producción
           </button>
         )}

@@ -36,6 +36,7 @@ export function ClauseTemplatePickerModal({ contractType, onClose, onInsert }: P
             <h2 className="text-xl font-black text-black">Insertar cláusulas</h2>
           </div>
           <button
+            aria-label="Cerrar"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center border-2 border-black transition-colors hover:bg-black hover:text-white"
           >
@@ -51,7 +52,7 @@ export function ClauseTemplatePickerModal({ contractType, onClose, onInsert }: P
           )}
 
           {!loading && error && (
-            <p className={`px-4 py-3 text-center text-xs font-bold bg-white text-[#FF3B00]`}>
+            <p className={`px-4 py-3 text-center text-xs font-bold bg-white text-[#c42e00]`}>
               {errorMessage(error, "Error al cargar las cláusulas")}
             </p>
           )}

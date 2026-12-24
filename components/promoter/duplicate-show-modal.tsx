@@ -27,10 +27,10 @@ export function DuplicateShowModal({
         <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
           Crea un nuevo show en borrador con el mismo recinto, aforo y simulador de partida.
         </p>
-        <div className="mt-5">
-          <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Nombre del nuevo show</label>
+        <label className="block mt-5">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Nombre del nuevo show</span>
           <input value={name} onChange={(e) => setName(e.target.value)} className={`mt-1.5 ${EDITORIAL_INPUT}`} />
-        </div>
+        </label>
         <button
           onClick={() => name.trim() && onConfirm(name.trim())}
           disabled={!name.trim()}

@@ -24,7 +24,7 @@ export function EmailAttachmentsCard({ emailId, linked }: { emailId: string; lin
       <div className="border-b border-black/15 px-6 py-4">
         <p className="text-sm font-bold text-black">
           Adjuntos · {items.length}
-          {pending > 0 && <span className="ml-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">{pending} por validar</span>}
+          {pending > 0 && <span className="ml-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">{pending} por validar</span>}
         </p>
         {!linked && pending > 0 && (
           <p className="mt-1 text-xs text-black/65">Vincula el email a una producción para poder validar sus documentos.</p>

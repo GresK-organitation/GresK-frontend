@@ -45,10 +45,10 @@ export function EditorialToaster() {
           <p className="text-sm font-semibold leading-snug text-black">{t.message}</p>
           <button
             onClick={() => setItems((prev) => prev.filter((i) => i.id !== t.id))}
-            aria-label="Cerrar aviso"
             className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest text-black/60 hover:text-black"
           >
-            [ x ]
+            <span aria-hidden>[ x ]</span>
+            <span className="sr-only">Cerrar aviso</span>
           </button>
         </div>
       ))}

@@ -19,10 +19,10 @@ export function Tag({ className, children }: { className: string; children: Reac
 export function NowMarker({ now }: { now: number }) {
   return (
     <li className="relative flex items-center py-3" aria-label="Ahora">
-      <span className="w-14 shrink-0 text-right font-mono text-xs font-black text-[#FF3B00]">{hhmm(now)}</span>
+      <span className="w-14 shrink-0 text-right font-mono text-xs font-black text-[#c42e00]">{hhmm(now)}</span>
       <span aria-hidden className="relative z-10 ml-[0.6rem] mr-3 h-3 w-3 shrink-0 animate-pulse bg-[#FF3B00]" />
       <span className="h-0.5 flex-1 bg-[#FF3B00]" />
-      <span className="ml-2 font-mono text-[10px] font-black uppercase tracking-widest text-[#FF3B00]">Ahora</span>
+      <span className="ml-2 font-mono text-[10px] font-black uppercase tracking-widest text-[#c42e00]">Ahora</span>
     </li>
   )
 }
@@ -73,7 +73,7 @@ export function TimelineRow({
             {reason && <Tag className="border border-black bg-white text-black">Para ti · {reason}</Tag>}
           </span>
 
-          <span className="block font-sans text-2xl! font-black uppercase leading-[0.95] tracking-tight text-black group-hover:text-[#FF3B00]">
+          <span className="block font-sans text-2xl! font-black uppercase leading-[0.95] tracking-tight text-black group-hover:text-[#c42e00]">
             {event.title}
           </span>
           <span className="mt-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">

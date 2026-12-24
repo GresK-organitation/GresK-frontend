@@ -125,6 +125,7 @@ export function RiderChecklistModal({
             <h2 className="text-lg font-black text-black">{eventTitle}</h2>
           </div>
           <button
+            aria-label="Cerrar"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-black transition-colors hover:bg-black hover:text-white"
           >
@@ -157,10 +158,10 @@ export function RiderChecklistModal({
               </p>
 
               <div className="space-y-3">
-                <div>
-                  <label className="text-xs font-bold uppercase tracking-widest text-gray-600 block mb-1.5">
+                <label className="block">
+                  <span className="text-xs font-bold uppercase tracking-widest text-gray-600 block mb-1.5">
                     Artista
-                  </label>
+                  </span>
                   <select
                     value={selectedArtist}
                     onChange={(e) => handleArtistChange(e.target.value)}
@@ -171,13 +172,13 @@ export function RiderChecklistModal({
                       <option key={a.id} value={a.id}>{a.name}</option>
                     ))}
                   </select>
-                </div>
+                </label>
 
                 {selectedArtist && (
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-widest text-gray-600 block mb-1.5">
+                  <label className="block">
+                    <span className="text-xs font-bold uppercase tracking-widest text-gray-600 block mb-1.5">
                       Rider
-                    </label>
+                    </span>
                     {artistRiders.loading ? (
                       <p className="py-2 text-xs text-gray-600">Cargando riders…</p>
                     ) : riders.length === 0 ? (
@@ -196,7 +197,7 @@ export function RiderChecklistModal({
                         ))}
                       </select>
                     )}
-                  </div>
+                  </label>
                 )}
               </div>
 
@@ -273,6 +274,7 @@ export function RiderChecklistModal({
                         }`}
                       >
                         <button
+                          aria-label={item.confirmed ? "Confirmado" : "Confirmar"}
                           onClick={() => !item.confirmed && handleConfirm(item.entryId)}
                           disabled={item.confirmed || confirming === item.entryId}
                           className="mt-0.5 shrink-0 transition-opacity disabled:opacity-50"
@@ -282,7 +284,7 @@ export function RiderChecklistModal({
                           ) : item.confirmed ? (
                             <CheckCircle2 className="h-5 w-5 text-black" />
                           ) : (
-                            <Circle className="h-5 w-5 text-gray-300 hover:text-gray-500" />
+                            <Circle className="h-5 w-5 text-gray-500 hover:text-gray-500" />
                           )}
                         </button>
                         <div className="flex-1 min-w-0">

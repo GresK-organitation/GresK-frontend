@@ -42,13 +42,13 @@ const PAINS = [
 const AUTOMATIONS = [
   {
     tag: "Urgente",
-    tagClass: "self-start bg-[#FF3B00] px-1.5 py-0.5 text-white",
+    tagClass: "self-start bg-[#FF3B00] px-1.5 py-0.5 text-black",
     title: "Tu correo, ordenado",
     body: "Conecta Gmail: lo urgente sube arriba, cada correo se asocia a su show y la IA te deja un borrador de respuesta.",
   },
   {
     tag: "[ ! ] 12 días",
-    tagClass: "text-[#FF3B00]",
+    tagClass: "text-[#c42e00]",
     title: "Avisos a tiempo",
     body: "Documentos que caducan, firmas pendientes y pagos por vencer, antes de que sean un problema.",
   },
@@ -75,15 +75,16 @@ const AUDIENCE_DATA = [
 // ── Piezas comunes ───────────────────────────────────────────────────────────
 
 const WRAP = "mx-auto w-full max-w-[1200px] px-6"
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.12em] text-[#FF3B00]"
+const EYEBROW = "font-mono text-xs uppercase tracking-[0.12em]"
 const H2 = "mt-3.5 text-[clamp(32px,4.5vw,56px)]! font-black! leading-none! tracking-[-0.035em]!"
 const BTN_PRIMARY =
   "inline-flex min-h-11 items-center bg-black px-6 py-4 font-bold text-white transition-colors hover:bg-neutral-800"
 const BTN_SECONDARY =
   "inline-flex min-h-11 items-center border border-black bg-white px-6 py-4 font-bold text-black transition-colors hover:bg-[#F4F1EA]"
 
-function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <p className={`${EYEBROW} ${className}`}>{children}</p>
+/** Sobre fondo claro, el naranja de marca no llega al contraste mínimo en texto pequeño: va uno más oscuro. */
+function Eyebrow({ children, onBlack = false }: { children: React.ReactNode; onBlack?: boolean }) {
+  return <p className={`${EYEBROW} ${onBlack ? "text-[#FF3B00]" : "text-[#c42e00]"}`}>{children}</p>
 }
 
 function PhoneFrame({ children }: { children: React.ReactNode }) {
@@ -115,9 +116,9 @@ export default function LandingPage() {
             GresK
           </a>
           <nav aria-label="Secciones" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            <a href="#recorrido" className="hidden hover:text-[#FF3B00] sm:inline">Cómo funciona</a>
-            <a href="#publico" className="hidden hover:text-[#FF3B00] sm:inline">Tu público</a>
-            <a href="#estado" className="hidden hover:text-[#FF3B00] md:inline">En qué punto estamos</a>
+            <a href="#recorrido" className="hidden hover:text-[#c42e00] sm:inline">Cómo funciona</a>
+            <a href="#publico" className="hidden hover:text-[#c42e00] sm:inline">Tu público</a>
+            <a href="#estado" className="hidden hover:text-[#c42e00] md:inline">En qué punto estamos</a>
             <LandingSession />
             <a href="#opinion" className="bg-black px-4 py-3 font-bold text-white hover:bg-neutral-800">
               Dar mi opinión →
@@ -166,7 +167,7 @@ export default function LandingPage() {
         {/* ── 01 ¿Te suena? ─────────────────────────────────── */}
         <section className="bg-black py-[88px] text-white">
           <div className={WRAP}>
-            <Eyebrow>01 / ¿Te suena?</Eyebrow>
+            <Eyebrow onBlack>01 / ¿Te suena?</Eyebrow>
             <h2 className={`${H2} max-w-[820px] text-white`}>Cada show vive repartido en diez sitios distintos.</h2>
             <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-px border border-white/35 bg-white/35">
               {PAINS.map((p) => (
@@ -217,7 +218,7 @@ export default function LandingPage() {
         {/* ── 04 Tu público ─────────────────────────────────── */}
         <section id="publico" className="scroll-mt-20 bg-black py-24 text-white">
           <div className={WRAP}>
-            <Eyebrow>04 / El otro lado: tu público</Eyebrow>
+            <Eyebrow onBlack>04 / El otro lado: tu público</Eyebrow>
             <h2 className={`${H2} max-w-[900px] text-white`}>
               GresK no es solo un CRM. También es la app donde la gente decide a qué concierto ir.
             </h2>
@@ -252,7 +253,7 @@ export default function LandingPage() {
                     <p className="text-lg font-black">Mi Noche</p>
                     <p className="font-mono text-[10px] uppercase tracking-[0.12em]">{"// Hoy · sáb 19 dic"}</p>
                     {[
-                      { dot: "bg-[#FF3B00]", tag: "Tu entrada", tagClass: "text-[#FF3B00]", name: "Mango Social Club · 22:00" },
+                      { dot: "bg-[#FF3B00]", tag: "Tu entrada", tagClass: "text-[#c42e00]", name: "Mango Social Club · 22:00" },
                       { dot: "bg-black", tag: "Última hora · −45 %", tagClass: "", name: "KORA · 23:30" },
                       { dot: "border-[1.5px] border-black", tag: "Para ti · cerca", tagClass: "", name: "Nil Moret · 20:00" },
                     ].map((r) => (
@@ -279,7 +280,7 @@ export default function LandingPage() {
                   <div className="flex h-full flex-col gap-3 px-3.5 py-[18px]" aria-hidden="true">
                     <p className="text-lg font-black">Última hora</p>
                     <div className="border border-black bg-white p-2.5">
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#FF3B00]">Empieza en 3 h · quedan 18</p>
+                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#c42e00]">Empieza en 3 h · quedan 18</p>
                       <p className="mt-1.5 text-sm font-black">Hexa · Tour 2027</p>
                       <p className="text-[11px] text-black/65">Sala Cobalto</p>
                       <p className="mt-2 text-xl font-black">−45 %</p>

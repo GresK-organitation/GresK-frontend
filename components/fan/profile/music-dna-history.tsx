@@ -56,7 +56,7 @@ export function MusicDnaHistory() {
           {loading ? (
             <div className="h-32 w-full animate-pulse border border-black/15 bg-black/5" />
           ) : snapshots.length < 2 ? (
-            <p className="font-mono text-xs text-black/50">
+            <p className="font-mono text-xs text-black/60">
               Todavía no hay suficiente histórico para ver tu evolución. Vuelve más adelante.
             </p>
           ) : (

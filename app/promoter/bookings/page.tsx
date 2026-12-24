@@ -172,7 +172,7 @@ export default function BookingsPage() {
                           <Link
                             href={`/promoter/venues/${booking.venueId}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="font-bold text-black underline underline-offset-2 hover:text-[#FF3B00]"
+                            className="font-bold text-black underline underline-offset-2 hover:text-[#c42e00]"
                           >
                             {booking.venueName}
                           </Link>
@@ -183,7 +183,7 @@ export default function BookingsPage() {
                       </p>
                       <p className="mt-0.5 font-mono text-[11px] text-black/65">{formatDate(booking.eventDate)}</p>
                       {(booking.status === "HOLD_1" || booking.status === "HOLD_2") && booking.holdExpiresAt && (
-                        <p className="mt-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                        <p className="mt-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
                           Expira {formatDate(booking.holdExpiresAt)}
                         </p>
                       )}

@@ -41,36 +41,38 @@ export function CreateListModal({ list, onClose, onSaved }: Props) {
       <div className="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-black text-black">{list ? "Editar lista" : "Nueva lista"}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-black">
+          <button aria-label="Cerrar" onClick={onClose} className="text-gray-500 hover:text-black">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Título</label>
+        <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Título</span>
         <div className="mt-2 rounded-2xl border border-gray-200 bg-white p-3 focus-within:border-black">
           <input
+            aria-label="Título"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ej: Mejores directos de 2026"
             maxLength={120}
-            className="w-full bg-transparent text-sm font-bold text-black placeholder:text-gray-400 focus:outline-none"
+            className="w-full bg-transparent text-sm font-bold text-black placeholder:text-gray-500 focus:outline-none"
           />
         </div>
 
-        <label className="mt-4 block text-[10px] font-bold uppercase tracking-widest text-gray-500">
+        <span className="mt-4 block text-[10px] font-bold uppercase tracking-widest text-gray-500">
           Descripción (opcional)
-        </label>
+        </span>
         <div className="mt-2 rounded-2xl border border-gray-200 bg-white p-3 focus-within:border-black">
           <textarea
+            aria-label="Descripción"
             value={description}
             onChange={(e) => setDescription(e.target.value.slice(0, 500))}
             rows={3}
-            className="w-full resize-none bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+            className="w-full resize-none bg-transparent text-sm text-black placeholder:text-gray-500 focus:outline-none"
           />
         </div>
 
-        <label className="mt-4 block text-[10px] font-bold uppercase tracking-widest text-gray-500">Visibilidad</label>
+        <span className="mt-4 block text-[10px] font-bold uppercase tracking-widest text-gray-500">Visibilidad</span>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {(["PRIVATE", "PUBLIC"] as ListVisibility[]).map((v) => (
             <button

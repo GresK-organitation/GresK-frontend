@@ -47,7 +47,7 @@ export default function OtherUserProfilePage() {
             <Image src={avatarUrl} alt={name} fill sizes="80px" className="object-cover grayscale" />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              <User className="h-8 w-8 text-black/40" />
+              <User className="h-8 w-8 text-black/60" />
             </div>
           )}
         </div>
@@ -63,13 +63,13 @@ export default function OtherUserProfilePage() {
               </span>
             )}
           </div>
-          {city && <p className="mt-1 font-mono text-xs uppercase tracking-widest text-black/50">{"// "}{city}</p>}
+          {city && <p className="mt-1 font-mono text-xs uppercase tracking-widest text-black/60">{"// "}{city}</p>}
 
           <div className="mt-3 flex items-center gap-4 font-mono text-xs uppercase tracking-widest">
-            <button onClick={() => setActiveTab("followers")} className="text-black/60 hover:text-[#FF3B00]">
+            <button onClick={() => setActiveTab("followers")} className="text-black/60 hover:text-[#c42e00]">
               <span className="font-black text-black">{stats?.followersCount ?? "—"}</span> seguidores
             </button>
-            <button onClick={() => setActiveTab("following")} className="text-black/60 hover:text-[#FF3B00]">
+            <button onClick={() => setActiveTab("following")} className="text-black/60 hover:text-[#c42e00]">
               <span className="font-black text-black">{stats?.followingCount ?? "—"}</span> siguiendo
             </button>
           </div>

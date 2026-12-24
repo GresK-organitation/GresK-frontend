@@ -8,7 +8,7 @@ function Tile({ label, value, hint, alert }: { label: string; value: string; hin
   return (
     <div className="bg-white p-4">
       <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{label}</p>
-      <p className={`mt-1 font-sans text-2xl font-black ${alert ? "text-[#FF3B00]" : "text-black"}`}>{value}</p>
+      <p className={`mt-1 font-sans text-2xl font-black ${alert ? "text-[#c42e00]" : "text-black"}`}>{value}</p>
       {hint && <p className="mt-0.5 text-xs text-black/65">{hint}</p>}
     </div>
   )

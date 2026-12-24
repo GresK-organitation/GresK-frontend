@@ -78,7 +78,7 @@ export function AddItemModal({ listId, existingEntryIds, onClose, onAdded }: Pro
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-black text-black">Añadir a la lista</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-black">
+          <button aria-label="Cerrar" onClick={onClose} className="text-gray-500 hover:text-black">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -112,7 +112,7 @@ export function AddItemModal({ listId, existingEntryIds, onClose, onAdded }: Pro
 
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <p className="py-8 text-center text-sm font-semibold text-gray-400">Cargando…</p>
+            <p className="py-8 text-center text-sm font-semibold text-gray-500">Cargando…</p>
           ) : tab === "JOURNAL_ENTRY" ? (
             entries.length === 0 ? (
               <p className="py-8 text-center text-sm text-gray-500">No tienes entradas de diario todavía.</p>
@@ -131,7 +131,7 @@ export function AddItemModal({ listId, existingEntryIds, onClose, onAdded }: Pro
                         <p className="truncate text-sm font-bold text-black">{e.artistName ?? "Artista sin nombre"}</p>
                         <p className="text-xs text-gray-500">{e.date}</p>
                       </div>
-                      {already && <span className="text-[10px] font-bold uppercase text-gray-400">Ya está</span>}
+                      {already && <span className="text-[10px] font-bold uppercase text-gray-500">Ya está</span>}
                     </button>
                   )
                 })}
@@ -158,7 +158,7 @@ export function AddItemModal({ listId, existingEntryIds, onClose, onAdded }: Pro
                         <p className="truncate text-sm font-bold text-black">{r.authorName ?? "Reseña"}</p>
                         <p className="truncate text-xs text-gray-500">{r.comment ?? `${r.overallRating}/5`}</p>
                       </div>
-                      {already && <span className="text-[10px] font-bold uppercase text-gray-400">Ya está</span>}
+                      {already && <span className="text-[10px] font-bold uppercase text-gray-500">Ya está</span>}
                     </button>
                   )
                 })}

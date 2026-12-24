@@ -88,7 +88,7 @@ export default function UnassignedPage() {
 
       {error && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-[#FF3B00] bg-white px-4 py-3">
-          <p className="text-sm font-semibold text-[#FF3B00]">{error}</p>
+          <p className="text-sm font-semibold text-[#c42e00]">{error}</p>
           <button onClick={() => void load()} className={EDITORIAL_BTN}>Reintentar</button>
         </div>
       )}

@@ -61,10 +61,10 @@ function TicketQrSlide({
         <h2 className="mt-4 w-full truncate text-center font-sans text-lg! font-black uppercase leading-tight tracking-tight text-black">
           {event?.title ?? "Tu entrada"}
         </h2>
-        <p className="mt-1 w-full truncate text-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/50">
+        <p className="mt-1 w-full truncate text-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
           {fmtTime(event?.eventDate)} · {event?.place ?? event?.city ?? "—"}
         </p>
-        <span className="mt-3 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60 group-hover:text-[#FF3B00]">
+        <span className="mt-3 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60 group-hover:text-[#c42e00]">
           <Maximize2 className="h-3 w-3" /> Ampliar
         </span>
       </div>

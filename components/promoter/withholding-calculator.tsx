@@ -60,10 +60,10 @@ export function WithholdingCalculator({
 
   return (
     <div className="space-y-3 bg-[#F4F1EA] p-4">
-      <div>
-        <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+      <label className="block">
+        <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
           Retención
-        </label>
+        </span>
         <select
           value={withholdingKind}
           onChange={(e) => onWithholdingKindChange(e.target.value as WithholdingKind)}
@@ -73,14 +73,14 @@ export function WithholdingCalculator({
             <option key={k} value={k}>{WITHHOLDING_LABEL[k]}</option>
           ))}
         </select>
-      </div>
+      </label>
 
       {withholdingKind !== "NONE" && (
         <>
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               % de retención (editable)
-            </label>
+            </span>
             <input
               type="number"
               min="0"
@@ -93,7 +93,7 @@ export function WithholdingCalculator({
             <p className="mt-1 text-[11px] text-black/65">
               Tasa orientativa precargada por defecto — puedes ajustarla antes de confirmar.
             </p>
-          </div>
+          </label>
 
           <div className="flex items-center justify-between border-t border-black/30 pt-3 text-sm">
             <span className="font-medium text-black/60">Importe neto estimado</span>

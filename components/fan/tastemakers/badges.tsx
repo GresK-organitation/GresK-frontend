@@ -31,7 +31,7 @@ export function RecommendationStatusBadge({ status }: { status: RecommendationSt
       ? "bg-black text-white"
       : status === "DRAFT"
         ? "border border-gray-300 bg-white text-gray-600"
-        : "bg-gray-100 text-gray-400 line-through"
+        : "bg-gray-100 text-gray-500 line-through"
   return (
     <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${classes}`}>
       {RECOMMENDATION_STATUS_LABELS[status]}

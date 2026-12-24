@@ -186,7 +186,7 @@ export default function ReviewPage() {
 
         {/* Cabecera */}
         <section className="mb-8 border-b-2 border-black pb-6">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/50">{"//"} Valoración</p>
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/60">{"//"} Valoración</p>
           <h1 className="mt-1 font-sans text-4xl font-black uppercase leading-[0.9] tracking-tighter text-black sm:text-6xl">
             ¿Cómo fue
             <br />
@@ -230,22 +230,22 @@ export default function ReviewPage() {
               placeholder="¿Qué fue lo mejor de la noche?"
               rows={4}
               aria-label="Comentario"
-              className="w-full resize-none bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/30"
+              className="w-full resize-none bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/60"
             />
             <div className="mt-2 flex items-center justify-between border-t border-black pt-2">
               {reviewId ? (
                 <span />
               ) : hasComment && allRated ? (
-                <span className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                <span className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-widest text-[#c42e00]">
                   <Check className="h-3 w-3" />
                   +{BONUS_COMPLETE} pts bonus
                 </span>
               ) : (
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/40">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                   Feedback completo +{BONUS_COMPLETE} pts
                 </span>
               )}
-              <span className="font-mono text-[10px] font-bold text-black/40">{comment.length}/300</span>
+              <span className="font-mono text-[10px] font-bold text-black/60">{comment.length}/300</span>
             </div>
           </div>
         </section>
@@ -277,7 +277,7 @@ export default function ReviewPage() {
         </section>}
 
         {submitError && (
-          <p role="alert" className="mb-4 border-2 border-[#FF3B00] bg-white p-3 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+          <p role="alert" className="mb-4 border-2 border-[#FF3B00] bg-white p-3 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
             {submitError}
           </p>
         )}
@@ -306,7 +306,7 @@ export default function ReviewPage() {
           className={`flex w-full items-center justify-center gap-2 border-2 border-black px-6 py-4 font-mono text-sm font-bold uppercase tracking-widest transition-colors ${
             allRated || submitted
               ? "bg-[#FF3B00] text-black hover:bg-black hover:text-white disabled:opacity-70"
-              : "cursor-not-allowed bg-white text-black/30"
+              : "cursor-not-allowed bg-white text-black/60"
           }`}
         >
           {submitted && !submitting ? (
@@ -323,7 +323,7 @@ export default function ReviewPage() {
           )}
         </button>
         {!allRated && (
-          <p className="mt-3 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-black/40">
+          <p className="mt-3 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
             Puntúa las 5 categorías para enviar
           </p>
         )}

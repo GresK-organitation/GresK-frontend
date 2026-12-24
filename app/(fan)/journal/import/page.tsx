@@ -123,18 +123,21 @@ export default function JournalImportPage() {
           {rows.map((row) => (
             <div key={row.key} className="grid grid-cols-12 gap-2 rounded-2xl border border-gray-200 bg-white p-3">
               <input
+                aria-label="Artista"
                 value={row.artistName}
                 onChange={(e) => updateRow(row.key, { artistName: e.target.value })}
                 placeholder="Artista"
                 className="col-span-3 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
               />
               <input
+                aria-label="Fecha"
                 type="date"
                 value={row.date}
                 onChange={(e) => updateRow(row.key, { date: e.target.value })}
                 className="col-span-2 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
               />
               <select
+                aria-label="Precisión de la fecha"
                 value={row.datePrecision}
                 onChange={(e) => updateRow(row.key, { datePrecision: e.target.value as DatePrecision })}
                 className="col-span-2 rounded-xl border border-gray-200 px-2 py-2 text-xs focus:border-black focus:outline-none"
@@ -144,20 +147,23 @@ export default function JournalImportPage() {
                 <option value="YEAR">Año</option>
               </select>
               <input
+                aria-label="Sala"
                 value={row.venueName}
                 onChange={(e) => updateRow(row.key, { venueName: e.target.value })}
                 placeholder="Sala"
                 className="col-span-2 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
               />
               <input
+                aria-label="Ciudad"
                 value={row.city}
                 onChange={(e) => updateRow(row.key, { city: e.target.value })}
                 placeholder="Ciudad"
                 className="col-span-2 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-black focus:outline-none"
               />
               <button
+                aria-label="Quitar fila"
                 onClick={() => removeRow(row.key)}
-                className="col-span-1 flex items-center justify-center text-gray-400 hover:text-black"
+                className="col-span-1 flex items-center justify-center text-gray-500 hover:text-black"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

@@ -121,7 +121,7 @@ function IntegrationsContent() {
         )}
 
         {connectError && (
-          <div className="mb-6 flex items-center gap-2 border border-[#FF3B00] bg-white px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+          <div className="mb-6 flex items-center gap-2 border border-[#FF3B00] bg-white px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {CONNECT_ERRORS[connectError] ?? CONNECT_FAILED}
           </div>
@@ -157,7 +157,7 @@ function IntegrationsContent() {
                 </div>
 
                 {(account.status === "ERROR" || account.status === "TOKEN_EXPIRED") && (
-                  <div className="mt-4 flex items-start gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+                  <div className="mt-4 flex items-start gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
                     {account.lastError ?? "La conexión falló o el token expiró"}
                   </div>

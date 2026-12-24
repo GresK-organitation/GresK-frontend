@@ -27,7 +27,7 @@ export function TicketCard({ ticket, event, past = false }: EnrichedTicket & { p
         </div>
       ) : (
         <div className="flex w-20 shrink-0 items-center justify-center border-r border-black bg-black/5">
-          <Ticket className="h-6 w-6 text-black/20" />
+          <Ticket className="h-6 w-6 text-black/60" />
         </div>
       )}
 
@@ -35,10 +35,10 @@ export function TicketCard({ ticket, event, past = false }: EnrichedTicket & { p
         <h3 className="truncate font-sans text-sm! font-black uppercase leading-tight tracking-tight text-black">
           {title}
         </h3>
-        <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-black/50">
+        <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
           {fmtDate(event?.eventDate)} · {fmtTime(event?.eventDate)}
         </p>
-        <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-black/50">{venue}</p>
+        <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">{venue}</p>
         {notice && <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">{notice}</p>}
       </div>
 

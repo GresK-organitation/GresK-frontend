@@ -45,8 +45,8 @@ const STATUS_META: Record<
   PENDING:     { label: "Pendiente",    icon: <Clock className="h-3 w-3" />,           className: "text-black/65" },
   PROCESSING:  { label: "Procesando",   icon: <Loader2 className="h-3 w-3 animate-spin" />, className: "text-black/60" },
   DONE:        { label: "Procesado",    icon: <CheckCircle2 className="h-3 w-3" />,    className: "text-black/60" },
-  FAILED:      { label: "Error",        icon: <AlertTriangle className="h-3 w-3" />,   className: "text-[#FF3B00]" },
-  DEAD_LETTER: { label: "Sin procesar", icon: <XCircle className="h-3 w-3" />,         className: "text-[#FF3B00]" },
+  FAILED:      { label: "Error",        icon: <AlertTriangle className="h-3 w-3" />,   className: "text-[#c42e00]" },
+  DEAD_LETTER: { label: "Sin procesar", icon: <XCircle className="h-3 w-3" />,         className: "text-[#c42e00]" },
 }
 
 const ALL_CLASSIFICATIONS: Array<EmailClassification | "ALL"> = [
@@ -154,7 +154,7 @@ export default function EmailInboxPage() {
         </div>
         <div className={`border p-4 ${failedCount > 0 ? "border-[#FF3B00] bg-white" : "border-black bg-white"}`}>
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Con error</p>
-          <p className={`mt-1 font-sans text-3xl font-black ${failedCount > 0 ? "text-[#FF3B00]" : "text-black"}`}>{failedCount}</p>
+          <p className={`mt-1 font-sans text-3xl font-black ${failedCount > 0 ? "text-[#c42e00]" : "text-black"}`}>{failedCount}</p>
         </div>
       </div>
 
@@ -172,6 +172,7 @@ export default function EmailInboxPage() {
         <div className="flex min-w-[180px] flex-1 items-center gap-2 border border-black bg-white px-3 py-2 focus-within:bg-[#F4F1EA]">
           <Search className="h-4 w-4 shrink-0 text-black" />
           <input
+            aria-label="Buscar por asunto o remitente"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="BUSCAR POR ASUNTO O REMITENTE…"
@@ -181,6 +182,7 @@ export default function EmailInboxPage() {
 
         {/* Classification filter */}
         <select
+          aria-label="Categoría"
           value={classFilter}
           onChange={(e) => setClassFilter(e.target.value as EmailClassification | "ALL")}
           className="cursor-pointer border border-black bg-white px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black outline-none focus:bg-[#F4F1EA]"
@@ -193,6 +195,7 @@ export default function EmailInboxPage() {
 
         {/* Status filter */}
         <select
+          aria-label="Estado"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as ProcessingStatus | "ALL")}
           className="cursor-pointer border border-black bg-white px-3 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black outline-none focus:bg-[#F4F1EA]"
@@ -239,7 +242,7 @@ export default function EmailInboxPage() {
                 className={`group flex w-full items-center gap-4 border-l-2 bg-white px-6 py-4 text-left transition-colors hover:bg-[#F4F1EA] ${isError ? "border-[#FF3B00]" : "border-transparent"}`}
               >
                 {/* Icon */}
-                <div className={`flex h-9 w-9 shrink-0 items-center justify-center border ${isError ? "border-[#FF3B00] text-[#FF3B00]" : "border-black text-black"}`}>
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center border ${isError ? "border-[#FF3B00] text-[#c42e00]" : "border-black text-black"}`}>
                   <Mail className="h-4 w-4" />
                 </div>
 
@@ -269,7 +272,7 @@ export default function EmailInboxPage() {
                 {/* Time + arrow */}
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="font-mono text-xs text-black/65">{formatRelativeTime(email.receivedAt)}</span>
-                  <span className="font-mono text-xs font-bold text-black group-hover:text-[#FF3B00]">-&gt;</span>
+                  <span className="font-mono text-xs font-bold text-black group-hover:text-[#c42e00]">-&gt;</span>
                 </div>
               </button>
             )

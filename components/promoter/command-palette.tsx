@@ -239,6 +239,7 @@ function PaletteBody({ mode, onClose, onOpenHelp }: { mode: PaletteMode; onClose
         <div className="flex items-center gap-3 border-b-2 border-black px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-black" aria-hidden />
           <input
+            aria-label="Buscar o ejecutar una acción"
             ref={inputRef}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setCursor(0) }}
@@ -280,7 +281,7 @@ function PaletteBody({ mode, onClose, onOpenHelp }: { mode: PaletteMode; onClose
             )
           })}
           {loading && <li className="px-4 py-3 text-sm text-black/65">Buscando…</li>}
-          {failed && <li className="px-4 py-3 text-sm font-semibold text-[#FF3B00]">No se pudo buscar. Las acciones siguen disponibles.</li>}
+          {failed && <li className="px-4 py-3 text-sm font-semibold text-[#c42e00]">No se pudo buscar. Las acciones siguen disponibles.</li>}
           {!loading && !failed && items.length === 0 && (
             <li className="px-4 py-6 text-center text-sm text-black/65">Sin resultados para «{query.trim()}».</li>
           )}

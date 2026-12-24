@@ -144,7 +144,7 @@ function NewShowPageContent() {
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/70">
             {"// Borrador recuperado: "}{show.name}
           </p>
-          <button onClick={startOver} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]">
+          <button onClick={startOver} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#c42e00]">
             Empezar de cero
           </button>
         </div>
@@ -227,7 +227,7 @@ function LinkagePanel({ show, riderLinked }: { show: ShowResponse | null; riderL
             <a href={i.href} className="flex items-start gap-3 px-4 py-2.5 transition-colors hover:bg-[#F4F1EA]">
               {i.done
                 ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-black" />
-                : <Circle className={`mt-0.5 h-4 w-4 shrink-0 ${i.optional ? "text-black/55" : "text-[#FF3B00]"}`} />}
+                : <Circle className={`mt-0.5 h-4 w-4 shrink-0 ${i.optional ? "text-black/55" : "text-[#c42e00]"}`} />}
               <div className="min-w-0">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black">
                   {i.label}{i.optional && <span className="ml-1 text-black/55">· opcional</span>}
@@ -240,14 +240,14 @@ function LinkagePanel({ show, riderLinked }: { show: ShowResponse | null; riderL
       </ul>
       <div className="border-t-2 border-black px-4 py-3 max-lg:border-t">
         {next ? (
-          <a href={next.href} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]">
+          <a href={next.href} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#c42e00]">
             Siguiente: {next.label} -&gt;
           </a>
         ) : (
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black">Todo conectado</p>
         )}
         {show && required.every((i) => i.done) && (
-          <Link href={`/promoter/shows/${show.id}`} className="mt-2 block font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00] hover:underline">
+          <Link href={`/promoter/shows/${show.id}`} className="mt-2 block font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00] hover:underline">
             Confirmar y abrir venta →
           </Link>
         )}
@@ -289,7 +289,7 @@ function SectionCard({
       >
         <div>
           <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">
-            <span className="text-[#FF3B00]">{index}</span> / {title}
+            <span className="text-[#c42e00]">{index}</span> / {title}
             {complete && <CheckCircle2 className="ml-2 inline h-4 w-4 align-[-2px] text-black" />}
           </h2>
           <p className="mt-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
@@ -360,7 +360,7 @@ function BasicsSection({
       subtitle="Nombre, fecha y hora del show"
       complete={!!show?.name}
     >
-      <div>
+      <label className="block">
         <Label>Nombre del show</Label>
         <input
           type="text"
@@ -370,27 +370,27 @@ function BasicsSection({
           className={`mt-1.5 text-base font-bold ${EDITORIAL_INPUT}`}
           maxLength={80}
         />
-      </div>
+      </label>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div>
+        <label className="block">
           <Label>Fecha</Label>
           <div className="relative mt-1.5">
             <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/60" />
             <input type="date" value={date} min={todayStr} onChange={(e) => setDate(e.target.value)} className={`pl-9 ${EDITORIAL_INPUT}`} />
           </div>
-        </div>
-        <div>
+        </label>
+        <label className="block">
           <Label>Hora</Label>
           <div className="relative mt-1.5">
             <Clock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/60" />
             <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`pl-9 ${EDITORIAL_INPUT}`} />
           </div>
-        </div>
+        </label>
       </div>
 
       {date && !dateIsValid && (
-        <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] La fecha y hora deben ser futuras</p>
+        <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] La fecha y hora deben ser futuras</p>
       )}
       <Feedback error={error} warning={warning} saved={saved ? (show ? "Actualizado" : "Producción creada") : null} />
 
@@ -549,7 +549,7 @@ function VenueSection({
           )}
 
           {selectedVenue && (
-            <Link href={`/promoter/venues/${selectedVenue.id}`} target="_blank" className="mt-4 inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 hover:text-[#FF3B00]">
+            <Link href={`/promoter/venues/${selectedVenue.id}`} target="_blank" className="mt-4 inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 hover:text-[#c42e00]">
               <MapPin className="mr-1 inline h-3 w-3" />Ver ficha técnica (hora límite, evacuación, carga) -&gt;
             </Link>
           )}
@@ -619,20 +619,20 @@ function InlineCapacityForm({
 
   return (
     <div className={`p-5 ${EDITORIAL_CARD}`}>
-      <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+      <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
         <AlertTriangle className="h-4 w-4" />
         Este recinto todavía no tiene aforos — añade el primero
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
-        <div><Label>Código</Label><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="PISTA" className={`mt-1.5 ${EDITORIAL_INPUT}`} /></div>
-        <div><Label>Nombre</Label><input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Pista" className={`mt-1.5 ${EDITORIAL_INPUT}`} /></div>
-        <div>
+        <label className="block"><Label>Código</Label><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="PISTA" className={`mt-1.5 ${EDITORIAL_INPUT}`} /></label>
+        <label className="block"><Label>Nombre</Label><input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Pista" className={`mt-1.5 ${EDITORIAL_INPUT}`} /></label>
+        <label className="block">
           <Label>Disposición</Label>
           <select value={layout} onChange={(e) => setLayout(e.target.value as CapacityLayout)} className={`mt-1.5 ${EDITORIAL_INPUT}`}>
             {LAYOUTS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
-        </div>
-        <div><Label>Aforo máx.</Label><input type="number" min="1" value={maxCapacity} onChange={(e) => setMaxCapacity(e.target.value)} placeholder="400" className={`mt-1.5 ${EDITORIAL_INPUT}`} /></div>
+        </label>
+        <label className="block"><Label>Aforo máx.</Label><input type="number" min="1" value={maxCapacity} onChange={(e) => setMaxCapacity(e.target.value)} placeholder="400" className={`mt-1.5 ${EDITORIAL_INPUT}`} /></label>
       </div>
       <Feedback error={error} warning={null} saved={null} />
       <button onClick={handleSubmit} disabled={saving || !valid} className={`mt-4 ${EDITORIAL_BTN_INVERSE}`}>
@@ -740,7 +740,7 @@ function RiderSection({
           <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">
             {checklist.items.length} elemento{checklist.items.length !== 1 ? "s" : ""} por confirmar con la sala. Se gestiona desde el panel de la promotora.
           </p>
-          <Link href="/promoter" className="mt-3 inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]">
+          <Link href="/promoter" className="mt-3 inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#c42e00]">
             Abrir checklist →
           </Link>
         </div>
@@ -753,7 +753,7 @@ function RiderSection({
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
             Ningún artista del cartel tiene un rider listo.
           </p>
-          <Link href="/promoter/riders/new" target="_blank" className="mt-2 inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]">
+          <Link href="/promoter/riders/new" target="_blank" className="mt-2 inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#c42e00]">
             Crear un rider →
           </Link>
         </div>
@@ -871,7 +871,7 @@ function SimulatorSection({
       defaultOpen={false}
     >
       {!capacity && show && (
-        <p className="mb-4 flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+        <p className="mb-4 flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
           <AlertTriangle className="h-3.5 w-3.5" />
           Asigna un recinto y aforo antes de simular.
         </p>
@@ -879,7 +879,7 @@ function SimulatorSection({
 
       <div className="mb-2 flex items-center justify-between">
         <Label>Costes</Label>
-        <button onClick={addLineItem} className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]">
+        <button onClick={addLineItem} className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#c42e00]">
           <Plus className="h-3 w-3" />
           Añadir coste
         </button>
@@ -894,6 +894,7 @@ function SimulatorSection({
           {costLineItems.map((item, idx) => (
             <div key={idx} className="grid grid-cols-2 items-center gap-2 border border-black bg-white p-2 sm:grid-cols-12">
               <select
+                aria-label="Categoría"
                 value={item.category}
                 onChange={(e) => updateLineItem(idx, { category: e.target.value as CostLineItem["category"] })}
                 className="col-span-2 border border-black bg-white px-1.5 py-1.5 font-mono text-[11px] font-bold uppercase text-black outline-none sm:col-span-3"
@@ -901,12 +902,14 @@ function SimulatorSection({
                 {COST_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
               <input
+                aria-label="Concepto"
                 value={item.label}
                 onChange={(e) => updateLineItem(idx, { label: e.target.value })}
                 placeholder="Concepto"
                 className="col-span-2 border border-black bg-white px-2 py-1.5 font-mono text-xs text-black outline-none placeholder:text-black/55 focus:bg-[#F4F1EA] sm:col-span-4"
               />
               <input
+                aria-label="Importe"
                 type="number"
                 min="0"
                 step="0.01"
@@ -916,6 +919,7 @@ function SimulatorSection({
                 className="col-span-1 border border-black bg-white px-2 py-1.5 font-mono text-xs font-bold text-black outline-none placeholder:text-black/55 focus:bg-[#F4F1EA] sm:col-span-2"
               />
               <select
+                aria-label="Tipo de coste"
                 value={item.nature}
                 onChange={(e) => updateLineItem(idx, { nature: e.target.value as CostLineItem["nature"] })}
                 className="col-span-1 border border-black bg-white px-1.5 py-1.5 font-mono text-[11px] font-bold uppercase text-black outline-none sm:col-span-2"
@@ -923,7 +927,7 @@ function SimulatorSection({
                 <option value="FIXED">Fijo</option>
                 <option value="VARIABLE_PER_ATTENDEE">Por asistente</option>
               </select>
-              <button onClick={() => removeLineItem(idx)} aria-label="Quitar coste" className="col-span-2 flex justify-end text-black/60 hover:text-[#FF3B00] sm:col-span-1">
+              <button onClick={() => removeLineItem(idx)} aria-label="Quitar coste" className="col-span-2 flex justify-end text-black/60 hover:text-[#c42e00] sm:col-span-1">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -932,7 +936,7 @@ function SimulatorSection({
       )}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
+        <label className="block">
           <Label>Precio medio de entrada (€)</Label>
           <input
             type="number" min="0" step="0.5"
@@ -944,8 +948,8 @@ function SimulatorSection({
           {pricePrefilled != null && (
             <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">Tomado de la ficha pública</p>
           )}
-        </div>
-        <div>
+        </label>
+        <label className="block">
           <Label>% de aforo esperado vendido</Label>
           <input
             type="number" min="1" max="100" step="1"
@@ -953,7 +957,7 @@ function SimulatorSection({
             onChange={(e) => setExpectedSelloutPercent(e.target.value)}
             className={`mt-1.5 text-lg font-black ${EDITORIAL_INPUT}`}
           />
-        </div>
+        </label>
       </div>
 
       <Feedback error={error} warning={null} saved={null} />
@@ -993,7 +997,7 @@ function Stat({ label, value, negative }: { label: string; value: string; negati
   return (
     <div className="bg-white p-3">
       <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">{label}</p>
-      <p className={`mt-0.5 font-mono text-base font-black ${negative ? "text-[#FF3B00]" : "text-black"}`}>{value}</p>
+      <p className={`mt-0.5 font-mono text-base font-black ${negative ? "text-[#c42e00]" : "text-black"}`}>{value}</p>
     </div>
   )
 }
@@ -1001,14 +1005,14 @@ function Stat({ label, value, negative }: { label: string; value: string; negati
 // ── Sub-componentes ─────────────────────────────────────────────────────────
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{children}</label>
+  return <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{children}</span>
 }
 
 function Feedback({ error, warning, saved }: { error: string | null; warning: string | null; saved: string | null }) {
   return (
     <>
-      {error && <p className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] {error}</p>}
-      {warning && <p className="mt-3 border border-[#FF3B00] p-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] {warning}</p>}
+      {error && <p className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] {error}</p>}
+      {warning && <p className="mt-3 border border-[#FF3B00] p-2 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] {warning}</p>}
       {saved && <p className="mt-3 flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-black"><CheckCircle2 className="h-3.5 w-3.5" />{saved}</p>}
     </>
   )

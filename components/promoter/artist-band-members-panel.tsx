@@ -114,22 +114,22 @@ function AddMemberForm({
   return (
     <div className="space-y-3 border border-black bg-white p-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Nombre</label>
+        <label className="block">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Nombre</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="mt-1 w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
           />
-        </div>
-        <div>
-          <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Instrumento / rol (opcional)</label>
+        </label>
+        <label className="block">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Instrumento / rol (opcional)</span>
           <input
             value={role}
             onChange={(e) => setRole(e.target.value)}
             className="mt-1 w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
           />
-        </div>
+        </label>
       </div>
       {error && <p className="font-mono text-xs font-bold text-black/70">{error}</p>}
       <div className="flex items-center justify-end gap-2">
@@ -169,7 +169,7 @@ function BandMemberRow({
         </div>
         <button
           onClick={() => setExpanded((v) => !v)}
-          className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+          className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
         >
           {member.documents.length} documento{member.documents.length === 1 ? "" : "s"}
           <ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} />
@@ -261,8 +261,8 @@ function DocumentForm({
   return (
     <div className="space-y-3 border border-black/30 bg-[#F4F1EA] p-3">
       <div className="grid gap-2 sm:grid-cols-2">
-        <div>
-          <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">Tipo</label>
+        <label className="block">
+          <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">Tipo</span>
           <select
             value={documentType}
             onChange={(e) => setDocumentType(e.target.value as DocumentType)}
@@ -272,32 +272,32 @@ function DocumentForm({
               <option key={t} value={t}>{DOCUMENT_LABELS[t]}</option>
             ))}
           </select>
-        </div>
-        <div>
-          <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">Número</label>
+        </label>
+        <label className="block">
+          <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">Número</span>
           <input
             value={documentNumber}
             onChange={(e) => setDocumentNumber(e.target.value)}
             className="mt-1 w-full border border-black bg-white px-2 py-1.5 font-mono text-xs text-black outline-none focus:bg-[#F4F1EA]"
           />
-        </div>
-        <div>
-          <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">País emisor</label>
+        </label>
+        <label className="block">
+          <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">País emisor</span>
           <input
             value={issuingCountry}
             onChange={(e) => setIssuingCountry(e.target.value)}
             className="mt-1 w-full border border-black bg-white px-2 py-1.5 font-mono text-xs text-black outline-none focus:bg-[#F4F1EA]"
           />
-        </div>
-        <div>
-          <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">Caducidad</label>
+        </label>
+        <label className="block">
+          <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">Caducidad</span>
           <input
             type="date"
             value={expiryDate}
             onChange={(e) => setExpiryDate(e.target.value)}
             className="mt-1 w-full border border-black bg-white px-2 py-1.5 font-mono text-xs text-black outline-none focus:bg-[#F4F1EA]"
           />
-        </div>
+        </label>
       </div>
       {error && <p className="font-mono text-xs font-bold text-black/70">{error}</p>}
       <div className="flex items-center justify-end gap-2">

@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth-context"
 /** Se descarga al pulsar «Entrar»: casi nadie que visita la landing lo abre. */
 const AuthModal = dynamic(() => import("@/components/auth/auth-modal").then((m) => m.AuthModal))
 
-const LINK = "underline underline-offset-4 hover:text-[#FF3B00]"
+const LINK = "underline underline-offset-4 hover:text-[#c42e00]"
 
 /** Lo único de la cabecera que depende de quién mira: entrar, o ir a su sitio y salir. */
 export function LandingSession() {

@@ -55,6 +55,7 @@ function AssignSupplierControl({ line, currency, onAssigned }: { line: EventQuot
   return (
     <div className="flex items-center gap-2">
       <select
+        aria-label="Proveedor"
         value={selected}
         onFocus={load}
         onChange={(e) => setSelected(e.target.value)}
@@ -180,7 +181,7 @@ export default function EventQuotePage() {
 
         {!quote && (
           <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-black py-20">
-            <Calculator className="mb-4 h-10 w-10 text-gray-300" />
+            <Calculator className="mb-4 h-10 w-10 text-gray-500" />
             <p className="font-black text-black">Sin cotización</p>
             <p className="mt-1 max-w-sm text-center text-sm text-gray-600">
               Genera una cotización automática a partir de los riders del artista de este evento.

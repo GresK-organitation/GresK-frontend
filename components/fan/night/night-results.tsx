@@ -171,7 +171,7 @@ export function NightResults({
           />
           <Link
             href="/buscar"
-            className="mt-3 flex min-h-11 items-center justify-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/70 hover:text-[#FF3B00]"
+            className="mt-3 flex min-h-11 items-center justify-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/70 hover:text-[#c42e00]"
           >
             ¿Buscas artistas o personas? Buscar en todo GresK -&gt;
           </Link>

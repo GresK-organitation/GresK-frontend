@@ -44,7 +44,7 @@ export default async function PublicMusicDnaCardPage({ params }: Props) {
           </>
         ) : (
           <div className="flex flex-col items-center rounded-3xl border border-gray-200 bg-gray-50 px-6 py-16">
-            <Sparkles className="h-8 w-8 text-gray-400" />
+            <Sparkles className="h-8 w-8 text-gray-500" />
             <h1 className="mt-4 text-xl font-black text-black">Esta carta ya no existe</h1>
             <p className="mt-2 max-w-sm text-sm font-medium text-gray-500">
               El enlace no es válido o ha caducado. Descubre tu propio ADN musical en GresK.

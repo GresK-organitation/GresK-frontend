@@ -36,7 +36,7 @@ const STATUS_STYLE: Record<SettlementStatus, string> = {
   DRAFT: "border border-black/40 bg-white text-black/60",
   APPROVED: "border border-black bg-white text-black",
   PAID: "border border-black bg-black text-white",
-  VOIDED: "border border-[#FF3B00] bg-white text-[#FF3B00]",
+  VOIDED: "border border-[#FF3B00] bg-white text-[#c42e00]",
 }
 
 function formatMoney(amount: number | null, currency = "EUR") {
@@ -123,14 +123,14 @@ export default function SettlementDetailPage() {
               </h1>
               <Link
                 href={`/promoter/contracts/${settlement.linkedContractId}`}
-                className="mt-3 inline-block font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
+                className="mt-3 inline-block font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]"
               >
                 Ver contrato vinculado →
               </Link>
             </div>
 
             {error && (
-              <p className="mb-6 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#FF3B00]">
+              <p className="mb-6 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#c42e00]">
                 {error}
               </p>
             )}
@@ -189,7 +189,7 @@ export default function SettlementDetailPage() {
                       </button>
                     ) : (
                       <div className="flex flex-wrap items-center gap-3 border-2 border-[#FF3B00] bg-white px-4 py-3">
-                        <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                        <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
                           Es irreversible y generará un plazo de pago (saldo). ¿Confirmar?
                         </span>
                         <button onClick={handleApprove} disabled={acting} className={EDITORIAL_BTN_INVERSE}>
@@ -197,7 +197,7 @@ export default function SettlementDetailPage() {
                         </button>
                         <button
                           onClick={() => setShowApproveConfirm(false)}
-                          className="font-mono text-xs font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]"
+                          className="font-mono text-xs font-bold uppercase tracking-widest text-black hover:text-[#c42e00]"
                         >
                           Cancelar
                         </button>
@@ -209,7 +209,7 @@ export default function SettlementDetailPage() {
                   <button
                     onClick={handleVoid}
                     disabled={acting}
-                    className="inline-flex items-center justify-center gap-2 border-2 border-[#FF3B00] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00] transition-colors hover:bg-[#FF3B00] hover:text-black disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 border-2 border-[#FF3B00] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00] transition-colors hover:bg-[#FF3B00] hover:text-black disabled:opacity-50"
                   >
                     {acting && <Loader2 className="h-4 w-4 animate-spin" />}
                     Anular liquidación

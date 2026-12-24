@@ -42,12 +42,12 @@ export function YearGrid({ nights, year, now }: { nights: PosterNight[]; year: n
       <div className="mb-3 flex items-end justify-between gap-3">
         <p className="font-sans text-4xl font-black leading-none tracking-tighter text-black">
           {total}
-          <span className="ml-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+          <span className="ml-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
             {total === 1 ? "noche" : "noches"} en {year}
           </span>
         </p>
         {discoveries > 0 && (
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#c42e00]">
             {discoveries} con descubrimiento
           </p>
         )}
@@ -60,7 +60,7 @@ export function YearGrid({ nights, year, now }: { nights: PosterNight[]; year: n
       >
         {months.map((mo) => (
           <div key={mo.label} className="flex items-center gap-2" aria-hidden>
-            <span className="w-7 shrink-0 font-mono text-[8px] font-bold uppercase tracking-wider text-black/40">
+            <span className="w-7 shrink-0 font-mono text-[8px] font-bold uppercase tracking-wider text-black/60">
               {mo.label}
             </span>
             <div className="grid flex-1 grid-cols-[repeat(31,minmax(0,1fr))] gap-[2px]">
@@ -83,7 +83,7 @@ export function YearGrid({ nights, year, now }: { nights: PosterNight[]; year: n
         ))}
       </div>
 
-      <div className="mt-3 flex items-center gap-4 font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
+      <div className="mt-3 flex items-center gap-4 font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-black" /> Saliste</span>
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-[#FF3B00]" /> Lo viste antes</span>
       </div>

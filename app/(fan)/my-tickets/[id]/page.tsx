@@ -30,7 +30,7 @@ export default function TicketQrPageWrapper() {
         <div className="min-h-screen bg-white">
           <Navbar />
           <main className="mx-auto max-w-lg px-4 pt-32 text-center md:px-8">
-            <p className="text-sm font-bold uppercase tracking-widest text-gray-400 animate-pulse">
+            <p className="text-sm font-bold uppercase tracking-widest text-gray-500 animate-pulse">
               Cargando entrada…
             </p>
           </main>
@@ -165,7 +165,7 @@ function TicketQrPage() {
           <div className="flex flex-col items-center px-6 py-8">
             {loading ? (
               <div className="flex h-52 w-52 items-center justify-center rounded-2xl border border-gray-100 bg-gray-50">
-                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 animate-pulse">
+                <p className="text-xs font-bold uppercase tracking-widest text-gray-500 animate-pulse">
                   Cargando QR…
                 </p>
               </div>
@@ -174,7 +174,7 @@ function TicketQrPage() {
                 <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
                   QR no disponible
                 </p>
-                {!invalid && <p className="text-[10px] text-gray-400">Enseña el número de la entrada en taquilla</p>}
+                {!invalid && <p className="text-[10px] text-gray-500">Enseña el número de la entrada en taquilla</p>}
               </div>
             ) : (
               <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
@@ -188,7 +188,7 @@ function TicketQrPage() {
               </div>
             )}
 
-            <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+            <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-gray-500">
               ID: {shortId}…
             </p>
           </div>
@@ -203,20 +203,20 @@ function TicketQrPage() {
           {/* Event info */}
           <div className="grid grid-cols-2 gap-4 px-6 py-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Recinto</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Recinto</p>
               <p className="mt-0.5 text-sm font-black text-black">{venue}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Fecha</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Fecha</p>
               <p className="mt-0.5 text-sm font-black text-black">{date}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Hora</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Hora</p>
               <p className="mt-0.5 text-sm font-black text-black">{time}</p>
             </div>
             {genre && (
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Género</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Género</p>
                 <p className="mt-0.5 text-sm font-black text-black">{genre}</p>
               </div>
             )}
@@ -224,7 +224,7 @@ function TicketQrPage() {
 
           {/* Bottom */}
           <div className="border-t border-dashed border-gray-200 bg-gray-50 px-6 py-4">
-            <p className="text-center text-[10px] font-bold uppercase tracking-widest text-gray-400">
+            <p className="text-center text-[10px] font-bold uppercase tracking-widest text-gray-500">
               Presenta este QR en la entrada · No transferible
             </p>
           </div>

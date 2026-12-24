@@ -144,6 +144,7 @@ export default function NewJournalEntryPage() {
         <div className="mx-auto flex max-w-2xl items-center gap-4 px-6 py-5">
           {step > 1 ? (
             <button
+              aria-label="Volver al paso anterior"
               onClick={goBack}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-300 transition-colors hover:border-black"
             >
@@ -232,7 +233,7 @@ function Step1Details({
       </h1>
       <p className="mt-3 text-base text-gray-500">Añade una entrada libre a tu diario musical.</p>
 
-      <div className="mt-8">
+      <label className="block mt-8">
         <Label>Artista</Label>
         <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
           <input
@@ -241,13 +242,13 @@ function Step1Details({
             onChange={(e) => update("artistName", e.target.value)}
             placeholder="Ej: Rosalía"
             maxLength={150}
-            className="w-full bg-transparent text-lg font-black text-black placeholder:text-gray-300 focus:outline-none"
+            className="w-full bg-transparent text-lg font-black text-black placeholder:text-gray-500 focus:outline-none"
           />
         </div>
-      </div>
+      </label>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
+        <label className="block">
           <Label>Fecha</Label>
           <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
             <input
@@ -257,8 +258,8 @@ function Step1Details({
               className="w-full bg-transparent text-sm font-semibold text-black focus:outline-none"
             />
           </div>
-        </div>
-        <div>
+        </label>
+        <label className="block">
           <Label>Precisión</Label>
           <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
             <select
@@ -271,11 +272,11 @@ function Step1Details({
               <option value="YEAR">Solo año</option>
             </select>
           </div>
-        </div>
+        </label>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
+        <label className="block">
           <Label>Sala (opcional)</Label>
           <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
             <input
@@ -284,11 +285,11 @@ function Step1Details({
               onChange={(e) => update("venueName", e.target.value)}
               placeholder="Ej: Razzmatazz"
               maxLength={150}
-              className="w-full bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+              className="w-full bg-transparent text-sm text-black placeholder:text-gray-500 focus:outline-none"
             />
           </div>
-        </div>
-        <div>
+        </label>
+        <label className="block">
           <Label>Ciudad (opcional)</Label>
           <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
             <input
@@ -297,10 +298,10 @@ function Step1Details({
               onChange={(e) => update("city", e.target.value)}
               placeholder="Ej: Barcelona"
               maxLength={100}
-              className="w-full bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+              className="w-full bg-transparent text-sm text-black placeholder:text-gray-500 focus:outline-none"
             />
           </div>
-        </div>
+        </label>
       </div>
 
       <div className="mt-8">
@@ -324,7 +325,7 @@ function Step1Details({
         </div>
       </div>
 
-      <div className="mt-8">
+      <label className="block mt-8">
         <Label>Notas (opcional)</Label>
         <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 transition-all focus-within:border-black">
           <textarea
@@ -332,11 +333,11 @@ function Step1Details({
             onChange={(e) => update("notes", e.target.value.slice(0, 1000))}
             placeholder="¿Qué recuerdas de esa noche?"
             rows={4}
-            className="w-full resize-none bg-transparent text-sm text-black placeholder:text-gray-400 focus:outline-none"
+            className="w-full resize-none bg-transparent text-sm text-black placeholder:text-gray-500 focus:outline-none"
           />
-          <p className="mt-1 text-right text-[10px] font-semibold text-gray-400">{draft.notes.length}/1000</p>
+          <p className="mt-1 text-right text-[10px] font-semibold text-gray-500">{draft.notes.length}/1000</p>
         </div>
-      </div>
+      </label>
 
       <div className="mt-8">
         <Label>Tus criterios</Label>
@@ -382,5 +383,5 @@ function Step2Media({ media, setMedia }: { media: PendingMedia[]; setMedia: (m: 
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{children}</label>
+  return <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{children}</span>
 }

@@ -55,12 +55,12 @@ export function ActiveShowCard({ show, event, health }: { show: ShowResponse; ev
       className={`group flex h-full flex-col justify-between gap-3 p-5 transition-colors hover:bg-black hover:text-white ${EDITORIAL_CARD}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className={`font-mono text-[11px] font-bold uppercase tracking-widest ${today ? "text-[#FF3B00]" : "text-black/65 group-hover:text-white/60"}`}>
+        <p className={`font-mono text-[11px] font-bold uppercase tracking-widest ${today ? "text-[#c42e00]" : "text-black/65 group-hover:text-white/60"}`}>
           {label}
         </p>
         <span
           className={`shrink-0 border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest ${
-            isHold ? "border-[#FF3B00] text-[#FF3B00]" : "border-current"
+            isHold ? "border-[#FF3B00] text-[#c42e00]" : "border-current"
           }`}
         >
           {STATUS_LABEL[show.status] ?? show.status}
@@ -77,7 +77,7 @@ export function ActiveShowCard({ show, event, health }: { show: ShowResponse; ev
         <div>
           <div className="mb-1 flex items-baseline justify-between font-mono text-[11px] font-bold uppercase tracking-widest">
             <span>{sold} / {capacity}</span>
-            <span className="text-[#FF3B00]">{pct}%</span>
+            <span className="text-[#c42e00]">{pct}%</span>
           </div>
           <div className="h-1.5 border border-current">
             <div className="h-full bg-current" style={{ width: `${pct}%` }} />

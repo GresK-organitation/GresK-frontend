@@ -41,7 +41,7 @@ const STATUS_STYLE: Record<SettlementStatus, string> = {
   DRAFT: "border border-black/40 bg-white text-black/60",
   APPROVED: "border border-black bg-white text-black",
   PAID: "border border-black bg-black text-white",
-  VOIDED: "border border-[#FF3B00] bg-white text-[#FF3B00]",
+  VOIDED: "border border-[#FF3B00] bg-white text-[#c42e00]",
 }
 
 function formatMoney(amount: number | null, currency = "EUR") {
@@ -152,7 +152,7 @@ export default function SettlementsPage() {
                     </p>
                     <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">a pagar</p>
                   </div>
-                  <span className="font-mono text-xs font-bold text-black group-hover:text-[#FF3B00]">-&gt;</span>
+                  <span className="font-mono text-xs font-bold text-black group-hover:text-[#c42e00]">-&gt;</span>
                 </div>
               </Link>
             ))}

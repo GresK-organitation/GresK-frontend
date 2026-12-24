@@ -140,7 +140,7 @@ export function EmailReplyComposer({
                     type="button"
                     onClick={() => setFiles((prev) => prev.filter((x) => x !== f))}
                     aria-label={`Quitar ${f.name}`}
-                    className="shrink-0 text-black/65 hover:text-[#FF3B00]"
+                    className="shrink-0 text-black/65 hover:text-[#c42e00]"
                   >
                     <X className="h-4 w-4" />
                   </button>

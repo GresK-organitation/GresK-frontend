@@ -275,7 +275,7 @@ export default function RiderEditorPage() {
           <span className={editorialStatusBadge(ready ? "success" : "neutral")}>{ready ? "Listo" : "Borrador"}</span>
           <HelpTip term="publicar" />
           {rider.archived && <span className={editorialStatusBadge("neutral")}>Archivado</span>}
-          <span role="status" className={`text-xs ${saveState === "error" ? "font-bold text-[#FF3B00]" : "text-black/65"}`}>
+          <span role="status" className={`text-xs ${saveState === "error" ? "font-bold text-[#c42e00]" : "text-black/65"}`}>
             {saveState === "saved" ? "Todo guardado" : saveState === "pending" ? "Guardando…" : "Sin guardar"}
           </span>
         </div>
@@ -385,7 +385,7 @@ export default function RiderEditorPage() {
                 <input aria-label="Nombre" placeholder="Nombre" value={member.name} className={FIELD}
                   onChange={(e) => change({ staff: draft.staff.map((s, x) => (x === i ? { ...s, name: e.target.value } : s)) })} />
                 <button type="button" aria-label="Quitar persona" onClick={() => change({ staff: draft.staff.filter((_, x) => x !== i) })}
-                  className="text-black/60 hover:text-[#FF3B00]">
+                  className="text-black/60 hover:text-[#c42e00]">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>

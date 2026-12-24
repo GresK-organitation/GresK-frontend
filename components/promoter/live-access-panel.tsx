@@ -67,7 +67,7 @@ function Counter({ stats }: { stats: EventAccessStats }) {
 export function LiveAccessCounter({ eventId, refreshKey }: { eventId: string; refreshKey: number }) {
   const { stats, error } = useAccessStats(eventId, refreshKey)
   if (!stats) {
-    return error ? <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] No se pudo cargar el aforo en puerta</p> : null
+    return error ? <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] No se pudo cargar el aforo en puerta</p> : null
   }
   return (
     <div className={`${EDITORIAL_CARD} mb-4 p-4`}>
@@ -88,7 +88,7 @@ export function LiveAccessPanel({ eventId }: { eventId: string }) {
         </p>
         <Link
           href={`/promoter/scan?eventId=${eventId}`}
-          className="border border-black bg-black px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#FF3B00]"
+          className="border border-black bg-black px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#FF3B00] hover:text-black"
         >
           Abrir escáner →
         </Link>
@@ -125,7 +125,7 @@ export function LiveAccessPanel({ eventId }: { eventId: string }) {
         </div>
       )}
       {error && stats && (
-        <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] Sin conexión: mostrando la última lectura</p>
+        <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] Sin conexión: mostrando la última lectura</p>
       )}
     </div>
   )

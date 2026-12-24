@@ -118,7 +118,7 @@ export function NightView({
               type="button"
               onClick={focusSearch}
               aria-label="Buscar eventos"
-              className="flex h-11 w-11 items-center justify-center hover:text-[#FF3B00]"
+              className="flex h-11 w-11 items-center justify-center hover:text-[#c42e00]"
             >
               <Search className="h-5 w-5" />
             </button>

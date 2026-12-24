@@ -62,11 +62,11 @@ export function MusicDnaShareButton() {
         )}
         {copied ? "Enlace copiado" : "Compartir mi ADN"}
       </button>
-      {error && <p className="mt-2 font-mono text-xs font-bold uppercase text-[#FF3B00]">{error}</p>}
+      {error && <p className="mt-2 font-mono text-xs font-bold uppercase text-[#c42e00]">{error}</p>}
       {card && !navigator.share && !copied && (
         <button
           onClick={() => navigator.clipboard.writeText(card.shareUrl).then(() => setCopied(true)).catch(() => {})}
-          className="mt-2 flex items-center gap-1 font-mono text-xs text-black/50 hover:text-black"
+          className="mt-2 flex items-center gap-1 font-mono text-xs text-black/60 hover:text-black"
         >
           <Copy className="h-3 w-3" /> Copiar enlace de nuevo
         </button>

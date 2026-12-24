@@ -180,7 +180,7 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
                 ))}
                 <div className="flex items-baseline justify-between border-t-2 border-black pt-3">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-widest">Resultado</span>
-                  <span className={`font-sans text-xl font-black ${pnl.netProfit < 0 ? "text-[#FF3B00]" : ""}`}>{money(pnl.netProfit)}</span>
+                  <span className={`font-sans text-xl font-black ${pnl.netProfit < 0 ? "text-[#c42e00]" : ""}`}>{money(pnl.netProfit)}</span>
                 </div>
               </div>
               <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-black/60">
@@ -206,7 +206,7 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
                     <div key={e.id}>
                       <div className="mb-1 flex items-baseline justify-between gap-3 font-mono text-[11px] font-bold uppercase tracking-widest">
                         <span className="truncate">{e.beneficiary}</span>
-                        <span className={over ? "text-[#FF3B00]" : ""}>
+                        <span className={over ? "text-[#c42e00]" : ""}>
                           {money(real)} / {money(budget)}
                         </span>
                       </div>

@@ -21,9 +21,9 @@ function Mark({ artist }: { artist: PosterArtist }) {
   return (
     <>
       {artist.count > 1 && (
-        <sup className="ml-1 font-mono text-[0.32em] font-bold tracking-wider text-black/50">×{artist.count}</sup>
+        <sup className="ml-1 font-mono text-[0.32em] font-bold tracking-wider text-black/60">×{artist.count}</sup>
       )}
-      {artist.early ? <Early /> : artist.discovered ? <span className="ml-1 text-[#FF3B00]">✱</span> : null}
+      {artist.early ? <Early /> : artist.discovered ? <span className="ml-1 text-[#c42e00]">✱</span> : null}
     </>
   )
 }
@@ -33,7 +33,7 @@ function Stat({ value, label, href }: { value: string; label: string; href?: str
   const body = (
     <>
       <span className="font-mono text-xl font-black text-black">{value}</span>
-      <span className="mt-1 font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
+      <span className="mt-1 font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
         {label}
         {href ? " ->" : ""}
       </span>
@@ -50,7 +50,7 @@ function Stat({ value, label, href }: { value: string; label: string; href?: str
 
 /** Hueco "en blanco" para cuando todavía no hay historial. */
 function Blank({ className }: { className: string }) {
-  return <p className={`border-2 border-dashed border-black/25 px-2 py-1 font-black uppercase leading-none text-black/20 ${className}`}>Tu cabeza de cartel</p>
+  return <p className={`border-2 border-dashed border-black/25 px-2 py-1 font-black uppercase leading-none text-black/60 ${className}`}>Tu cabeza de cartel</p>
 }
 
 /**
@@ -119,14 +119,14 @@ export function ProfilePoster({
             {name}
           </h2>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="inline-block -rotate-3 border-2 border-[#FF3B00] px-1.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-widest text-[#FF3B00]">
+            <span className="inline-block -rotate-3 border-2 border-[#FF3B00] px-1.5 py-0.5 font-mono text-[10px] font-black uppercase tracking-widest text-[#c42e00]">
               {tier}
             </span>
             {followers != null && following != null && (
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
-                <Link href="/perfil/social?tab=followers" className="hover:text-[#FF3B00]">{followers} seguidores</Link>
+                <Link href="/perfil/social?tab=followers" className="hover:text-[#c42e00]">{followers} seguidores</Link>
                 {" · "}
-                <Link href="/perfil/social?tab=following" className="hover:text-[#FF3B00]">{following} siguiendo</Link>
+                <Link href="/perfil/social?tab=following" className="hover:text-[#c42e00]">{following} siguiendo</Link>
               </p>
             )}
           </div>
@@ -143,13 +143,13 @@ export function ProfilePoster({
       {/* Progreso de nivel */}
       <div className="space-y-2 border-b-2 border-dashed border-black px-4 py-3">
         <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest">
-          <span className="text-black/50">Progreso</span>
+          <span className="text-black/60">Progreso</span>
           <span className="text-black">{points} / {nextTierPoints} pts</span>
         </div>
         <div className="h-3 w-full border border-black bg-white">
           <div className="h-full bg-[#FF3B00] transition-all duration-700 ease-out" style={{ width: `${pct}%` }} />
         </div>
-        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
           {remaining > 0 ? `Te faltan ${remaining} pts para el siguiente nivel` : "Nivel máximo"}
         </p>
       </div>
@@ -181,7 +181,7 @@ export function ProfilePoster({
 
       {/* Cabezas de cartel */}
       <div className="space-y-2 border-b-2 border-black px-4 py-5">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#FF3B00]">{"// Más vistos"}</p>
+        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-[#c42e00]">{"// Más vistos"}</p>
         {empty ? (
           <>
             <Blank className="text-[2.2rem] sm:text-6xl" />
@@ -206,7 +206,7 @@ export function ProfilePoster({
         <p className="border-b-2 border-black px-4 py-4 font-sans text-lg font-black uppercase leading-snug tracking-tight text-black sm:text-2xl">
           {support.map((a, i) => (
             <span key={a.key}>
-              {i > 0 && <span className="px-1.5 text-[#FF3B00]">·</span>}
+              {i > 0 && <span className="px-1.5 text-[#c42e00]">·</span>}
               {a.name}
               <Mark artist={a} />
             </span>
@@ -225,7 +225,7 @@ export function ProfilePoster({
             </span>
           ))}
           {totals.artists > headliners.length + support.length + small.length && (
-            <span className="text-black/40"> / +{totals.artists - headliners.length - support.length - small.length}</span>
+            <span className="text-black/60"> / +{totals.artists - headliners.length - support.length - small.length}</span>
           )}
         </p>
       )}

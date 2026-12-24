@@ -31,7 +31,7 @@ export function PaymentsDue({ installments, todayStr }: { installments: Dashboar
     <div className={EDITORIAL_CARD}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-black px-5 py-3">
         <p className="font-sans text-xl font-black text-black">{money(total, rows[0].currency)}</p>
-        <p className={`font-mono text-[11px] font-bold uppercase tracking-widest ${overdue > 0 ? "text-[#FF3B00]" : "text-black/65"}`}>
+        <p className={`font-mono text-[11px] font-bold uppercase tracking-widest ${overdue > 0 ? "text-[#c42e00]" : "text-black/65"}`}>
           {rows.length} pago{rows.length > 1 ? "s" : ""} a artistas{overdue > 0 ? ` · ${overdue} vencido${overdue > 1 ? "s" : ""}` : ""}
         </p>
       </div>
@@ -65,7 +65,7 @@ function PaymentGroup({ title, rows, today }: { title: string; rows: DashboardIn
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="font-mono text-sm font-bold text-black">{money(i.amount, i.currency)}</p>
-                  <p className={`font-mono text-[11px] font-bold uppercase tracking-widest ${late ? "text-[#FF3B00]" : "text-black/65"}`}>
+                  <p className={`font-mono text-[11px] font-bold uppercase tracking-widest ${late ? "text-[#c42e00]" : "text-black/65"}`}>
                     {late ? `Vencido hace ${-days} d` : days === 0 ? "Hoy" : days === 1 ? "Mañana" : `En ${days} días`}
                   </p>
                 </div>

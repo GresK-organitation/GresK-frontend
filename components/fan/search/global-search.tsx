@@ -89,8 +89,9 @@ export function GlobalSearch() {
   return (
     <div>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
         <input
+          aria-label="Artistas, conciertos o personas"
           type="text"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
@@ -213,7 +214,7 @@ function ArtistResultRow({ artist }: { artist: DiscoveryArtistSummaryResponse })
         src={artist.imageAssetId}
         alt={artist.name}
         rounded="rounded-full"
-        icon={<Music2 className="h-5 w-5 text-gray-400" />}
+        icon={<Music2 className="h-5 w-5 text-gray-500" />}
       />
       <div className="min-w-0">
         <p className="truncate text-sm font-bold text-black">{artist.name}</p>
@@ -240,7 +241,7 @@ function EventResultRow({ event }: { event: EventResponse }) {
         src={event.coverImageUrl}
         alt={event.title}
         rounded="rounded-xl"
-        icon={<CalendarDays className="h-5 w-5 text-gray-400" />}
+        icon={<CalendarDays className="h-5 w-5 text-gray-500" />}
       />
       <div className="min-w-0">
         <p className="truncate text-sm font-bold text-black">{event.title}</p>

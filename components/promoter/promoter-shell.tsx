@@ -55,7 +55,7 @@ import { getUnassigned, UNASSIGNED_CHANGED_EVENT } from "@/lib/api/overview"
 import { toast } from "@/lib/toast"
 import { CommandPaletteButton } from "@/components/promoter/command-palette-button"
 import { PromoterCommands } from "@/components/promoter/promoter-commands"
-import { ModalA11y } from "@/components/promoter/modal-a11y"
+import { ModalA11y } from "@/components/ui/modal-a11y"
 import { usePromoterCommands } from "@/components/promoter/command-palette"
 
 interface NavItem {

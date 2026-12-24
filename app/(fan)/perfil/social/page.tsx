@@ -70,7 +70,7 @@ function PerfilSocialPage() {
         {isPrivate && (
           <button onClick={() => setSubTab("requests")} className={editorialTabClass(subTab === "requests")}>
             Solicitudes
-            {pendingRequests > 0 && <span className="ml-2 text-[#FF3B00]">[ {pendingRequests} ]</span>}
+            {pendingRequests > 0 && <span className="ml-2 text-[#c42e00]">[ {pendingRequests} ]</span>}
           </button>
         )}
       </div>

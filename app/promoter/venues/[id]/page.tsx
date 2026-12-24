@@ -149,7 +149,7 @@ export default function VenueDetailPage() {
               <span className="font-mono text-[11px] uppercase tracking-widest text-black/65">
                 Al verificar, las promotoras ya no podrán editarla
               </span>
-              {verifyError && <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">{verifyError}</span>}
+              {verifyError && <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">{verifyError}</span>}
             </div>
           )}
 
@@ -159,7 +159,7 @@ export default function VenueDetailPage() {
             </p>
           )}
           {!isAdmin && canEditSheet && (
-            <p className="mt-5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+            <p className="mt-5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
               Pendiente de verificar: puedes completar la ficha hasta que Gresk la revise.
             </p>
           )}
@@ -186,7 +186,7 @@ export default function VenueDetailPage() {
 function SectionHeader({ icon: Icon, title }: { icon: React.ElementType; title: string }) {
   return (
     <div className="mb-4 flex items-center gap-2">
-      <Icon className="h-4 w-4 text-[#FF3B00]" />
+      <Icon className="h-4 w-4 text-[#c42e00]" />
       <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">{title}</h2>
     </div>
   )
@@ -258,7 +258,7 @@ function BookingsSection({ venueId }: { venueId: string }) {
         <SectionHeader icon={CalendarClock} title="Reservas" />
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+          className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
         >
           <Plus className="h-3 w-3" />
           Nueva opción
@@ -380,7 +380,7 @@ function CapacitySection({
           <Field label="Aforo máximo">
             <input type="number" min="1" value={maxCapacity} onChange={(e) => setMaxCapacity(e.target.value)} placeholder="400" className={inputCls} />
           </Field>
-          {error && <p className={`sm:col-span-4 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]`}>{error}</p>}
+          {error && <p className={`sm:col-span-4 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]`}>{error}</p>}
           <div className="flex gap-2 sm:col-span-4">
             <button
               onClick={() => setAdding(false)}
@@ -457,7 +457,7 @@ function CurfewSection({
       <div className="flex items-center justify-between">
         <SectionHeader icon={Volume2} title="Hora límite de ruido" />
         {!editing && !readOnly && (
-          <button onClick={() => setEditing(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]">
+          <button onClick={() => setEditing(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]">
             {venue.curfewPolicy ? "Editar" : "Configurar"}
           </button>
         )}
@@ -504,7 +504,7 @@ function CurfewSection({
           <Field label="Notas (opcional)">
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Excepciones, festivos…" className={inputCls} />
           </Field>
-          {error && <p className={`font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]`}>{error}</p>}
+          {error && <p className={`font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]`}>{error}</p>}
           <div className="flex gap-2">
             <button onClick={() => setEditing(false)} className="border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white">
               Cancelar
@@ -565,7 +565,7 @@ function EvacuationSection({
       <div className="flex items-center justify-between">
         <SectionHeader icon={ShieldCheck} title="Plan de evacuación" />
         {!editing && !readOnly && (
-          <button onClick={() => setEditing(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]">
+          <button onClick={() => setEditing(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]">
             {venue.evacuationPlan ? "Editar" : "Configurar"}
           </button>
         )}
@@ -604,7 +604,7 @@ function EvacuationSection({
               <input value={reviewedBy} onChange={(e) => setReviewedBy(e.target.value)} placeholder="Bombers de Barcelona" className={inputCls} />
             </Field>
           </div>
-          {error && <p className={`font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]`}>{error}</p>}
+          {error && <p className={`font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]`}>{error}</p>}
           <div className="flex gap-2">
             <button onClick={() => setEditing(false)} className="border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white">
               Cancelar
@@ -661,7 +661,7 @@ function LicenseSection({
       <div className="flex items-center justify-between">
         <SectionHeader icon={FileText} title="Licencias municipales" />
         {!adding && !readOnly && (
-          <button onClick={() => setAdding(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]">
+          <button onClick={() => setAdding(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]">
             Alta / renovación
           </button>
         )}
@@ -716,7 +716,7 @@ function LicenseSection({
               <input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} className={inputCls} />
             </Field>
           </div>
-          {error && <p className={`font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]`}>{error}</p>}
+          {error && <p className={`font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]`}>{error}</p>}
           <div className="flex gap-2">
             <button onClick={() => setAdding(false)} className="border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white">
               Cancelar
@@ -780,7 +780,7 @@ function LoadingDockSection({
       <div className="flex items-center justify-between">
         <SectionHeader icon={Truck} title="Carga y descarga" />
         {!editing && !readOnly && (
-          <button onClick={() => setEditing(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]">
+          <button onClick={() => setEditing(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]">
             {venue.loadingDockSpec ? "Editar" : "Configurar"}
           </button>
         )}
@@ -834,7 +834,7 @@ function LoadingDockSection({
               className={`${inputCls} resize-none`}
             />
           </Field>
-          {error && <p className={`font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]`}>{error}</p>}
+          {error && <p className={`font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]`}>{error}</p>}
           <div className="flex gap-2">
             <button onClick={() => setEditing(false)} className="border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white">
               Cancelar

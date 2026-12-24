@@ -205,10 +205,10 @@ export default function CreadoresPage() {
                 </p>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
                       Tipo de contenido
-                    </label>
+                    </span>
                     <select
                       value={targetType}
                       onChange={(e) => setTargetType(e.target.value as RecommendationTargetType)}
@@ -218,11 +218,11 @@ export default function CreadoresPage() {
                         <option key={t} value={t}>{RECOMMENDATION_TARGET_LABELS[t]}</option>
                       ))}
                     </select>
-                  </div>
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
                       ID del contenido
-                    </label>
+                    </span>
                     <input
                       value={targetId}
                       onChange={(e) => setTargetId(e.target.value)}
@@ -230,21 +230,21 @@ export default function CreadoresPage() {
                       required
                       className="w-full rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-black focus:outline-none focus:border-black"
                     />
-                  </div>
-                </div>
-                <p className="-mt-2 text-[11px] text-gray-400">{TARGET_ID_HINTS[targetType]}</p>
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
-                    Nota (opcional)
                   </label>
+                </div>
+                <p className="-mt-2 text-[11px] text-gray-500">{TARGET_ID_HINTS[targetType]}</p>
+
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
+                    Nota (opcional)
+                  </span>
                   <textarea
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     rows={3}
                     className="w-full resize-none rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-black focus:outline-none focus:border-black"
                   />
-                </div>
+                </label>
 
                 <div className="flex items-center gap-3">
                   <label className="flex items-center gap-2 text-xs font-bold text-black">
@@ -258,17 +258,17 @@ export default function CreadoresPage() {
                   </label>
                 </div>
                 {sponsored && (
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-widest text-gray-500">
                       Nombre del patrocinador
-                    </label>
+                    </span>
                     <input
                       value={sponsorName}
                       onChange={(e) => setSponsorName(e.target.value)}
                       required={sponsored}
                       className="w-full rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-black focus:outline-none focus:border-black"
                     />
-                  </div>
+                  </label>
                 )}
 
                 {createError && <p className="text-xs font-bold text-red-600">{createError}</p>}
@@ -285,7 +285,7 @@ export default function CreadoresPage() {
 
             <p className="mb-4 text-[10px] font-bold uppercase tracking-widest text-gray-500">Tus recomendaciones</p>
             {recsLoading ? (
-              <p className="py-8 text-center text-sm font-semibold text-gray-400">Cargando…</p>
+              <p className="py-8 text-center text-sm font-semibold text-gray-500">Cargando…</p>
             ) : myRecs.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-gray-300 bg-gray-50 py-12 text-center">
                 <p className="text-sm font-bold text-black">Todavía no has creado ninguna recomendación</p>
@@ -326,7 +326,7 @@ export default function CreadoresPage() {
         <section>
           <p className="mb-4 text-[10px] font-bold uppercase tracking-widest text-gray-500">Creadores que sigues</p>
           {followedLoading ? (
-            <p className="py-8 text-center text-sm font-semibold text-gray-400">Cargando…</p>
+            <p className="py-8 text-center text-sm font-semibold text-gray-500">Cargando…</p>
           ) : followed.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-gray-300 bg-gray-50 py-12 text-center">
               <p className="text-sm font-bold text-black">Todavía no sigues a ningún creador</p>
@@ -341,7 +341,7 @@ export default function CreadoresPage() {
                 <div key={t.id} className="flex items-center justify-between gap-3 rounded-3xl border border-gray-200 bg-white p-4">
                   <Link href={`/tastemakers/${t.id}`} className="min-w-0">
                     <p className="truncate text-sm font-black text-black">{t.displayName}</p>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
                       {TASTEMAKER_TYPE_LABELS[t.type]}
                     </p>
                   </Link>

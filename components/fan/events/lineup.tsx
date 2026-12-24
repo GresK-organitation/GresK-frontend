@@ -39,7 +39,7 @@ function ArtistRow({ artist, role, isLoggedIn }: { artist: ArtistSummary; role: 
           <Poster image={artist.imageUrl} name={artist.name} width={160} />
         </span>
         <span className="min-w-0">
-          <span className="block break-words font-sans text-lg font-black uppercase leading-[1.1] group-hover:text-[#FF3B00]">{artist.name}</span>
+          <span className="block break-words font-sans text-lg font-black uppercase leading-[1.1] group-hover:text-[#c42e00]">{artist.name}</span>
           {role && <span className="mt-1 block font-sans text-[13px] text-black/65">{role}</span>}
           {detail && (
             <span className="mt-1 block font-sans text-[13px]">

@@ -59,7 +59,7 @@ export default function ListsPage() {
         </div>
 
         {loading ? (
-          <p className="py-16 text-center text-sm font-semibold text-gray-400">Cargando…</p>
+          <p className="py-16 text-center text-sm font-semibold text-gray-500">Cargando…</p>
         ) : error ? (
           <p className="py-16 text-center text-sm font-semibold text-red-600">Error al cargar las listas.</p>
         ) : lists.length === 0 ? (

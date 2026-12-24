@@ -258,7 +258,7 @@ function Caption({ item, large = false }: { item: StoryItem; large?: boolean }) 
   const where = [item.place, shortDate(item.date)].filter(Boolean).join(" · ")
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">{KIND_LABEL[item.kind]}</p>
+      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">{KIND_LABEL[item.kind]}</p>
       <h2 className={`font-sans font-black uppercase leading-none text-white! ${large ? "text-4xl!" : "text-2xl!"}`}>{item.title}</h2>
       {where && <p className="font-mono text-xs uppercase text-white/75">{where}</p>}
       {item.text && (

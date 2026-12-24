@@ -53,7 +53,7 @@ function formatCurrency(amount: number | null, currency: string | null) {
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{label}</span>
+      <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</span>
       <span className="text-sm font-medium text-black">{value ?? "—"}</span>
     </div>
   )
@@ -70,7 +70,7 @@ export default async function PublicContractPage({ params }: { params: Promise<{
   if (!contract) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-white px-4">
-        <AlertCircle className="mb-4 h-10 w-10 text-gray-300" />
+        <AlertCircle className="mb-4 h-10 w-10 text-gray-500" />
         <p className="text-center text-sm text-gray-500">Este contrato no está disponible o el enlace ha caducado.</p>
       </div>
     )
@@ -131,7 +131,7 @@ export default async function PublicContractPage({ params }: { params: Promise<{
                 </p>
               )}
               {contract.contractCity && (
-                <p className="text-xs text-gray-400">{contract.contractCity}{contract.jurisdiction ? ` · Jurisdicción: ${contract.jurisdiction}` : ""}</p>
+                <p className="text-xs text-gray-500">{contract.contractCity}{contract.jurisdiction ? ` · Jurisdicción: ${contract.jurisdiction}` : ""}</p>
               )}
             </div>
           </div>
@@ -144,7 +144,7 @@ export default async function PublicContractPage({ params }: { params: Promise<{
             { title: "Parte B — Contraparte", party: contract.partyB },
           ].map(({ title, party }) => (
             <div key={title} className="rounded-3xl border border-gray-200 bg-white p-5 space-y-3">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">{title}</h2>
+              <h2 className="text-xs font-bold uppercase tracking-widest text-gray-500">{title}</h2>
               {party ? (
                 <div className="space-y-2">
                   <Row label="Nombre" value={party.name} />
@@ -155,7 +155,7 @@ export default async function PublicContractPage({ params }: { params: Promise<{
                   )}
                 </div>
               ) : (
-                <p className="text-sm italic text-gray-300">Sin datos</p>
+                <p className="text-sm italic text-gray-500">Sin datos</p>
               )}
             </div>
           ))}
@@ -164,7 +164,7 @@ export default async function PublicContractPage({ params }: { params: Promise<{
         {/* Performance details */}
         {showPerf && contract.performanceDetails && (
           <div className="rounded-3xl border border-gray-200 bg-white p-5 space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">Detalles de la actuación</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-gray-500">Detalles de la actuación</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <Row label="Recinto" value={contract.performanceDetails.venue} />
               <Row label="Fecha" value={formatDate(contract.performanceDetails.eventDate)} />
@@ -177,7 +177,7 @@ export default async function PublicContractPage({ params }: { params: Promise<{
         {/* Fee */}
         {(contract.feeAmount != null || contract.paymentTerms.length > 0) && (
           <div className="rounded-3xl border border-gray-200 bg-white p-5 space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">Honorarios</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-gray-500">Honorarios</h2>
             {contract.feeAmount != null && (
               <p className="text-3xl font-black text-black">
                 {formatCurrency(contract.feeAmount, contract.feeCurrency)}
@@ -204,7 +204,7 @@ export default async function PublicContractPage({ params }: { params: Promise<{
         {/* Clauses */}
         {contract.clauses.length > 0 && (
           <div className="rounded-3xl border border-gray-200 bg-white p-5 space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-gray-500">
               Cláusulas ({contract.clauses.length})
             </h2>
             <div className="space-y-4">
@@ -227,7 +227,7 @@ export default async function PublicContractPage({ params }: { params: Promise<{
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white px-6 py-4 mt-10">
         <div className="mx-auto max-w-3xl flex items-center justify-center">
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-500">
             Documento generado por{" "}
             <span className="font-black text-black">GresK</span>
             {" "}· Plataforma de gestión para promotoras musicales

@@ -8,7 +8,7 @@ const FOCUSABLE =
 const CLOSE_LABEL = /^(cancelar|cerrar|cancel|close)$/i
 
 /**
- * Accesibilidad común de los modales del panel (cuadros sobre un fondo oscuro `fixed inset-0 bg-black/…`).
+ * Accesibilidad común de los modales (cuadros sobre un fondo oscuro `fixed inset-0 bg-black/…`).
  * Al aparecer uno: lo anuncia como diálogo (`role="dialog"`, `aria-modal`, título), mueve el foco dentro,
  * mantiene el Tab dentro, cierra con Esc pulsando su botón "Cerrar" o "Cancelar" y devuelve el foco a quien lo abrió.
  * Los diálogos que ya declaran `role="dialog"` (paleta, ayuda de atajos, selector de vínculos) se gestionan solos.

@@ -176,6 +176,7 @@ export function StagePlotEditor({ elements, onChange }: StagePlotEditorProps) {
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <button
+                    aria-label="Rotar 45°"
                     type="button"
                     onClick={() => rotateElement(el.elementId)}
                     className="text-white hover:text-[#FF3B00]"
@@ -184,6 +185,7 @@ export function StagePlotEditor({ elements, onChange }: StagePlotEditorProps) {
                     <RotateCcw className="h-3 w-3" />
                   </button>
                   <button
+                    aria-label="Eliminar elemento"
                     type="button"
                     onClick={() => removeElement(el.elementId)}
                     className="text-white hover:text-[#FF3B00]"
@@ -196,6 +198,7 @@ export function StagePlotEditor({ elements, onChange }: StagePlotEditorProps) {
 
               {/* Label (editable on click, stop drag propagation) */}
               <input
+                aria-label="Nombre del elemento"
                 type="text"
                 value={el.label ?? ""}
                 onChange={(e) => updateLabel(el.elementId, e.target.value)}

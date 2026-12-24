@@ -47,7 +47,7 @@ export function ShowTimeline({ shows, now }: { shows: ShowResponse[]; now: numbe
               <span className={`block h-3 w-3 border-2 border-black ${hold ? "bg-[#FF3B00]" : "bg-black"} group-hover:scale-125`} />
               <span
                 className={`absolute left-1/2 w-28 -translate-x-1/2 truncate text-center font-mono text-[11px] font-bold uppercase tracking-widest ${
-                  hold ? "text-[#FF3B00]" : "text-black"
+                  hold ? "text-[#c42e00]" : "text-black"
                 } ${above ? "-top-6" : "top-5"}`}
               >
                 {show.name}

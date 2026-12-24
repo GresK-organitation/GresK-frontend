@@ -69,6 +69,7 @@ export function ReorderItemsPanel({ listId, items, isOwner, onChange }: Props) {
             {isOwner && (
               <div className="flex shrink-0 items-center gap-1">
                 <button
+                  aria-label="Subir"
                   onClick={() => move(i, -1)}
                   disabled={i === 0 || busy}
                   className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-black hover:text-black disabled:opacity-30"
@@ -76,6 +77,7 @@ export function ReorderItemsPanel({ listId, items, isOwner, onChange }: Props) {
                   <ChevronUp className="h-3.5 w-3.5" />
                 </button>
                 <button
+                  aria-label="Bajar"
                   onClick={() => move(i, 1)}
                   disabled={i === items.length - 1 || busy}
                   className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-black hover:text-black disabled:opacity-30"
@@ -83,6 +85,7 @@ export function ReorderItemsPanel({ listId, items, isOwner, onChange }: Props) {
                   <ChevronDown className="h-3.5 w-3.5" />
                 </button>
                 <button
+                  aria-label="Quitar de la lista"
                   onClick={() => remove(r.item.itemId)}
                   disabled={busy}
                   className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-black hover:text-red-600 disabled:opacity-30"

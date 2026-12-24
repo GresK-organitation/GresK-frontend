@@ -96,6 +96,7 @@ export function MediaUploader({ items, onChange, maxPhotos = 10, maxVideos = 5 }
                 <video src={item.preview} className="h-full w-full object-cover grayscale" muted />
               )}
               <button
+                aria-label="Quitar archivo"
                 type="button"
                 onClick={() => remove(item.id)}
                 className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100"
@@ -131,7 +132,7 @@ export function MediaUploader({ items, onChange, maxPhotos = 10, maxVideos = 5 }
         </button>
       </div>
       {videoError && <p className="mt-2 text-xs font-semibold text-red-600">{videoError}</p>}
-      <p className="mt-2 text-[10px] font-semibold text-gray-400">Los vídeos no pueden superar los 15 segundos.</p>
+      <p className="mt-2 text-[10px] font-semibold text-gray-500">Los vídeos no pueden superar los 15 segundos.</p>
     </div>
   )
 }

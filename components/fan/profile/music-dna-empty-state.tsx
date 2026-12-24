@@ -7,9 +7,9 @@ import { MusicDnaRadarChart } from "@/components/fan/profile/music-dna-radar-cha
 export function MusicDnaEmptyState() {
   return (
     <div className="flex flex-col items-center border border-black bg-white px-6 py-16 text-center">
-      <Sparkles className="h-8 w-8 text-black/40" />
+      <Sparkles className="h-8 w-8 text-black/60" />
       <h3 className="mt-4 font-sans text-xl font-black uppercase text-black">Tu ADN se está formando</h3>
-      <p className="mt-2 max-w-sm font-mono text-xs text-black/50">
+      <p className="mt-2 max-w-sm font-mono text-xs text-black/60">
         Documenta tu primer concierto o valora un evento al que hayas asistido para que podamos calcular tu ADN musical.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -42,10 +42,10 @@ export function MusicDnaInsufficientState({ dna }: { dna: UserMusicDnaResponse }
         <MusicDnaRadarChart primary={toRadarPoints(dna)} size={220} />
       </div>
       <div className="mt-2 flex items-center gap-1.5 border border-black bg-white px-2 py-1">
-        <Sparkles className="h-3 w-3 text-black/40" />
-        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">ADN en formación</span>
+        <Sparkles className="h-3 w-3 text-black/60" />
+        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">ADN en formación</span>
       </div>
-      <p className="mt-3 max-w-sm font-mono text-xs text-black/50">
+      <p className="mt-3 max-w-sm font-mono text-xs text-black/60">
         Todavía no tenemos datos suficientes para un perfil fiable. Documenta o valora más conciertos para desbloquear tu ADN completo — y poder compartirlo.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">

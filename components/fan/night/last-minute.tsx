@@ -77,7 +77,7 @@ function OfferRow({ item, now }: { item: PlanItem; now: number }) {
           <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#c42e00]">
             Empieza en {untilLabel(item.start, now)} · quedan {event.availableCapacity}
           </span>
-          <span className="mt-1 block truncate font-sans text-xl font-black uppercase leading-[0.95] tracking-tight group-hover:text-[#FF3B00]">
+          <span className="mt-1 block truncate font-sans text-xl font-black uppercase leading-[0.95] tracking-tight group-hover:text-[#c42e00]">
             {event.title}
           </span>
           <span className="mt-1 block truncate font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">

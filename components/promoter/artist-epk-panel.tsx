@@ -127,10 +127,10 @@ function UploadAssetForm({
   return (
     <div className="space-y-3 border border-black bg-white p-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+        <label className="block">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
             Tipo
-          </label>
+          </span>
           <select
             value={type}
             onChange={(e) => setType(e.target.value as EpkAssetType)}
@@ -140,11 +140,11 @@ function UploadAssetForm({
               <option key={t} value={t}>{TYPE_LABELS[t]}</option>
             ))}
           </select>
-        </div>
-        <div>
-          <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+        </label>
+        <label className="block">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
             Etiqueta
-          </label>
+          </span>
           <input
             type="text"
             value={label}
@@ -152,18 +152,18 @@ function UploadAssetForm({
             placeholder="Dossier prensa 2026"
             className="mt-1 w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
           />
-        </div>
-      </div>
-      <div>
-        <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
-          Archivo
         </label>
+      </div>
+      <label className="block">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          Archivo
+        </span>
         <input
           type="file"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           className="mt-1 w-full font-mono text-xs text-black/70 file:mr-3 file:border-0 file:bg-black file:px-3 file:py-1.5 file:font-mono file:text-[11px] file:font-bold file:uppercase file:tracking-widest file:text-white"
         />
-      </div>
+      </label>
       {error && <p className="font-mono text-xs font-bold text-black/70">{error}</p>}
       <div className="flex items-center justify-end gap-2">
         <button
@@ -247,7 +247,7 @@ function EpkAssetCard({
               href={current.downloadUrl}
               target="_blank"
               rel="noreferrer"
-              className="mt-1 flex items-center gap-1.5 font-mono text-xs font-bold text-black transition-colors hover:text-[#FF3B00]"
+              className="mt-1 flex items-center gap-1.5 font-mono text-xs font-bold text-black transition-colors hover:text-[#c42e00]"
             >
               <Download className="h-3 w-3" />
               {current.fileName} · {formatBytes(current.fileSizeBytes)} · v{current.versionNumber}
@@ -273,6 +273,7 @@ function EpkAssetCard({
             />
           </label>
           <button
+            aria-label="Compartir"
             onClick={() => setShowShare((v) => !v)}
             className="flex h-8 w-8 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
             title="Compartir"
@@ -281,6 +282,7 @@ function EpkAssetCard({
           </button>
           {!asset.archived && (
             <button
+              aria-label="Archivar"
               onClick={handleArchive}
               disabled={busy}
               className="flex h-8 w-8 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white disabled:opacity-40"
@@ -298,7 +300,7 @@ function EpkAssetCard({
         <div className="mt-2">
           <button
             onClick={() => setShowVersions((v) => !v)}
-            className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+            className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
           >
             {olderVersions.length} versión{olderVersions.length > 1 ? "es" : ""} anterior{olderVersions.length > 1 ? "es" : ""}
             <ChevronDown className={`h-3 w-3 transition-transform ${showVersions ? "rotate-180" : ""}`} />
@@ -311,7 +313,7 @@ function EpkAssetCard({
                     href={v.downloadUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-1.5 font-mono text-xs text-black/60 transition-colors hover:text-[#FF3B00]"
+                    className="flex items-center gap-1.5 font-mono text-xs text-black/60 transition-colors hover:text-[#c42e00]"
                   >
                     <Download className="h-3 w-3" />
                     {v.fileName} · v{v.versionNumber} · {formatBytes(v.fileSizeBytes)}
@@ -396,10 +398,10 @@ function ShareLinkForm({
       {!link ? (
         <>
           <div className="grid gap-2 sm:grid-cols-3">
-            <div>
-              <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
                 Versión
-              </label>
+              </span>
               <select
                 value={versionNumber}
                 onChange={(e) => setVersionNumber(e.target.value)}
@@ -410,11 +412,11 @@ function ShareLinkForm({
                   <option key={v.versionNumber} value={v.versionNumber}>v{v.versionNumber}</option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
+            </label>
+            <label className="block">
+              <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
                 Caduca en (horas)
-              </label>
+              </span>
               <input
                 type="number"
                 min={1}
@@ -422,11 +424,11 @@ function ShareLinkForm({
                 onChange={(e) => setExpiresInHours(e.target.value)}
                 className="mt-1 w-full border border-black bg-white px-2 py-1.5 font-mono text-xs text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
-            <div>
-              <label className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
+            </label>
+            <label className="block">
+              <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
                 Máx. descargas
-              </label>
+              </span>
               <input
                 type="number"
                 min={1}
@@ -435,7 +437,7 @@ function ShareLinkForm({
                 onChange={(e) => setMaxDownloads(e.target.value)}
                 className="mt-1 w-full border border-black bg-white px-2 py-1.5 font-mono text-xs text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
               />
-            </div>
+            </label>
           </div>
           {error && <p className="font-mono text-xs font-bold text-black/70">{error}</p>}
           <div className="flex items-center justify-end gap-2">
@@ -457,6 +459,7 @@ function ShareLinkForm({
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <input
+            aria-label="Enlace para compartir"
             readOnly
             value={link.url}
             className="min-w-0 flex-1 border border-black bg-white px-2 py-1.5 font-mono text-xs text-black/70"

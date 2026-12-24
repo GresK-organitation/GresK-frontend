@@ -77,6 +77,7 @@ export function VenueSearchCreate({
       <div className="flex items-center gap-2 border border-black bg-white p-3 focus-within:bg-[#F4F1EA]">
         <Search className="h-4 w-4 shrink-0 text-black/60" />
         <input
+          aria-label="Busca el recinto por nombre o dirección"
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -86,7 +87,7 @@ export function VenueSearchCreate({
       </div>
 
       {searching && <p className="mt-2 font-mono text-[11px] text-black/60">Buscando…</p>}
-      {error && <p className="mt-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">{error}</p>}
+      {error && <p className="mt-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">{error}</p>}
 
       {results.length > 0 && (
         <ul className="mt-2 space-y-1.5">
@@ -115,7 +116,7 @@ export function VenueSearchCreate({
       <button
         type="button"
         onClick={() => setManual(true)}
-        className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+        className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
       >
         No aparece — añadir manualmente
       </button>
@@ -168,8 +169,8 @@ function ConfirmCandidateForm({
 
   return (
     <div>
-      <div className="border border-black/30 bg-[#F4F1EA] p-3">
-        <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Nombre del recinto</label>
+      <label className="block border border-black/30 bg-[#F4F1EA] p-3">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Nombre del recinto</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -179,8 +180,8 @@ function ConfirmCandidateForm({
           <MapPin className="h-3 w-3 shrink-0" />
           {candidate.street}, {candidate.city}, {candidate.country}
         </p>
-      </div>
-      {error && <p className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">{error}</p>}
+      </label>
+      {error && <p className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">{error}</p>}
       <div className="mt-4 flex gap-3">
         <button
           onClick={onCancel}
@@ -249,7 +250,7 @@ function ManualVenueForm({
         <MiniField label="Latitud"><input value={latitude} onChange={(e) => setLatitude(e.target.value)} placeholder="41.375" className={inputCls} /></MiniField>
         <MiniField label="Longitud"><input value={longitude} onChange={(e) => setLongitude(e.target.value)} placeholder="2.169" className={inputCls} /></MiniField>
       </div>
-      {error && <p className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">{error}</p>}
+      {error && <p className="mt-3 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">{error}</p>}
       <div className="mt-4 flex gap-3">
         <button
           onClick={onCancel}

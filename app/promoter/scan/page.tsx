@@ -276,7 +276,7 @@ function ScannerBlock({ eventId }: { eventId: string }) {
               <p className="text-2xl font-extrabold">{meta.label}</p>
               <p className="text-sm">{outcome.kind === "error" && outcome.message ? outcome.message : meta.hint}</p>
               <p className="font-mono text-[11px] font-bold uppercase tracking-widest opacity-70">ID {outcome.ticketId.substring(0, 8)}…</p>
-              {!meta.ok && <span className="border-2 border-[#FF3B00] px-3 py-1 text-sm font-bold text-[#FF3B00]">No dejar pasar</span>}
+              {!meta.ok && <span className="border-2 border-[#FF3B00] px-3 py-1 text-sm font-bold text-[#c42e00]">No dejar pasar</span>}
             </div>
           )}
         </div>
@@ -313,7 +313,7 @@ function ScannerBlock({ eventId }: { eventId: string }) {
               const m = OUTCOME_META[l.kind]
               return (
                 <li key={`${l.at}-${l.ticketId}`} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <span className={`text-sm font-bold ${m.ok ? "text-black" : "text-[#FF3B00]"}`}>{m.label}</span>
+                  <span className={`text-sm font-bold ${m.ok ? "text-black" : "text-[#c42e00]"}`}>{m.label}</span>
                   <span className="font-mono text-xs text-black/65">
                     {new Date(l.at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" })} · {l.ticketId.substring(0, 8)}
                   </span>

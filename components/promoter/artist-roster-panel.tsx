@@ -77,7 +77,7 @@ export function ArtistRosterPanel({ artistId }: { artistId: string }) {
           {members.some((m) => !m.active) && (
             <button
               onClick={() => setShowInactive((v) => !v)}
-              className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+              className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
             >
               {showInactive ? "Ocultar" : "Mostrar"} contactos desactivados
             </button>
@@ -166,6 +166,7 @@ function RosterMemberRow({
 
         <div className="flex shrink-0 items-center gap-1.5">
           <button
+            aria-label="Editar"
             onClick={onEdit}
             className="flex h-8 w-8 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
             title="Editar"
@@ -174,6 +175,7 @@ function RosterMemberRow({
           </button>
           {member.active && (
             <button
+              aria-label="Desactivar"
               onClick={handleDeactivate}
               disabled={busy}
               className="flex h-8 w-8 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white disabled:opacity-40"
@@ -189,7 +191,7 @@ function RosterMemberRow({
         <div className="mt-2">
           <button
             onClick={() => setShowBilling((v) => !v)}
-            className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+            className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
           >
             Ver facturación
             <ChevronDown className={`h-3 w-3 transition-transform ${showBilling ? "rotate-180" : ""}`} />
@@ -318,7 +320,7 @@ function RosterMemberForm({
 
       <button
         onClick={() => setShowBilling((v) => !v)}
-        className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
+        className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#c42e00]"
       >
         Datos de facturación (opcional)
         <ChevronDown className={`h-3 w-3 transition-transform ${showBilling ? "rotate-180" : ""}`} />

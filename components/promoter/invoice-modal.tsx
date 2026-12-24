@@ -110,7 +110,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
 
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {error && (
-            <div className="flex items-center gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#FF3B00]">
+            <div className="flex items-center gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#c42e00]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>
                 {error}{" "}
@@ -124,65 +124,65 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Nombre / Razón social
-              </label>
+              </span>
               <input
                 type="text"
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 NIF / CIF
-              </label>
+              </span>
               <input
                 type="text"
                 value={recipientTaxId}
                 onChange={(e) => setRecipientTaxId(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            </label>
+            <label className="block sm:col-span-2">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Dirección
-              </label>
+              </span>
               <input
                 type="text"
                 value={recipientAddress}
                 onChange={(e) => setRecipientAddress(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 País (código, como ES)
-              </label>
+              </span>
               <input
                 type="text"
                 value={recipientCountry}
                 onChange={(e) => setRecipientCountry(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Email (opcional)
-              </label>
+              </span>
               <input
                 type="email"
                 value={recipientEmail}
                 onChange={(e) => setRecipientEmail(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Fecha de emisión
-              </label>
+              </span>
               <input
                 type="date"
                 value={issueDate}
@@ -190,11 +190,11 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
                 onChange={(e) => setIssueDate(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Fecha de vencimiento
-              </label>
+              </span>
               <input
                 type="date"
                 value={dueDate}
@@ -202,14 +202,14 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
                 onChange={(e) => setDueDate(e.target.value)}
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
+            </label>
           </div>
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Líneas de factura
-              </label>
+              </span>
               <button
                 type="button"
                 onClick={addLine}
@@ -223,6 +223,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
                 <div key={i} className="border border-black/30 bg-[#F4F1EA] p-3">
                   <div className="mb-2 flex items-center gap-2">
                     <input
+                      aria-label="Descripción"
                       type="text"
                       placeholder="Descripción"
                       value={line.description}
@@ -241,10 +242,10 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
                     )}
                   </div>
                   <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
+                    <label className="block">
+                      <span className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                         Cantidad
-                      </label>
+                      </span>
                       <input
                         type="number"
                         min="1"
@@ -252,11 +253,11 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
                         onChange={(e) => updateLine(i, { quantity: Number(e.target.value) })}
                         className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
                       />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                         Precio unit. (€)
-                      </label>
+                      </span>
                       <input
                         type="number"
                         min="0"
@@ -265,11 +266,11 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
                         onChange={(e) => updateLine(i, { unitPriceAmount: Number(e.target.value) })}
                         className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
                       />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
                         % IVA
-                      </label>
+                      </span>
                       <input
                         type="number"
                         min="0"
@@ -279,7 +280,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
                         onChange={(e) => updateLine(i, { taxRatePercentage: Number(e.target.value) })}
                         className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
                       />
-                    </div>
+                    </label>
                   </div>
                 </div>
               ))}

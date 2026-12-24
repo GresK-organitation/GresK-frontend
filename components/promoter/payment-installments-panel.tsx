@@ -140,6 +140,7 @@ export function PaymentInstallmentsPanel({ contractId }: PaymentInstallmentsPane
                         <Check className="h-3.5 w-3.5" /> Pagar
                       </button>
                       <button
+                        aria-label="Cancelar plazo"
                         onClick={() => handleCancel(inst.id)}
                         disabled={actionId === inst.id}
                         title="Cancelar plazo"
@@ -227,6 +228,7 @@ function DepositModal({
         <div className="flex items-start justify-between border-b-2 border-black p-6 pb-4">
           <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">Nuevo depósito</h2>
           <button
+            aria-label="Cerrar"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center border-2 border-black transition-colors hover:bg-black hover:text-white"
           >
@@ -240,10 +242,10 @@ function DepositModal({
               {error}
             </div>
           )}
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Descripción
-            </label>
+            </span>
             <input
               type="text"
               value={description}
@@ -251,11 +253,11 @@ function DepositModal({
               placeholder="Ej. 50% al firmar"
               className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
             />
-          </div>
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Importe (€)
-            </label>
+            </span>
             <input
               type="number"
               min="0"
@@ -264,18 +266,18 @@ function DepositModal({
               onChange={(e) => setAmount(e.target.value)}
               className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
             />
-          </div>
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Fecha de vencimiento
-            </label>
+            </span>
             <input
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
               className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
             />
-          </div>
+          </label>
           <button
             onClick={handleSubmit}
             disabled={!isValid || saving}
@@ -342,6 +344,7 @@ function PayInstallmentModal({
             <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">Registrar pago</h2>
           </div>
           <button
+            aria-label="Cerrar"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center border-2 border-black transition-colors hover:bg-black hover:text-white"
           >
@@ -355,10 +358,10 @@ function PayInstallmentModal({
               {error}
             </div>
           )}
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Fecha de pago
-            </label>
+            </span>
             <input
               type="date"
               value={paidDate}
@@ -366,11 +369,11 @@ function PayInstallmentModal({
               onChange={(e) => setPaidDate(e.target.value)}
               className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
             />
-          </div>
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Método de pago
-            </label>
+            </span>
             <input
               type="text"
               value={paymentMethod}
@@ -378,7 +381,7 @@ function PayInstallmentModal({
               placeholder="Transferencia, efectivo…"
               className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
             />
-          </div>
+          </label>
 
           <WithholdingCalculator
             taxBaseAmount={installment.amount}

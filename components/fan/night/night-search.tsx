@@ -147,7 +147,7 @@ export const NightSearch = forwardRef<
           <button
             type="button"
             onClick={cancel}
-            className="min-h-11 shrink-0 px-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]"
+            className="min-h-11 shrink-0 px-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#c42e00]"
           >
             Cancelar
           </button>
@@ -164,7 +164,7 @@ export const NightSearch = forwardRef<
                 <button
                   type="button"
                   onClick={() => pick(s.query)}
-                  className="flex min-h-13 w-full items-center gap-3 border-b border-black/15 py-2 text-left hover:text-[#FF3B00]"
+                  className="flex min-h-13 w-full items-center gap-3 border-b border-black/15 py-2 text-left hover:text-[#c42e00]"
                 >
                   <span
                     aria-hidden
@@ -193,7 +193,7 @@ export const NightSearch = forwardRef<
                     <button
                       type="button"
                       onClick={() => pick(r)}
-                      className="flex min-h-12 w-full items-center gap-3 border-b border-black/15 text-left text-[15px] hover:text-[#FF3B00]"
+                      className="flex min-h-12 w-full items-center gap-3 border-b border-black/15 text-left text-[15px] hover:text-[#c42e00]"
                     >
                       <Clock className="h-4 w-4 shrink-0 text-black/60" aria-hidden />
                       {r}
@@ -218,7 +218,7 @@ export const NightSearch = forwardRef<
 
           <Link
             href="/buscar"
-            className="mt-3 flex min-h-11 items-center justify-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/70 hover:text-[#FF3B00]"
+            className="mt-3 flex min-h-11 items-center justify-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/70 hover:text-[#c42e00]"
           >
             ¿Artistas o personas? Buscar en todo GresK -&gt;
           </Link>

@@ -480,7 +480,7 @@ export default function PromoterHomePage() {
                 </p>
               </div>
             </div>
-            <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest group-hover:text-[#FF3B00]">
+            <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest group-hover:text-[#c42e00]">
               Ver →
             </span>
           </Link>

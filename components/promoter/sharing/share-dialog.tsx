@@ -47,7 +47,7 @@ export function ShareDialog({ kind, id, onClose }: { kind: DocumentKind; id: str
       <p className="flex items-center gap-2 text-sm text-black/70">
         Cualquiera que tenga el enlace puede verlo, sin cuenta. <HelpTip term="enlacepublico" />
       </p>
-      {failed && <p className="text-sm text-[#FF3B00]">No se pudo consultar el enlace.</p>}
+      {failed && <p className="text-sm text-[#c42e00]">No se pudo consultar el enlace.</p>}
       {!failed && !share && <SkeletonBlock className="h-24" />}
 
       {active && (
@@ -63,7 +63,7 @@ export function ShareDialog({ kind, id, onClose }: { kind: DocumentKind; id: str
           </ul>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={() => void copy(active.token!)} className={EDITORIAL_BTN_INVERSE}>Copiar</button>
-            <button type="button" disabled={busy} className="text-sm font-semibold text-[#FF3B00] underline underline-offset-4"
+            <button type="button" disabled={busy} className="text-sm font-semibold text-[#c42e00] underline underline-offset-4"
               onClick={() => { if (window.confirm("¿Anular el enlace? Quien lo tenga dejará de poder abrirlo.")) void run(() => revokeShare(kind, id), "No se pudo anular el enlace") }}>
               Anular enlace
             </button>

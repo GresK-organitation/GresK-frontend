@@ -141,7 +141,7 @@ export function ArtistStoryCard({
           <dl className="grid gap-px border border-black bg-black font-mono text-[11px] font-bold uppercase tracking-wider">
             {next && (
               <div className="flex gap-2 bg-[#F4F1EA] px-3 py-2">
-                <dt className="w-16 shrink-0 text-[#FF3B00]">Próximo</dt>
+                <dt className="w-16 shrink-0 text-[#c42e00]">Próximo</dt>
                 <dd className="min-w-0 truncate">
                   {shortDate(next.eventDate)} · {next.venue}
                 </dd>
@@ -149,7 +149,7 @@ export function ArtistStoryCard({
             )}
             {last && (
               <div className="flex gap-2 bg-white px-3 py-2">
-                <dt className="w-16 shrink-0 text-black/50">Último</dt>
+                <dt className="w-16 shrink-0 text-black/60">Último</dt>
                 <dd className="min-w-0 truncate">
                   {shortDate(last.eventDate)} · {last.avgOverallRating!.toFixed(1)}★ ({last.reviewCount})
                 </dd>
@@ -195,7 +195,7 @@ export function ArtistStoryCard({
             aria-label={saved ? "Quitar de guardados" : "Guardar"}
             className="flex w-12 items-center justify-center border-2 border-black bg-white transition-colors hover:bg-black hover:text-white"
           >
-            <Heart className={`h-4 w-4 ${saved ? "fill-[#FF3B00] text-[#FF3B00]" : ""}`} />
+            <Heart className={`h-4 w-4 ${saved ? "fill-[#FF3B00] text-[#c42e00]" : ""}`} />
           </button>
         </div>
 
@@ -214,7 +214,7 @@ export function ArtistStoryCard({
         {embed && (
           <Link
             href={`/descubre/${artist.artistId}`}
-            className="block font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#FF3B00]"
+            className="block font-mono text-[11px] font-bold uppercase tracking-widest text-black hover:text-[#c42e00]"
           >
             [ Ver ficha completa -&gt; ]
           </Link>

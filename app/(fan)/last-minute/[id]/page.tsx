@@ -195,7 +195,7 @@ function LastMinuteDetailPage() {
               />
             ) : (
               <div className="flex h-full items-center justify-center bg-black/5">
-                <p className="font-mono text-xs font-bold uppercase tracking-widest text-black/40">[ SIN IMAGEN ]</p>
+                <p className="font-mono text-xs font-bold uppercase tracking-widest text-black/60">[ SIN IMAGEN ]</p>
               </div>
             )}
 
@@ -218,7 +218,7 @@ function LastMinuteDetailPage() {
                 aria-label="Guardar"
                 className="flex h-10 w-10 items-center justify-center border-l border-t border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
               >
-                <Heart className={`h-4 w-4 ${liked ? "fill-[#FF3B00] text-[#FF3B00]" : ""}`} />
+                <Heart className={`h-4 w-4 ${liked ? "fill-[#FF3B00] text-[#c42e00]" : ""}`} />
               </button>
               <button
                 aria-label="Compartir"
@@ -231,7 +231,7 @@ function LastMinuteDetailPage() {
             {/* Price badge */}
             <div className="absolute bottom-0 left-0 flex items-center gap-2 border-r border-t border-black bg-white px-3 py-2">
               {hasDiscount && (
-                <span className="font-mono text-xs font-bold text-black/40 line-through">
+                <span className="font-mono text-xs font-bold text-black/60 line-through">
                   {originalPrice.toFixed(2)}€
                 </span>
               )}
@@ -241,7 +241,7 @@ function LastMinuteDetailPage() {
 
           {/* Info */}
           <div className="flex flex-col">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/50">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/60">
               {"//"} ÚLTIMA HORA
             </p>
             <h1 className="mt-1 font-sans text-4xl font-black uppercase leading-[0.9] tracking-tight text-black md:text-5xl lg:text-6xl">
@@ -268,16 +268,16 @@ function LastMinuteDetailPage() {
             {/* Countdown */}
             <div className="mt-6 border-2 border-black bg-white p-5">
               <div className="flex items-center gap-2">
-                <Timer className="h-4 w-4 text-[#FF3B00]" />
+                <Timer className="h-4 w-4 text-[#c42e00]" />
                 <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black">
                   {timeLeft.expired ? "// EVENTO COMENZADO" : "// COMIENZA EN"}
                 </p>
               </div>
               <div className="mt-3 flex items-end gap-2">
                 <TimeBox value={timeLeft.h} label="Horas" />
-                <span className="pb-5 font-mono text-3xl font-black text-black/30">:</span>
+                <span className="pb-5 font-mono text-3xl font-black text-black/60">:</span>
                 <TimeBox value={timeLeft.m} label="Min" />
-                <span className="pb-5 font-mono text-3xl font-black text-black/30">:</span>
+                <span className="pb-5 font-mono text-3xl font-black text-black/60">:</span>
                 <TimeBox value={timeLeft.s} label="Seg" />
               </div>
 
@@ -285,11 +285,11 @@ function LastMinuteDetailPage() {
               {event.totalCapacity != null && event.availableCapacity != null && (
                 <div className="mt-5 space-y-1.5">
                   <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest">
-                    <span className={isCritical ? "text-[#FF3B00]" : "text-black/50"}>
+                    <span className={isCritical ? "text-[#c42e00]" : "text-black/60"}>
                       {isCritical && <AlertTriangle className="mr-1 inline h-3 w-3" />}
                       {event.availableCapacity} plazas disponibles
                     </span>
-                    <span className="text-black/50">{Math.round(soldPct)}% vendido</span>
+                    <span className="text-black/60">{Math.round(soldPct)}% vendido</span>
                   </div>
                   <div className="relative h-2 w-full overflow-hidden border border-black bg-white">
                     <div
@@ -304,7 +304,7 @@ function LastMinuteDetailPage() {
             {/* Price + CTA */}
             <div className="mt-4 flex flex-col gap-4 border border-black bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                   {hasDiscount ? "PRECIO REBAJADO" : "PRECIO"}
                 </p>
                 <div className="mt-1 flex items-baseline gap-2">
@@ -312,13 +312,13 @@ function LastMinuteDetailPage() {
                     {flashPrice.toFixed(2)}€
                   </span>
                   {hasDiscount && (
-                    <span className="font-mono text-lg font-bold text-black/40 line-through">
+                    <span className="font-mono text-lg font-bold text-black/60 line-through">
                       {originalPrice.toFixed(2)}€
                     </span>
                   )}
                 </div>
                 {hasDiscount && savings > 0 && (
-                  <p className="mt-0.5 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+                  <p className="mt-0.5 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
                     Ahorras {savings.toFixed(2)}€
                   </p>
                 )}
@@ -336,7 +336,7 @@ function LastMinuteDetailPage() {
             {/* Aviso: no logueado */}
             {authWarn && (
               <div className="mt-3 flex items-start gap-3 border border-black bg-white p-4">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B00]" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#c42e00]" />
                 <div className="flex-1">
                   <p className="font-mono text-xs font-bold uppercase tracking-widest text-black">
                     Debes iniciar sesión o crear una cuenta para comprar tus entradas
@@ -361,7 +361,7 @@ function LastMinuteDetailPage() {
 
             {/* Error de compra */}
             {buyError && (
-              <p className="mt-2 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">
+              <p className="mt-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
                 {buyError}
               </p>
             )}
@@ -457,7 +457,7 @@ function TimeBox({ value, label }: { value: number; label: string }) {
       <div className="flex h-14 w-14 items-center justify-center bg-black font-mono text-2xl font-black tabular-nums text-white">
         {String(value).padStart(2, "0")}
       </div>
-      <span className="mt-1 font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
+      <span className="mt-1 font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
         {label}
       </span>
     </div>
@@ -469,7 +469,7 @@ function TimeBox({ value, label }: { value: number; label: string }) {
 function DetailItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="border border-black bg-white p-4 transition-colors hover:bg-[#F4F1EA]">
-      <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+      <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
         {icon}
         {label}
       </div>

@@ -87,24 +87,24 @@ function NewSupplierForm({ onCreated, onCancel }: { onCreated: (s: SupplierRespo
       <h3 className="font-sans text-lg font-black uppercase tracking-tight text-black">Nuevo proveedor</h3>
       <p className="-mt-2 font-mono text-[11px] text-black/65">Solo el nombre es obligatorio; el resto lo completas cuando lo tengas.</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre *" className={INPUT} autoFocus />
-        <select value={specialty} onChange={(e) => setSpecialty(e.target.value as SupplierCategory | "")} className={INPUT}>
+        <input aria-label="Nombre" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre *" className={INPUT} autoFocus />
+        <select aria-label="Categoría" value={specialty} onChange={(e) => setSpecialty(e.target.value as SupplierCategory | "")} className={INPUT}>
           <option value="">Categoría (opcional)</option>
           {CATEGORIES.map((c) => <option key={c} value={c}>{SUPPLIER_CATEGORY_LABELS[c]}</option>)}
         </select>
       </div>
-      <button type="button" onClick={() => setMore((v) => !v)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 hover:text-[#FF3B00]">
+      <button type="button" onClick={() => setMore((v) => !v)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 hover:text-[#c42e00]">
         {more ? "− Menos datos" : "+ Añadir contacto y ciudad"}
       </button>
       {more && (
         <div className="grid gap-3 sm:grid-cols-2">
-          <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Contacto" className={INPUT} />
-          <input type="text" value={serviceCity} onChange={(e) => setServiceCity(e.target.value)} placeholder="Ciudad" className={INPUT} />
-          <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Email" className={INPUT} />
-          <input type="text" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="Teléfono" className={INPUT} />
+          <input aria-label="Contacto" type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Contacto" className={INPUT} />
+          <input aria-label="Ciudad" type="text" value={serviceCity} onChange={(e) => setServiceCity(e.target.value)} placeholder="Ciudad" className={INPUT} />
+          <input aria-label="Email" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Email" className={INPUT} />
+          <input aria-label="Teléfono" type="text" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="Teléfono" className={INPUT} />
         </div>
       )}
-      {error && <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">{error}</p>}
+      {error && <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">{error}</p>}
       <div className="flex gap-3">
         <button onClick={onCancel} className={EDITORIAL_BTN}>Cancelar</button>
         <button onClick={handleCreate} disabled={saving || !name.trim()} className={EDITORIAL_BTN_INVERSE}>
@@ -154,18 +154,18 @@ function CatalogItemForm({ supplier, onAdded }: { supplier: SupplierResponse; on
   return (
     <div className="space-y-2 border-2 border-dashed border-black/30 p-3">
       <div className="grid grid-cols-2 gap-2">
-        <select value={category} onChange={(e) => setCategory(e.target.value as SupplierCategory)} className={`${INPUT} !text-xs font-bold uppercase tracking-widest`}>
+        <select aria-label="Categoría" value={category} onChange={(e) => setCategory(e.target.value as SupplierCategory)} className={`${INPUT} !text-xs font-bold uppercase tracking-widest`}>
           {CATEGORIES.map((c) => <option key={c} value={c}>{SUPPLIER_CATEGORY_LABELS[c]}</option>)}
         </select>
-        <select value={unit} onChange={(e) => setUnit(e.target.value as PricingUnit)} className={`${INPUT} !text-xs font-bold uppercase tracking-widest`}>
+        <select aria-label="Unidad de precio" value={unit} onChange={(e) => setUnit(e.target.value as PricingUnit)} className={`${INPUT} !text-xs font-bold uppercase tracking-widest`}>
           {PRICING_UNITS.map((u) => <option key={u} value={u}>{PRICING_UNIT_LABELS[u]}</option>)}
         </select>
       </div>
-      <input type="text" value={itemName} onChange={(e) => setItemName(e.target.value)} placeholder="Nombre del ítem *" className={`w-full ${INPUT}`} />
+      <input aria-label="Nombre del ítem" type="text" value={itemName} onChange={(e) => setItemName(e.target.value)} placeholder="Nombre del ítem *" className={`w-full ${INPUT}`} />
       <div className="grid grid-cols-3 gap-2">
-        <input type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Precio *" className={INPUT} />
-        <input type="text" value={currency} onChange={(e) => setCurrency(e.target.value)} placeholder="EUR" className={INPUT} />
-        <input type="number" min={0} value={leadTimeDays} onChange={(e) => setLeadTimeDays(e.target.value)} placeholder="Días de plazo" className={INPUT} />
+        <input aria-label="Precio" type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Precio *" className={INPUT} />
+        <input aria-label="Divisa" type="text" value={currency} onChange={(e) => setCurrency(e.target.value)} placeholder="EUR" className={INPUT} />
+        <input aria-label="Días de plazo" type="number" min={0} value={leadTimeDays} onChange={(e) => setLeadTimeDays(e.target.value)} placeholder="Días de plazo" className={INPUT} />
       </div>
       <button onClick={handleAdd} disabled={saving || !itemName.trim() || !price} className={EDITORIAL_BTN_INVERSE}>
         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
@@ -342,6 +342,7 @@ function PriceComparison({ suppliers, category, city }: { suppliers: SupplierRes
       <div className="mb-5 flex max-w-xl items-center gap-2 border border-black bg-white px-3 py-2">
         <Search className="h-4 w-4 shrink-0" />
         <input
+          aria-label="¿qué necesitas? backline, pa, catering"
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -477,6 +478,7 @@ export default function SuppliersPage() {
             <div className="flex min-w-[14rem] flex-1 items-center gap-2 border border-black bg-white px-3 py-2">
               <Search className="h-4 w-4 shrink-0" />
               <input
+                aria-label="Buscar por nombre, contacto o servicio"
                 type="text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -486,6 +488,7 @@ export default function SuppliersPage() {
             </div>
           )}
           <input
+            aria-label="Ciudad"
             type="text"
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}

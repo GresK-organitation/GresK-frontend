@@ -162,6 +162,7 @@ export default function ClauseTemplatesPage() {
                   {!t.systemDefault && (
                     <div className="flex shrink-0 items-center gap-2">
                       <button
+                        aria-label={`Editar ${t.title}`}
                         onClick={() => { setEditing(t); setModalOpen(true) }}
                         title="Editar"
                         className="border-2 border-black p-2 transition-colors hover:bg-black hover:text-white"
@@ -169,6 +170,7 @@ export default function ClauseTemplatesPage() {
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button
+                        aria-label={`Eliminar ${t.title}`}
                         onClick={() => { if (window.confirm(`¿Eliminar la cláusula «${t.title}»? Los contratos que ya la tienen no cambian.`)) void handleDelete(t.id) }}
                         disabled={deletingId === t.id}
                         title="Eliminar"

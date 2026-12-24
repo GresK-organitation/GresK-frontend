@@ -278,7 +278,7 @@ export default function MyEventsPage() {
           <section className="mb-6 border border-black bg-white p-5">
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                   Género
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -293,7 +293,7 @@ export default function MyEventsPage() {
                 </div>
               </div>
               <div>
-                <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                   Año
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -329,7 +329,7 @@ export default function MyEventsPage() {
               {grouped.map(([month, events]) => (
                 <div key={month}>
                   <h3 className="mb-4 border-b border-black pb-1 font-mono text-xs! font-bold uppercase tracking-[0.2em] text-black">
-                    <span className="text-[#FF3B00]">{"//"}</span> {month}
+                    <span className="text-[#c42e00]">{"//"}</span> {month}
                   </h3>
                   <div className="space-y-4">
                     {events.map((event) => (
@@ -354,7 +354,7 @@ export default function MyEventsPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-sans text-sm font-black uppercase text-black">{venue}</p>
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                     {visits} visita{visits > 1 ? "s" : ""}
                   </p>
                 </div>
@@ -373,10 +373,10 @@ export default function MyEventsPage() {
 function StatCard({ label, value, suffix }: { label: string; value: string; suffix: string }) {
   return (
     <div className="bg-white p-4">
-      <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{label}</p>
+      <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">{label}</p>
       <div className="mt-2 flex items-baseline gap-1.5">
         <span className="truncate font-sans text-3xl font-black uppercase tracking-tighter text-black">{value}</span>
-        {suffix && <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{suffix}</span>}
+        {suffix && <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">{suffix}</span>}
       </div>
     </div>
   )
@@ -392,11 +392,11 @@ function InsightCard({
   return (
     <div className="bg-white p-4">
       <div className="flex items-center gap-2">
-        <Icon className="h-3.5 w-3.5 text-[#FF3B00]" />
-        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{label}</p>
+        <Icon className="h-3.5 w-3.5 text-[#c42e00]" />
+        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">{label}</p>
       </div>
       <p className="mt-2 truncate font-sans text-lg font-black uppercase text-black">{value}</p>
-      <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{hint}</p>
+      <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">{hint}</p>
     </div>
   )
 }

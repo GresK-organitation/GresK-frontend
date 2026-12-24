@@ -122,7 +122,7 @@ export default function JournalEntryDetailPage() {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <p className="pt-32 text-center text-sm font-semibold text-gray-400">Cargando…</p>
+        <p className="pt-32 text-center text-sm font-semibold text-gray-500">Cargando…</p>
       </div>
     )
   }
@@ -219,6 +219,7 @@ export default function JournalEntryDetailPage() {
                       <video src={m.url} className="h-full w-full object-cover grayscale" muted controls />
                     )}
                     <button
+                      aria-label="Eliminar foto o vídeo"
                       onClick={() => handleDeleteMedia(m.mediaId)}
                       className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100"
                     >
@@ -255,6 +256,7 @@ export default function JournalEntryDetailPage() {
             <Label>Artista</Label>
             <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 focus-within:border-black">
               <input
+                aria-label="Artista"
                 type="text"
                 value={draft.artistName}
                 onChange={(e) => setDraft({ ...draft, artistName: e.target.value })}
@@ -263,7 +265,7 @@ export default function JournalEntryDetailPage() {
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
+              <label className="block">
                 <Label>Fecha</Label>
                 <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 focus-within:border-black">
                   <input
@@ -273,8 +275,8 @@ export default function JournalEntryDetailPage() {
                     className="w-full bg-transparent text-sm font-semibold text-black focus:outline-none"
                   />
                 </div>
-              </div>
-              <div>
+              </label>
+              <label className="block">
                 <Label>Precisión</Label>
                 <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 focus-within:border-black">
                   <select
@@ -287,11 +289,11 @@ export default function JournalEntryDetailPage() {
                     <option value="YEAR">Solo año</option>
                   </select>
                 </div>
-              </div>
+              </label>
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
+              <label className="block">
                 <Label>Sala</Label>
                 <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 focus-within:border-black">
                   <input
@@ -301,8 +303,8 @@ export default function JournalEntryDetailPage() {
                     className="w-full bg-transparent text-sm text-black focus:outline-none"
                   />
                 </div>
-              </div>
-              <div>
+              </label>
+              <label className="block">
                 <Label>Ciudad</Label>
                 <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 focus-within:border-black">
                   <input
@@ -312,7 +314,7 @@ export default function JournalEntryDetailPage() {
                     className="w-full bg-transparent text-sm text-black focus:outline-none"
                   />
                 </div>
-              </div>
+              </label>
             </div>
 
             <div className="mt-4">
@@ -335,7 +337,7 @@ export default function JournalEntryDetailPage() {
               </div>
             </div>
 
-            <div className="mt-4">
+            <label className="block mt-4">
               <Label>Notas</Label>
               <div className="mt-2 rounded-3xl border border-gray-200 bg-white p-4 focus-within:border-black">
                 <textarea
@@ -345,7 +347,7 @@ export default function JournalEntryDetailPage() {
                   className="w-full resize-none bg-transparent text-sm text-black focus:outline-none"
                 />
               </div>
-            </div>
+            </label>
 
             <div className="mt-4">
               <Label>Criterios</Label>
@@ -378,5 +380,5 @@ export default function JournalEntryDetailPage() {
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{children}</label>
+  return <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{children}</span>
 }

@@ -38,7 +38,7 @@ export function PassportTab() {
   if (error || !passport) {
     return (
       <div className="flex flex-col items-center gap-3 border border-black bg-white py-16 text-center">
-        <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">No se ha podido cargar tu pasaporte.</p>
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">No se ha podido cargar tu pasaporte.</p>
         <button
           onClick={reload}
           className="flex items-center gap-1.5 border-2 border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
@@ -60,7 +60,7 @@ export function PassportTab() {
           <LevelIcon className="h-6 w-6" />
         </div>
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">Nivel actual</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">Nivel actual</p>
           <p className="font-sans text-2xl font-black uppercase text-black">{levelMeta.label}</p>
         </div>
       </div>
@@ -81,15 +81,15 @@ export function PassportTab() {
                   {stamp.posterUrl ? (
                     <Image src={stamp.posterUrl} alt={stamp.eventTitle} fill sizes="(max-width: 640px) 100vw, 384px" className="object-cover grayscale" />
                   ) : (
-                    <Ticket className="h-8 w-8 text-black/30" />
+                    <Ticket className="h-8 w-8 text-black/60" />
                   )}
                 </div>
                 <div className="p-4">
                   <p className="truncate font-sans text-sm font-black uppercase text-black">{stamp.eventTitle}</p>
-                  <p className="mt-1 flex items-center gap-1 truncate font-mono text-xs text-black/50">
+                  <p className="mt-1 flex items-center gap-1 truncate font-mono text-xs text-black/60">
                     <MapPin className="h-3 w-3 shrink-0" /> {stamp.venueName}, {stamp.venueCity}
                   </p>
-                  <p className="mt-1 flex items-center gap-1 font-mono text-xs text-black/50">
+                  <p className="mt-1 flex items-center gap-1 font-mono text-xs text-black/60">
                     <Calendar className="h-3 w-3 shrink-0" /> {fmtStampDate(stamp.eventDate)}
                   </p>
                 </div>
@@ -121,16 +121,16 @@ function BadgeCard({ code, earned }: { code: PassportBadgeCode; earned?: Passpor
       }`}
     >
       <div className={`flex h-11 w-11 shrink-0 items-center justify-center ${
-        earned ? "bg-black text-white" : "border border-black bg-white text-black/40"
+        earned ? "bg-black text-white" : "border border-black bg-white text-black/60"
       }`}>
         {earned ? <Icon className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
       </div>
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 font-sans text-sm font-black uppercase text-black">
           {label}
-          {earned && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#FF3B00]" />}
+          {earned && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#c42e00]" />}
         </p>
-        <p className="mt-0.5 font-mono text-xs text-black/50">{earned?.criteria ?? how}</p>
+        <p className="mt-0.5 font-mono text-xs text-black/60">{earned?.criteria ?? how}</p>
       </div>
     </div>
   )

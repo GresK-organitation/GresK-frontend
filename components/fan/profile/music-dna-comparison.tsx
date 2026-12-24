@@ -17,7 +17,7 @@ export function MusicDnaComparison({ otherUserId, otherUserName }: MusicDnaCompa
   }
 
   if (error || !data) {
-    return <p className="border border-black bg-white py-8 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">No se ha podido cargar la comparación.</p>
+    return <p className="border border-black bg-white py-8 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">No se ha podido cargar la comparación.</p>
   }
 
   const [myDna, otherDna] = data
@@ -49,7 +49,7 @@ export function MusicDnaComparison({ otherUserId, otherUserName }: MusicDnaCompa
 
       {common.length > 0 && (
         <div className="mt-8">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">En común</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">En común</p>
           <ul className="mt-2 space-y-2">
             {common.map(({ key, axisLabel }) => (
               <li key={key} className="border border-black bg-white p-3 font-mono text-xs text-black">
@@ -62,7 +62,7 @@ export function MusicDnaComparison({ otherUserId, otherUserName }: MusicDnaCompa
 
       {different.length > 0 && (
         <div className="mt-6">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">Diferencias</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">Diferencias</p>
           <ul className="mt-2 space-y-2">
             {different.map(({ key, axisLabel }) => (
               <li key={key} className="border border-black bg-white p-3 font-mono text-xs text-black">

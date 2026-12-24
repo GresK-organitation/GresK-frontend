@@ -38,7 +38,7 @@ export default function TastemakerProfilePage() {
       <div className="min-h-screen bg-white">
         <Navbar />
         <main className="mx-auto max-w-4xl px-4 pt-32 text-center md:px-8">
-          <p className="text-sm font-bold uppercase tracking-widest text-gray-400">Cargando…</p>
+          <p className="text-sm font-bold uppercase tracking-widest text-gray-500">Cargando…</p>
         </main>
       </div>
     )

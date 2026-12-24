@@ -25,7 +25,7 @@ export function UserRow({ user, badge, action }: UserRowProps) {
             <Image src={user.avatarUrl} alt={user.name} fill sizes="44px" className="object-cover grayscale" />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              <User className="h-5 w-5 text-black/40" />
+              <User className="h-5 w-5 text-black/60" />
             </div>
           )}
         </div>
@@ -34,7 +34,7 @@ export function UserRow({ user, badge, action }: UserRowProps) {
             <p className="truncate font-sans text-sm font-black uppercase text-black">{user.name}</p>
             {badge}
           </div>
-          {user.city && <p className="truncate font-mono text-xs text-black/50">{user.city}</p>}
+          {user.city && <p className="truncate font-mono text-xs text-black/60">{user.city}</p>}
         </div>
       </Link>
       {action}

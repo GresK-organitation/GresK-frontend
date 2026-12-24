@@ -195,7 +195,7 @@ function ArtistDiscoveryDetailPage() {
               <Image src={artist.imageAssetId} alt={artist.name} fill sizes="112px" className="object-cover grayscale" />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
-                <Music2 className="h-8 w-8 text-black/30" />
+                <Music2 className="h-8 w-8 text-black/60" />
               </div>
             )}
           </div>
@@ -250,11 +250,11 @@ function ArtistDiscoveryDetailPage() {
           </div>
 
           {voteError ? (
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">{voteError}</p>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#c42e00]">{voteError}</p>
           ) : (
             myCityLabel &&
             myCityActiveCount != null && (
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                 {myCityActiveCount} {myCityActiveCount === 1 ? "persona" : "personas"} en {myCityLabel} también lo piden
               </p>
             )
@@ -262,7 +262,7 @@ function ArtistDiscoveryDetailPage() {
         </div>
       </article>
 
-      <p className="mt-3 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+      <p className="mt-3 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
         Solo {artist.knownByCount} {artist.knownByCount === 1 ? "persona conoce" : "personas conocen"} a este artista en
         GresK todavía.
       </p>
@@ -329,13 +329,13 @@ function SummaryTab({ artist }: { artist: ArtistDiscoveryDetailResponse }) {
           >
             <div className="flex items-end justify-between gap-4 px-4 py-4">
               <div className="min-w-0">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#c42e00]">
                   {formatDate(artist.nextEvent.eventDate, true)}
                 </p>
                 <h3 className="mt-1 font-sans text-xl font-black uppercase leading-tight text-black group-hover:text-white">
                   {artist.nextEvent.title}
                 </h3>
-                <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/50 group-hover:text-white/60">
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/60 group-hover:text-white/60">
                   {artist.nextEvent.venue} · {artist.nextEvent.city}
                 </p>
               </div>
@@ -423,7 +423,7 @@ function RatingBar({ label, value, highlight }: { label: string; value: number; 
     <div>
       <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest">
         <span className="text-black">{label}</span>
-        <span className={highlight ? "text-[#FF3B00]" : "text-black"}>{value.toFixed(1)}</span>
+        <span className={highlight ? "text-[#c42e00]" : "text-black"}>{value.toFixed(1)}</span>
       </div>
       <div className="mt-1 h-3 w-full border border-black bg-white">
         <div
@@ -483,7 +483,7 @@ function EventsTab({ artist, events }: { artist: ArtistDiscoveryDetailResponse; 
           <div className="space-y-6">
             {byYear.map(([year, items]) => (
               <div key={year}>
-                <p className="mb-2 font-mono text-xs font-black uppercase tracking-[0.3em] text-[#FF3B00]">{year}</p>
+                <p className="mb-2 font-mono text-xs font-black uppercase tracking-[0.3em] text-[#c42e00]">{year}</p>
                 <ul className="border-l-8 border-black pl-4">
                   {items.map((e) => (
                     <li key={e.eventId} className="border-b border-black/15 last:border-b-0">
@@ -492,13 +492,13 @@ function EventsTab({ artist, events }: { artist: ArtistDiscoveryDetailResponse; 
                         className="group flex items-center justify-between gap-3 py-3 transition-colors hover:bg-white"
                       >
                         <div className="min-w-0">
-                          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+                          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
                             {formatDate(e.eventDate)} · {e.city}
                           </p>
-                          <p className="truncate font-sans text-base font-black uppercase text-black group-hover:text-[#FF3B00]">
+                          <p className="truncate font-sans text-base font-black uppercase text-black group-hover:text-[#c42e00]">
                             {e.title}
                           </p>
-                          <p className="truncate font-mono text-[10px] uppercase tracking-widest text-black/50">
+                          <p className="truncate font-mono text-[10px] uppercase tracking-widest text-black/60">
                             {e.venue}
                           </p>
                         </div>
@@ -508,12 +508,12 @@ function EventsTab({ artist, events }: { artist: ArtistDiscoveryDetailResponse; 
                               <p className="font-mono text-base font-black leading-none">
                                 {e.avgOverallRating.toFixed(1)}
                               </p>
-                              <p className="mt-0.5 font-mono text-[8px] font-bold uppercase tracking-wider text-black/50">
+                              <p className="mt-0.5 font-mono text-[8px] font-bold uppercase tracking-wider text-black/60">
                                 {e.reviewCount} res.
                               </p>
                             </>
                           ) : (
-                            <p className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/40">
+                            <p className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/60">
                               Sin
                               <br />
                               notas
@@ -589,14 +589,14 @@ function HeatmapCityRow({ cell, rank }: { cell: BringThemHeatmapCell; rank: numb
     <div className="bg-white p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-sans text-sm font-black uppercase text-black">
-          <span className="font-mono text-[#FF3B00]">{String(rank).padStart(2, "0")}</span> {cell.displayName}
+          <span className="font-mono text-[#c42e00]">{String(rank).padStart(2, "0")}</span> {cell.displayName}
         </p>
         <p className="font-mono text-lg font-black text-black">{cell.activeCount}</p>
       </div>
       <div className="mt-2 h-3 w-full border border-black bg-white">
         <div className="h-full bg-black transition-all duration-700 ease-out" style={{ width: `${animatedPct}%` }} />
       </div>
-      <p className="mt-1.5 font-mono text-[9px] font-bold uppercase tracking-widest text-black/50">
+      <p className="mt-1.5 font-mono text-[9px] font-bold uppercase tracking-widest text-black/60">
         {cell.votesToNextThreshold != null
           ? `${cell.votesToNextThreshold} votos más para el próximo hito`
           : "Todos los hitos superados"}
@@ -609,7 +609,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex w-full flex-col items-center bg-white px-1 py-3 text-center">
       <span className="font-mono text-lg font-black text-black sm:text-xl">{value}</span>
-      <span className="mt-1 font-mono text-[8px] font-bold uppercase leading-tight tracking-wider text-black/50 sm:text-[9px]">
+      <span className="mt-1 font-mono text-[8px] font-bold uppercase leading-tight tracking-wider text-black/60 sm:text-[9px]">
         {label}
       </span>
     </div>

@@ -61,7 +61,7 @@ export function NightSheet({
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="flex h-11 w-11 items-center justify-center hover:text-[#FF3B00]"
+            className="flex h-11 w-11 items-center justify-center hover:text-[#c42e00]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -81,18 +81,18 @@ export function NightSheet({
                   type="button"
                   onClick={() => onPick(n.offset)}
                   aria-current={active ? "true" : undefined}
-                  aria-label={nightA11y(n)}
                   className={`flex min-h-[58px] w-full items-center gap-3.5 border-b px-4 py-2 text-left ${
                     active ? "border-black bg-black text-white" : "border-black/15 hover:bg-[#F4F1EA]"
                   } ${!active && !n.highlight ? "text-black/60" : ""}`}
                 >
-                  <span className="w-12 shrink-0">
+                  <span className="sr-only">{nightA11y(n)}</span>
+                  <span aria-hidden className="w-12 shrink-0">
                     <span className={`block font-mono text-[10px] font-bold uppercase tracking-widest ${active ? "text-[#FF3B00]" : ""}`}>
                       {n.short}
                     </span>
                     <span className="block font-sans text-xl font-black leading-none">{n.dayNum}</span>
                   </span>
-                  <span className="min-w-0 flex-1">
+                  <span aria-hidden className="min-w-0 flex-1">
                     <span className={`block truncate text-[15px] ${n.highlight ? "font-bold" : "font-medium"}`}>{main}</span>
                     {sub && (
                       <span

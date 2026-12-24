@@ -67,7 +67,7 @@ export function DescubreView() {
   return (
     <>
       <div className="mb-6 border-b-2 border-black pb-4">
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/50">{"// DESCUBRIMIENTO"}</p>
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.3em] text-black/60">{"// DESCUBRIMIENTO"}</p>
         <h1 className="mt-1 font-sans text-[1.65rem] font-black uppercase leading-none tracking-tight text-black sm:text-5xl">
           GRESK <span className="text-[#FF3B00]">{"//"}</span> DESCUBRE
         </h1>
@@ -241,7 +241,7 @@ function ArtistFeed() {
           <div ref={sentinelRef} />
           {loadingMore && <SkeletonBlock className="h-40" />}
           {!hasMore && (
-            <p className="py-6 text-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/40">
+            <p className="py-6 text-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               [ Has visto todo por ahora ]
             </p>
           )}

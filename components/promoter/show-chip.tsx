@@ -34,10 +34,10 @@ export function ShowChip({
     return <span className={`${base} border-black/40 bg-white text-black/65`}>General</span>
   }
   if (linkStatus === "UNASSIGNED") {
-    if (!asLink) return <span className={`${base} border-[#FF3B00] bg-white text-[#FF3B00]`}>Sin asignar</span>
+    if (!asLink) return <span className={`${base} border-[#FF3B00] bg-white text-[#c42e00]`}>Sin asignar</span>
     return (
       <Link href="/promoter/unassigned" onClick={(e) => e.stopPropagation()}
-        className={`${base} border-[#FF3B00] bg-white text-[#FF3B00] hover:bg-[#FF3B00] hover:text-black`}>
+        className={`${base} border-[#FF3B00] bg-white text-[#c42e00] hover:bg-[#FF3B00] hover:text-black`}>
         Sin asignar
       </Link>
     )

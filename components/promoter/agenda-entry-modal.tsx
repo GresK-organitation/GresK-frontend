@@ -120,6 +120,7 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
             <h2 className="text-xl font-black text-black">Nueva entrada</h2>
           </div>
           <button
+            aria-label="Cerrar"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-black transition-colors hover:bg-black hover:text-white"
           >
@@ -153,8 +154,8 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
           </div>
 
           {/* Título */}
-          <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Título *</label>
+          <label className="block">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Título *</span>
             <input
               type="text"
               value={title}
@@ -163,11 +164,11 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
               maxLength={120}
               className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-gray-500 transition-all focus:border-black focus:outline-none"
             />
-          </div>
+          </label>
 
           {/* Descripción */}
-          <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Descripción</label>
+          <label className="block">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Descripción</span>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -175,13 +176,14 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
               rows={2}
               className="mt-1.5 w-full resize-none rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-gray-500 transition-all focus:border-black focus:outline-none"
             />
-          </div>
+          </label>
 
           {/* Todo el día — oculto para REMINDER */}
           {type !== "REMINDER" && (
             <div className="flex items-center justify-between rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
               <p className="text-sm font-bold text-black">Todo el día</p>
               <button
+                aria-label="Todo el día"
                 onClick={() => setAllDay(!allDay)}
                 className={`relative h-6 w-11 rounded-full transition-colors ${allDay ? "bg-black" : "bg-gray-200"}`}
               >
@@ -194,52 +196,52 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
 
           {/* Fecha inicio */}
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">
+            <label className="block">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">
                 Fecha inicio {(type === "APPOINTMENT" || type === "REMINDER") ? "*" : ""}
-              </label>
+              </span>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-black transition-all focus:border-black focus:outline-none"
               />
-            </div>
+            </label>
             {!allDay && (
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Hora</label>
+              <label className="block">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Hora</span>
                 <input
                   type="time"
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
                   className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-black transition-all focus:border-black focus:outline-none"
                 />
-              </div>
+              </label>
             )}
           </div>
 
           {/* Fecha fin — solo APPOINTMENT */}
           {type === "APPOINTMENT" && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Fecha fin</label>
+              <label className="block">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Fecha fin</span>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-black transition-all focus:border-black focus:outline-none"
                 />
-              </div>
+              </label>
               {!allDay && (
-                <div>
-                  <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Hora fin</label>
+                <label className="block">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Hora fin</span>
                   <input
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
                     className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-black transition-all focus:border-black focus:outline-none"
                   />
-                </div>
+                </label>
               )}
             </div>
           )}
@@ -247,7 +249,7 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
           {/* Color + Etiqueta */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Color</label>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Color</span>
               <div className="mt-1.5 flex items-center gap-2">
                 {PRESET_COLORS.map((c) => (
                   <button
@@ -261,8 +263,8 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
                 ))}
               </div>
             </div>
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Etiqueta</label>
+            <label className="block">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Etiqueta</span>
               <input
                 type="text"
                 value={label}
@@ -271,14 +273,14 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
                 maxLength={40}
                 className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-gray-500 transition-all focus:border-black focus:outline-none"
               />
-            </div>
+            </label>
           </div>
 
           {/* Recordatorio */}
-          <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">
+          <label className="block">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">
               Recordatorio por email
-            </label>
+            </span>
             <select
               value={reminder}
               onChange={(e) => setReminder(e.target.value === "" ? "" : Number(e.target.value))}
@@ -289,11 +291,11 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
             </select>
-          </div>
+          </label>
 
           {/* Repetición */}
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Repetición</label>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-gray-600">Repetición</span>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {RECURRENCE_OPTIONS.map((opt) => (
                 <button

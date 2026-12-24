@@ -14,7 +14,7 @@ const STAGES: { status: ShowStatus; label: string }[] = [
 export function ShowStageBar({ status }: { status: ShowStatus }) {
   if (status === "CANCELADO") {
     return (
-      <div className="mb-6 border border-[#FF3B00] bg-white px-4 py-3 text-sm font-semibold text-[#FF3B00]">
+      <div className="mb-6 border border-[#FF3B00] bg-white px-4 py-3 text-sm font-semibold text-[#c42e00]">
         Esta producción está cancelada.
       </div>
     )

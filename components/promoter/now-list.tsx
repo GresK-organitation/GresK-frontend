@@ -27,7 +27,7 @@ export interface NowItem {
 const MAX_VISIBLE = 5
 
 const ACTION =
-  "shrink-0 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00] disabled:opacity-40"
+  "shrink-0 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00] disabled:opacity-40"
 
 function Row({ item, onSnooze }: { item: NowItem; onSnooze?: (id: string) => void }) {
   const [busy, setBusy] = useState(false)
@@ -144,7 +144,7 @@ export function NowList({
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="mt-3 mr-5 font-mono text-[11px] font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
+        className="mt-3 mr-5 font-mono text-[11px] font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]"
       >
         {expanded ? "Ver solo lo más importante" : `Ver ${hiddenCount} más`}
       </button>

@@ -78,7 +78,7 @@ export default function VenuesPage() {
                 </p>
               </div>
             </div>
-            <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest group-hover:text-[#FF3B00]">
+            <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest group-hover:text-[#c42e00]">
               {isAdmin ? "[ REGISTRAR -> ]" : "[ PROPONER -> ]"}
             </span>
           </button>

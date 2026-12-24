@@ -45,7 +45,7 @@ export function StoryRail({
 
   return (
     <div className="mb-6">
-      <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+      <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
         {unseen > 0 ? `[ ${unseen} ${unseen === 1 ? "nuevo" : "nuevos"} para ti hoy ]` : "[ Estás al día ]"}
       </p>
       <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">

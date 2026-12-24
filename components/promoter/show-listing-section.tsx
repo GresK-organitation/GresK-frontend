@@ -159,7 +159,7 @@ export function ListingSection({
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-4 text-left">
         <div>
           <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">
-            <span className="text-[#FF3B00]">{"//"}</span> {isComplete ? "Editar ficha de venta pública" : "Completar ficha de venta pública"}
+            <span className="text-[#c42e00]">{"//"}</span> {isComplete ? "Editar ficha de venta pública" : "Completar ficha de venta pública"}
           </h2>
           <p className="mt-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
             Géneros, artistas, precio, aforo, ubicación y cartel — crea o actualiza el listado del marketplace en borrador.
@@ -171,7 +171,7 @@ export function ListingSection({
       {open && (
         <div className="mt-5 space-y-4">
           <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Géneros</label>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Géneros</span>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {GENRES.map((g) => (
                 <button
@@ -188,14 +188,14 @@ export function ListingSection({
           <ArtistSelector selected={selectedArtists} onChange={setSelectedArtists} />
 
           <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Dirección</label>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Dirección</span>
             {hasVenue ? (
               <p className="mt-1.5 border border-black bg-[#F4F1EA] p-3 font-mono text-xs font-bold text-black">
                 {show?.venueBooking?.venueName}
                 {show?.venueBooking?.street && ` — ${show.venueBooking.street}, ${show.venueBooking.city}`}
               </p>
             ) : (
-              <p className="mt-1.5 flex items-center gap-1.5 border border-[#FF3B00] p-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+              <p className="mt-1.5 flex items-center gap-1.5 border border-[#FF3B00] p-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 Asigna antes un recinto al show en el apartado &quot;Recinto y aforo&quot; — la dirección del listado se hereda de ahí.
               </p>
@@ -203,29 +203,29 @@ export function ListingSection({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Precio de entrada (€)</label>
+            <label className="block">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Precio de entrada (€)</span>
               <input type="number" min="0" step="0.5" value={price} onChange={(e) => setPrice(e.target.value)} className={`mt-1.5 ${EDITORIAL_INPUT}`} />
-            </div>
-            <div>
-              <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Aforo a la venta</label>
+            </label>
+            <label className="block">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Aforo a la venta</span>
               <input type="number" min="0" value={totalCapacity} onChange={(e) => setTotalCapacity(e.target.value)} className={`mt-1.5 ${EDITORIAL_INPUT} ${capacityError ? "border-[#FF3B00]" : ""}`} />
               {capacityError && (
-                <p className="mt-1.5 flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                <p className="mt-1.5 flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
                   <AlertTriangle className="h-3 w-3 shrink-0" />
                   {capacityError}
                 </p>
               )}
-            </div>
+            </label>
           </div>
 
-          <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Descripción</label>
+          <label className="block">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Descripción</span>
             <textarea value={description} onChange={(e) => setDescription(e.target.value.slice(0, 600))} rows={3} className={`mt-1.5 resize-none ${EDITORIAL_INPUT}`} />
-          </div>
+          </label>
 
           <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Cartel</label>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Cartel</span>
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
             {coverPreview ? (
               <div className="mt-1.5 flex items-center gap-3">
@@ -243,7 +243,7 @@ export function ListingSection({
             )}
           </div>
 
-          {error && <p className="mt-1 font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] {error}</p>}
+          {error && <p className="mt-1 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] {error}</p>}
           {saved && <p className="mt-1 flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-black"><CheckCircle2 className="h-3.5 w-3.5" />Ficha guardada</p>}
 
           <button onClick={handleSave} disabled={saving || !valid} className={EDITORIAL_BTN_INVERSE}>
@@ -308,13 +308,13 @@ function ArtistSelector({
                 {idx + 1}
               </span>
               <span className="min-w-0 flex-1 truncate font-sans text-sm font-black uppercase text-black">{a.name}</span>
-              <button onClick={() => moveArtist(idx, -1)} disabled={idx === 0} className="text-black/65 hover:text-[#FF3B00] disabled:opacity-30">
+              <button aria-label={`Subir a ${a.name}`} onClick={() => moveArtist(idx, -1)} disabled={idx === 0} className="text-black/65 hover:text-[#c42e00] disabled:opacity-30">
                 <ChevronUp className="h-3.5 w-3.5" />
               </button>
-              <button onClick={() => moveArtist(idx, 1)} disabled={idx === selected.length - 1} className="text-black/65 hover:text-[#FF3B00] disabled:opacity-30">
+              <button aria-label={`Bajar a ${a.name}`} onClick={() => moveArtist(idx, 1)} disabled={idx === selected.length - 1} className="text-black/65 hover:text-[#c42e00] disabled:opacity-30">
                 <ChevronDown className="h-3.5 w-3.5" />
               </button>
-              <button onClick={() => removeArtist(a.id)} className="text-black/65 hover:text-[#FF3B00]">
+              <button aria-label={`Quitar a ${a.name}`} onClick={() => removeArtist(a.id)} className="text-black/65 hover:text-[#c42e00]">
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -324,6 +324,7 @@ function ArtistSelector({
 
       <div className="relative mt-1.5">
         <input
+          aria-label="Buscar en tu cartera de artistas"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar en tu cartera de artistas…"

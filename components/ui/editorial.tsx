@@ -21,7 +21,7 @@ export function editorialStatusBadge(status: "success" | "warning" | "error" | "
   const base = "editorial-badge px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest border"
   const tone = {
     error: "border-[#FF3B00] bg-[#FF3B00] text-black",
-    warning: "border-[#FF3B00] bg-white text-[#FF3B00]",
+    warning: "border-[#FF3B00] bg-white text-[#c42e00]",
     success: "border-black bg-black text-white",
     info: "border-black bg-white text-black",
     neutral: "border-black/40 bg-white text-black/60",
@@ -139,7 +139,7 @@ export function EditorialBackLink({
   return (
     <Link
       href={href}
-      className={`${className} inline-block font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]`}
+      className={`${className} inline-block font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]`}
     >
       [ &lt;- {label} ]
     </Link>

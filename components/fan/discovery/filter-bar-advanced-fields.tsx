@@ -45,7 +45,7 @@ export function FilterBarAdvancedFields({
 
       {/* Excluir géneros */}
       <div>
-        <span className="mb-1.5 block font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
+        <span className="mb-1.5 block font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">
           Excluir géneros
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -66,24 +66,26 @@ export function FilterBarAdvancedFields({
       {/* Ciudad / país */}
       <div className="flex flex-wrap gap-2">
         <input
+          aria-label="Ciudad"
           type="text"
           value={filters.city ?? ""}
           onChange={(e) => onChange({ ...filters, city: e.target.value, page: 0 })}
           placeholder="Ciudad…"
-          className="min-w-[140px] flex-1 border border-black bg-white px-3 py-1.5 font-mono text-xs text-black outline-none placeholder:text-black/40 focus:bg-[#F4F1EA]"
+          className="min-w-[140px] flex-1 border border-black bg-white px-3 py-1.5 font-mono text-xs text-black outline-none placeholder:text-black/60 focus:bg-[#F4F1EA]"
         />
         <input
+          aria-label="País"
           type="text"
           value={filters.country ?? ""}
           onChange={(e) => onChange({ ...filters, country: e.target.value, page: 0 })}
           placeholder="País…"
-          className="min-w-[140px] flex-1 border border-black bg-white px-3 py-1.5 font-mono text-xs text-black outline-none placeholder:text-black/40 focus:bg-[#F4F1EA]"
+          className="min-w-[140px] flex-1 border border-black bg-white px-3 py-1.5 font-mono text-xs text-black outline-none placeholder:text-black/60 focus:bg-[#F4F1EA]"
         />
       </div>
 
       {/* Actividad en vivo */}
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">En directo:</span>
+        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">En directo:</span>
         {LIVE_FILTERS.map((lf) => (
           <Pill
             key={lf.value}
@@ -97,11 +99,12 @@ export function FilterBarAdvancedFields({
         ))}
         {filters.liveFilter === "IN_MY_CITY" && (
           <input
+            aria-label="Tu ciudad"
             type="text"
             value={filters.myCity ?? ""}
             onChange={(e) => onChange({ ...filters, myCity: e.target.value, page: 0 })}
             placeholder="Tu ciudad…"
-            className="border border-black bg-white px-3 py-1.5 font-mono text-xs text-black outline-none placeholder:text-black/40 focus:bg-[#F4F1EA]"
+            className="border border-black bg-white px-3 py-1.5 font-mono text-xs text-black outline-none placeholder:text-black/60 focus:bg-[#F4F1EA]"
           />
         )}
       </div>

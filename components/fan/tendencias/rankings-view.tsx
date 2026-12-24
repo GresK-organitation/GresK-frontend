@@ -48,14 +48,14 @@ export function RankingsView({ params }: { params: RankingsParams }) {
     <>
       <div className="mb-4 flex h-11 items-center justify-between gap-3">
         <h1 className="min-w-0 truncate font-sans text-lg! font-black uppercase tracking-tight text-black">
-          <span className="text-[#FF3B00]">{"//"}</span> RANKINGS
+          <span className="text-[#c42e00]">{"//"}</span> RANKINGS
         </h1>
         <EditorialBackLink href="/feed" label="INICIO" className="mb-0" />
       </div>
 
       <div className="mb-4 flex flex-col gap-3 border-y-2 border-black py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 w-[4.5rem] font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-black/50">
+          <span className="mr-1 w-[4.5rem] font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-black/60">
             PERIODO
           </span>
           {PERIODS.map((p) => (
@@ -65,7 +65,7 @@ export function RankingsView({ params }: { params: RankingsParams }) {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 w-[4.5rem] font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.2em] text-black/50">
+          <span className="mr-1 w-[4.5rem] font-mono text-[10px] font-bold uppercase leading-tight tracking-[0.2em] text-black/60">
             MÍN. RESEÑAS
           </span>
           {MIN_REVIEWS_OPTIONS.map((n) => (

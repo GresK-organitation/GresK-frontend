@@ -20,13 +20,13 @@ const STATUS_META: Record<string, { label: string; className: string }> = {
   LAST_MINUTE: { label: "En vivo",    className: "border-black bg-black text-white" },
   SOLD_OUT:    { label: "Agotado",    className: "border-black bg-black text-white" },
   COMPLETED:   { label: "Finalizado", className: "border-black/20 bg-[#F4F1EA] text-black/65" },
-  CANCELLED:   { label: "Cancelado",  className: "border-[#FF3B00] bg-white text-[#FF3B00]" },
+  CANCELLED:   { label: "Cancelado",  className: "border-[#FF3B00] bg-white text-[#c42e00]" },
 }
 
 const AGENDA_TYPE_META: Record<string, { label: string; icon: React.ElementType; pill: string }> = {
   TASK:        { label: "Tarea",        icon: CheckSquare, pill: "bg-black text-white" },
   APPOINTMENT: { label: "Cita",         icon: Clock,       pill: "border border-black bg-white text-black" },
-  REMINDER:    { label: "Recordatorio", icon: Bell,        pill: "border border-[#FF3B00] bg-white text-[#FF3B00]" },
+  REMINDER:    { label: "Recordatorio", icon: Bell,        pill: "border border-[#FF3B00] bg-white text-[#c42e00]" },
 }
 
 function localDateStr(d: Date): string {
@@ -227,8 +227,10 @@ export function PromoterCalendar() {
                           .join(" ")
                           .trim()}
                       >
-                        {/* Day number */}
-                        <span
+                        {/* El número es el botón para el teclado: su clic sube a la celda, que abre el día. */}
+                        <DayNumber
+                          day={dateStr}
+                          open={hasContent ? isSelected : null}
                           className={[
                             "mb-0.5 inline-flex h-5 w-5 items-center justify-center font-mono text-[11px] font-bold",
                             isToday
@@ -246,7 +248,7 @@ export function PromoterCalendar() {
                             .trim()}
                         >
                           {day}
-                        </span>
+                        </DayNumber>
 
                         {/* Pills: eventos GresK + entradas de agenda */}
                         <div className="space-y-0.5">
@@ -315,6 +317,7 @@ export function PromoterCalendar() {
                   })}
                 </p>
                 <button
+                  aria-label="Cerrar el día"
                   onClick={() => setSelectedDate(null)}
                   className="flex h-6 w-6 shrink-0 items-center justify-center border border-black transition-colors hover:bg-black hover:text-white"
                 >
@@ -449,4 +452,16 @@ export function PromoterCalendar() {
       </div>
     </section>
   )
+}
+
+/** Con contenido (`open` no nulo) es un botón; un día vacío solo enseña su número. */
+function DayNumber({ day, open, className, children }: {
+  day: string
+  open: boolean | null
+  className: string
+  children: React.ReactNode
+}) {
+  if (open === null) return <span className={className}>{children}</span>
+  const name = new Date(`${day}T00:00:00`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })
+  return <button type="button" aria-expanded={open} aria-label={`Ver el ${name}`} className={className}>{children}</button>
 }

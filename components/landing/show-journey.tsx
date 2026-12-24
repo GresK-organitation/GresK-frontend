@@ -260,7 +260,7 @@ export function ShowJourney() {
                 <ul className="grid gap-px border border-black bg-black sm:grid-cols-2 lg:grid-cols-3">
                   {MORE.map((m) => (
                     <li key={m.tag} className="bg-white p-5 md:p-6">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF3B00]">{`// ${m.tag}`}</p>
+                      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#c42e00]">{`// ${m.tag}`}</p>
                       <p className="mt-2.5 text-base leading-normal">{m.body}</p>
                     </li>
                   ))}

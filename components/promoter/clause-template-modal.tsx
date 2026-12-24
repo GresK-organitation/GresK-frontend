@@ -87,6 +87,7 @@ export function ClauseTemplateModal({ template, onClose, onSaved }: Props) {
             <h2 className="text-xl font-black text-black">{template ? "Editar cláusula" : "Nueva cláusula"}</h2>
           </div>
           <button
+            aria-label="Cerrar"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center border-2 border-black transition-colors hover:bg-black hover:text-white"
           >
@@ -96,8 +97,8 @@ export function ClauseTemplateModal({ template, onClose, onSaved }: Props) {
 
         <div className="max-h-[70vh] overflow-y-auto px-6 py-5 space-y-5">
           {/* Categoría */}
-          <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Categoría</label>
+          <label className="block">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Categoría</span>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as ClauseCategory)}
@@ -107,11 +108,11 @@ export function ClauseTemplateModal({ template, onClose, onSaved }: Props) {
                 <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>
               ))}
             </select>
-          </div>
+          </label>
 
           {/* Título */}
-          <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Título *</label>
+          <label className="block">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Título *</span>
             <input
               type="text"
               value={title}
@@ -120,11 +121,11 @@ export function ClauseTemplateModal({ template, onClose, onSaved }: Props) {
               maxLength={120}
               className="mt-1.5 w-full border border-black/30 bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-black/55 transition-all focus:border-black focus:outline-none"
             />
-          </div>
+          </label>
 
           {/* Contenido */}
           <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Contenido *</label>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Contenido *</span>
             <div className="mt-1.5">
               <TokenTextarea label="Contenido de la cláusula" rows={6} value={contentTemplate} onChange={setContentTemplate}
                 placeholder="Texto de la cláusula…" />
@@ -153,8 +154,8 @@ export function ClauseTemplateModal({ template, onClose, onSaved }: Props) {
           </div>
 
           {/* Jurisdicción */}
-          <div>
-            <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Jurisdicción</label>
+          <label className="block">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Jurisdicción</span>
             <input
               type="text"
               value={jurisdictionScope ?? ""}
@@ -163,10 +164,10 @@ export function ClauseTemplateModal({ template, onClose, onSaved }: Props) {
               maxLength={10}
               className="mt-1.5 w-full border border-black/30 bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-black/55 transition-all focus:border-black focus:outline-none"
             />
-          </div>
+          </label>
 
           {error && (
-            <p className={`px-4 py-3 text-center text-xs font-bold bg-white text-[#FF3B00]`}>
+            <p className={`px-4 py-3 text-center text-xs font-bold bg-white text-[#c42e00]`}>
               {error}
             </p>
           )}

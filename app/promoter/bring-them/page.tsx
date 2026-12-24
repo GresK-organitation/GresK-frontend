@@ -41,12 +41,14 @@ export default function PromoterBringThemPage() {
           className="mb-6 flex flex-wrap items-center gap-3"
         >
           <input
+            aria-label="Ciudad"
             value={citySlug}
             onChange={(e) => setCitySlug(e.target.value)}
             placeholder="Ciudad (por defecto, la tuya)"
             className="rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black"
           />
           <input
+            aria-label="Votos mínimos"
             value={minVotes}
             onChange={(e) => setMinVotes(e.target.value.replace(/\D/g, ""))}
             placeholder="Votos mínimos"
@@ -77,7 +79,7 @@ export default function PromoterBringThemPage() {
 
         {!loading && !error && leads.length === 0 && (
           <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-black py-20">
-            <Flame className="mb-4 h-10 w-10 text-gray-300" />
+            <Flame className="mb-4 h-10 w-10 text-gray-500" />
             <p className="font-black text-black">Sin demanda todavía</p>
             <p className="mt-1 text-sm text-gray-600">
               Cuando la gente pida artistas en tu ciudad, aparecerán aquí.
@@ -94,7 +96,7 @@ export default function PromoterBringThemPage() {
                     <Image src={lead.imageUrl} alt={lead.artistName} fill sizes="56px" className="object-cover grayscale" />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
-                      <Music2 className="h-5 w-5 text-gray-300" />
+                      <Music2 className="h-5 w-5 text-gray-500" />
                     </div>
                   )}
                 </div>

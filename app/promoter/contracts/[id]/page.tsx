@@ -253,7 +253,7 @@ export default function ContractDetailPage() {
           <span className={CONTRACT_STATUS_STYLE[contract.status]}>{CONTRACT_STATUS_LABEL[contract.status]}</span>
           <HelpTip term="firma" />
           {editable && (
-            <span role="status" className={`text-xs ${autosave.state === "error" ? "font-bold text-[#FF3B00]" : "text-black/65"}`}>
+            <span role="status" className={`text-xs ${autosave.state === "error" ? "font-bold text-[#c42e00]" : "text-black/65"}`}>
               {autosave.state === "saved" ? "Todo guardado" : autosave.state === "pending" ? "Guardando…" : "Sin guardar"}
             </span>
           )}

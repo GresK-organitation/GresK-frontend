@@ -354,6 +354,7 @@ export default function ProductionsPage() {
         <div className="flex items-center gap-2 border border-black bg-white px-3 py-2 focus-within:bg-[#F4F1EA]">
           <Search className="h-4 w-4 shrink-0 text-black" />
           <input
+            aria-label="Buscar por nombre, sala o ciudad"
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -361,7 +362,7 @@ export default function ProductionsPage() {
             className="flex-1 bg-transparent font-mono text-sm uppercase tracking-widest text-black outline-none placeholder:text-black/55"
           />
           {search && (
-            <button onClick={() => setSearch("")} aria-label="Limpiar búsqueda" className="font-mono text-xs font-bold text-black/65 hover:text-[#FF3B00]">
+            <button onClick={() => setSearch("")} aria-label="Limpiar búsqueda" className="font-mono text-xs font-bold text-black/65 hover:text-[#c42e00]">
               [ X ]
             </button>
           )}
@@ -397,7 +398,7 @@ export default function ProductionsPage() {
         </div>
       ) : error ? (
         <div className="border border-[#FF3B00] bg-white px-6 py-12 text-center">
-          <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] No se pudieron cargar las producciones</p>
+          <p className="font-mono text-sm font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] No se pudieron cargar las producciones</p>
           <p className="mx-auto mt-2 max-w-sm font-mono text-xs text-black/65">{error}</p>
           <button onClick={retry} className={`mt-4 ${EDITORIAL_BTN}`}>Reintentar</button>
         </div>
@@ -429,7 +430,7 @@ function Kpi({
   const body = (
     <>
       <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">{label}</p>
-      <p className={`mt-1 font-sans text-3xl font-black leading-none ${alert ? "text-[#FF3B00]" : "text-black"}`}>{value}</p>
+      <p className={`mt-1 font-sans text-3xl font-black leading-none ${alert ? "text-[#c42e00]" : "text-black"}`}>{value}</p>
       <p className="mt-1.5 truncate font-mono text-[11px] uppercase tracking-widest text-black/65">{hint}</p>
     </>
   )
@@ -583,7 +584,7 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
                           <li>
                             <button
                               onClick={() => { setMenuOpen(false); void discard() }}
-                              className="flex w-full items-center gap-2 px-3 py-2 text-left font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00] hover:bg-[#FF3B00] hover:text-black"
+                              className="flex w-full items-center gap-2 px-3 py-2 text-left font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00] hover:bg-[#FF3B00] hover:text-black"
                             >
                               Descartar
                             </button>
@@ -606,7 +607,7 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
                 </span>
               )}
               {alerts.map((a) => (
-                <span key={a} className="inline-flex items-center gap-1 border border-[#FF3B00] bg-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                <span key={a} className="inline-flex items-center gap-1 border border-[#FF3B00] bg-white px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
                   <AlertTriangle className="h-3 w-3" />
                   {a}
                 </span>
@@ -637,7 +638,7 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
               </div>
             )}
 
-            {duplicateError && <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">[ ! ] {duplicateError}</p>}
+            {duplicateError && <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">[ ! ] {duplicateError}</p>}
           </div>
         </div>
       </article>

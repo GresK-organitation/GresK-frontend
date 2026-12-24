@@ -75,7 +75,7 @@ export function EmailProductionLink({
 
   return (
     <div className={`px-6 py-4 ${EDITORIAL_CARD}`}>
-      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">Sin producción asignada</p>
+      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">Sin producción asignada</p>
       <p className="mt-1 text-sm font-medium text-black/65">
         Vincula este email para que aparezca con el resto de la producción. Se aplica a todo el hilo.
       </p>

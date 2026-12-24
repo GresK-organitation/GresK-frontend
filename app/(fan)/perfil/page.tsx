@@ -268,7 +268,7 @@ function ProfilePage() {
         className="mt-3 flex w-full items-center justify-between border-2 border-black bg-white px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"
       >
         <span>[ Dar la vuelta ]</span>
-        <span className="text-black/50">ADN · Pasaporte</span>
+        <span className="text-black/60">ADN · Pasaporte</span>
       </button>
       <SavedArtists />
     </div>
@@ -278,7 +278,7 @@ function ProfilePage() {
     <div className="animate-[flip-in_0.35s_ease-out] motion-reduce:animate-none">
       <button
         onClick={() => router.replace("/perfil", { scroll: false })}
-        className="mb-6 inline-block font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]"
+        className="mb-6 inline-block font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]"
       >
         [ &lt;- Volver al cartel ]
       </button>

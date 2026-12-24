@@ -96,7 +96,7 @@ function GmailSettingsContent() {
           )}
 
           {connectError && (
-            <div role="alert" className="mb-6 border border-[#FF3B00] bg-white px-4 py-3 text-sm font-bold text-[#FF3B00]">
+            <div role="alert" className="mb-6 border border-[#FF3B00] bg-white px-4 py-3 text-sm font-bold text-[#c42e00]">
               {CONNECT_ERRORS[connectError] ?? CONNECT_FAILED}
             </div>
           )}
@@ -128,7 +128,7 @@ function GmailSettingsContent() {
                         </p>
                       )}
                       {gmail?.lastError && (
-                        <p className="mt-2 text-xs font-bold text-[#FF3B00]">{SYNC_ERRORS[gmail.lastError]}</p>
+                        <p className="mt-2 text-xs font-bold text-[#c42e00]">{SYNC_ERRORS[gmail.lastError]}</p>
                       )}
                     </div>
                   </div>

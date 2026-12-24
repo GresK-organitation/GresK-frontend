@@ -56,7 +56,7 @@ export function InboxBlock({ emails }: { emails: EmailResponse[] | null }) {
     <div className={`p-6 ${EDITORIAL_CARD}`}>
       <div className="mb-4 flex items-center justify-between border-b border-black pb-3">
         <h3 className="font-sans text-xl font-black uppercase tracking-tight text-black">Bandeja</h3>
-        <Link href="/promoter/emails" className="font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#FF3B00]">
+        <Link href="/promoter/emails" className="font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]">
           Ver todo
         </Link>
       </div>
@@ -95,7 +95,7 @@ export function InboxBlock({ emails }: { emails: EmailResponse[] | null }) {
                     </p>
                   </div>
                   {email.classification === "CAMBIO" && (
-                    <span className="shrink-0 border border-[#FF3B00] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                    <span className="shrink-0 border border-[#FF3B00] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-[#c42e00]">
                       Cambio
                     </span>
                   )}

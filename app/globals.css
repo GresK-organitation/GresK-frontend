@@ -216,10 +216,21 @@ button {
   font-family: inherit;
 }
 
-/* Accessibility: Focus visible */
+/* Foco visible con teclado: aro blanco y negro, para que se vea sobre cualquier fondo */
 :focus-visible {
-  outline: 2px solid var(--accent-featured);
+  outline: 2px solid #000;
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Quien pide menos movimiento en su sistema no ve transiciones ni animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Voltear el cartel de Perfil (anverso ↔ reverso) */
@@ -282,9 +293,4 @@ button {
 }
 [data-promoter-ui] .editorial-badge {
   font-size: 0.6875rem;
-}
-/* Foco visible para quien navega con teclado */
-[data-promoter-ui] :is(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid #000;
-  outline-offset: 2px;
 }

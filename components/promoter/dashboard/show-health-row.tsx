@@ -9,7 +9,7 @@ export function ShowHealthRow({ items, dark = false }: { items: HealthItem[]; da
         const tone =
           i.state === "ok"
             ? dark ? "text-white/70" : "text-black/60"
-            : "text-[#FF3B00]"
+            : "text-[#c42e00]"
         const mark = i.state === "ok" ? "✓" : i.state === "warn" ? "…" : "!"
         return (
           <li key={i.key} title={i.detail} className={tone}>

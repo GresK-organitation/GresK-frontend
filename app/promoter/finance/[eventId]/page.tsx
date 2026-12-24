@@ -59,7 +59,7 @@ const BADGE = "px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-wide
 const BADGE_NEUTRAL = `${BADGE} border border-black/40 bg-white text-black/60`
 const BADGE_OUTLINE = `${BADGE} border border-black bg-white text-black`
 const BADGE_SOLID = `${BADGE} border border-black bg-black text-white`
-const BADGE_ALERT = `${BADGE} border border-[#FF3B00] bg-white text-[#FF3B00]`
+const BADGE_ALERT = `${BADGE} border border-[#FF3B00] bg-white text-[#c42e00]`
 const ICON_BTN =
   "border-2 border-black p-1.5 transition-colors hover:bg-black hover:text-white disabled:opacity-40"
 const SMALL_BTN =
@@ -239,8 +239,8 @@ export default function EventFinancePage() {
             <p className="mx-auto mt-2 max-w-sm font-mono text-xs text-black/65">
               Crea un presupuesto para empezar a registrar costes y ver el P&amp;L del evento.
             </p>
-            <div className="mt-6 flex items-center justify-center gap-3">
-              <label className={LABEL}>Umbral de desviación (%)</label>
+            <label className="mt-6 flex items-center justify-center gap-3">
+              <span className={LABEL}>Umbral de desviación (%)</span>
               <input
                 type="number"
                 min="0"
@@ -249,7 +249,7 @@ export default function EventFinancePage() {
                 onChange={(e) => setThreshold(e.target.value)}
                 className={`${EDITORIAL_INPUT} w-20!`}
               />
-            </div>
+            </label>
             <button
               onClick={handleCreatePlan}
               disabled={creatingPlan}
@@ -280,7 +280,7 @@ export default function EventFinancePage() {
                   <p className="mt-2 font-sans text-2xl font-black text-black">{formatMoney(pnl.totalVariableCosts, pnl.currency)}</p>
                 </div>
                 <div className={`border p-5 ${pnl.netProfit < 0 ? "border-[#FF3B00] bg-white" : "border-black bg-black text-white"}`}>
-                  <p className={`font-mono text-[11px] font-bold uppercase tracking-widest ${pnl.netProfit < 0 ? "text-[#FF3B00]" : "text-white/60"}`}>
+                  <p className={`font-mono text-[11px] font-bold uppercase tracking-widest ${pnl.netProfit < 0 ? "text-[#c42e00]" : "text-white/60"}`}>
                     Beneficio neto
                   </p>
                   <p className={`mt-2 font-sans text-2xl font-black ${pnl.netProfit < 0 ? "text-[#FF3B00]" : ""}`}>
@@ -408,7 +408,7 @@ export default function EventFinancePage() {
                           <Truck className="h-3.5 w-3.5 text-black/60" />
                           <span className="text-sm font-semibold text-black">{inv.supplierName}</span>
                           {inv.deviationExceedsThreshold && (
-                            <span className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+                            <span className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
                               <ShieldAlert className="h-3 w-3" />
                               +{inv.deviationPercentage?.toFixed(1)}% sobre presupuesto
                             </span>

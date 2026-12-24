@@ -110,17 +110,17 @@ export function CostLineModal({ planId, costLine, onClose, onSaved }: CostLineMo
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {error && (
-            <div className="flex items-center gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#FF3B00]">
+            <div className="flex items-center gap-2 border border-[#FF3B00] bg-white p-3 font-mono text-xs uppercase tracking-widest text-[#c42e00]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               {error}
             </div>
           )}
 
           {!costLine && suppliers.some((s) => s.catalog.length > 0) && (
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Rellenar desde un proveedor (opcional)
-              </label>
+              </span>
               <select
                 defaultValue=""
                 onChange={(e) => e.target.value && pickCatalogItem(e.target.value)}
@@ -137,13 +137,13 @@ export function CostLineModal({ planId, costLine, onClose, onSaved }: CostLineMo
                   </optgroup>
                 ))}
               </select>
-            </div>
+            </label>
           )}
 
           <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Tipo
-            </label>
+            </span>
             <div className="flex gap-2">
               {(["FIXED", "VARIABLE"] as const).map((c) => (
                 <button
@@ -158,10 +158,10 @@ export function CostLineModal({ planId, costLine, onClose, onSaved }: CostLineMo
             </div>
           </div>
 
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Categoría
-            </label>
+            </span>
             <select
               value={subcategory}
               onChange={(e) => setSubcategory(e.target.value as CostSubcategory)}
@@ -171,12 +171,12 @@ export function CostLineModal({ planId, costLine, onClose, onSaved }: CostLineMo
                 <option key={s} value={s}>{SUBCATEGORY_LABEL[s]}</option>
               ))}
             </select>
-          </div>
+          </label>
 
-          <div>
-            <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+          <label className="block">
+            <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               Descripción
-            </label>
+            </span>
             <input
               type="text"
               value={description}
@@ -184,13 +184,13 @@ export function CostLineModal({ planId, costLine, onClose, onSaved }: CostLineMo
               placeholder="Ej. Caché DJ principal"
               className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
             />
-          </div>
+          </label>
 
           {category === "FIXED" ? (
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 Importe presupuestado (€)
-              </label>
+              </span>
               <input
                 type="number"
                 min="0"
@@ -200,12 +200,12 @@ export function CostLineModal({ planId, costLine, onClose, onSaved }: CostLineMo
                 placeholder="0.00"
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
+            </label>
           ) : (
-            <div>
-              <label className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+            <label className="block">
+              <span className="mb-1.5 block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 % sobre taquilla bruta
-              </label>
+              </span>
               <input
                 type="number"
                 min="0"
@@ -216,7 +216,7 @@ export function CostLineModal({ planId, costLine, onClose, onSaved }: CostLineMo
                 placeholder="0.00"
                 className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
               />
-            </div>
+            </label>
           )}
 
           <button

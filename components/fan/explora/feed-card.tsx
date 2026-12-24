@@ -56,7 +56,7 @@ export function Poster({ image, name, width, eager }: { image: string | null; na
   return (
     <span className={`absolute inset-0 flex items-center justify-center ${toneFor(name)}`} aria-hidden>
       <span
-        className="select-none font-sans font-black leading-none tracking-tighter text-white/25"
+        className={`select-none font-sans font-black leading-none tracking-tighter ${width > 200 ? "text-white/25" : "text-white/75"}`}
         style={{ fontSize: width > 500 ? "9rem" : width > 200 ? "3.5rem" : "1.125rem" }}
       >
         {initials}

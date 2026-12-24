@@ -25,7 +25,7 @@ export function MusicDnaTab() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-black/50">
+      <div className="mb-6 flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-black/60">
         <CalendarClock className="h-3.5 w-3.5" />
         Última actualización: {updatedAt}
       </div>
@@ -65,7 +65,7 @@ function DimensionRow({ axisLabel, tierLabel, score }: { axisLabel: string; tier
     <div className="border border-black bg-white p-4">
       <div className="flex items-center justify-between">
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">{axisLabel}</p>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/60">{axisLabel}</p>
           <p className="font-sans text-sm font-black uppercase text-black">{tierLabel}</p>
         </div>
         <p className="font-mono text-xl font-black text-black">{score.toFixed(1)}</p>
@@ -99,7 +99,7 @@ function MusicDnaSkeleton() {
 function MusicDnaError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex flex-col items-center border border-black bg-white px-6 py-16 text-center">
-      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#FF3B00]">No se ha podido cargar tu ADN musical.</p>
+      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">No se ha podido cargar tu ADN musical.</p>
       <button
         onClick={onRetry}
         className="mt-4 flex items-center gap-1.5 border-2 border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black transition-colors hover:bg-black hover:text-white"

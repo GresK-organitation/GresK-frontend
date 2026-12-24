@@ -43,7 +43,7 @@ export function EventMusicDnaInsights({ eventId }: { eventId: string }) {
     <section className={`mb-6 p-6 ${EDITORIAL_CARD}`}>
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between text-left">
         <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">
-          <span className="text-[#FF3B00]">{"//"}</span> ADN musical de la audiencia
+          <span className="text-[#c42e00]">{"//"}</span> ADN musical de la audiencia
         </h2>
         <span className="font-mono text-xs font-bold uppercase tracking-widest text-black">{open ? "Ocultar" : "Mostrar"}</span>
       </button>

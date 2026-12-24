@@ -98,13 +98,13 @@ export function YourWeek({
               type="button"
               onClick={() => onPick(n.offset)}
               aria-current={active ? "true" : undefined}
-              aria-label={nightA11y(n)}
               className={`flex min-h-[72px] flex-col items-center justify-center gap-1 border-r border-black py-2 last:border-r-0 ${
                 active ? "bg-black text-white" : empty ? "text-black/55 hover:bg-[#F4F1EA]" : "text-black hover:bg-[#F4F1EA]"
               }`}
             >
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest">{n.short}</span>
-              <span className="font-sans text-xl font-black leading-none">{n.dayNum}</span>
+              <span className="sr-only">{nightA11y(n)}</span>
+              <span aria-hidden className="font-mono text-[10px] font-bold uppercase tracking-widest">{n.short}</span>
+              <span aria-hidden className="font-sans text-xl font-black leading-none">{n.dayNum}</span>
               <NightMarks night={n} inverse={active} />
             </button>
           )

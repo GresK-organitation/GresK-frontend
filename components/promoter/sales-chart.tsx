@@ -84,7 +84,7 @@ export function SalesChart({
           <span className="flex items-center gap-1.5"><i className="inline-block h-0.5 w-5 bg-black" />Real</span>
           <span className="flex items-center gap-1.5"><i className="inline-block h-0 w-5 border-t-2 border-dashed border-black" />Proyección</span>
           <span className="flex items-center gap-1.5"><i className="inline-block h-px w-5 bg-black/40" />Objetivo</span>
-          {breakEven != null && <span className="flex items-center gap-1.5 text-[#FF3B00]"><i className="inline-block h-0.5 w-5 bg-[#FF3B00]" />Equilibrio</span>}
+          {breakEven != null && <span className="flex items-center gap-1.5 text-[#c42e00]"><i className="inline-block h-0.5 w-5 bg-[#FF3B00]" />Equilibrio</span>}
         </div>
       </div>
 
@@ -146,7 +146,7 @@ export function SalesChart({
         </div>
         <div className="bg-white p-3">
           <p className={LABEL}>Objetivo hoy</p>
-          <p className={`mt-1 font-sans text-lg font-black ${behind ? "text-[#FF3B00]" : ""}`}>
+          <p className={`mt-1 font-sans text-lg font-black ${behind ? "text-[#c42e00]" : ""}`}>
             {m.targetNow != null ? `${Math.round(m.sold)} / ${Math.round(m.targetNow)}` : "—"}
           </p>
         </div>
@@ -159,7 +159,7 @@ export function SalesChart({
       </div>
 
       {(behind || reachesBreakEven === false) && (
-        <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FF3B00]">
+        <p className="mt-3 font-mono text-[11px] font-bold uppercase tracking-widest text-[#c42e00]">
           {behind && "[ ! ] Vas por debajo del ritmo para llenar a fecha del evento. "}
           {reachesBreakEven === false && "[ ! ] Al ritmo actual no se alcanza el punto de equilibrio."}
         </p>

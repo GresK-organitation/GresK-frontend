@@ -49,8 +49,8 @@ export function MobileTabBar() {
             }}
             className="flex flex-1 flex-col items-center justify-center gap-1 py-2.5"
           >
-            <item.icon className={`h-5 w-5 ${active ? "text-black" : "text-gray-400"}`} strokeWidth={active ? 2.5 : 2} />
-            <span className={`text-[10px] font-bold ${active ? "text-black" : "text-gray-400"}`}>
+            <item.icon className={`h-5 w-5 ${active ? "text-black" : "text-gray-500"}`} strokeWidth={active ? 2.5 : 2} />
+            <span className={`text-[10px] font-bold ${active ? "text-black" : "text-gray-500"}`}>
               {item.label}
             </span>
           </Link>

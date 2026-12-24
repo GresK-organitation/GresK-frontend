@@ -90,7 +90,7 @@ export function RecommendationCard({ recommendation, tastemaker, showTastemaker 
         <Icon className="h-4 w-4 text-black" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{targetLabel}</p>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{targetLabel}</p>
         <p className="truncate text-base font-black text-black">{target?.title ?? "Cargando…"}</p>
         {target?.subtitle && <p className="truncate text-xs text-gray-500">{target.subtitle}</p>}
       </div>

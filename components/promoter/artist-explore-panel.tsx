@@ -64,7 +64,7 @@ export function ArtistExplorePanel({ artistId }: { artistId: string }) {
 
   if (loading) return <SkeletonBlock className="h-40" />
   if (loadFailed) {
-    return <p className="font-mono text-xs font-bold uppercase text-[#FF3B00]">[ ! ] No se pudo cargar</p>
+    return <p className="font-mono text-xs font-bold uppercase text-[#c42e00]">[ ! ] No se pudo cargar</p>
   }
 
   return (
@@ -93,7 +93,7 @@ export function ArtistExplorePanel({ artistId }: { artistId: string }) {
           {saving ? "Guardando…" : "Guardar"}
         </button>
         {message && (
-          <p role="status" className={`text-sm font-bold ${message.ok ? "text-black" : "text-[#FF3B00]"}`}>
+          <p role="status" className={`text-sm font-bold ${message.ok ? "text-black" : "text-[#c42e00]"}`}>
             {message.ok ? "[ ✓ ] " : "[ ! ] "}
             {message.text}
           </p>

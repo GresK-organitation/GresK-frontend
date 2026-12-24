@@ -3,7 +3,7 @@
 import { BOOKING_STATUS_LABEL } from "@/lib/promoter/booking-status"
 import { HelpTip } from "@/components/ui/help-tip"
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { getVenueGantt } from "@/lib/api/booking"
 import type { BookingStatus } from "@/lib/api/types/booking"
 import {
@@ -43,7 +43,6 @@ function dayOffset(from: string, to: string) {
 }
 
 export default function VenueGanttPage() {
-  const router = useRouter()
 
   const [from, setFrom] = useState(todayIso())
   const [to, setTo] = useState(addDaysIso(todayIso(), 90))
@@ -70,24 +69,24 @@ export default function VenueGanttPage() {
       </p>
 
       <div className="mb-8 flex flex-wrap items-end gap-3">
-        <div>
-          <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Desde</label>
+        <label className="block">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Desde</span>
           <input
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
             className={`mt-1.5 ${EDITORIAL_INPUT}`}
           />
-        </div>
-        <div>
-          <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Hasta</label>
+        </label>
+        <label className="block">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Hasta</span>
           <input
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}
             className={`mt-1.5 ${EDITORIAL_INPUT}`}
           />
-        </div>
+        </label>
         <button onClick={apply} className={EDITORIAL_BTN_INVERSE}>
           Aplicar
         </button>
@@ -111,12 +110,13 @@ export default function VenueGanttPage() {
                     const leftPct = (start / totalDays) * 100
                     const widthPct = Math.max(1.5, (1 / totalDays) * 100)
                     return (
-                      <div
+                      <Link
                         key={b.bookingId}
+                        href={`/promoter/bookings/${b.bookingId}`}
                         title={`${b.artistName ?? "Artista"} · ${toDateInput(b.start)}`}
-                        className={`absolute top-1 h-6 ${STATUS_BAR[b.status]} cursor-pointer transition-opacity hover:opacity-80`}
+                        aria-label={`${b.artistName ?? "Artista"}, ${toDateInput(b.start)}, ${BOOKING_STATUS_LABEL[b.status]}`}
+                        className={`absolute top-1 h-6 ${STATUS_BAR[b.status]} transition-opacity hover:opacity-80`}
                         style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                        onClick={() => router.push(`/promoter/bookings/${b.bookingId}`)}
                       />
                     )
                   })}
