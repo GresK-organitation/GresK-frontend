@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/editorial"
 import {
   getEmailDetail,
-  getDraftDetail,
   editDraft,
   approveDraft,
   discardDraft,

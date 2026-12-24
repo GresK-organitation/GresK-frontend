@@ -41,8 +41,8 @@ function write(entries: DiscoveryEntry[]) {
 }
 
 /**
- * Registro local de descubrimientos (fase navegador). Cuando exista el endpoint de backend
- * (ver docs/BACKEND_PENDIENTE_DESCENSO.md) este hook es el único que hay que cambiar.
+ * Registro de descubrimientos, guardado solo en este navegador. Si algún día se guarda en el
+ * backend, este hook es el único que hay que cambiar.
  */
 export function useDiscoveryLog() {
   const [entries, setEntries] = useState<DiscoveryEntry[]>([])

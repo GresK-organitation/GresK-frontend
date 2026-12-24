@@ -31,7 +31,6 @@ export function Navbar() {
     router.push("/")
   }
 
-  const isFeed = pathname === "/feed"
   const isHome = pathname === "/"
   const isPromoter = role === "promoter"
   const isAdmin = role === "admin"

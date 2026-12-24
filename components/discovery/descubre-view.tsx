@@ -6,7 +6,7 @@ import { EmptyBlock, SkeletonBlock, EDITORIAL_BTN } from "@/components/ui/editor
 import { FilterBar } from "@/components/discovery/filter-bar"
 import { ArtistStoryCard } from "@/components/discovery/artist-story-card"
 import { StoryRail } from "@/components/discovery/story-rail"
-import { MusicCard, StickyPlayer, LABEL_PHRASE, FALLBACK_PHRASE } from "@/components/dashboard/music-recommendations"
+import { MusicCard, StickyPlayer, LABEL_PHRASE, FALLBACK_PHRASE } from "@/components/discovery/music-card"
 import { artistReason } from "@/lib/discovery/artist-blurb"
 import type { DashboardMusic } from "@/lib/api/user"
 import { useAuth } from "@/lib/auth-context"

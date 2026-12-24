@@ -16,15 +16,6 @@ export function nightIndex(ts: number): number {
   return Math.round(localMidnight(ts - NIGHT_START_HOUR * 3_600_000) / DAY_MS)
 }
 
-export type NightTab = "today" | "tomorrow" | "later"
-
-/** Pestaña en la que cae un evento respecto a ahora, o null si queda fuera (pasado / > 14 noches). */
-export function nightTab(eventTs: number, now: number): NightTab | null {
-  const diff = nightIndex(eventTs) - nightIndex(now)
-  if (diff < 0 || diff > 14) return null
-  return diff === 0 ? "today" : diff === 1 ? "tomorrow" : "later"
-}
-
 /** Hora local "21:30". */
 export function hhmm(ts: number): string {
   const d = new Date(ts)

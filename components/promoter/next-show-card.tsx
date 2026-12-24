@@ -34,11 +34,6 @@ export function pickActiveShows(shows: ShowResponse[]): ShowResponse[] {
     .sort((a, b) => +new Date(a.scheduledDate!) - +new Date(b.scheduledDate!))
 }
 
-/** Pick del próximo show: el más cercano en el futuro (o hoy) que no esté cancelado ni cerrado. */
-export function pickNextShow(shows: ShowResponse[]): ShowResponse | null {
-  return pickActiveShows(shows)[0] ?? null
-}
-
 const STATUS_LABEL: Record<string, string> = {
   OPCION_HOLD: "Opción",
   CONFIRMADO: "Confirmado",

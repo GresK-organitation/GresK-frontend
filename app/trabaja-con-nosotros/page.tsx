@@ -4,7 +4,7 @@ import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
-  ChevronLeft, ArrowRight, Check, MapPin, User, Music2, Phone, Globe, Building2,
+  ChevronLeft, ArrowRight, Check, MapPin, Music2, Phone, Globe, Building2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MIN_PASSWORD_LENGTH, registerPromoter } from "@/lib/api/auth"

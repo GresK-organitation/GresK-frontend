@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import Image from "next/image"
 import { Music2, ExternalLink, X } from "lucide-react"
 import type { DashboardMusic } from "@/lib/api/user"
@@ -29,37 +28,6 @@ function buildEmbedUrl(spotifyUrl: string): string | null {
   const id = getSpotifyTrackId(spotifyUrl)
   if (!id) return null
   return `https://open.spotify.com/embed/track/${id}?utm_source=generator`
-}
-
-// ── Skeleton ──────────────────────────────────────────────────────────────────
-
-function SkeletonCard() {
-  return (
-    <div className="w-[240px] shrink-0 border border-white/30 bg-black sm:w-auto">
-      <div className="h-36 w-full animate-pulse bg-white/10" />
-      <div className="space-y-2 p-3">
-        <div className="h-3.5 w-3/4 animate-pulse bg-white/10" />
-        <div className="h-3 w-1/2 animate-pulse bg-white/10" />
-        <div className="h-5 w-16 animate-pulse bg-white/10" />
-      </div>
-    </div>
-  )
-}
-
-// ── Empty state ───────────────────────────────────────────────────────────────
-
-function EmptyState() {
-  return (
-    <div className="flex flex-col items-center justify-center gap-3 border border-white/30 bg-black px-6 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center border border-white/30">
-        <Music2 className="h-6 w-6 text-white/50" />
-      </div>
-      <p className="font-mono text-sm font-bold uppercase tracking-widest text-white">Sin recomendaciones aún</p>
-      <p className="max-w-xs font-mono text-xs text-white/50">
-        Añade géneros musicales a tu perfil para recibir canciones personalizadas.
-      </p>
-    </div>
-  )
 }
 
 // ── Music Card ────────────────────────────────────────────────────────────────
@@ -215,64 +183,5 @@ export function StickyPlayer({
         </div>
       </div>
     </div>
-  )
-}
-
-// ── Componente principal ──────────────────────────────────────────────────────
-
-interface MusicRecommendationsProps {
-  tracks: DashboardMusic[]
-  loading: boolean
-}
-
-export function MusicRecommendations({ tracks, loading }: MusicRecommendationsProps) {
-  const [activeTrack, setActiveTrack] = useState<DashboardMusic | null>(null)
-
-  function handleSelect(track: DashboardMusic) {
-    setActiveTrack((prev) =>
-      prev?.spotifyUrl === track.spotifyUrl ? null : track
-    )
-  }
-
-  if (loading) {
-    return (
-      <div className="-mx-4 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-        <div className="flex gap-4 sm:grid sm:grid-cols-3">
-          {[0, 1, 2].map((i) => <SkeletonCard key={i} />)}
-        </div>
-      </div>
-    )
-  }
-
-  if (tracks.length === 0) return <EmptyState />
-
-  return (
-    <>
-      <div className="-mx-4 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-        <div className="flex gap-4 sm:grid sm:grid-cols-3">
-        {tracks.map((track) => {
-          const phrase = (track.label && LABEL_PHRASE[track.label]) ?? FALLBACK_PHRASE
-          return (
-            <MusicCard
-              key={track.spotifyUrl}
-              track={track}
-              phrase={phrase}
-              isActive={activeTrack?.spotifyUrl === track.spotifyUrl}
-              onClick={() => handleSelect(track)}
-            />
-          )
-        })}
-        </div>
-      </div>
-
-      {/* Barra fija inferior — slide-up solo cuando hay canción activa */}
-      {activeTrack && (
-        <StickyPlayer
-          track={activeTrack}
-          visible={true}
-          onClose={() => setActiveTrack(null)}
-        />
-      )}
-    </>
   )
 }

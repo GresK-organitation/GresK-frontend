@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { ChevronDown, ChevronUp, TrendingUp, TrendingDown, Minus } from "lucide-react"
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 import { getMyMusicDnaHistory, DIMENSION_ORDER, type UserMusicDnaResponse } from "@/lib/api/music-dna"

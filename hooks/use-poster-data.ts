@@ -29,7 +29,7 @@ async function loadJournal(): Promise<JournalEntryResponse[]> {
 
 /**
  * Datos del cartel del perfil. Los artistas vistos salen de las entradas de eventos pasados
- * (mismo proxy de "asististe" que `useDescentStats`) y del diario; las valoraciones, de
+ * y del diario; las valoraciones, de
  * `getUserAttendedEvents`. Cada fuente que falle simplemente no aporta.
  */
 export function usePosterData(enabled: boolean, genres: string[] = []): { poster: Poster; loading: boolean } {

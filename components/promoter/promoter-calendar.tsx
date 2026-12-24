@@ -205,7 +205,6 @@ export function PromoterCalendar() {
                     const dayAgenda  = agendaByDate.get(dateStr) ?? []
                     const hmPct      = heatmap.get(dateStr)
                     const hasContent = dayEvents.length > 0 || dayAgenda.length > 0
-                    const hasEvents  = dayEvents.length > 0
                     const isToday    = dateStr === todayStr
                     const isSelected = selectedDate === dateStr
 
