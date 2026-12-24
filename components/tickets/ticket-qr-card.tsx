@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Maximize2, QrCode } from "lucide-react"
@@ -46,9 +47,7 @@ function TicketQrSlide({
       <div className="flex flex-col items-center px-4 pb-4 pt-5">
         <div className="flex aspect-square w-full max-w-60 items-center justify-center border border-black bg-white p-2">
           {qrUrl ? (
-            // blob: URL local, next/image no aplica
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={qrUrl} alt="Código QR de tu entrada" className="h-full w-full object-contain" />
+            <Image src={qrUrl} alt="Código QR de tu entrada" width={240} height={240} className="h-full w-full object-contain" />
           ) : failed ? (
             <div className="px-3 text-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
               <QrCode className="mx-auto mb-2 h-8 w-8" />

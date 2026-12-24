@@ -1,5 +1,7 @@
 "use client"
 
+import { useObjectUrl } from "@/hooks/use-object-url"
+import Image from "next/image"
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -530,13 +532,7 @@ function StepIdentidad({
 }) {
   const MAX = 600
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [preview, setPreview] = useState<string | null>(null)
-
-  function handleFile(file: File | undefined) {
-    if (!file) return
-    setLogo(file)
-    setPreview(URL.createObjectURL(file))
-  }
+  const preview = useObjectUrl(logo)
 
   return (
     <div>
@@ -558,8 +554,7 @@ function StepIdentidad({
           className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:border-black"
         >
           {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="logo" className="h-full w-full object-cover grayscale" />
+            <Image src={preview} alt="Vuestro logo" fill className="object-cover grayscale" />
           ) : (
             <Building2 className="h-8 w-8 text-gray-300" />
           )}
@@ -578,7 +573,7 @@ function StepIdentidad({
           {logo && (
             <button
               type="button"
-              onClick={() => { setLogo(null); setPreview(null) }}
+              onClick={() => setLogo(null)}
               className="ml-3 text-xs font-semibold text-gray-400 underline underline-offset-2 hover:text-black"
             >
               Eliminar
@@ -590,7 +585,7 @@ function StepIdentidad({
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={(e) => handleFile(e.target.files?.[0])}
+          onChange={(e) => { if (e.target.files?.[0]) setLogo(e.target.files[0]) }}
         />
       </div>
 

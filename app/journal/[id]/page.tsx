@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
@@ -221,7 +222,7 @@ export default function JournalEntryDetailPage() {
                 {entry.media.map((m) => (
                   <div key={m.mediaId} className="group relative aspect-square overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
                     {m.mediaType === "PHOTO" ? (
-                      <img src={m.url} alt="" className="h-full w-full object-cover grayscale" />
+                      <Image src={m.url} alt="" fill sizes="(max-width: 640px) 33vw, 160px" className="object-cover grayscale" />
                     ) : (
                       <video src={m.url} className="h-full w-full object-cover grayscale" muted controls />
                     )}

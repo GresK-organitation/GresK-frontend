@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { X } from "lucide-react"
@@ -186,8 +187,7 @@ function StoryScreen({ person, item, index, onNext, onPrevious, onClose, onRepor
             {item.kind === "video" ? (
               <video src={item.mediaUrl!} autoPlay loop muted={muted} playsInline className="h-full w-full object-contain" />
             ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photoUrl(item.mediaUrl, { w: 1080 })!} alt={`Foto de ${person.name}: ${item.title}`} className="h-full w-full object-contain" />
+              <Image src={photoUrl(item.mediaUrl, { w: 1080 })!} alt={`Foto de ${person.name}: ${item.title}`} fill sizes="100vw" className="object-contain" />
             )}
             <div className="absolute inset-x-0 bottom-0 bg-black/80 px-4 py-4">
               <Caption item={item} />

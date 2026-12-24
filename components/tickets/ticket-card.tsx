@@ -23,7 +23,7 @@ export function TicketCard({ ticket, event, past = false }: EnrichedTicket & { p
     >
       {imageUrl ? (
         <div className="relative w-20 shrink-0 overflow-hidden border-r border-black">
-          <Image src={imageUrl} alt="" fill className="object-cover grayscale" />
+          <Image src={imageUrl} alt="" fill sizes="80px" className="object-cover grayscale" />
         </div>
       ) : (
         <div className="flex w-20 shrink-0 items-center justify-center border-r border-black bg-black/5">

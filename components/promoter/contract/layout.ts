@@ -13,7 +13,7 @@ export const LOGO_ALIGN = { LEFT: "mr-auto", CENTER: "mx-auto", RIGHT: "ml-auto"
 
 const cache = new Map<string, Promise<string>>()
 
-/** La imagen de un logo guardado, lista para un <img>. */
+/** La imagen de un logo guardado, lista para pintarla. */
 export function useLogo(logoId: string | null | undefined): string | null {
   const [loaded, setLoaded] = useState<{ id: string; url: string } | null>(null)
   useEffect(() => {

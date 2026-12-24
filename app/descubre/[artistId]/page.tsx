@@ -190,7 +190,7 @@ function ArtistDiscoveryDetailPage() {
         <div className="flex items-center gap-4 border-b border-black bg-black px-4 py-4">
           <div className="relative h-20 w-20 shrink-0 overflow-hidden border-2 border-white bg-white sm:h-28 sm:w-28">
             {artist.imageAssetId ? (
-              <Image src={artist.imageAssetId} alt={artist.name} fill className="object-cover grayscale" />
+              <Image src={artist.imageAssetId} alt={artist.name} fill sizes="112px" className="object-cover grayscale" />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
                 <Music2 className="h-8 w-8 text-black/30" />

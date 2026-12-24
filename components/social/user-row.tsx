@@ -22,7 +22,7 @@ export function UserRow({ user, badge, action }: UserRowProps) {
       <Link href={`/perfil/${user.id}?${qs.toString()}`} className="flex flex-1 items-center gap-3 overflow-hidden">
         <div className="relative h-11 w-11 shrink-0 overflow-hidden border border-black bg-[#F4F1EA]">
           {user.avatarUrl ? (
-            <Image src={user.avatarUrl} alt={user.name} fill className="object-cover grayscale" />
+            <Image src={user.avatarUrl} alt={user.name} fill sizes="44px" className="object-cover grayscale" />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <User className="h-5 w-5 text-black/40" />

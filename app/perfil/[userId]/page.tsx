@@ -43,7 +43,7 @@ export default function OtherUserProfilePage() {
       <article className="mb-10 flex flex-wrap items-center gap-5 border border-black bg-white p-5">
         <div className="relative h-20 w-20 shrink-0 overflow-hidden border-2 border-black bg-[#F4F1EA]">
           {avatarUrl ? (
-            <Image src={avatarUrl} alt={name} fill className="object-cover grayscale" />
+            <Image src={avatarUrl} alt={name} fill sizes="80px" className="object-cover grayscale" />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <User className="h-8 w-8 text-black/40" />

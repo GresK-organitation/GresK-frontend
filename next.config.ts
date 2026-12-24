@@ -20,16 +20,11 @@ const nextConfig: NextConfig = {
   // Servidor autocontenido en .next/standalone (lo usa el Dockerfile)
   output: "standalone",
   images: {
-    // Con `unoptimized` el navegador pide cada imagen a su origen; remotePatterns
-    // solo se aplica si algún día se activa el optimizador de Next.
-    unoptimized: true,
-    remotePatterns: [
-      { protocol: "https", hostname: "res.cloudinary.com" },
-      { protocol: "https", hostname: "images.unsplash.com" },
-      // Portadas y fotos de artistas que devuelve la API de Spotify
-      { protocol: "https", hostname: "i.scdn.co" },
-      { protocol: "http", hostname: "localhost", port: "8080", pathname: "/**" },
-    ],
+    loader: "custom",
+    loaderFile: "./lib/utils/image-loader.ts",
+    // Cada ancho es una transformación más en Cloudinary: con estos basta para miniaturas, móvil y escritorio.
+    imageSizes: [96, 160, 320],
+    deviceSizes: [640, 1080, 1920],
   },
 }
 

@@ -192,7 +192,7 @@ function ResultThumb({ src, alt, rounded, icon }: { src: string | null; alt: str
   return (
     <div className={`relative h-11 w-11 shrink-0 overflow-hidden border border-gray-200 bg-gray-50 ${rounded}`}>
       {src ? (
-        <Image src={src} alt={alt} fill className="object-cover grayscale" />
+        <Image src={src} alt={alt} fill sizes="44px" className="object-cover grayscale" />
       ) : (
         <div className="flex h-full w-full items-center justify-center">{icon}</div>
       )}

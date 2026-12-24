@@ -1,5 +1,7 @@
 "use client"
 
+import { useObjectUrl } from "@/hooks/use-object-url"
+import Image from "next/image"
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -407,13 +409,7 @@ function StepBio({
 }) {
   const MAX = 160
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [preview, setPreview] = useState<string | null>(null)
-
-  function handleFile(file: File | undefined) {
-    if (!file) return
-    setAvatar(file)
-    setPreview(URL.createObjectURL(file))
-  }
+  const preview = useObjectUrl(avatar)
 
   return (
     <div>
@@ -435,8 +431,7 @@ function StepBio({
           className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:border-black"
         >
           {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="avatar" className="h-full w-full object-cover grayscale" />
+            <Image src={preview} alt="Tu foto de perfil" fill className="object-cover grayscale" />
           ) : (
             <User className="h-8 w-8 text-gray-300" />
           )}
@@ -455,7 +450,7 @@ function StepBio({
           {avatar && (
             <button
               type="button"
-              onClick={() => { setAvatar(null); setPreview(null) }}
+              onClick={() => setAvatar(null)}
               className="ml-3 text-xs font-semibold text-gray-400 underline underline-offset-2 hover:text-black"
             >
               Eliminar
@@ -467,7 +462,7 @@ function StepBio({
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={(e) => handleFile(e.target.files?.[0])}
+          onChange={(e) => { if (e.target.files?.[0]) setAvatar(e.target.files[0]) }}
         />
       </div>
 

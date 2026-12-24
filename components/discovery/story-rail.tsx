@@ -64,7 +64,7 @@ export function StoryRail({
                 }`}
               >
                 {a.imageAssetId ? (
-                  <Image src={photoUrl(a.imageAssetId, { w: 200 })!} alt="" fill className="object-cover grayscale" />
+                  <Image src={photoUrl(a.imageAssetId, { w: 200 })!} alt="" fill sizes="80px" className="object-cover grayscale" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center font-sans text-xl font-black text-white">
                     {initials(a.name)}
@@ -162,7 +162,7 @@ function StoryViewer({
     >
       <div className="absolute inset-0 select-none">
         {artist.imageAssetId ? (
-          <Image src={photoUrl(artist.imageAssetId, { w: 1000 })!} alt="" fill priority className="object-cover grayscale" />
+          <Image src={photoUrl(artist.imageAssetId, { w: 1000 })!} alt="" fill sizes="100vw" preload className="object-cover grayscale" />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
             <span className="font-sans text-[14rem] font-black leading-none tracking-tighter text-white/10">

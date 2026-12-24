@@ -80,7 +80,7 @@ function Thumbnail({ file, number, disabled, onRemove }: { file: File; number: n
   const src = useObjectUrl(file)
   return (
     <li className="relative aspect-square overflow-hidden border border-black">
-      {src && <Image src={src} alt={`Foto ${number}`} fill unoptimized className="object-cover grayscale" />}
+      {src && <Image src={src} alt={`Foto ${number}`} fill className="object-cover grayscale" />}
       <button
         type="button"
         onClick={onRemove}

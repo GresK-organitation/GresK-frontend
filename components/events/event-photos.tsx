@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { ConcertPhotos } from "@/components/journal/concert-photos"
 import { PhotoViewer, Thumbnails } from "@/components/inicio/photos"
@@ -56,8 +57,7 @@ export function EventPhotos({ event, accountId, attended }: {
                     photos.length >= LARGE ? (i === 0 ? "h-[216px]" : "h-[104px]") : "h-52"
                   }`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photoUrl(p.url, { w: 600 })!} alt="" loading="lazy" className="h-full w-full object-cover grayscale" />
+                  <Image src={photoUrl(p.url, { w: 600 })!} alt="" fill sizes="(max-width: 768px) 100vw, 600px" className="object-cover grayscale" />
                   <span className="absolute bottom-0 left-0 max-w-full truncate bg-black px-2 py-1 font-sans text-xs text-white">{p.authorName}</span>
                 </button>
               </li>

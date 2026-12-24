@@ -35,7 +35,7 @@ function OfferCard({ item, now }: { item: PlanItem; now: number }) {
   return (
     <article className="w-[85%] max-w-80 shrink-0 snap-start border border-black bg-black text-white">
       <div className={`relative h-32 overflow-hidden ${STRIPES}`}>
-        {event.coverImageUrl && <Image src={event.coverImageUrl} alt="" fill className="object-cover grayscale" />}
+        {event.coverImageUrl && <Image src={event.coverImageUrl} alt="" fill sizes="320px" className="object-cover grayscale" />}
         <span className="absolute left-2.5 top-2.5 bg-[#FF3B00] px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black">
           −{item.discountPercent}% · quedan {event.availableCapacity}
         </span>
@@ -71,7 +71,7 @@ function OfferRow({ item, now }: { item: PlanItem; now: number }) {
     <>
       <Link href={`/events/${event.id}`} className="group flex border border-black bg-white text-black">
         <span className={`relative w-24 shrink-0 overflow-hidden ${STRIPES}`}>
-          {event.coverImageUrl && <Image src={event.coverImageUrl} alt="" fill className="object-cover grayscale" />}
+          {event.coverImageUrl && <Image src={event.coverImageUrl} alt="" fill sizes="96px" className="object-cover grayscale" />}
         </span>
         <span className="min-w-0 flex-1 px-3 py-2.5">
           <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#c42e00]">

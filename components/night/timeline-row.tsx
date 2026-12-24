@@ -98,7 +98,7 @@ export function TimelineRow({
         <div className="mb-4 ml-20 border border-black bg-white">
           {event.coverImageUrl && (
             <div className="relative aspect-video w-full overflow-hidden border-b border-black bg-black/5">
-              <Image src={event.coverImageUrl} alt="" fill className="object-cover grayscale" />
+              <Image src={event.coverImageUrl} alt="" fill sizes="(max-width: 576px) 100vw, 576px" className="object-cover grayscale" />
             </div>
           )}
           <div className="p-3">

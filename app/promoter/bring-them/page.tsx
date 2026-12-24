@@ -91,7 +91,7 @@ export default function PromoterBringThemPage() {
               <div key={lead.artistId} className={`flex items-center gap-4 p-5 ${BRUTAL_CARD}`}>
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
                   {lead.imageUrl ? (
-                    <Image src={lead.imageUrl} alt={lead.artistName} fill className="object-cover grayscale" />
+                    <Image src={lead.imageUrl} alt={lead.artistName} fill sizes="56px" className="object-cover grayscale" />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
                       <Music2 className="h-5 w-5 text-gray-300" />

@@ -72,7 +72,7 @@ export default function PublicMusicDnaCardPage() {
           <>
             <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">ADN musical</p>
             <div className="relative mt-4 aspect-[3/4] w-full max-w-xs overflow-hidden rounded-3xl border border-gray-200 bg-gray-50">
-              <Image src={card.imageUrl} alt="Carta de ADN musical" fill className="object-cover" />
+              <Image src={card.imageUrl} alt="Carta de ADN musical" fill sizes="320px" className="object-cover" />
             </div>
             <p className="mt-6 text-2xl font-black text-black">{card.summaryPhrase}</p>
 

@@ -160,7 +160,7 @@ export default function LandingPage() {
               alt="Panel de GresK: listado de producciones con entradas vendidas, recaudación y avisos"
               width={2880}
               height={1800}
-              priority
+              preload
               sizes="(max-width: 1200px) 100vw, 1152px"
               className="block h-auto w-full"
             />

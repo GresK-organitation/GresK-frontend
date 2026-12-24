@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useState } from "react"
 import { photoUrl } from "@/lib/utils/image"
 
@@ -17,8 +18,7 @@ export function PersonAvatar({ name, url, className = "h-14 w-14 text-sm" }: {
   return (
     <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full! bg-white font-sans font-black text-black ${className}`}>
       {src && !failed ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" onError={() => setFailed(true)} className="h-full w-full object-cover grayscale" />
+        <Image src={src} alt="" width={80} height={80} onError={() => setFailed(true)} className="h-full w-full object-cover grayscale" />
       ) : (
         <span aria-hidden>{initials}</span>
       )}

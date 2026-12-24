@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useState, useEffect, useRef, Suspense } from "react"
 import Link from "next/link"
 import { useParams, useSearchParams } from "next/navigation"
@@ -176,10 +177,11 @@ function TicketQrPage() {
               </div>
             ) : (
               <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={qrUrl}
                   alt="Código QR de tu entrada"
+                  width={208}
+                  height={208}
                   className="h-52 w-52 object-contain"
                 />
               </div>

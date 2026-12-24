@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, SkeletonBlock } from "@/components/ui/editorial"
 import { getBranding, saveBranding, uploadBrandingLogo, type Branding } from "@/lib/api/contracts"
@@ -37,8 +38,7 @@ export function BrandForm() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         {brand.logoDataUrl
-          // eslint-disable-next-line @next/next/no-img-element -- imagen incrustada (data URL)
-          ? <img src={brand.logoDataUrl} alt="Tu logo" className="h-16 max-w-56 object-contain" />
+          ? <Image src={brand.logoDataUrl} alt="Tu logo" width={224} height={64} className="h-16 w-auto max-w-56 object-contain" />
           : <span className="text-sm text-black/65">Todavía no hay logo.</span>}
         <input
           ref={file}

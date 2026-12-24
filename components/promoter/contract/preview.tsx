@@ -1,6 +1,7 @@
 "use client"
 
 /** El contrato tal como se leerá: mismas partes, mismo orden y mismo aspecto que el PDF. */
+import Image from "next/image"
 import { Fragment } from "react"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
 import type { ContractParty, ContractType } from "@/lib/api/contracts"
@@ -62,8 +63,7 @@ export function ContractPreview({ form, type, reference, artistName }: {
   return (
     <article className={`space-y-5 p-5 text-sm text-black sm:p-8 ${EDITORIAL_CARD}`}>
       {logo && (
-        // eslint-disable-next-line @next/next/no-img-element -- imagen incrustada (data URL)
-        <img src={logo} alt="" className={`block max-w-full object-contain ${LOGO_ALIGN[layout.logoPosition]}`} style={{ height: LOGO_HEIGHT[layout.logoSize] }} />
+        <Image src={logo} alt="" width={320} height={80} className={`block w-auto max-w-full object-contain ${LOGO_ALIGN[layout.logoPosition]}`} style={{ height: LOGO_HEIGHT[layout.logoSize] }} />
       )}
       <header className="text-center">
         <p className="text-lg font-black uppercase" style={{ color: layout.accentColor }}>{layout.title || `Contrato de ${DOCUMENT_TITLE[type]}`}</p>

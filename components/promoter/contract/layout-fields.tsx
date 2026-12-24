@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { getBranding, type ContractLayout } from "@/lib/api/contracts"
 import { errorMessage, toast } from "@/lib/toast"
@@ -43,8 +44,7 @@ export function LayoutFields({ layout, onChange }: { layout: ContractLayout; onC
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3 text-sm text-black">
         {logo
-          // eslint-disable-next-line @next/next/no-img-element -- imagen incrustada (data URL)
-          ? <img src={logo} alt="Logo" className="h-10 max-w-40 object-contain" />
+          ? <Image src={logo} alt="Logo" width={160} height={40} className="h-10 w-auto max-w-40 object-contain" />
           : <span className="text-black/65">Sin logo.</span>}
         <button type="button" onClick={applyBrand} className="font-semibold underline underline-offset-4">Aplicar mi marca actual</button>
         <Link href="/promoter/contracts/company" className="font-semibold underline underline-offset-4">Cambiar logo y colores</Link>

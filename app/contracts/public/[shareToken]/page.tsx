@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import {
@@ -117,11 +118,12 @@ export default function PublicContractPage() {
 
       <main className="mx-auto max-w-3xl px-4 py-10 space-y-6">
         {contract.look.logoDataUrl && contract.look.logoPosition !== "NONE" && (
-          // eslint-disable-next-line @next/next/no-img-element -- imagen incrustada (data URL)
-          <img
+          <Image
             src={contract.look.logoDataUrl}
             alt=""
-            className={`block max-w-full object-contain ${contract.look.logoPosition === "CENTER" ? "mx-auto" : contract.look.logoPosition === "RIGHT" ? "ml-auto" : ""}`}
+            width={320}
+            height={80}
+            className={`block w-auto max-w-full object-contain ${contract.look.logoPosition === "CENTER" ? "mx-auto" : contract.look.logoPosition === "RIGHT" ? "ml-auto" : ""}`}
             style={{ height: contract.look.logoSize === "SMALL" ? 32 : contract.look.logoSize === "LARGE" ? 80 : 52 }}
           />
         )}

@@ -83,7 +83,7 @@ export function PassportTab() {
               >
                 <div className="relative flex h-32 w-full items-center justify-center overflow-hidden border-b border-black bg-[#F4F1EA]">
                   {stamp.posterUrl ? (
-                    <Image src={stamp.posterUrl} alt={stamp.eventTitle} fill className="object-cover grayscale" />
+                    <Image src={stamp.posterUrl} alt={stamp.eventTitle} fill sizes="(max-width: 640px) 100vw, 384px" className="object-cover grayscale" />
                   ) : (
                     <Ticket className="h-8 w-8 text-black/30" />
                   )}

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import { Calendar, MapPin, ImageIcon } from "lucide-react"
 import type { JournalEntryResponse } from "@/lib/api/journal"
 
@@ -24,7 +25,7 @@ export function JournalEntryCard({ entry }: { entry: JournalEntryResponse }) {
     >
       <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gray-50">
         {entry.media[0] ? (
-          <img src={entry.media[0].url} alt="" className="h-full w-full object-cover grayscale" />
+          <Image src={entry.media[0].url} alt="" width={64} height={64} className="h-full w-full object-cover grayscale" />
         ) : (
           <ImageIcon className="h-5 w-5 text-gray-300" />
         )}

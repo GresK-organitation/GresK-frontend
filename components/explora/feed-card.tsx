@@ -44,7 +44,7 @@ export function Poster({ image, name, width, eager }: { image: string | null; na
   const [failed, setFailed] = useState(false)
 
   if (src && !failed) {
-    return <Image src={src} alt="" fill loading={eager ? "eager" : undefined} className="object-cover grayscale" onError={() => setFailed(true)} />
+    return <Image src={src} alt="" fill sizes="(max-width: 448px) 100vw, 448px" loading={eager ? "eager" : undefined} className="object-cover grayscale" onError={() => setFailed(true)} />
   }
   const initials = name
     .split(/\s+/)

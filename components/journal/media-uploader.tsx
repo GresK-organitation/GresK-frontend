@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useRef, useState } from "react"
 import { Camera, Film, Trash2 } from "lucide-react"
 import type { MediaType } from "@/lib/api/journal"
@@ -90,7 +91,7 @@ export function MediaUploader({ items, onChange, maxPhotos = 10, maxVideos = 5 }
           {items.map((item) => (
             <div key={item.id} className="group relative aspect-square overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
               {item.mediaType === "PHOTO" ? (
-                <img src={item.preview} alt="" className="h-full w-full object-cover grayscale" />
+                <Image src={item.preview} alt="" fill className="object-cover grayscale" />
               ) : (
                 <video src={item.preview} className="h-full w-full object-cover grayscale" muted />
               )}

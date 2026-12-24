@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
@@ -73,8 +74,7 @@ function Screen({ photos, start, onClose, onReported }: {
             Reporte enviado. Ya no verás estas fotos mientras las revisamos.
           </p>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photoUrl(photo.url, { w: 1080 })!} alt={`Foto de ${photo.authorName}`} className="h-full w-full object-contain" />
+          <Image src={photoUrl(photo.url, { w: 1080 })!} alt={`Foto de ${photo.authorName}`} fill sizes="100vw" className="object-contain" />
         )}
         {photos.length > 1 && report !== "sent" && (
           <>
@@ -138,8 +138,7 @@ export function Thumbnails({ photos, from, onOpen }: { photos: Photo[]; from: nu
       {rest.map((p, i) => (
         <li key={p.id} className="shrink-0">
           <button type="button" onClick={() => onOpen(from + i)} aria-label={`Ver foto de ${p.authorName}`} className="block h-20 w-20 overflow-hidden bg-[#2b2b2b]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photoUrl(p.url, { w: 240, ar: "1:1" })!} alt="" loading="lazy" className="h-full w-full object-cover grayscale" />
+            <Image src={photoUrl(p.url, { w: 240, ar: "1:1" })!} alt="" width={80} height={80} className="h-full w-full object-cover grayscale" />
           </button>
         </li>
       ))}

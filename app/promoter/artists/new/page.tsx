@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useRef, useState } from "react"
 import { createArtist, searchSpotifyArtists, type SpotifyArtistSuggestion } from "@/lib/api/artist"
 import { ApiException } from "@/lib/api/client"
@@ -368,9 +369,11 @@ function IdentitySection({
           <div className="overflow-hidden border border-black bg-white">
             <div className="flex items-center gap-4 p-4">
               {draft.spotifyImageUrl ? (
-                <img
+                <Image
                   src={draft.spotifyImageUrl}
                   alt={draft.spotifyName}
+                  width={56}
+                  height={56}
                   className="h-14 w-14 shrink-0 object-cover grayscale"
                 />
               ) : (
@@ -434,9 +437,11 @@ function IdentitySection({
                     className="flex w-full items-center gap-3 border border-black bg-white p-3 text-left transition-colors hover:bg-[#F4F1EA]"
                   >
                     {s.imageUrl ? (
-                      <img
+                      <Image
                         src={s.imageUrl}
                         alt={s.name}
+                        width={48}
+                        height={48}
                         className="h-12 w-12 shrink-0 object-cover grayscale"
                       />
                     ) : (
@@ -529,10 +534,12 @@ function IdentitySection({
         {draft.imagePreview ? (
           <div className="mt-2 overflow-hidden border border-black bg-white">
             <div className="relative aspect-[4/5] w-full sm:aspect-video">
-              <img
+              <Image
                 src={draft.imagePreview}
                 alt="Foto artista"
-                className="absolute inset-0 h-full w-full object-cover grayscale"
+                fill
+                sizes="(max-width: 1152px) 100vw, 1152px"
+                className="object-cover grayscale"
               />
             </div>
             <div className="flex items-center justify-between gap-2 p-4">
@@ -806,9 +813,11 @@ function ContactSection({
       {draft.spotifyArtistId && (
         <div className={`mt-8 flex items-center gap-3 p-4 ${EDITORIAL_CARD}`}>
           {draft.spotifyImageUrl ? (
-            <img
+            <Image
               src={draft.spotifyImageUrl}
               alt={draft.spotifyName}
+              width={40}
+              height={40}
               className="h-10 w-10 shrink-0 object-cover grayscale"
             />
           ) : (
@@ -856,10 +865,12 @@ function PreviewSection({ draft }: { draft: ArtistDraft }) {
       <div className={`overflow-hidden ${EDITORIAL_CARD}`}>
         {draft.imagePreview ? (
           <div className="relative aspect-[16/9] w-full">
-            <img
+            <Image
               src={draft.imagePreview}
               alt={draft.name}
-              className="absolute inset-0 h-full w-full object-cover grayscale"
+              fill
+              sizes="(max-width: 1152px) 100vw, 1152px"
+              className="object-cover grayscale"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-6">

@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useCallback, useEffect, useState } from "react"
 import { getJournalReports, resolveJournalReport, type ReportedJournalEntry } from "@/lib/api/journal"
 import { allPages } from "@/lib/api/page"
@@ -63,8 +64,7 @@ export function JournalReports() {
                 m.mediaType === "VIDEO" ? (
                   <video key={m.mediaId} src={m.url} controls className="h-40 rounded-xl" />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={m.mediaId} src={photoUrl(m.url, { w: 600 })!} alt="Foto reportada" className="h-40 rounded-xl object-cover" />
+                  <Image key={m.mediaId} src={photoUrl(m.url, { w: 600 })!} alt="Foto reportada" width={300} height={160} className="h-40 w-auto rounded-xl object-cover" />
                 ),
               )}
             </div>

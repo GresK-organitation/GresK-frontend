@@ -967,7 +967,7 @@ function ArtistRow({
           >
             <span className="relative h-11 w-11 shrink-0 overflow-hidden border border-black bg-[#F4F1EA]">
               {artist.imageUrl ? (
-                <Image src={artist.imageUrl} alt="" fill className="object-cover grayscale" />
+                <Image src={artist.imageUrl} alt="" fill sizes="44px" className="object-cover grayscale" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center">
                   <Music2 className="h-4 w-4 text-black/55" />
@@ -1256,6 +1256,7 @@ function ArtistCard({
               src={artist.imageUrl}
               alt={artist.name}
               fill
+              sizes="96px"
               className="object-cover grayscale"
             />
           ) : (

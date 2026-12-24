@@ -95,7 +95,7 @@ export function ArtistStoryCard({
           <Image
             src={photoUrl(artist.imageAssetId, { w: 900 })!}
             alt={artist.name}
-            fill
+            fill sizes="(max-width: 768px) 100vw, 768px"
             className="object-cover grayscale transition-[filter] duration-500 active:grayscale-0"
           />
         ) : (

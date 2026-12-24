@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import {
   Camera,
@@ -229,8 +230,7 @@ export function ListingSection({
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
             {coverPreview ? (
               <div className="mt-1.5 flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={coverPreview} alt="Cartel" className="h-16 w-16 border border-black object-cover grayscale" />
+                <Image src={coverPreview} alt="Cartel" width={64} height={64} className="h-16 w-16 border border-black object-cover grayscale" />
                 <button onClick={() => fileInputRef.current?.click()} className={EDITORIAL_BTN}>
                   <Upload className="h-3 w-3" />
                   Reemplazar

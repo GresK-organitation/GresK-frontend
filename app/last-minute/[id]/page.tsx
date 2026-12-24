@@ -188,9 +188,9 @@ function LastMinuteDetailPage() {
               <Image
                 src={event.coverImageUrl}
                 alt={event.title}
-                fill
+                fill sizes="(max-width: 1024px) 100vw, 512px"
                 className="object-cover grayscale"
-                priority
+                preload
               />
             ) : (
               <div className="flex h-full items-center justify-center bg-black/5">
