@@ -8,7 +8,7 @@ import type { PromoterArtist } from "@/lib/api/types/artist"
 
 /** Rango numérico en euros extraído de un caché libre; null si no hay números. */
 export function parseFeeRange(fee: string): { min: number; max: number } | null {
-  const matches = fee.match(/\d{1,3}(?:\.\d{3})+|\d+(?:,\d+)?/g)
+  const matches = fee.match(/(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?/g)
   if (!matches) return null
   const nums = matches.map((m) => Number(m.replace(/\./g, "").replace(",", ".")))
   return { min: Math.min(...nums), max: Math.max(...nums) }
