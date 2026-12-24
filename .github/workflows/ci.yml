@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}   # no se corta un despliegue de producción
 
 jobs:
   verify:
@@ -40,3 +40,12 @@ jobs:
       - run: npm run test:coverage
 
       - run: npm run build
+
+  deploy:
+    name: Desplegar
+    needs: verify
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
