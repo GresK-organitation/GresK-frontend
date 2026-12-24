@@ -1,17 +1,10 @@
 import { authedFetch, apiError } from "./client"
-import type { ContractParty, PerformanceDetails, PaymentTerm, ContractClause } from "./contracts"
+import { allPages, type PageResponse } from "./page"
+import type { ContractParty, PerformanceDetails, PaymentTerm, ContractClause, WithholdingTax } from "./contracts"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
-export type ContractVersionStatus = "DRAFT_REVISION" | "SUPERSEDED" | "CURRENT"
-
-// ── Value objects ─────────────────────────────────────────────────────────────
-
-export interface VersionFinancialTerms {
-  feeAmount: number | null
-  feeCurrency: string | null
-  paymentTerms: PaymentTerm[]
-}
+export type ContractVersionStatus = "SUPERSEDED" | "CURRENT"
 
 // ── Response shapes ───────────────────────────────────────────────────────────
 
@@ -22,8 +15,15 @@ export interface ContractVersion {
   partyA: ContractParty | null
   partyB: ContractParty | null
   performanceDetails: PerformanceDetails | null
-  financialTerms: VersionFinancialTerms | null
+  feeAmount: number | null
+  feeCurrency: string
+  paymentTerms: PaymentTerm[]
+  withholdingTax: WithholdingTax | null
   clauses: ContractClause[]
+  /** Estos tres, a `null` en las versiones guardadas antes de que se incluyeran. */
+  jurisdiction: string | null
+  contractCity: string | null
+  contractDate: string | null
   changeSummary: string | null
   createdBy: string
   createdAt: string
@@ -45,21 +45,13 @@ export async function createContractVersion(
   return res.json()
 }
 
+/** Las versiones guardadas, la última primero. */
 export async function getContractVersions(contractId: string): Promise<ContractVersion[]> {
-  const res = await authedFetch(`/api/v1/contracts/${contractId}/versions`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar el historial de versiones")
-  }
-  return res.json()
-}
-
-export async function getContractVersion(
-  contractId: string,
-  versionId: string,
-): Promise<ContractVersion> {
-  const res = await authedFetch(`/api/v1/contracts/${contractId}/versions/${versionId}`)
-  if (!res.ok) {
-    throw await apiError(res, "Versión no encontrada")
-  }
-  return res.json()
+  return allPages(async (page, size) => {
+    const res = await authedFetch(`/api/v1/contracts/${contractId}/versions?page=${page}&size=${size}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar el historial de versiones")
+    }
+    return (await res.json()) as PageResponse<ContractVersion>
+  })
 }

@@ -1,6 +1,5 @@
 import { editorialStatusBadge } from "../components/ui/editorial"
 import type { ContractStatus } from "./api/contracts"
-import type { ContractVersionStatus } from "./api/contract-versions"
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   DRAFT: "Borrador",
@@ -29,16 +28,4 @@ export const CONTRACT_STATUS_STYLE: Record<ContractStatus, string> = {
   ARCHIVED:  editorialStatusBadge("neutral"),
   CANCELLED: editorialStatusBadge("error"),
   VOIDED:    editorialStatusBadge("error"),
-}
-
-export const VERSION_STATUS_LABEL: Record<ContractVersionStatus, string> = {
-  DRAFT_REVISION: "Borrador",
-  SUPERSEDED: "Reemplazada",
-  CURRENT: "Actual",
-}
-
-export const VERSION_STATUS_STYLE: Record<ContractVersionStatus, string> = {
-  DRAFT_REVISION: editorialStatusBadge("neutral"),
-  SUPERSEDED:     editorialStatusBadge("neutral"),
-  CURRENT:        editorialStatusBadge("success"),
 }

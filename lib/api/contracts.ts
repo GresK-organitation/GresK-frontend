@@ -1,4 +1,5 @@
 import { authedFetch, API_BASE_URL, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
 
@@ -70,7 +71,7 @@ export interface ContractResponse {
   linkStatus: "UNASSIGNED" | "LINKED" | "GENERAL"
   linkedArtistId: string | null
   linkedRiderId: string | null
-  signedPdfAssetId: string | null
+  hasSignedPdf: boolean
   shareToken: string | null
   withholdingTax: WithholdingTax | null
   currentVersionNumber: number
@@ -94,18 +95,6 @@ export interface ContractSummaryResponse {
   perfEventDate: string | null
 }
 
-export interface ContractStatsResponse {
-  draftCount: number
-  sentCount: number
-  deliveredCount: number
-  signedCount: number
-  archivedCount: number
-  cancelledCount: number
-  voidedCount: number
-  totalSignedFeeValue: number
-  countByType: Record<ContractType, number>
-}
-
 // ── Request shapes ────────────────────────────────────────────────────────────
 
 export interface CreateContractRequest {
@@ -118,11 +107,6 @@ export interface CreateContractRequest {
   partyAEmail?: string | null
   partyACountry?: string | null
   partyATaxResident?: boolean | null
-}
-
-export interface CreateContractFromTemplateRequest extends CreateContractRequest {
-  linkedEventId?: string | null
-  linkedArtistId?: string | null
 }
 
 export interface ContractLayout {
@@ -159,27 +143,14 @@ export interface UpdateContractRequest {
 
 // ── API functions ─────────────────────────────────────────────────────────────
 
-export async function getContracts(
-  status?: ContractStatus,
-  type?: ContractType,
-): Promise<ContractSummaryResponse[]> {
-  const params = new URLSearchParams()
-  if (status) params.set("status", status)
-  if (type)   params.set("type", type)
-  const qs = params.toString() ? `?${params.toString()}` : ""
-  const res = await authedFetch(`/api/v1/contracts${qs}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar contratos")
-  }
-  return res.json()
-}
-
-export async function getContractStats(): Promise<ContractStatsResponse> {
-  const res = await authedFetch("/api/v1/contracts/stats")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar estadísticas")
-  }
-  return res.json()
+/** Todos los contratos que cumplen los filtros, el último actualizado primero. */
+export async function getContracts(status?: ContractStatus, type?: ContractType): Promise<ContractSummaryResponse[]> {
+  return allPages(async (page, size) => {
+    const params = new URLSearchParams({ page: String(page), size: String(size) })
+    if (status) params.set("status", status)
+    if (type) params.set("type", type)
+    return request<PageResponse<ContractSummaryResponse>>(`/api/v1/contracts?${params}`, "GET", "Error al cargar contratos")
+  })
 }
 
 export async function getContract(id: string): Promise<ContractResponse> {
@@ -197,19 +168,6 @@ export async function createContract(payload: CreateContractRequest): Promise<Co
   })
   if (!res.ok) {
     throw await apiError(res, "Error al crear el contrato")
-  }
-  return res.json()
-}
-
-export async function createContractFromTemplate(
-  payload: CreateContractFromTemplateRequest,
-): Promise<ContractResponse> {
-  const res = await authedFetch("/api/v1/contracts/from-template", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  })
-  if (!res.ok) {
-    throw await apiError(res, "Error al crear el contrato desde plantilla")
   }
   return res.json()
 }
@@ -323,20 +281,17 @@ export async function getPublicContract(shareToken: string): Promise<PublicContr
 // ── Audit trail ───────────────────────────────────────────────────────────────
 
 export interface ContractAuditEvent {
+  id: string
   action: string
   actor: string
   occurredAt: string
-  ipAddress?: string
-  metadata?: Record<string, unknown>
+  metadata: Record<string, unknown>
 }
 
-export async function getContractAuditTrail(contractId: string): Promise<ContractAuditEvent[]> {
-  const res = await authedFetch(`/api/v1/contracts/${contractId}/audit-trail`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar el historial de actividad")
-  }
-  return res.json()
-}
+/** Todo lo que ha pasado con el contrato, lo último primero. */
+export const getContractAuditTrail = (contractId: string) =>
+  allPages((page, size) => request<PageResponse<ContractAuditEvent>>(
+    `/api/v1/contracts/${contractId}/audit-trail?page=${page}&size=${size}`, "GET", "Error al cargar el historial de actividad"))
 
 /** Quita el vínculo del contrato con su evento (válido en cualquier estado). */
 export async function unlinkContractEvent(contractId: string): Promise<ContractResponse> {
@@ -380,8 +335,10 @@ export const saveCompanyProfile = (profile: ContractParty) =>
 
 export interface Counterparty { artistId: string | null; party: ContractParty }
 
+/** Con quién se han hecho contratos, la última usada primero. */
 export const getCounterparties = () =>
-  request<Counterparty[]>("/api/v1/contracts/counterparties", "GET", "Error al cargar las contrapartes")
+  allPages((page, size) => request<PageResponse<Counterparty>>(
+    `/api/v1/contracts/counterparties?page=${page}&size=${size}`, "GET", "Error al cargar las contrapartes"))
 
 /** Devuelve a borrador un contrato enviado (guarda antes una versión). */
 export const reopenContract = (id: string) =>

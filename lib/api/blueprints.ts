@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 import type { ContractLayout, ContractType, PaymentTerm } from "./contracts"
 
 /** Plantilla de contrato: tipo, cláusulas en orden y valores por defecto. */
@@ -26,7 +27,9 @@ async function request<T>(path: string, method: string, failure: string, body?: 
 
 const BASE = "/api/v1/contract-blueprints"
 
-export const getBlueprints = () => request<Blueprint[]>(BASE, "GET", "Error al cargar las plantillas")
+/** Las de GresK primero y, después, las propias por nombre. */
+export const getBlueprints = () =>
+  allPages((page, size) => request<PageResponse<Blueprint>>(`${BASE}?page=${page}&size=${size}`, "GET", "Error al cargar las plantillas"))
 export const getBlueprint = (id: string) => request<Blueprint>(`${BASE}/${id}`, "GET", "Plantilla no encontrada")
 export const createBlueprint = (input: BlueprintInput) => request<Blueprint>(BASE, "POST", "No se pudo crear la plantilla", input)
 export const updateBlueprint = (id: string, input: BlueprintInput) => request<Blueprint>(`${BASE}/${id}`, "PUT", "No se pudo guardar la plantilla", input)

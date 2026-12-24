@@ -1,4 +1,5 @@
 import { authedFetch, apiError } from "./client"
+import { allPages, type PageResponse } from "./page"
 import type { ContractType } from "./contracts"
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
@@ -29,7 +30,7 @@ export interface ClauseTemplate {
 
 // ── Request shapes ────────────────────────────────────────────────────────────
 
-export interface CreateClauseTemplateRequest {
+export interface SaveClauseTemplateRequest {
   category: ClauseCategory
   title: string
   contentTemplate: string
@@ -37,22 +38,22 @@ export interface CreateClauseTemplateRequest {
   jurisdictionScope?: string | null
 }
 
-export type UpdateClauseTemplateRequest = Partial<CreateClauseTemplateRequest>
-
 // ── API functions ─────────────────────────────────────────────────────────────
 
+/** Con un tipo, las que valen para él: primero las de GresK y después las propias. Sin tipo, solo las propias. */
 export async function getClauseTemplates(type?: ContractType): Promise<ClauseTemplate[]> {
-  const params = new URLSearchParams()
-  if (type) params.set("type", type)
-  const qs = params.toString() ? `?${params.toString()}` : ""
-  const res = await authedFetch(`/api/v1/clause-templates${qs}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las cláusulas")
-  }
-  return res.json()
+  return allPages(async (page, size) => {
+    const params = new URLSearchParams({ page: String(page), size: String(size) })
+    if (type) params.set("type", type)
+    const res = await authedFetch(`/api/v1/clause-templates?${params}`)
+    if (!res.ok) {
+      throw await apiError(res, "Error al cargar las cláusulas")
+    }
+    return (await res.json()) as PageResponse<ClauseTemplate>
+  })
 }
 
-export async function createClauseTemplate(payload: CreateClauseTemplateRequest): Promise<ClauseTemplate> {
+export async function createClauseTemplate(payload: SaveClauseTemplateRequest): Promise<ClauseTemplate> {
   const res = await authedFetch("/api/v1/clause-templates", {
     method: "POST",
     body: JSON.stringify(payload),
@@ -65,7 +66,7 @@ export async function createClauseTemplate(payload: CreateClauseTemplateRequest)
 
 export async function updateClauseTemplate(
   id: string,
-  payload: UpdateClauseTemplateRequest,
+  payload: SaveClauseTemplateRequest,
 ): Promise<ClauseTemplate> {
   const res = await authedFetch(`/api/v1/clause-templates/${id}`, {
     method: "PUT",

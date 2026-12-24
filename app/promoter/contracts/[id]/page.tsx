@@ -200,7 +200,7 @@ export default function ContractDetailPage() {
       onSelect: () => open("share"),
     })
   }
-  if (stage === "signed" && contract.signedPdfAssetId) {
+  if (stage === "signed" && contract.hasSignedPdf) {
     actions.push({ label: "Sustituir PDF firmado", onSelect: () => fileInput.current?.click() })
   }
   actions.push({
@@ -275,7 +275,7 @@ export default function ContractDetailPage() {
             <p className="text-2xl font-black text-black sm:text-3xl">{title}</p>
             <p className="mt-1 text-sm text-black/70">
               {contract.referenceNumber} · {TYPE_LABEL[contract.type]}
-              {contract.signedPdfAssetId && " · PDF firmado subido"}
+              {contract.hasSignedPdf && " · PDF firmado subido"}
             </p>
           </div>
           {editable && (
@@ -290,10 +290,10 @@ export default function ContractDetailPage() {
           )}
           {stage === "signed" && (
             <button type="button" disabled={busy} className={EDITORIAL_BTN_INVERSE}
-              onClick={() => (contract.signedPdfAssetId
+              onClick={() => (contract.hasSignedPdf
                 ? void run(() => openSignedPdf(id), "No se pudo descargar el PDF firmado")
                 : fileInput.current?.click())}>
-              {contract.signedPdfAssetId ? "Descargar PDF firmado" : "Subir PDF firmado"}
+              {contract.hasSignedPdf ? "Descargar PDF firmado" : "Subir PDF firmado"}
             </button>
           )}
           <RowMenu label={title} actions={actions} busy={busy} />

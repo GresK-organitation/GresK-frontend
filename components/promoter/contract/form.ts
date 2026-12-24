@@ -96,12 +96,15 @@ export function withheldAmount(form: ContractForm): number | null {
   return form.withholdingType === "NONE" || fee === null || rate === null ? null : cents((fee * rate) / 100)
 }
 
+/** Mientras se escribe, el país puede tener una sola letra: hasta que esté entero no se envía. */
+const sendable = (party: ContractParty): ContractParty => ({ ...party, country: party.country?.length === 2 ? party.country : null })
+
 /** Cuerpo del PUT: reemplaza el contenido. La producción se vincula aparte, así que no va aquí. */
 export function toPayload(form: ContractForm, type: ContractType): UpdateContractRequest {
   const perf = hasPerformance(type)
   return {
-    partyA: form.partyA,
-    partyB: form.partyB,
+    partyA: sendable(form.partyA),
+    partyB: sendable(form.partyB),
     perfVenue: perf ? form.venue || null : null,
     perfEventDate: perf ? form.eventDate || null : null,
     perfShowTime: perf ? form.showTime || null : null,

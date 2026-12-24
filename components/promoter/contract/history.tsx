@@ -7,7 +7,8 @@ import { HelpTip } from "@/components/ui/help-tip"
 import { getContractAuditTrail, type ContractAuditEvent, type ContractType } from "@/lib/api/contracts"
 import { createContractVersion, getContractVersions, type ContractVersion } from "@/lib/api/contract-versions"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
-import { hasPerformance, longDate, money, toNumber, type ContractForm } from "./form"
+import { contractDifferences } from "@/lib/promoter/contract-differences"
+import { longDate, type ContractForm } from "./form"
 import { FIELD } from "./fields"
 
 const ACTION_LABEL: Record<string, string> = {
@@ -32,37 +33,6 @@ const ACTION_LABEL: Record<string, string> = {
   CLONED: "Duplicado",
 }
 
-/** Diferencias entre una versión guardada y el contrato tal como está ahora. */
-function differences(v: ContractVersion, now: ContractForm, type: ContractType): string[] {
-  const out: string[] = []
-  const compare = (label: string, before: string, after: string) => {
-    if (before !== after) out.push(`${label}: ${before || "vacío"} → ${after || "vacío"}`)
-  }
-  compare("Parte A", v.partyA?.name ?? "", now.partyA.name ?? "")
-  compare("Contraparte", v.partyB?.name ?? "", now.partyB.name ?? "")
-  compare("NIF de la contraparte", v.partyB?.taxId ?? "", now.partyB.taxId ?? "")
-  if (hasPerformance(type)) {
-    compare("Recinto", v.performanceDetails?.venue ?? "", now.venue)
-    compare("Fecha", v.performanceDetails?.eventDate ? longDate(v.performanceDetails.eventDate) : "", now.eventDate ? longDate(now.eventDate) : "")
-    compare("Hora", v.performanceDetails?.showTime ?? "", now.showTime)
-  }
-  const fee = toNumber(now.feeAmount)
-  const before = v.financialTerms?.feeAmount ?? null
-  compare("Caché", before === null ? "" : money(before, v.financialTerms?.feeCurrency ?? "EUR"), fee === null ? "" : money(fee, now.feeCurrency))
-  const terms = (list: { percentage: number; description: string }[]) => list.map((t) => `${t.percentage} % ${t.description}`).join(", ")
-  compare("Pagos", terms(v.financialTerms?.paymentTerms ?? []), terms(now.paymentTerms))
-
-  const old = new Map(v.clauses.map((c) => [c.title, c.content]))
-  for (const c of now.clauses) {
-    const name = c.title || "sin título"
-    if (!old.has(c.title)) out.push(`Cláusula añadida: ${name}`)
-    else if (old.get(c.title) !== c.content) out.push(`Cláusula modificada: ${name}`)
-    old.delete(c.title)
-  }
-  for (const title of old.keys()) out.push(`Cláusula quitada: ${title || "sin título"}`)
-  return out
-}
-
 export function ContractHistory({ contractId, form, type }: { contractId: string; form: ContractForm; type: ContractType }) {
   const [events, setEvents] = useState<ContractAuditEvent[] | null>(null)
   const [versions, setVersions] = useState<ContractVersion[]>([])
@@ -71,7 +41,7 @@ export function ContractHistory({ contractId, form, type }: { contractId: string
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(() => {
-    getContractAuditTrail(contractId).then((e) => setEvents(e.slice().reverse())).catch(loadFailed("la actividad"))
+    getContractAuditTrail(contractId).then(setEvents).catch(loadFailed("la actividad"))
     getContractVersions(contractId).then(setVersions).catch(loadFailed("las versiones"))
   }, [contractId])
 
@@ -101,7 +71,7 @@ export function ContractHistory({ contractId, form, type }: { contractId: string
         {versions.length === 0 && <p className="text-sm text-black/65">Todavía no hay versiones guardadas.</p>}
         <ul className="divide-y divide-black/15">
           {versions.map((v) => {
-            const diff = comparing === v.id ? differences(v, form, type) : null
+            const diff = comparing === v.id ? contractDifferences(v, form, type) : null
             return (
               <li key={v.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -127,8 +97,8 @@ export function ContractHistory({ contractId, form, type }: { contractId: string
         <p className="text-base font-black text-black">Actividad</p>
         {events?.length === 0 && <p className="text-sm text-black/65">Sin actividad registrada.</p>}
         <ul className="divide-y divide-black/15">
-          {events?.map((e, i) => (
-            <li key={i} className="flex justify-between gap-3 py-2 text-sm text-black">
+          {events?.map((e) => (
+            <li key={e.id} className="flex justify-between gap-3 py-2 text-sm text-black">
               <span>{ACTION_LABEL[e.action] ?? e.action}</span>
               <span className="shrink-0 text-black/65">{longDate(e.occurredAt)}</span>
             </li>
