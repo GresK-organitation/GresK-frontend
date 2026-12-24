@@ -9,6 +9,7 @@ import { getVenue } from "@/lib/api/venue"
 import { getCuratedList } from "@/lib/api/curation"
 import { getTastemaker, RECOMMENDATION_TARGET_LABELS } from "@/lib/api/tastemaker"
 import type { RecommendationResponse, RecommendationTargetType, TastemakerResponse } from "@/lib/api/types/tastemaker"
+import { photoUrl } from "@/lib/utils/image"
 import { TastemakerTypeBadge, SponsoredBadge, ConflictOfInterestNotice, RecommendationStatusBadge } from "./badges"
 
 export interface TargetPreview {
@@ -45,7 +46,7 @@ export async function resolveTarget(rec: RecommendationResponse): Promise<Target
           title: artist.name,
           subtitle: artist.origin,
           href: `/descubre/${rec.targetId}`,
-          imageUrl: artist.imageAssetId,
+          imageUrl: photoUrl(artist.imageAssetId, { w: 600 }),
         }
       }
       case "VENUE": {

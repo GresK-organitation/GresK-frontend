@@ -10,6 +10,7 @@ import { getDiscoveryArtists } from "@/lib/api/discovery"
 import type { DiscoveryArtistSummaryResponse } from "@/lib/api/types/discovery"
 import { getEvents } from "@/lib/api/event"
 import type { EventResponse } from "@/lib/api/types/event"
+import { photoUrl } from "@/lib/utils/image"
 import { UserRow } from "@/components/fan/social/user-row"
 import { FollowUserButton } from "@/components/fan/social/follow-user-button"
 
@@ -211,7 +212,7 @@ function ArtistResultRow({ artist }: { artist: DiscoveryArtistSummaryResponse })
       className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 transition-colors hover:border-black"
     >
       <ResultThumb
-        src={artist.imageAssetId}
+        src={photoUrl(artist.imageAssetId, { w: 200 })}
         alt={artist.name}
         rounded="rounded-full"
         icon={<Music2 className="h-5 w-5 text-gray-500" />}
