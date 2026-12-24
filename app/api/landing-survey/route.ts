@@ -2,18 +2,37 @@ import { NextResponse } from "next/server"
 import { appendFile, mkdir } from "fs/promises"
 import path from "path"
 import { appendToSheet } from "@/lib/api/landing"
+import { rateLimiter } from "@/lib/utils/rate-limit"
 
-// Respuestas de la encuesta de la landing para promotoras.
-// - Siempre se guardan, una por línea, en data/landing-survey.jsonl (fuera de git).
-// - Si existe LANDING_SURVEY_WEBHOOK_URL (la web app de Google Apps Script que añade
-//   una fila a la hoja de cálculo: docs/LANDING_SURVEY_SHEETS.md), también se envían allí.
+// Respuestas de la encuesta de la landing para promotoras (docs/LANDING_SURVEY_SHEETS.md).
+// - Se guardan, una por línea, en data/landing-survey.jsonl (fuera de git).
+// - Con LANDING_SURVEY_WEBHOOK_URL se envían además a la hoja de cálculo. En producción es obligatoria:
+//   el disco del servidor se borra en cada despliegue y las respuestas se perderían.
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "")
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 10).map((x) => x.slice(0, 80)) : [])
 
+const fail = (status: number, error: string) => NextResponse.json({ error }, { status })
+
+/** Una promotora la envía una vez; el margen es para oficinas que comparten conexión. */
+const allow = rateLimiter(5, 10 * 60_000)
+
+/** El último valor lo escribe el proxy de delante (o Next, sin proxy); los anteriores los puede inventar el cliente. */
+const clientIp = (request: Request) => request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "desconocida"
+
 export async function POST(request: Request) {
+  const webhook = process.env.LANDING_SURVEY_WEBHOOK_URL
+  if (!webhook && process.env.NODE_ENV === "production") {
+    console.error("[landing-survey] falta LANDING_SURVEY_WEBHOOK_URL: se rechazan las respuestas para no perderlas")
+    return fail(503, "Ahora mismo no podemos recoger respuestas. Inténtalo más tarde.")
+  }
+  if (!allow(clientIp(request))) return fail(429, "Has enviado varias respuestas seguidas. Espera unos minutos.")
+
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
-  if (!body) return NextResponse.json({ error: "Cuerpo no válido" }, { status: 400 })
+  if (!body) return fail(400, "Cuerpo no válido")
+
+  // Campo trampa: nadie lo ve, así que solo lo rellena un robot. Se le dice que sí y no se guarda nada.
+  if (str(body.website, 1)) return NextResponse.json({ ok: true })
 
   const entry = {
     at: new Date().toISOString(),
@@ -27,10 +46,14 @@ export async function POST(request: Request) {
     featureIdea: str(body.featureIdea, 2000),
     pilot: str(body.pilot, 40) || null,
     email: str(body.email, 200) || null,
+    privacyAccepted: body.privacyAccepted === true,
   }
 
   if (!entry.shows && !entry.tools.length && !entry.pain && !entry.features.length && !entry.price && !entry.wantsFeature && !entry.pilot) {
-    return NextResponse.json({ error: "Respuesta vacía" }, { status: 400 })
+    return fail(400, "Respuesta vacía")
+  }
+  if (entry.email && !entry.privacyAccepted) {
+    return fail(400, "Para dejarnos tu correo tienes que aceptar la política de privacidad.")
   }
 
   try {
@@ -41,14 +64,13 @@ export async function POST(request: Request) {
     console.error("[landing-survey] no se pudo guardar en disco", err)
   }
 
-  const webhook = process.env.LANDING_SURVEY_WEBHOOK_URL
   if (webhook) {
     try {
       // El secreto evita que cualquiera que encuentre la URL del script escriba en la hoja.
       await appendToSheet(webhook, { ...entry, secret: process.env.LANDING_SURVEY_WEBHOOK_SECRET ?? "" })
     } catch (err) {
       console.error("[landing-survey] el webhook falló", err)
-      return NextResponse.json({ error: "No se pudo enviar" }, { status: 502 })
+      return fail(502, "No se pudo enviar. Inténtalo otra vez en un momento.")
     }
   }
 

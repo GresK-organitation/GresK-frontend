@@ -4,8 +4,11 @@ Cada respuesta de la encuesta de `/` (`components/landing/landing-survey.tsx`) l
 `POST /api/landing-survey`, que:
 
 1. la guarda en `data/landing-survey.jsonl` (copia local, fuera de git), y
-2. si existe `LANDING_SURVEY_WEBHOOK_URL`, la envía a un Google Apps Script que añade
-   una fila a tu hoja de cálculo.
+2. la envía a un Google Apps Script que añade una fila a tu hoja de cálculo, si existe
+   `LANDING_SURVEY_WEBHOOK_URL`.
+
+**En producción la variable es obligatoria.** El disco del servidor se borra en cada despliegue, así que sin
+ella la API responde 503 y la encuesta dice que ahora no se pueden recoger respuestas, en vez de perderlas.
 
 ## Puesta en marcha (una vez, unos 5 minutos)
 
@@ -47,6 +50,7 @@ const COLUMNS = [
   ['featureIdea', 'Qué funcionalidad'],
   ['pilot', '¿Piloto?'],
   ['email', 'Correo'],
+  ['privacyAccepted', 'Acepta la política de privacidad'],
 ]
 
 function doPost(e) {
@@ -83,3 +87,9 @@ function doPost(e) {
 - Si el script falla o la URL está mal, la API responde 502 y la encuesta muestra
   «No se pudo enviar»; la respuesta sí queda en `data/landing-survey.jsonl`.
 - `?ref=nombre` en el enlace que envías a cada promotora rellena la columna «Promotora (ref)».
+- Si ya tenías la hoja, añade a mano la última cabecera («Acepta la política de privacidad») y publica la
+  versión nueva del script. Sin ese cambio todo sigue funcionando, solo que esa columna no aparece.
+- El correo solo se acepta con la casilla de la política de privacidad marcada; lo comprueba también la API.
+- Contra el spam: un campo trampa invisible (si llega relleno, se responde que sí y no se guarda) y un máximo
+  de 5 envíos por IP cada 10 minutos. El recuento vive en la memoria de cada instancia. La IP es la última de
+  `X-Forwarded-For`, la que añade el proxy de delante.

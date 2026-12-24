@@ -1,7 +1,8 @@
 "use client"
 
-import { sendLandingSurvey } from "@/lib/api/landing"
+import Link from "next/link"
 import { useState } from "react"
+import { sendLandingSurvey } from "@/lib/api/landing"
 
 const Q1 = ["1–10", "11–30", "31–80", "Más de 80"]
 const Q2 = ["Excel / Sheets", "WhatsApp", "Correo", "Otro software", "Papel"]
@@ -60,7 +61,10 @@ export function LandingSurvey({ callUrl }: { callUrl: string | null }) {
   const [wish, setWish] = useState("")
   const [pilot, setPilot] = useState<string | null>(null)
   const [email, setEmail] = useState("")
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
+  const [privacyAccepted, setPrivacyAccepted] = useState(false)
+  const [website, setWebsite] = useState("")
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle")
+  const [error, setError] = useState<string | null>(null)
 
   const toggle = (list: string[], set: (v: string[]) => void, value: string, max?: number) => {
     if (list.includes(value)) set(list.filter((x) => x !== value))
@@ -73,6 +77,7 @@ export function LandingSurvey({ callUrl }: { callUrl: string | null }) {
     e.preventDefault()
     if (empty || status === "sending") return
     setStatus("sending")
+    setError(null)
     // ?ref=nombre-promotora en el enlace que se envía a cada una.
     const ref = new URLSearchParams(window.location.search).get("ref")
     try {
@@ -86,11 +91,15 @@ export function LandingSurvey({ callUrl }: { callUrl: string | null }) {
         featureIdea: wants === "Sí" ? wish.trim() : "",
         pilot,
         email: email.trim(),
+        privacyAccepted,
+        website,
         ref,
       })
       setStatus("sent")
-    } catch {
-      setStatus("error")
+    } catch (err) {
+      // Lo escrito sigue en el formulario para reintentarlo.
+      setError(err instanceof TypeError ? "No hay conexión. Inténtalo otra vez en un momento." : (err as Error).message)
+      setStatus("idle")
     }
   }
 
@@ -215,13 +224,31 @@ export function LandingSurvey({ callUrl }: { callUrl: string | null }) {
           placeholder="tu@promotora.com"
           className={`${INPUT} min-h-11`}
         />
+        <label className="mt-4 flex items-start gap-3 text-[15px] leading-normal">
+          <input
+            type="checkbox"
+            checked={privacyAccepted}
+            required={email.trim() !== ""}
+            onChange={(e) => setPrivacyAccepted(e.target.checked)}
+            className="mt-0.5 size-5 shrink-0 accent-black"
+          />
+          <span>
+            He leído y acepto la{" "}
+            <Link href="/privacidad" target="_blank" className="font-bold underline underline-offset-4">política de privacidad</Link>.{" "}
+            <span className="text-black/65">Hace falta solo si dejas tu correo: lo usaremos para contestarte sobre GresK.</span>
+          </span>
+        </label>
       </div>
 
-      {status === "error" && (
-        <p className="text-[#FF3B00]" role="alert">
-          No se pudo enviar. Inténtalo otra vez en un momento.
-        </p>
-      )}
+      {/* Campo trampa: fuera de la vista, del teclado y de los lectores de pantalla. */}
+      <div className="absolute -left-[9999px]" aria-hidden="true">
+        <label>
+          No rellenes este campo
+          <input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </label>
+      </div>
+
+      {error && <p className="font-bold text-[#C42E00]" role="alert">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         <button

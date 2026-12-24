@@ -9,6 +9,10 @@ export interface LandingSurveyAnswers {
   featureIdea: string
   pilot: string | null
   email: string
+  /** Obligatoria para dejar el correo. */
+  privacyAccepted: boolean
+  /** Campo trampa contra robots: una persona no lo ve y llega vacío. */
+  website: string
   /** Promotora a la que se mandó el enlace (`?ref=`). */
   ref: string | null
 }
@@ -19,7 +23,9 @@ export async function sendLandingSurvey(answers: LandingSurveyAnswers): Promise<
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(answers),
   })
-  if (!res.ok) throw new Error("No se pudo enviar la encuesta")
+  if (res.ok) return
+  const body = (await res.json().catch(() => null)) as { error?: string } | null
+  throw new Error(body?.error ?? "No se pudo enviar. Inténtalo otra vez en un momento.")
 }
 
 /** Solo en el servidor: añade una fila a la hoja de cálculo con el script de `docs/LANDING_SURVEY_SHEETS.md`. */
