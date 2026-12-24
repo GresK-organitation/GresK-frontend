@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Home, Compass, Ticket, User } from "lucide-react"
+import { useLatePrefetch } from "@/hooks/use-late-prefetch"
 import { useAuth } from "@/lib/auth-context"
 
 const TAB_ITEMS = [
@@ -31,6 +32,7 @@ export function useTabBarVisible(): boolean {
 export function MobileTabBar() {
   const pathname = usePathname()
   const visible = useTabBarVisible()
+  const prefetch = useLatePrefetch()
   if (!visible) return null
 
   return (
@@ -41,6 +43,7 @@ export function MobileTabBar() {
           <Link
             key={item.label}
             href={item.href}
+            prefetch={prefetch}
             onClick={(e) => {
               // Tocar la pestaña en la que ya estás vuelve arriba.
               if (pathname !== item.href) return

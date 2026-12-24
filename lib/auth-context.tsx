@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import { resetSessionExpiredNotice } from "@/lib/api/client"
-import { endSession, onSessionChange, refreshSession, startSession } from "@/lib/api/session"
+import { currentToken, endSession, onSessionChange, startSession } from "@/lib/api/session"
 import { authService } from "@/lib/auth-service"
 
 export type UserRole = "user" | "promoter" | "admin"
@@ -30,6 +30,9 @@ const AuthContext = createContext<AuthContextType>({
 /** Donde guardaba la sesión la versión anterior: se borra para que no queden tokens en el navegador. */
 const LEGACY_KEYS = ["gresk_auth", "gresk_role", "gresk_account_id", "gresk_token"]
 
+// La sesión se pide al cargar el código, sin esperar a que React pinte: casi todo lo demás depende de ella.
+if (typeof window !== "undefined") void currentToken()
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null)
   const [isReady, setIsReady] = useState(false)
@@ -37,7 +40,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     LEGACY_KEYS.forEach((key) => localStorage.removeItem(key))
     const unsubscribe = onSessionChange(setToken)
-    refreshSession().catch(() => {}).finally(() => setIsReady(true))
+    // Se une a la petición de arriba, o usa su respuesta si ya llegó.
+    currentToken().then(setToken).finally(() => setIsReady(true))
     return unsubscribe
   }, [])
 

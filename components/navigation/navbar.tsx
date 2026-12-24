@@ -15,6 +15,7 @@ import {
   SheetClose,
 } from "@/components/ui/sheet"
 import { AuthModal } from "@/components/auth/auth-modal"
+import { useLatePrefetch } from "@/hooks/use-late-prefetch"
 import { useAuth } from "@/lib/auth-context"
 
 type NavLink = { label: string; href: string }
@@ -25,6 +26,8 @@ export function Navbar() {
   const { isReady, isLoggedIn, role, logout } = useAuth()
   const pathname = usePathname()
   const router = useRouter()
+
+  const prefetch = useLatePrefetch()
 
   function handleLogout() {
     logout()
@@ -87,7 +90,7 @@ export function Navbar() {
                 asChild
                 className="rounded-full border border-gray-300 bg-white text-black text-sm font-semibold hover:bg-gray-50 hover:border-black shadow-none"
               >
-                <Link href="/explora">Explora</Link>
+                <Link href="/explora" prefetch={prefetch}>Explora</Link>
               </Button>
             )}
 
