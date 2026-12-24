@@ -36,6 +36,7 @@ jobs:
 
       - run: npm run typecheck
 
-      - run: npm test
+      # Los tests, y que lib/ no baje del 70 % de cobertura (vitest.config.mts).
+      - run: npm run test:coverage
 
       - run: npm run build
