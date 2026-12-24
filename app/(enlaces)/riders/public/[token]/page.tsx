@@ -49,7 +49,7 @@ function Field({ label, value }: { label: string; value?: string | number | null
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 /** El enlace es la llave: no debe acabar en un buscador. */
-export const metadata: Metadata = { title: "Rider · GresK", robots: { index: false } }
+export const metadata: Metadata = { title: "Rider", robots: { index: false } }
 
 interface Props {
   params: Promise<{ token: string }>

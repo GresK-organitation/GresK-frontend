@@ -17,9 +17,9 @@ const getCard = cache((shareToken: string) => getPublicMusicDnaCard(shareToken).
 /** Lo que enseñan WhatsApp o Instagram al pegar el enlace. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const card = await getCard((await params).shareToken)
-  if (!card) return { title: "ADN musical · GresK", robots: { index: false } }
+  if (!card) return { title: "ADN musical", robots: { index: false } }
   return {
-    title: "ADN musical · GresK",
+    title: "ADN musical",
     description: card.summaryPhrase,
     openGraph: { title: "ADN musical · GresK", description: card.summaryPhrase, images: [card.imageUrl] },
   }

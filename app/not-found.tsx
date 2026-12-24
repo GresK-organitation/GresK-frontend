@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { PageNotFound } from "@/components/ui/page-states"
 
-export const metadata: Metadata = { title: "Página no encontrada · GresK" }
+export const metadata: Metadata = { title: "Página no encontrada" }
 
 export default function NotFound() {
   return (

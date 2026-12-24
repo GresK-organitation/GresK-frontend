@@ -62,7 +62,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 /** El enlace es la llave: no debe acabar en un buscador. */
-export const metadata: Metadata = { title: "Contrato · GresK", robots: { index: false } }
+export const metadata: Metadata = { title: "Contrato", robots: { index: false } }
 
 export default async function PublicContractPage({ params }: { params: Promise<{ shareToken: string }> }) {
   const contract = await getPublicContract((await params).shareToken).catch(() => null)
