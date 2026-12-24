@@ -16,7 +16,8 @@ import {
 import { HelpTip } from "@/components/ui/help-tip"
 import { RowMenu, type RowAction } from "@/components/promoter/list-toolbar"
 import { TYPE_LABEL } from "@/components/promoter/contract/form"
-import { createBlueprint, deleteBlueprint, getBlueprints, type Blueprint } from "@/lib/api/blueprints"
+import { createBlueprint, deleteBlueprint, getBlueprints } from "@/lib/api/contract"
+import type { Blueprint } from "@/lib/api/types/contract"
 import { errorMessage, toast } from "@/lib/toast"
 
 export default function TemplatesPage() {

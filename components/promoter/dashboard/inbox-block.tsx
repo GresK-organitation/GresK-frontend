@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { Mail } from "lucide-react"
-import type { EmailClassification, EmailResponse } from "@/lib/api/emails"
+import type { EmailClassification, EmailResponse } from "@/lib/api/types/email"
 import { EDITORIAL_CARD, SkeletonBlock, editorialTabClass } from "@/components/ui/editorial"
 
 const LABEL: Record<EmailClassification, string> = {

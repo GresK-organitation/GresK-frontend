@@ -5,7 +5,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { Share2, Sparkles } from "lucide-react"
-import { getPublicMusicDnaCard, recordMusicDnaCardShare, type PublicMusicDnaCardResponse } from "@/lib/api/music-dna"
+import { getPublicMusicDnaCard, recordMusicDnaCardShare } from "@/lib/api/musicdna"
+import type { PublicMusicDnaCardResponse } from "@/lib/api/types/musicdna"
 import { Navbar } from "@/components/dashboard/navbar"
 
 export default function PublicMusicDnaCardPage() {

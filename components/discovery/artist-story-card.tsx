@@ -7,12 +7,8 @@ import { photoUrl } from "@/lib/utils/image"
 import { Heart, X, Play, Pause } from "lucide-react"
 import { useArtistDetail } from "@/hooks/use-artist-detail"
 import { artistBlurb, shortDate } from "@/lib/discovery/artist-blurb"
-import {
-  GENRE_LABELS,
-  SIZE_TIER_LABELS,
-  type DiscoveryArtistSummaryResponse,
-  type MusicGenre,
-} from "@/lib/api/discovery"
+import { GENRE_LABELS, SIZE_TIER_LABELS } from "@/lib/api/discovery"
+import type { DiscoveryArtistSummaryResponse, MusicGenre } from "@/lib/api/types/discovery"
 
 export function spotifyArtistEmbed(url: string | null | undefined): string | null {
   const id = url?.match(/spotify\.com\/artist\/([a-zA-Z0-9]+)/)?.[1]

@@ -8,7 +8,8 @@ import { SavedViews, type SavedView } from "@/components/promoter/saved-views"
 import { ShowChip } from "@/components/promoter/show-chip"
 import { ShowFilterSelect, matchesShowFilter, type ShowFilter } from "@/components/promoter/show-filter-select"
 import { useShowNames } from "@/hooks/use-show-names"
-import { getPromoterEmails, type EmailResponse, type EmailClassification, type ProcessingStatus } from "@/lib/api/emails"
+import { getPromoterEmails } from "@/lib/api/email"
+import type { EmailResponse, EmailClassification, ProcessingStatus } from "@/lib/api/types/email"
 import {
   EDITORIAL_BTN,
   EDITORIAL_CARD,

@@ -6,7 +6,8 @@ import { BookOpen, ChevronLeft, ChevronRight, Plus, Upload } from "lucide-react"
 import { Navbar } from "@/components/dashboard/navbar"
 import { JournalEntryCard, GENRE_LABELS } from "@/components/journal/journal-entry-card"
 import { useLoad } from "@/hooks/use-load"
-import { getMyJournalEntries, type MusicGenre } from "@/lib/api/journal"
+import { getMyJournalEntries } from "@/lib/api/journal"
+import type { MusicGenre } from "@/lib/api/types/journal"
 import { totalPages as pagesOf } from "@/lib/api/page"
 
 const GENRE_FILTERS = Object.entries(GENRE_LABELS).map(([value, label]) => ({

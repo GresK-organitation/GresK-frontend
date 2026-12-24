@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { EDITORIAL_BTN_INVERSE, EDITORIAL_INPUT, SkeletonBlock } from "@/components/ui/editorial"
-import { ApiException } from "@/lib/api/client"
-import { getExploreProfile, saveExploreProfile } from "@/lib/api/explore-profile"
+import { ApiError } from "@/lib/api/client"
+import { getExploreProfile, saveExploreProfile } from "@/lib/api/artist"
 
 const LABEL = "block font-mono text-[11px] font-bold uppercase tracking-widest text-black/65"
 const HINT = "mt-1 text-sm text-black/65"
@@ -56,7 +56,7 @@ export function ArtistExplorePanel({ artistId }: { artistId: string }) {
       })
       setMessage({ ok: true, text: "Guardado" })
     } catch (err) {
-      setMessage({ ok: false, text: err instanceof ApiException ? err.message : "No se pudo guardar" })
+      setMessage({ ok: false, text: err instanceof ApiError ? err.message : "No se pudo guardar" })
     } finally {
       setSaving(false)
     }

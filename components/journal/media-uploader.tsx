@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { useRef, useState } from "react"
 import { Camera, Film, Trash2 } from "lucide-react"
-import type { MediaType } from "@/lib/api/journal"
+import type { MediaType } from "@/lib/api/types/journal"
 
 export interface PendingMedia {
   id: string

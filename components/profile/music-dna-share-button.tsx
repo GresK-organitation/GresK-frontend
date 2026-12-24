@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import { Share2, Loader2, Check, Copy } from "lucide-react"
-import { generateMusicDnaCard, recordMusicDnaCardShare, type MusicDnaCardResponse } from "@/lib/api/music-dna"
-import { ApiException } from "@/lib/api/client"
+import { generateMusicDnaCard, recordMusicDnaCardShare } from "@/lib/api/musicdna"
+import type { MusicDnaCardResponse } from "@/lib/api/types/musicdna"
+import { ApiError } from "@/lib/api/client"
 
 /** Botón "Compartir" del ADN musical: genera la carta y dispara el share nativo (o un fallback con copiar enlace). */
 export function MusicDnaShareButton() {
@@ -20,7 +21,7 @@ export function MusicDnaShareButton() {
       generated = card ?? (await generateMusicDnaCard())
       setCard(generated)
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "No se ha podido generar la carta")
+      setError(e instanceof ApiError ? e.message : "No se ha podido generar la carta")
       setLoading(false)
       return
     }

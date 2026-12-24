@@ -4,8 +4,8 @@
  * caducar y ante un 401. Más en `docs/AUTH.md`.
  */
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "https://gresk-backend-sgb7.onrender.com"
+/** Obligatoria: `next.config.ts` no deja arrancar ni compilar sin ella. */
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? ""
 
 /**
  * Decodifica el payload de un JWT (sin verificar firma).

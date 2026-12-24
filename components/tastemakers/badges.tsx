@@ -1,10 +1,6 @@
 import { AlertTriangle, Megaphone, ShieldOff } from "lucide-react"
-import {
-  TASTEMAKER_TYPE_LABELS,
-  type TastemakerStatus,
-  type TastemakerType,
-  type RecommendationStatus,
-} from "@/lib/api/tastemakers"
+import { TASTEMAKER_TYPE_LABELS } from "@/lib/api/tastemaker"
+import type { TastemakerStatus, TastemakerType, RecommendationStatus } from "@/lib/api/types/tastemaker"
 
 export function TastemakerTypeBadge({ type }: { type: TastemakerType }) {
   return (

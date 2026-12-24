@@ -1,16 +1,16 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { getChronicles, type Chronicle } from "@/lib/api/tendencias"
-import { getTastemakerFeed, type RecommendationResponse } from "@/lib/api/tastemakers"
-import {
-  getEventReviews,
-  getFollowingReviews,
-  getUserAttendedEvents,
-} from "@/lib/api/reviews"
-import { getFollowingJournal, type FollowingJournalEntry } from "@/lib/api/journal"
-import { getFollowing, type UserSummary } from "@/lib/api/social"
-import { getEvent } from "@/lib/api/events"
+import { getChronicles } from "@/lib/api/trends"
+import type { Chronicle } from "@/lib/api/types/trends"
+import { getTastemakerFeed } from "@/lib/api/tastemaker"
+import type { RecommendationResponse } from "@/lib/api/types/tastemaker"
+import { getEventReviews, getFollowingReviews, getUserAttendedEvents } from "@/lib/api/review"
+import { getFollowingJournal } from "@/lib/api/journal"
+import type { FollowingJournalEntry } from "@/lib/api/types/journal"
+import { getFollowing } from "@/lib/api/social"
+import type { UserSummary } from "@/lib/api/types/social"
+import { getEvent } from "@/lib/api/event"
 import { getUserDashboard } from "@/lib/api/user"
 import { isRecent, type EventInfo, type FriendReview } from "./model"
 

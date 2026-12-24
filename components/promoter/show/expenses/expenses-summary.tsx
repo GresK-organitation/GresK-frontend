@@ -1,6 +1,6 @@
 "use client"
 
-import type { ExpenseRegister } from "@/lib/api/expenses"
+import type { ExpenseRegister } from "@/lib/api/types/expense"
 import { eur, expenseAlerts, type ExpenseAlert } from "@/lib/promoter/expenses"
 import { EDITORIAL_BTN_INVERSE, EDITORIAL_CARD } from "@/components/ui/editorial"
 import { AlertLinks } from "./parts"

@@ -1,88 +1,12 @@
-import { authedFetch, apiError } from "./client"
-
-// ── Tipos ────────────────────────────────────────────────────────────────────
-
-export interface PromoterDashboard {
-  name:           string
-  logoUrl:        string | null
-  description:    string | null
-  street:         string | null
-  city:           string | null
-  country:        string | null
-  musicalGenres:  string[]
-  // Stats
-  totalRevenue:   number
-  totalEvents:    number
-  averageRating:  number
-  totalAttendees: number
-  sellThrough:    number
-  activeEvents:   number
-  pendingEvents:  number
-  avgTicketPrice: number
-  // Bring Them ("tráelo a mi ciudad")
-  bringThemLeadsInMyCity:      number
-  bringThemNewVotesLast7Days:  number
-}
-
-export interface BringThemLead {
-  artistId:               string
-  artistName:             string
-  imageUrl:                string | null
-  citySlug:                string
-  cityDisplayName:         string
-  activeCount:             number
-  verifiedAttendeeCount:   number
-  verifiedAttendeeShare:   number   // 0–1
-}
-
-export interface BringThemLeadFilters {
-  citySlug?:  string
-  minVotes?:  number
-  limit?:     number
-}
-
-export interface PromoterEvent {
-  id:             string
-  showId:         string | null   // el Show de producción que originó este listado, si lo hay
-  title:          string
-  eventDate:      string   // ISO-8601
-  venue:          string | null
-  city:           string | null
-  status:         string   // "DRAFT" | "PUBLISHED" | "SOLD_OUT" | "CANCELLED" | "FINISHED" | "COMPLETED" | "LAST_MINUTE"
-  totalCapacity:  number
-  ticketsSold:    number
-  revenue:        number
-  price:          number   // el que se cobra ahora mismo
-  basePrice:      number   // el original, sin descuento
-  genre:          string
-  coverImageUrl:  string | null
-  conversionRate:          number | null
-  avgRating:               number
-  flashDealEnabled?:       boolean | null
-  flashDealHoursThreshold?: number | null
-  flashDealDiscountPercent?: number | null
-  flashDealApplied?:       boolean | null
-  flashDealPrice?:         number | null
-  flashDealDurationHours?: number | null
-  flashDealEndsAt?:        string | null
-}
-
-// ── API calls ────────────────────────────────────────────────────────────────
+import { request } from "./client"
+import type { BringThemLead, BringThemLeadFilters, PromoterDashboard, PromoterEvent } from "./types/promoter"
 
 export async function getPromoterDashboard(): Promise<PromoterDashboard> {
-  const res = await authedFetch("/api/v1/promoters/me/dashboard")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar el dashboard")
-  }
-  return res.json()
+  return request<PromoterDashboard>("/api/v1/promoters/me/dashboard", "Error al cargar el dashboard")
 }
 
 export async function getPromoterEvents(): Promise<PromoterEvent[]> {
-  const res = await authedFetch("/api/v1/promoters/me/events")
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar los eventos")
-  }
-  return res.json()
+  return request<PromoterEvent[]>("/api/v1/promoters/me/events", "Error al cargar los eventos")
 }
 
 /** Artistas con demanda "Bring Them" en la ciudad del promotor (o la indicada). */
@@ -94,9 +18,5 @@ export async function getPromoterBringThemLeads(
   if (filters.minVotes != null) qs.set("minVotes", String(filters.minVotes))
   if (filters.limit != null) qs.set("limit", String(filters.limit))
   const query = qs.toString()
-  const res = await authedFetch(`/api/v1/promoters/me/bring-them/demand${query ? `?${query}` : ""}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar la demanda de Bring Them")
-  }
-  return res.json()
+  return request<BringThemLead[]>(`/api/v1/promoters/me/bring-them/demand${query ? `?${query}` : ""}`, "Error al cargar la demanda de Bring Them")
 }

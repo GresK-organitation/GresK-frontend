@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Plus, X } from "lucide-react"
-import type { JournalCriterion } from "@/lib/api/journal"
+import type { JournalCriterion } from "@/lib/api/types/journal"
 
 interface Props {
   criteria: JournalCriterion[]

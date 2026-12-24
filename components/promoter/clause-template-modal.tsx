@@ -2,13 +2,8 @@
 
 import { useState } from "react"
 import { X, BookText } from "lucide-react"
-import {
-  createClauseTemplate,
-  updateClauseTemplate,
-  type ClauseCategory,
-  type ClauseTemplate,
-} from "@/lib/api/clause-templates"
-import type { ContractType } from "@/lib/api/contracts"
+import { createClauseTemplate, updateClauseTemplate } from "@/lib/api/contract"
+import type { ClauseCategory, ClauseTemplate, ContractType } from "@/lib/api/types/contract"
 import { TokenTextarea } from "@/components/promoter/contract/token-textarea"
 
 interface Props {

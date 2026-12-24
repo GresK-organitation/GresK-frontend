@@ -1,4 +1,3 @@
-/** Estado del formulario de contrato y reglas que comparten el alta y la ficha. */
 import type {
   ContractClause,
   ContractLayout,
@@ -8,7 +7,7 @@ import type {
   PaymentTerm,
   UpdateContractRequest,
   WithholdingTaxType,
-} from "@/lib/api/contracts"
+} from "@/lib/api/types/contract"
 
 export const TYPE_LABEL: Record<ContractType, string> = {
   PERFORMANCE: "Actuación",

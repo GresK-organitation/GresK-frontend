@@ -4,12 +4,8 @@ import Image from "next/image"
 import { Medal, Award, Compass, Crown, Gem, Lock, CheckCircle2, MapPin, Calendar, Ticket, RotateCcw } from "lucide-react"
 import { EmptyBlock, SectionHeading, SkeletonBlock } from "@/components/ui/editorial"
 import { useLoad } from "@/hooks/use-load"
-import {
-  getMyPassport,
-  type PassportLevel,
-  type PassportBadge,
-  type PassportBadgeCode,
-} from "@/lib/api/passport"
+import { getMyPassport } from "@/lib/api/passport"
+import type { PassportLevel, PassportBadge, PassportBadgeCode } from "@/lib/api/types/passport"
 
 export const LEVEL_META: Record<PassportLevel, { label: string; icon: typeof Medal; className: string }> = {
   BRONZE:   { label: "Bronce",  icon: Medal, className: "border border-black bg-white text-black" },

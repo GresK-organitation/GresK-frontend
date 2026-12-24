@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { X } from "lucide-react"
 import { useDiscoveryLog } from "@/hooks/use-discovery-log"
-import { GENRE_LABELS, type MusicGenre } from "@/lib/api/discovery"
+import { GENRE_LABELS } from "@/lib/api/discovery"
+import type { MusicGenre } from "@/lib/api/types/discovery"
 
 /** Artistas guardados con el corazón en Explora. Se guardan en este navegador; sin ninguno no se pinta. */
 export function SavedArtists() {

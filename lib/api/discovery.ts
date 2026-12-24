@@ -1,17 +1,21 @@
-import { authedFetch, apiError } from "./client"
-import type { PageResponse } from "./page"
-
-// ── Enums ─────────────────────────────────────────────────────────────────────
-
-export type MusicGenre =
-  | "ROCK" | "POP" | "TECHNO" | "REGGAETON" | "HIP_HOP" | "HOUSE" | "INDIE"
-  | "METAL" | "TRAP" | "JAZZ" | "CLASSICAL" | "FLAMENCO" | "R_AND_B" | "PUNK"
-  | "LATIN_JAZZ" | "ELECTRONIC" | "SURPRISE"
-
-export type SizeTier = "NO_SPOTIFY" | "MICRO" | "SMALL" | "EMERGING" | "GROWING" | "ESTABLISHED"
-export type LiveFilter = "THIS_WEEK" | "THIS_MONTH" | "IN_MY_CITY" | "EVER"
-export type DiscoverySort = "GRESK_SCORE" | "SMALLEST" | "MOST_RECENT" | "EARLIEST_DISCOVERY" | "FEED"
-export type NearbyDateRange = "TODAY" | "THIS_WEEKEND" | "THIS_WEEK"
+import { apiError, authedFetch, request } from "./client"
+import type {
+  ArtistDiscoveryDetailResponse,
+  BringThemHeatmapFilters,
+  BringThemHeatmapResponse,
+  BringThemMeResponse,
+  BringThemSummaryResponse,
+  BringThemVoteResponse,
+  BringThemVoteSource,
+  DiscoveryArtistFilters,
+  DiscoveryArtistSummaryResponse,
+  MusicGenre,
+  NearbyArtistFilters,
+  NearbyArtistsResponse,
+  NearbyDateRange,
+  SizeTier,
+} from "./types/discovery"
+import type { PageResponse } from "./types/page"
 
 export const NEARBY_DATE_RANGE_LABELS: Record<NearbyDateRange, string> = {
   TODAY: "Hoy",
@@ -38,137 +42,6 @@ export const SIZE_TIER_LABELS: Record<SizeTier, string> = {
   EMERGING: "Emergente",
   GROWING: "En crecimiento",
   ESTABLISHED: "Consolidado",
-}
-
-// ── Response shapes ────────────────────────────────────────────────────────────
-
-export interface DiscoveryArtistSummaryResponse {
-  artistId: string
-  name: string
-  origin: string
-  genres: string[]
-  imageAssetId: string | null
-  sizeTier: SizeTier
-  spotifyPopularity: number | null
-  greskScore: number
-  avgRating: number
-  greskReviewCount: number
-  greskDemandCount: number
-  hasUpcomingEvents: boolean
-  nextEventDate: string | null
-  nextEventCity: string | null
-  /** Opcionales: un backend anterior a la presencia en Explora no los envía. */
-  city?: string | null
-  styleTags?: string[]
-  soundsLike?: string[]
-  spotifyUrl?: string | null
-  spotifyImageUrl?: string | null
-}
-
-export interface DiscoveryNextEvent {
-  eventId: string
-  title: string
-  eventDate: string
-  city: string
-  venue: string
-}
-
-export interface ArtistDiscoveryDetailResponse {
-  artistId: string
-  name: string
-  origin: string
-  genres: string[]
-  imageAssetId: string | null
-  bio: string | null
-  avgRating: number
-  spotifyUrl: string | null
-  sizeTier: SizeTier
-  spotifyPopularity: number | null
-  greskScore: number
-  greskReviewCount: number
-  greskDemandCount: number
-  greskVerifiedAttendees: number
-  knownByCount: number
-  nextEvent: DiscoveryNextEvent | null
-  /** Opcionales: un backend anterior a este cambio no los envía. */
-  ratingBreakdown?: ArtistRatingBreakdown
-  pastEvents?: ArtistPastEvent[]
-}
-
-export interface ArtistRatingBreakdown {
-  reviewCount: number
-  avgArtist: number
-  avgSound: number
-  avgAmbience: number
-  avgVenue: number
-  avgSetlist: number
-  avgOverall: number
-}
-
-export interface ArtistPastEvent {
-  eventId: string
-  title: string
-  eventDate: string
-  city: string
-  venue: string
-  /** null si nadie ha reseñado ese evento. */
-  avgOverallRating: number | null
-  reviewCount: number
-}
-
-export interface NearbyLinkedTrack {
-  trackTitle: string
-  previewUrl: string | null
-  playable: boolean
-}
-
-export interface NearbyArtistResult {
-  artistId: string
-  artistName: string
-  imageAssetId: string | null
-  sizeTier: SizeTier
-  eventId: string
-  eventTitle: string
-  venueName: string
-  eventDate: string
-  price: number | null
-  distanceMeters: number
-  linkedTrack: NearbyLinkedTrack
-}
-
-export interface NearbyArtistsResponse {
-  results: NearbyArtistResult[]
-  filtersWereWidened: boolean
-}
-
-// ── Request shapes ────────────────────────────────────────────────────────────
-
-export interface DiscoveryArtistFilters {
-  name?: string
-  sizeTiers?: SizeTier[]
-  city?: string
-  country?: string
-  genres?: MusicGenre[]
-  excludeGenres?: MusicGenre[]
-  liveFilter?: LiveFilter
-  myCity?: string
-  onlyWithReviews?: boolean
-  onlyWithDemandInMyCity?: boolean
-  onlyNewOnPlatform?: boolean
-  onlyWithMusicBrainz?: boolean
-  sort?: DiscoverySort
-  page?: number
-  size?: number
-}
-
-export interface NearbyArtistFilters {
-  lat: number
-  lng: number
-  radiusMeters?: number
-  listenerTiers?: SizeTier[]
-  genres?: MusicGenre[]
-  maxPriceEur?: number
-  dateRange?: NearbyDateRange
 }
 
 function buildNearbyQuery(filters: NearbyArtistFilters): string {
@@ -208,71 +81,11 @@ function buildDiscoveryQuery(filters: DiscoveryArtistFilters): string {
 export async function getDiscoveryArtists(
   filters: DiscoveryArtistFilters = {},
 ): Promise<PageResponse<DiscoveryArtistSummaryResponse>> {
-  const res = await authedFetch(`/api/v1/discovery/artists?${buildDiscoveryQuery(filters)}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar los artistas")
-  }
-  return res.json()
+  return request<PageResponse<DiscoveryArtistSummaryResponse>>(`/api/v1/discovery/artists?${buildDiscoveryQuery(filters)}`, "Error al cargar los artistas")
 }
 
 export async function getArtistDiscoveryDetail(artistId: string): Promise<ArtistDiscoveryDetailResponse> {
-  const res = await authedFetch(`/api/v1/discovery/artists/${artistId}`)
-  if (!res.ok) {
-    throw await apiError(res, "Artista no encontrado")
-  }
-  return res.json()
-}
-
-// ── Bring Them ("tráelo a mi ciudad") ──────────────────────────────────────────
-
-export type BringThemVoteSource =
-  | "ARTIST_PROFILE" | "DISCOVERY_LIST" | "HEATMAP" | "SHARED_LINK" | "UNKNOWN"
-
-export interface BringThemVoteResponse {
-  active: boolean
-  totalActive: number
-  myCityActiveCount: number
-  cityDisplayName: string
-}
-
-export interface BringThemHeatmapCell {
-  citySlug: string
-  displayName: string
-  countryCode: string
-  latitude: number
-  longitude: number
-  activeCount: number
-  recentCount: number
-  intensity: number
-  nextThreshold: number | null
-  votesToNextThreshold: number | null
-}
-
-export interface BringThemHeatmapResponse {
-  artistId: string
-  totalActive: number
-  windowDays: number
-  cells: BringThemHeatmapCell[]
-  unresolvedCityCount: number
-  topUnresolvedSlugs: string[]
-}
-
-export interface BringThemSummaryResponse {
-  artistId: string
-  totalActive: number
-}
-
-export interface BringThemMeResponse {
-  demandedByMe: boolean
-  myCitySlug: string | null
-  myCityActiveCount: number | null
-  myCityRank: number | null
-}
-
-export interface BringThemHeatmapFilters {
-  windowDays?: number
-  minVotesPerCell?: number
-  limit?: number
+  return request<ArtistDiscoveryDetailResponse>(`/api/v1/discovery/artists/${artistId}`, "Artista no encontrado")
 }
 
 /** Vota/reactiva "tráelo a mi ciudad" para un artista. Requiere sesión. */
@@ -310,36 +123,20 @@ export async function getBringThemHeatmap(
   if (filters.minVotesPerCell != null) qs.set("minVotesPerCell", String(filters.minVotesPerCell))
   if (filters.limit != null) qs.set("limit", String(filters.limit))
   const query = qs.toString()
-  const res = await authedFetch(`/api/v1/discovery/bring-them/artists/${artistId}/heatmap${query ? `?${query}` : ""}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar el mapa de demanda")
-  }
-  return res.json()
+  return request<BringThemHeatmapResponse>(`/api/v1/discovery/bring-them/artists/${artistId}/heatmap${query ? `?${query}` : ""}`, "Error al cargar el mapa de demanda")
 }
 
 /** Total de votos activos de un artista. Público, sin sesión. */
 export async function getBringThemSummary(artistId: string): Promise<BringThemSummaryResponse> {
-  const res = await authedFetch(`/api/v1/discovery/bring-them/artists/${artistId}/summary`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar la demanda del artista")
-  }
-  return res.json()
+  return request<BringThemSummaryResponse>(`/api/v1/discovery/bring-them/artists/${artistId}/summary`, "Error al cargar la demanda del artista")
 }
 
 /** Estado del voto del usuario actual sobre un artista. Requiere sesión. */
 export async function getBringThemMe(artistId: string): Promise<BringThemMeResponse> {
-  const res = await authedFetch(`/api/v1/discovery/bring-them/artists/${artistId}/me`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar tu voto")
-  }
-  return res.json()
+  return request<BringThemMeResponse>(`/api/v1/discovery/bring-them/artists/${artistId}/me`, "Error al cargar tu voto")
 }
 
 /** Sin paginación: el backend devuelve los 100 conciertos más cercanos como mucho. */
 export async function getNearbyArtists(filters: NearbyArtistFilters): Promise<NearbyArtistsResponse> {
-  const res = await authedFetch(`/api/v1/discovery/proximity/nearby?${buildNearbyQuery(filters)}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al buscar artistas cerca de ti")
-  }
-  return res.json()
+  return request<NearbyArtistsResponse>(`/api/v1/discovery/proximity/nearby?${buildNearbyQuery(filters)}`, "Error al buscar artistas cerca de ti")
 }

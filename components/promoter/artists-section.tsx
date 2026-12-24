@@ -34,10 +34,11 @@ import {
   SkeletonBlock,
   editorialTabClass,
 } from "@/components/ui/editorial"
-import { type PromoterArtist, type ArtistStatus, deleteArtist, getMyArtists, updateArtistStatus } from "@/lib/api/artist"
+import type { PromoterArtist, ArtistStatus } from "@/lib/api/types/artist"
+import { deleteArtist, getMyArtists, updateArtistStatus } from "@/lib/api/artist"
 import { buildArtistsCsv, downloadCsv } from "@/lib/artist-csv"
 import { useAuth } from "@/lib/auth-context"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 import {
   FEE_BUCKETS,
   feeRangeOf,
@@ -195,7 +196,7 @@ export function ArtistsSection() {
       })
       .catch((e: unknown) => {
         setLoadError(e instanceof Error ? e.message : "No se pudieron cargar los artistas")
-        setLoadStatus(e instanceof ApiException ? e.status : null)
+        setLoadStatus(e instanceof ApiError ? e.status : null)
         setLoadState("error")
       })
   }, [])

@@ -4,7 +4,7 @@
 import Image from "next/image"
 import { Fragment } from "react"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
-import type { ContractParty, ContractType } from "@/lib/api/contracts"
+import type { ContractParty, ContractType } from "@/lib/api/types/contract"
 import { WITHHOLDING_LABEL, hasPerformance, longDate, money, toNumber, withheldAmount, type ContractForm } from "./form"
 import { DEFAULT_LAYOUT, LOGO_ALIGN, LOGO_HEIGHT, useLogo } from "./layout"
 import { tokenValues, type Token } from "./tokens"

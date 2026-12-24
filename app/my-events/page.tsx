@@ -16,10 +16,8 @@ import {
 import { Poster } from "@/components/explora/feed-card"
 import { decimal } from "@/lib/events/sheet"
 import { YearInNights } from "@/components/profile/year-in-nights"
-import {
-  getUserAttendedEvents,
-  type AttendedEventResponse,
-} from "@/lib/api/reviews"
+import { getUserAttendedEvents } from "@/lib/api/review"
+import type { AttendedEventResponse } from "@/lib/api/types/review"
 
 // ── Tipo local ────────────────────────────────────────────────────────────────
 

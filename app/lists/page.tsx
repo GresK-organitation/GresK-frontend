@@ -6,7 +6,7 @@ import { Navbar } from "@/components/dashboard/navbar"
 import { ListCard } from "@/components/lists/list-card"
 import { CreateListModal } from "@/components/lists/create-list-modal"
 import { useLoad } from "@/hooks/use-load"
-import { getMyLists, getDiscoverLists, getFollowingLists } from "@/lib/api/curated-lists"
+import { getMyLists, getDiscoverLists, getFollowingLists } from "@/lib/api/curation"
 
 type Tab = "mine" | "discover" | "following"
 

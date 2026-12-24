@@ -16,24 +16,15 @@ import {
   CheckCircle2,
   Circle,
 } from "lucide-react"
-import {
-  createShow,
-  updateShow,
-  updateShowVenue,
-  simulateShow,
-  getShow,
-  SHOW_DRAFT_STORAGE_KEY,
-  type ShowResponse,
-  type CostLineItem,
-  type FinancialViabilityReport,
-} from "@/lib/api/shows"
-import {
-  getVenues, addCapacityConfiguration,
-  type VenueResponse, type CapacityLayout,
-} from "@/lib/api/venues"
-import { getEvent, type EventResponse } from "@/lib/api/events"
-import { getArtistRiders, getEventChecklist, linkRiderToEvent, type ChecklistResponse, type RiderResponse } from "@/lib/api/riders"
-import { ApiException } from "@/lib/api/client"
+import { createShow, updateShow, updateShowVenue, simulateShow, getShow, SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/show"
+import type { ShowResponse, CostLineItem, FinancialViabilityReport } from "@/lib/api/types/show"
+import { getVenues, addCapacityConfiguration } from "@/lib/api/venue"
+import type { VenueResponse, CapacityLayout } from "@/lib/api/types/venue"
+import { getEvent } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
+import { getArtistRiders, getEventChecklist, linkRiderToEvent } from "@/lib/api/rider"
+import type { ChecklistResponse, RiderResponse } from "@/lib/api/types/rider"
+import { ApiError } from "@/lib/api/client"
 import { syncListingDetails, syncListingVenue } from "@/lib/promoter/listing-sync"
 import { ListingSection } from "@/components/promoter/show-listing-section"
 import { VenueSearchCreate } from "@/components/promoter/venue-search-create"
@@ -686,7 +677,7 @@ function RiderSection({
         try {
           cl = await getEventChecklist(eventId)
         } catch (e) {
-          if (!(e instanceof ApiException && (e.status === 404 || e.status === 400))) throw e
+          if (!(e instanceof ApiError && (e.status === 404 || e.status === 400))) throw e
         }
         if (cancelled) return
         setChecklist(cl)

@@ -15,10 +15,8 @@ import {
   retractRecommendation,
   TASTEMAKER_TYPE_LABELS,
   RECOMMENDATION_TARGET_LABELS,
-  type TastemakerResponse,
-  type RecommendationResponse,
-  type RecommendationTargetType,
-} from "@/lib/api/tastemakers"
+} from "@/lib/api/tastemaker"
+import type { TastemakerResponse, RecommendationResponse, RecommendationTargetType } from "@/lib/api/types/tastemaker"
 import { allPages } from "@/lib/api/page"
 import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/tastemakers/badges"
 import { RecommendationCard } from "@/components/tastemakers/recommendation-card"

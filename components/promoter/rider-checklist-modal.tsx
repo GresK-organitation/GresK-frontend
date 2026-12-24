@@ -7,13 +7,10 @@ import {
   confirmChecklistItem,
   linkRiderToEvent,
   updateEventChecklist,
-  RIDER_ITEM_CATEGORY_LABELS,
-  type ChecklistResponse,
-  type ChecklistEntryResponse,
-} from "@/lib/api/riders"
+  RIDER_ITEM_CATEGORY_LABELS, getArtistRiders } from "@/lib/api/rider"
+import type { ChecklistResponse, ChecklistEntryResponse } from "@/lib/api/types/rider"
 import { useLoad } from "@/hooks/use-load"
 import { getMyArtists } from "@/lib/api/artist"
-import { getArtistRiders } from "@/lib/api/riders"
 import { errorMessage, toast } from "@/lib/toast"
 
 // ── Props ─────────────────────────────────────────────────────────────────────

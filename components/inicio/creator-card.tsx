@@ -5,7 +5,8 @@ import { useEffect, useState } from "react"
 import { resolveTarget, type TargetPreview } from "@/components/tastemakers/recommendation-card"
 import { spotifyArtistEmbed } from "@/components/discovery/artist-story-card"
 import { getArtistDiscoveryDetail } from "@/lib/api/discovery"
-import { getTastemaker, TASTEMAKER_TYPE_LABELS, type RecommendationResponse, type TastemakerResponse } from "@/lib/api/tastemakers"
+import { getTastemaker, TASTEMAKER_TYPE_LABELS } from "@/lib/api/tastemaker"
+import type { RecommendationResponse, TastemakerResponse } from "@/lib/api/types/tastemaker"
 import { usePlayer } from "@/lib/player-context"
 
 interface Target extends TargetPreview {

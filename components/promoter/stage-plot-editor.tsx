@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import { Trash2, RotateCcw, Plus } from "lucide-react"
-import type { StageElementData } from "@/lib/api/riders"
+import type { StageElementData } from "@/lib/api/types/rider"
 
 // ── Element catalogue ─────────────────────────────────────────────────────────
 

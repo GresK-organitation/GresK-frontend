@@ -3,13 +3,8 @@
 import { useState } from "react"
 import { Check, Download, Loader2, Paperclip, X } from "lucide-react"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, editorialStatusBadge } from "@/components/ui/editorial"
-import {
-  downloadAttachment,
-  reviewAttachment,
-  type AttachmentKind,
-  type AttachmentReviewStatus,
-  type EmailAttachment,
-} from "@/lib/api/emails"
+import { downloadAttachment, reviewAttachment } from "@/lib/api/email"
+import type { AttachmentKind, AttachmentReviewStatus, EmailAttachment } from "@/lib/api/types/email"
 import { errorMessage, toast } from "@/lib/toast"
 
 export const KIND_LABEL: Record<AttachmentKind, string> = {

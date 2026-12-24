@@ -3,9 +3,10 @@
 import { useState } from "react"
 import Link from "next/link"
 import { X, Loader2, AlertCircle, Plus, Trash2 } from "lucide-react"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 import { toDateInput } from "@/lib/utils/date-input"
-import { createInvoice, type InvoiceLinePayload, type InvoiceResponse } from "@/lib/api/finance"
+import { createInvoice } from "@/lib/api/finance"
+import type { InvoiceLinePayload, InvoiceResponse } from "@/lib/api/types/finance"
 
 interface InvoiceModalProps {
   eventId: string
@@ -75,7 +76,7 @@ export function InvoiceModal({ eventId, onClose, onCreated }: InvoiceModalProps)
       onCreated(invoice)
       onClose()
     } catch (e) {
-      setCompanyMissing(e instanceof ApiException && e.code === "INVOICE_ISSUER_INCOMPLETE")
+      setCompanyMissing(e instanceof ApiError && e.code === "INVOICE_ISSUER_INCOMPLETE")
       setError(e instanceof Error ? e.message : "Error al crear la factura")
     } finally {
       setSaving(false)

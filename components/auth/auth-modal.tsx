@@ -11,8 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { loginUser } from "@/lib/api/auth"
-import { ApiException } from "@/lib/api/client"
+import { loginUser } from "@/lib/api/account"
+import { ApiError } from "@/lib/api/client"
 import { authService } from "@/lib/auth-service"
 
 interface AuthModalProps {
@@ -111,7 +111,7 @@ function LoginForm({ onClose, stay }: { onClose: () => void; stay: boolean }) {
       if (!stay || result.role !== "user") router.push(authService.getRedirectPath(result.role))
     } catch (err) {
       // El backend explica el motivo: credenciales, cuenta pendiente o suspendida, demasiados intentos.
-      setErrorMsg(err instanceof ApiException ? err.message : "No hay conexión con el servidor. Inténtalo de nuevo en un momento.")
+      setErrorMsg(err instanceof ApiError ? err.message : "No hay conexión con el servidor. Inténtalo de nuevo en un momento.")
     } finally {
       setLoading(false)
     }

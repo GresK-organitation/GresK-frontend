@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { X } from "lucide-react"
-import { createCuratedList, updateCuratedList, type ListVisibility, type CuratedListResponse } from "@/lib/api/curated-lists"
+import { createCuratedList, updateCuratedList } from "@/lib/api/curation"
+import type { ListVisibility, CuratedListResponse } from "@/lib/api/types/curation"
 
 interface Props {
   list?: CuratedListResponse

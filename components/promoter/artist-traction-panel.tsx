@@ -1,8 +1,7 @@
 "use client"
 
 import { Users, CalendarDays, Loader2, Music2, TrendingUp, Disc3 } from "lucide-react"
-import { getArtistTraction } from "@/lib/api/traction"
-import { getArtistSpotifyMetrics } from "@/lib/api/spotify-metrics"
+import { getArtistTraction, getArtistSpotifyMetrics } from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
 import { errorMessage } from "@/lib/toast"
 

@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { ChevronDown, ChevronUp, Trash2 } from "lucide-react"
-import { reorderListItems, removeListItem, type CuratedListItem } from "@/lib/api/curated-lists"
+import { reorderListItems, removeListItem } from "@/lib/api/curation"
+import type { CuratedListItem } from "@/lib/api/types/curation"
 
 export interface ResolvedListItem {
   item: CuratedListItem

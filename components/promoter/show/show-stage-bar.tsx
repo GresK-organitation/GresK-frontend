@@ -1,4 +1,4 @@
-import type { ShowStatus } from "@/lib/api/shows"
+import type { ShowStatus } from "@/lib/api/types/show"
 
 const STAGES: { status: ShowStatus; label: string }[] = [
   { status: "BORRADOR", label: "Borrador" },

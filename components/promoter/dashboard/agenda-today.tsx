@@ -1,5 +1,5 @@
 import { Check, Plus, X } from "lucide-react"
-import type { AgendaViewItem } from "@/lib/api/agenda"
+import type { AgendaViewItem } from "@/lib/api/types/agenda"
 import { EDITORIAL_CARD, SkeletonBlock } from "@/components/ui/editorial"
 
 /** Agenda de hoy: las tareas pendientes ya salen en "Ahora", aquí va el resto del día. */

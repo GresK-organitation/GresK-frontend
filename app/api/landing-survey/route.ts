@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { appendFile, mkdir } from "fs/promises"
 import path from "path"
+import { appendToSheet } from "@/lib/api/landing"
 
 // Respuestas de la encuesta de la landing para promotoras.
 // - Siempre se guardan, una por línea, en data/landing-survey.jsonl (fuera de git).
@@ -43,16 +44,8 @@ export async function POST(request: Request) {
   const webhook = process.env.LANDING_SURVEY_WEBHOOK_URL
   if (webhook) {
     try {
-      const res = await fetch(webhook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // El secreto evita que cualquiera que encuentre la URL del script escriba en la hoja.
-        body: JSON.stringify({ ...entry, secret: process.env.LANDING_SURVEY_WEBHOOK_SECRET ?? "" }),
-        redirect: "follow",
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const out = (await res.json().catch(() => null)) as { ok?: boolean } | null
-      if (!out?.ok) throw new Error("el script rechazó la respuesta (¿secreto distinto?)")
+      // El secreto evita que cualquiera que encuentre la URL del script escriba en la hoja.
+      await appendToSheet(webhook, { ...entry, secret: process.env.LANDING_SURVEY_WEBHOOK_SECRET ?? "" })
     } catch (err) {
       console.error("[landing-survey] el webhook falló", err)
       return NextResponse.json({ error: "No se pudo enviar" }, { status: 502 })

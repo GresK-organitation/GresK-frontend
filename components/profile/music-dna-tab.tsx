@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { CalendarClock, RotateCcw } from "lucide-react"
 import { useLoad } from "@/hooks/use-load"
-import { getMyMusicDna, DIMENSION_ORDER, toRadarPoints } from "@/lib/api/music-dna"
+import { getMyMusicDna, DIMENSION_ORDER, toRadarPoints } from "@/lib/api/musicdna"
 import { MusicDnaRadarChart } from "@/components/profile/music-dna-radar-chart"
 import { MusicDnaEmptyState, MusicDnaInsufficientState } from "@/components/profile/music-dna-empty-state"
 import { MusicDnaShareButton } from "@/components/profile/music-dna-share-button"

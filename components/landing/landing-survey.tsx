@@ -1,5 +1,6 @@
 "use client"
 
+import { sendLandingSurvey } from "@/lib/api/landing"
 import { useState } from "react"
 
 const Q1 = ["1–10", "11–30", "31–80", "Más de 80"]
@@ -75,23 +76,19 @@ export function LandingSurvey({ callUrl }: { callUrl: string | null }) {
     // ?ref=nombre-promotora en el enlace que se envía a cada una.
     const ref = new URLSearchParams(window.location.search).get("ref")
     try {
-      const res = await fetch("/api/landing-survey", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          shows,
-          tools,
-          pain: pain.trim(),
-          features,
-          price,
-          wantsFeature: wants,
-          featureIdea: wants === "Sí" ? wish.trim() : "",
-          pilot,
-          email: email.trim(),
-          ref,
-        }),
+      await sendLandingSurvey({
+        shows,
+        tools,
+        pain: pain.trim(),
+        features,
+        price,
+        wantsFeature: wants,
+        featureIdea: wants === "Sí" ? wish.trim() : "",
+        pilot,
+        email: email.trim(),
+        ref,
       })
-      setStatus(res.ok ? "sent" : "error")
+      setStatus("sent")
     } catch {
       setStatus("error")
     }

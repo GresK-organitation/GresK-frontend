@@ -8,8 +8,8 @@ import Link from "next/link"
 import { ChevronLeft, ArrowRight, Check, MapPin, User, Music2 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
-import { MIN_PASSWORD_LENGTH, registerUser, loginUser } from "@/lib/api/auth"
-import { ApiException } from "@/lib/api/client"
+import { MIN_PASSWORD_LENGTH, registerUser, loginUser } from "@/lib/api/account"
+import { ApiError } from "@/lib/api/client"
 
 // ── Datos ────────────────────────────────────────────────────────────────────
 
@@ -99,7 +99,7 @@ export default function RegistroPage() {
       login(result.token)
       router.push("/feed")
     } catch (err) {
-      if (err instanceof ApiException) {
+      if (err instanceof ApiError) {
         if (err.status === 409) {
           setStep(1)
           setApiError("Este correo ya está registrado. ¿Quieres iniciar sesión?")

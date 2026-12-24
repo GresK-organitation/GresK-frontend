@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react"
 import { CheckCircle2, AlertTriangle } from "lucide-react"
-import { getEvent, updateEarlyAccess } from "@/lib/api/events"
-import type { PassportLevel } from "@/lib/api/passport"
-import { ApiException } from "@/lib/api/client"
+import { getEvent, updateEarlyAccess } from "@/lib/api/event"
+import type { PassportLevel } from "@/lib/api/types/passport"
+import { ApiError } from "@/lib/api/client"
 import { EDITORIAL_BTN_INVERSE, EDITORIAL_CARD, EDITORIAL_INPUT, editorialTabClass } from "@/components/ui/editorial"
 
 const LEVELS: { label: string; value: PassportLevel }[] = [
@@ -49,7 +49,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
       })
       setSaved(true)
     } catch (e) {
-      if (e instanceof ApiException && e.status === 404) {
+      if (e instanceof ApiError && e.status === 404) {
         setError("Este evento no pertenece a tu cuenta de promotora.")
       } else {
         setError(e instanceof Error ? e.message : "Error al guardar el Early Access")

@@ -10,7 +10,7 @@ import {
   getTrendingGenres,
   getMostDiscussedEvents,
   getHighestSellThroughEvents,
-} from "@/lib/api/tendencias"
+} from "@/lib/api/trends"
 
 // ── Helpers de fecha (mismo patrón que tendencias-view.tsx) ──────────────────
 

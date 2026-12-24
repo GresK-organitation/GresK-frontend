@@ -11,9 +11,8 @@ import {
   ChevronDown,
   Loader2,
 } from "lucide-react"
+import type { EpkAssetResponse, EpkAssetType } from "@/lib/api/types/artist"
 import {
-  type EpkAssetResponse,
-  type EpkAssetType,
   getEpkAssets,
   uploadEpkAsset,
   addEpkAssetVersion,
@@ -21,10 +20,10 @@ import {
   generateEpkShareLink,
   revokeEpkShareLink,
   getEpkPublicDownloadUrl,
-} from "@/lib/api/epk"
+} from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
 import { errorMessage } from "@/lib/toast"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 
 const TYPE_LABELS: Record<EpkAssetType, string> = {
   DOSSIER: "Dossier",
@@ -119,7 +118,7 @@ function UploadAssetForm({
       await uploadEpkAsset(artistId, { type, label: label.trim() }, file)
       onDone()
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "Error al subir el archivo")
+      setError(e instanceof ApiError ? e.message : "Error al subir el archivo")
     } finally {
       setSaving(false)
     }
@@ -209,7 +208,7 @@ function EpkAssetCard({
       await addEpkAssetVersion(artistId, asset.id, file)
       onChanged()
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "Error al añadir la nueva versión")
+      setError(e instanceof ApiError ? e.message : "Error al añadir la nueva versión")
     } finally {
       setBusy(false)
     }
@@ -222,7 +221,7 @@ function EpkAssetCard({
       await archiveEpkAsset(artistId, asset.id)
       onChanged()
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "Error al archivar el archivo")
+      setError(e instanceof ApiError ? e.message : "Error al archivar el archivo")
     } finally {
       setBusy(false)
     }
@@ -365,7 +364,7 @@ function ShareLinkForm({
       })
       setLink({ url: getEpkPublicDownloadUrl(res.publicUrl), id: res.id })
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "Error al generar el enlace")
+      setError(e instanceof ApiError ? e.message : "Error al generar el enlace")
     } finally {
       setSaving(false)
     }
@@ -386,7 +385,7 @@ function ShareLinkForm({
       await revokeEpkShareLink(artistId, link.id)
       setLink(null)
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "Error al revocar el enlace")
+      setError(e instanceof ApiError ? e.message : "Error al revocar el enlace")
     } finally {
       setSaving(false)
     }

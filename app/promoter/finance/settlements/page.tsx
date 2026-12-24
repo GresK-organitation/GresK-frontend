@@ -13,15 +13,13 @@ import {
   PromoterPage,
   SkeletonBlock,
 } from "@/components/ui/editorial"
-import {
-  getSettlements,
-  calculateSettlement,
-  voidSettlementAgreement,
-  type SettlementAgreementResponse,
-  type SettlementResponse,
-  type SettlementDealType,
-  type SettlementStatus,
-} from "@/lib/api/finance"
+import { getSettlements, calculateSettlement, voidSettlementAgreement } from "@/lib/api/finance"
+import type {
+  SettlementAgreementResponse,
+  SettlementResponse,
+  SettlementDealType,
+  SettlementStatus,
+} from "@/lib/api/types/finance"
 import { errorMessage, toast } from "@/lib/toast"
 import { SettlementAgreementModal } from "@/components/promoter/settlement-agreement-modal"
 

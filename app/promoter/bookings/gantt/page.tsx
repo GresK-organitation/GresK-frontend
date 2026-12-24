@@ -3,7 +3,8 @@
 import { HelpTip } from "@/components/ui/help-tip"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { getVenueGantt, type BookingStatus } from "@/lib/api/bookings"
+import { getVenueGantt } from "@/lib/api/booking"
+import type { BookingStatus } from "@/lib/api/types/booking"
 import {
   EDITORIAL_BTN_INVERSE,
   EDITORIAL_CARD,

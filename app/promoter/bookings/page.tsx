@@ -4,7 +4,8 @@ import { HelpTip } from "@/components/ui/help-tip"
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { getBookings, type BookingResponse, type BookingStatus } from "@/lib/api/bookings"
+import { getBookings } from "@/lib/api/booking"
+import type { BookingResponse, BookingStatus } from "@/lib/api/types/booking"
 import {
   EDITORIAL_BTN,
   EDITORIAL_BTN_INVERSE,

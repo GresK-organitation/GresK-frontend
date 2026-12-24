@@ -12,7 +12,7 @@ import {
   followTastemaker,
   getFollowedTastemakers,
   unfollowTastemaker,
-} from "@/lib/api/tastemakers"
+} from "@/lib/api/tastemaker"
 import { useLoad } from "@/hooks/use-load"
 import { allPages } from "@/lib/api/page"
 import { TastemakerTypeBadge, TastemakerStatusBadge } from "@/components/tastemakers/badges"

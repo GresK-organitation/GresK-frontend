@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react"
 import { X } from "lucide-react"
-import { getUnassigned, notifyUnassignedChanged, type UnassignedQueue } from "@/lib/api/overview"
-import { linkEmail } from "@/lib/api/emails"
-import { linkContract } from "@/lib/api/contracts"
+import { getUnassigned, notifyUnassignedChanged } from "@/lib/api/overview"
+import type { UnassignedQueue } from "@/lib/api/types/overview"
+import { linkEmail } from "@/lib/api/email"
+import { linkContract } from "@/lib/api/contract"
 import { errorMessage, toast } from "@/lib/toast"
 import { EDITORIAL_BTN } from "@/components/ui/editorial"
 

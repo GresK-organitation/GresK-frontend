@@ -1,7 +1,7 @@
 "use client"
 
 import { useLoad } from "@/hooks/use-load"
-import { getMyMusicDna, getUserMusicDna, DIMENSION_ORDER, toRadarPoints } from "@/lib/api/music-dna"
+import { getMyMusicDna, getUserMusicDna, DIMENSION_ORDER, toRadarPoints } from "@/lib/api/musicdna"
 import { MusicDnaRadarChart } from "@/components/profile/music-dna-radar-chart"
 
 interface MusicDnaComparisonProps {

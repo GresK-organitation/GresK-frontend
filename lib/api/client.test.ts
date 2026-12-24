@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { mock, test } from "node:test"
-import { apiError, authedFetch, fieldError } from "./client.ts"
+import { ApiError, apiError, authedFetch, fieldError, publicFetch, request } from "./client.ts"
 
 const response = (status: number, body?: unknown) =>
   new Response(body === undefined ? "<html>" : JSON.stringify(body), { status })
@@ -61,4 +61,23 @@ test("ante un 401 renueva la sesión y reintenta una vez con el token nuevo", as
 
   assert.equal(res.status, 200)
   assert.deepEqual(sent, ["Bearer token-0", "Bearer token-1"])
+})
+
+test("sin red el error también es un ApiError con un texto que se entiende", async () => {
+  mock.method(globalThis, "fetch", async () => { throw new TypeError("Failed to fetch") })
+  await assert.rejects(publicFetch("/api/v1/algo"), (e: ApiError) => {
+    assert.equal(e.status, 0)
+    assert.equal(e.code, "NETWORK_ERROR")
+    assert.match(e.message, /No hay conexión/)
+    return true
+  })
+})
+
+test("request devuelve el JSON, y null cuando la respuesta no lo trae", async () => {
+  const json = new Response('{"id":"1"}', { headers: { "Content-Type": "application/json" } })
+  const replies = [json, new Response(null, { status: 204 }), new Response("")]
+  mock.method(globalThis, "fetch", async () => replies.shift())
+  assert.deepEqual(await request("/api/v1/algo", "Error"), { id: "1" })
+  assert.equal(await request("/api/v1/algo", "Error", "DELETE"), null)
+  assert.equal(await request("/api/v1/algo", "Error", "POST", {}), null)
 })

@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { getEvents, getLastMinuteEvents, type EventResponse } from "@/lib/api/events"
+import { getEvents, getLastMinuteEvents } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
 import { getUserDashboard } from "@/lib/api/user"
 import { useGeolocation, distanceMeters, type Coords } from "@/hooks/use-geolocation"
 import { useDiscoveryLog } from "@/hooks/use-discovery-log"

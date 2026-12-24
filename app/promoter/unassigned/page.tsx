@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { getShows, type ShowResponse } from "@/lib/api/shows"
-import { getUnassigned, notifyUnassignedChanged, type OverviewContract, type OverviewEmail } from "@/lib/api/overview"
-import { getSuggestedShows, linkEmail, type ShowSuggestion } from "@/lib/api/emails"
-import { linkContract } from "@/lib/api/contracts"
+import { getShows } from "@/lib/api/show"
+import type { ShowResponse } from "@/lib/api/types/show"
+import { getUnassigned, notifyUnassignedChanged } from "@/lib/api/overview"
+import type { OverviewContract, OverviewEmail } from "@/lib/api/types/overview"
+import { getSuggestedShows, linkEmail } from "@/lib/api/email"
+import type { ShowSuggestion } from "@/lib/api/types/email"
+import { linkContract } from "@/lib/api/contract"
 import { errorMessage, toast } from "@/lib/toast"
 import { HelpTip } from "@/components/ui/help-tip"
 import {

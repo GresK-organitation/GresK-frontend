@@ -2,7 +2,8 @@
 
 import Image from "next/image"
 import { useCallback, useEffect, useState } from "react"
-import { getJournalReports, resolveJournalReport, type ReportedJournalEntry } from "@/lib/api/journal"
+import { getJournalReports, resolveJournalReport } from "@/lib/api/journal"
+import type { ReportedJournalEntry } from "@/lib/api/types/journal"
 import { allPages } from "@/lib/api/page"
 import { photoUrl } from "@/lib/utils/image"
 

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { Check, X } from "lucide-react"
-import { getFollowRequests, acceptFollowRequest, rejectFollowRequest, type FollowRequest } from "@/lib/api/social"
+import { getFollowRequests, acceptFollowRequest, rejectFollowRequest } from "@/lib/api/social"
+import type { FollowRequest } from "@/lib/api/types/social"
 import { EmptyBlock, SkeletonBlock } from "@/components/ui/editorial"
 import { UserRow } from "@/components/social/user-row"
 

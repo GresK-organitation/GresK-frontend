@@ -17,8 +17,8 @@ import { TYPE_LABEL, emptyForm, longDate, paymentTotal, type ContractForm } from
 import { DEFAULT_LAYOUT } from "@/components/promoter/contract/layout"
 import { LayoutFields } from "@/components/promoter/contract/layout-fields"
 import { ContractPreview } from "@/components/promoter/contract/preview"
-import { createBlueprint, getBlueprint, updateBlueprint } from "@/lib/api/blueprints"
-import { getBranding, getCompanyProfile, type ContractType } from "@/lib/api/contracts"
+import { createBlueprint, getBlueprint, updateBlueprint, getBranding, getCompanyProfile } from "@/lib/api/contract"
+import type { ContractType } from "@/lib/api/types/contract"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 
 /** Datos de ejemplo para ver cómo queda sin tener un contrato real. */

@@ -2,8 +2,9 @@
 
 import Link from "next/link"
 import { MapPin, Star } from "lucide-react"
-import { getMyPassport, type PassportStamp } from "@/lib/api/passport"
-import { getUserAttendedEvents } from "@/lib/api/reviews"
+import { getMyPassport } from "@/lib/api/passport"
+import type { PassportStamp } from "@/lib/api/types/passport"
+import { getUserAttendedEvents } from "@/lib/api/review"
 import { useLoad } from "@/hooks/use-load"
 import { fmtDate, splitTickets, type EnrichedTicket } from "@/hooks/use-enriched-tickets"
 

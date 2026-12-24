@@ -2,12 +2,10 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { ChevronLeft, ChevronRight, Calendar, MapPin, X, CheckSquare, Clock, Bell } from "lucide-react"
-import {
-  getCalendarEvents,
-  getCalendarHeatmap,
-  type CalendarEventResponse,
-} from "@/lib/api/events"
-import { getAgendaView, type AgendaViewItem } from "@/lib/api/agenda"
+import { getCalendarEvents, getCalendarHeatmap } from "@/lib/api/event"
+import type { CalendarEventResponse } from "@/lib/api/types/event"
+import { getAgendaView } from "@/lib/api/agenda"
+import type { AgendaViewItem } from "@/lib/api/types/agenda"
 
 const DAY_LABELS = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"]
 

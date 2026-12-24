@@ -1,7 +1,7 @@
-import type { ShowResponse } from "@/lib/api/shows"
-import type { PromoterEvent } from "@/lib/api/promoter"
-import type { PendingRiderResponse } from "@/lib/api/riders"
-import type { ContractResponse } from "@/lib/api/contracts"
+import type { ShowResponse } from "@/lib/api/types/show"
+import type { PromoterEvent } from "@/lib/api/types/promoter"
+import type { PendingRiderResponse } from "@/lib/api/types/rider"
+import type { ContractResponse } from "@/lib/api/types/contract"
 import type { DashboardInstallment } from "@/hooks/use-dashboard-data"
 
 export type HealthState = "ok" | "warn" | "bad"

@@ -26,17 +26,11 @@ import {
   type RowAction,
 } from "@/components/promoter/list-toolbar"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
-import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
-import { getShows } from "@/lib/api/shows"
-import {
-  getMyRiders,
-  getPendingRiders,
-  cloneRider,
-  downloadRiderPdf,
-  setRiderArchived,
-  type PendingRiderResponse,
-  type RiderResponse,
-} from "@/lib/api/riders"
+import { getMyArtists } from "@/lib/api/artist"
+import type { PromoterArtist } from "@/lib/api/types/artist"
+import { getShows } from "@/lib/api/show"
+import { getMyRiders, getPendingRiders, cloneRider, downloadRiderPdf, setRiderArchived } from "@/lib/api/rider"
+import type { PendingRiderResponse, RiderResponse } from "@/lib/api/types/rider"
 
 const DAY_MS = 86_400_000
 const UPCOMING_DAYS = 30

@@ -2,15 +2,11 @@
 
 import { useEffect, useState } from "react"
 import { X, Loader2, AlertCircle } from "lucide-react"
-import {
-  addCostLine,
-  updateCostLine,
-  type CostLine,
-  type CostCategory,
-  type CostSubcategory,
-} from "@/lib/api/finance"
+import { addCostLine, updateCostLine } from "@/lib/api/finance"
+import type { CostLine, CostCategory, CostSubcategory } from "@/lib/api/types/finance"
 import { editorialTabClass } from "@/components/ui/editorial"
-import { searchSuppliers, PRICING_UNIT_LABELS, type SupplierResponse } from "@/lib/api/supplier"
+import { searchSuppliers, PRICING_UNIT_LABELS } from "@/lib/api/supplier"
+import type { SupplierResponse } from "@/lib/api/types/supplier"
 import { loadFailed } from "@/lib/toast"
 
 const SUBCATEGORY_LABEL: Record<CostSubcategory, string> = {

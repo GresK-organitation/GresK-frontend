@@ -4,12 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ChevronLeft, Plus, Trash2, Upload } from "lucide-react"
-import {
-  bulkCreateJournalEntries,
-  type CreateJournalEntryRequest,
-  type DatePrecision,
-  type MusicGenre,
-} from "@/lib/api/journal"
+import { bulkCreateJournalEntries } from "@/lib/api/journal"
+import type { CreateJournalEntryRequest, DatePrecision, MusicGenre } from "@/lib/api/types/journal"
 
 interface ImportRow {
   key: string

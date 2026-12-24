@@ -1,4 +1,4 @@
-import type { MusicGenre } from "@/lib/api/discovery"
+import type { MusicGenre } from "@/lib/api/types/discovery"
 
 /**
  * Entiende consultas en lenguaje natural del buscador de Mi Noche, por ejemplo

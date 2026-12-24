@@ -1,6 +1,6 @@
 import { BadgeCheck, Clock } from "lucide-react"
 import { editorialStatusBadge } from "@/components/ui/editorial"
-import type { VerificationStatus } from "@/lib/api/venues"
+import type { VerificationStatus } from "@/lib/api/types/venue"
 
 /** Sello de la ficha técnica: verificada por Gresk (negro) o pendiente de revisión (naranja con borde). */
 export function VenueVerificationBadge({ status }: { status: VerificationStatus }) {

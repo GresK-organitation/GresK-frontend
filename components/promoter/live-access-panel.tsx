@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { getEventAccessStats, type EventAccessStats } from "@/lib/api/tickets"
+import { getEventAccessStats } from "@/lib/api/ticket"
+import type { EventAccessStats } from "@/lib/api/types/ticket"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
 
 const LABEL = "font-mono text-[11px] font-bold uppercase tracking-widest text-black/65"

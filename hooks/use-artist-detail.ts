@@ -1,6 +1,7 @@
 "use client"
 
-import { getArtistDiscoveryDetail, type ArtistDiscoveryDetailResponse } from "@/lib/api/discovery"
+import { getArtistDiscoveryDetail } from "@/lib/api/discovery"
+import type { ArtistDiscoveryDetailResponse } from "@/lib/api/types/discovery"
 import { useLoad } from "@/hooks/use-load"
 
 type Detail = ArtistDiscoveryDetailResponse | null

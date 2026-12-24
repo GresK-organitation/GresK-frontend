@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { getEvent, getEventSalesTimeline, type EventResponse, type EventSalesTimeline } from "@/lib/api/events"
+import { getEvent, getEventSalesTimeline } from "@/lib/api/event"
+import type { EventResponse, EventSalesTimeline } from "@/lib/api/types/event"
 import { PriceControl } from "@/components/promoter/price-control"
 import { EDITORIAL_BTN, EDITORIAL_CARD, SkeletonBlock } from "@/components/ui/editorial"
 

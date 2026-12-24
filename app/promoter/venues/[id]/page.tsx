@@ -23,12 +23,11 @@ import {
   updateLicense,
   updateLoadingDock,
   verifyVenue,
-  type VenueResponse,
-  type CapacityLayout,
-  type LicenseType,
-} from "@/lib/api/venues"
+} from "@/lib/api/venue"
+import type { VenueResponse, CapacityLayout, LicenseType } from "@/lib/api/types/venue"
 import { loadFailed } from "@/lib/toast"
-import { getVenueGantt, type BookingStatus } from "@/lib/api/bookings"
+import { getVenueGantt } from "@/lib/api/booking"
+import type { BookingStatus } from "@/lib/api/types/booking"
 import {
   EDITORIAL_CARD,
   EditorialBackLink,

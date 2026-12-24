@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
-import { getGmailStatus } from "@/lib/api/emails"
-import { sendByEmail, type DocumentKind } from "@/lib/api/sharing"
+import { getGmailStatus } from "@/lib/api/email"
+import { sendByEmail } from "@/lib/api/sharing"
+import type { DocumentKind } from "@/lib/api/types/sharing"
 import { errorMessage, toast } from "@/lib/toast"
 import { DocumentDialog, FIELD, VALIDITY } from "./document-dialog"
 

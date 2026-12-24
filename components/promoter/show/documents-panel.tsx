@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import { EDITORIAL_CARD, EmptyBlock, SkeletonBlock } from "@/components/ui/editorial"
 import { AttachmentRow } from "@/components/promoter/email/attachment-row"
-import { getShowDocuments, type EmailAttachment } from "@/lib/api/emails"
+import { getShowDocuments } from "@/lib/api/email"
+import type { EmailAttachment } from "@/lib/api/types/email"
 import { errorMessage } from "@/lib/toast"
 
 /**

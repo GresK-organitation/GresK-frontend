@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Sparkles } from "lucide-react"
-import { toRadarPoints, type UserMusicDnaResponse } from "@/lib/api/music-dna"
+import { toRadarPoints } from "@/lib/api/musicdna"
+import type { UserMusicDnaResponse } from "@/lib/api/types/musicdna"
 import { MusicDnaRadarChart } from "@/components/profile/music-dna-radar-chart"
 
 export function MusicDnaEmptyState() {

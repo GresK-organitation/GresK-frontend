@@ -1,7 +1,4 @@
-import {
-  type ArtistDiscoveryDetailResponse,
-  type DiscoveryArtistSummaryResponse,
-} from "@/lib/api/discovery"
+import type { ArtistDiscoveryDetailResponse, DiscoveryArtistSummaryResponse } from "@/lib/api/types/discovery"
 
 export function shortDate(iso: string): string {
   const d = new Date(iso)

@@ -5,16 +5,8 @@ import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { ChevronLeft, Pencil, Trash2, Calendar, MapPin, Check, X } from "lucide-react"
-import {
-  getJournalEntry,
-  updateJournalEntry,
-  deleteJournalEntry,
-  deleteJournalMedia,
-  type JournalEntryResponse,
-  type JournalVisibility,
-  type MusicGenre,
-  type DatePrecision,
-} from "@/lib/api/journal"
+import { getJournalEntry, updateJournalEntry, deleteJournalEntry, deleteJournalMedia } from "@/lib/api/journal"
+import type { JournalEntryResponse, JournalVisibility, MusicGenre, DatePrecision } from "@/lib/api/types/journal"
 import { RatingCriteriaEditor } from "@/components/journal/rating-criteria-editor"
 import { GENRE_LABELS, fmtJournalDate } from "@/components/journal/journal-entry-card"
 import { Navbar } from "@/components/dashboard/navbar"

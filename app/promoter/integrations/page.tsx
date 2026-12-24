@@ -3,14 +3,8 @@
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { CalendarClock, CheckCircle2, Unlink, Loader2, RefreshCw, AlertTriangle } from "lucide-react"
-import {
-  getCalendarAccounts,
-  getCalendarAuthUrl,
-  syncCalendarNow,
-  disconnectCalendarAccount,
-  type CalendarAccountResponse,
-  type CalendarProvider,
-} from "@/lib/api/calendar-sync"
+import { getCalendarAccounts, getCalendarAuthUrl, syncCalendarNow, disconnectCalendarAccount } from "@/lib/api/agenda"
+import type { CalendarAccountResponse, CalendarProvider } from "@/lib/api/types/agenda"
 import {
   EDITORIAL_BTN,
   EDITORIAL_BTN_INVERSE,

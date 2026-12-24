@@ -1,6 +1,4 @@
-/** Qué ha cambiado en un contrato desde que se guardó una versión, dicho en frases cortas. */
-import type { ContractType } from "@/lib/api/contracts"
-import type { ContractVersion } from "@/lib/api/contract-versions"
+import type { ContractType, ContractVersion } from "@/lib/api/types/contract"
 import { hasPerformance, longDate, money, toNumber, WITHHOLDING_LABEL, type ContractForm } from "../../components/promoter/contract/form.ts"
 
 const date = (iso: string | null) => (iso ? longDate(iso) : "")

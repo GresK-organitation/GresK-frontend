@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
 import { AttachmentRow } from "@/components/promoter/email/attachment-row"
-import { getEmailAttachments, type EmailAttachment } from "@/lib/api/emails"
+import { getEmailAttachments } from "@/lib/api/email"
+import type { EmailAttachment } from "@/lib/api/types/email"
 
 /** Adjuntos de un email. No se pinta si no tiene ninguno. `linked` indica si el email ya tiene producción. */
 export function EmailAttachmentsCard({ emailId, linked }: { emailId: string; linked: boolean }) {

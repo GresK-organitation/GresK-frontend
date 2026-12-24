@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { importSimulatorCosts, type Expense, type ExpenseRegister } from "@/lib/api/expenses"
+import { importSimulatorCosts } from "@/lib/api/expense"
+import type { Expense, ExpenseRegister } from "@/lib/api/types/expense"
 import {
   categoryLabel, day, eur, expenseAlerts, expenseStatus, isPayable, percent, type ExpenseAlert, type ExpenseFilter,
 } from "@/lib/promoter/expenses"

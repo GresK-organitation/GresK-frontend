@@ -3,7 +3,8 @@
 import { errorMessage, toast } from "@/lib/toast"
 import { useState } from "react"
 import { Plus, Loader2 } from "lucide-react"
-import { RIDER_ITEM_CATEGORY_LABELS, type RiderItemCategory, type CreateRiderLineItemPayload } from "@/lib/api/riders"
+import { RIDER_ITEM_CATEGORY_LABELS } from "@/lib/api/rider"
+import type { RiderItemCategory, CreateRiderLineItemPayload } from "@/lib/api/types/rider"
 
 /** Lo que se pide más a menudo en cada categoría: se ofrece al escribir. */
 const SUGGESTIONS: Record<RiderItemCategory, string[]> = {

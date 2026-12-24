@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/shows"
+import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/show"
 import { EDITORIAL_BTN_INVERSE, EDITORIAL_CARD } from "@/components/ui/editorial"
 
 export interface StartStep {

@@ -1,5 +1,5 @@
-import type { Expense, ExpenseDraft, ExpenseRegister, ExpenseStatus } from "@/lib/api/expenses"
-import type { CostSubcategory } from "@/lib/api/finance"
+import type { Expense, ExpenseDraft, ExpenseRegister, ExpenseStatus } from "@/lib/api/types/expense"
+import type { CostSubcategory } from "@/lib/api/types/finance"
 import { editorialStatusBadge } from "@/components/ui/editorial"
 
 export const EXPENSE_CATEGORIES: { value: CostSubcategory; label: string }[] = [

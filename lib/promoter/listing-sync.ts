@@ -1,5 +1,5 @@
-import { getEvent, updateEvent } from "@/lib/api/events"
-import type { ShowResponse } from "@/lib/api/shows"
+import { getEvent, updateEvent } from "@/lib/api/event"
+import type { ShowResponse } from "@/lib/api/types/show"
 
 /**
  * El backend NO propaga a la ficha pública (Event) los cambios de nombre/fecha

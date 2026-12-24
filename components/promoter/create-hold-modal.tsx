@@ -2,17 +2,14 @@
 
 import { useEffect, useState } from "react"
 import { X, Plus, Trash2, AlertTriangle } from "lucide-react"
-import {
-  createHold,
-  checkExclusivity,
-  type HoldLevel,
-  type MilestoneBlueprint,
-  type ExclusivityConflict,
-} from "@/lib/api/bookings"
-import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
-import { getVenues, type VenueResponse } from "@/lib/api/venues"
+import { createHold, checkExclusivity } from "@/lib/api/booking"
+import type { HoldLevel, MilestoneBlueprint, ExclusivityConflict } from "@/lib/api/types/booking"
+import { getMyArtists } from "@/lib/api/artist"
+import type { PromoterArtist } from "@/lib/api/types/artist"
+import { getVenues } from "@/lib/api/venue"
+import type { VenueResponse } from "@/lib/api/types/venue"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, editorialTabClass } from "@/components/ui/editorial"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 import { loadFailed } from "@/lib/toast"
 import { endOfDay, toInstant } from "@/lib/utils/date-input"
 
@@ -167,7 +164,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
       })
       onCreated()
     } catch (e) {
-      if (e instanceof ApiException && e.status === 409) {
+      if (e instanceof ApiError && e.status === 409) {
         setError("Conflicto de exclusividad detectado — marca \"Forzar de todas formas\" para continuar")
       } else {
         setError(e instanceof Error ? e.message : "Error al crear la reserva")

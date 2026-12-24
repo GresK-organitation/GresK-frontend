@@ -10,13 +10,8 @@ import { artistReason } from "@/lib/discovery/artist-blurb"
 import { useLocalPref } from "@/hooks/use-local-pref"
 import { useMounted } from "@/hooks/use-mounted"
 import { useAuth } from "@/lib/auth-context"
-import {
-  getDiscoveryArtists,
-  voteBringThem,
-  removeBringThemVote,
-  type DiscoveryArtistFilters,
-  type DiscoveryArtistSummaryResponse,
-} from "@/lib/api/discovery"
+import { getDiscoveryArtists, voteBringThem, removeBringThemVote } from "@/lib/api/discovery"
+import type { DiscoveryArtistFilters, DiscoveryArtistSummaryResponse } from "@/lib/api/types/discovery"
 import { totalPages as pagesOf } from "@/lib/api/page"
 
 type Mode = "mix" | "nuevos" | "semana"

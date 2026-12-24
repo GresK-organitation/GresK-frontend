@@ -9,7 +9,8 @@ import { X } from "lucide-react"
 import { useArtistDetail } from "@/hooks/use-artist-detail"
 import { artistBlurb, artistReason } from "@/lib/discovery/artist-blurb"
 import { toneFor } from "@/components/discovery/artist-story-card"
-import { GENRE_LABELS, type DiscoveryArtistSummaryResponse, type MusicGenre } from "@/lib/api/discovery"
+import { GENRE_LABELS } from "@/lib/api/discovery"
+import type { DiscoveryArtistSummaryResponse, MusicGenre } from "@/lib/api/types/discovery"
 
 const SEEN_KEY = "gresk_explora_seen"
 const NONE: string[] = []

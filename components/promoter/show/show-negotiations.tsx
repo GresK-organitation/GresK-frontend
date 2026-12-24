@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { NegotiationView } from "@/components/promoter/email/negotiation-view"
-import { getShowNegotiations, type Negotiation } from "@/lib/api/emails"
+import { getShowNegotiations } from "@/lib/api/email"
+import type { Negotiation } from "@/lib/api/types/email"
 
 /** Negociaciones de los hilos de la producción (en la pestaña Emails). No se pinta si no hay ninguna. */
 export function ShowNegotiations({ showId }: { showId: string }) {

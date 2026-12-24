@@ -5,15 +5,11 @@ import Link from "next/link"
 import { Poster } from "@/components/explora/feed-card"
 import { ShelfTitle } from "@/components/explora/shelves"
 import { useArtistPhoto } from "@/hooks/use-artist-photo"
-import { getEvent } from "@/lib/api/events"
-import { getEventReviews, type ReviewResponse } from "@/lib/api/reviews"
-import {
-  getMostDiscussedEvents,
-  getMostVisitedVenues,
-  getTopRatedArtists,
-  type ArtistTopRated,
-  type VenueMostVisited,
-} from "@/lib/api/tendencias"
+import { getEvent } from "@/lib/api/event"
+import { getEventReviews } from "@/lib/api/review"
+import type { ReviewResponse } from "@/lib/api/types/review"
+import { getMostDiscussedEvents, getMostVisitedVenues, getTopRatedArtists } from "@/lib/api/trends"
+import type { ArtistTopRated, VenueMostVisited } from "@/lib/api/types/trends"
 
 /**
  * El pulso de la comunidad, repartido por Explora en tres bloques. Solo datos reales:

@@ -1,7 +1,7 @@
 "use client"
 
 import { Info, Loader2 } from "lucide-react"
-import { getArtistTourHistory } from "@/lib/api/tour-history"
+import { getArtistTourHistory } from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
 import { errorMessage } from "@/lib/toast"
 import { editorialStatusBadge } from "@/components/ui/editorial"

@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { addReviewLike, removeReviewLike, type ReviewResponse } from "@/lib/api/reviews"
+import { addReviewLike, removeReviewLike } from "@/lib/api/review"
+import type { ReviewResponse } from "@/lib/api/types/review"
 import { SHEET_BTN, SheetSection } from "./shared"
 
 const FIRST = 3

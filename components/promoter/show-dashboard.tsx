@@ -1,13 +1,12 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import {
-  getEventPnl,
-  type EventPnlResponse,
-} from "@/lib/api/finance"
-import { getEventSalesTimeline, type EventSalesTimeline } from "@/lib/api/events"
-import type { ShowResponse } from "@/lib/api/shows"
-import type { ExpenseRegister } from "@/lib/api/expenses"
+import { getEventPnl } from "@/lib/api/finance"
+import type { EventPnlResponse } from "@/lib/api/types/finance"
+import { getEventSalesTimeline } from "@/lib/api/event"
+import type { EventSalesTimeline } from "@/lib/api/types/event"
+import type { ShowResponse } from "@/lib/api/types/show"
+import type { ExpenseRegister } from "@/lib/api/types/expense"
 import { LiveAccessPanel } from "@/components/promoter/live-access-panel"
 import { SalesChart } from "@/components/promoter/sales-chart"
 import { EDITORIAL_CARD, SectionHeading, SkeletonBlock } from "@/components/ui/editorial"

@@ -2,15 +2,8 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import {
-  approveExpense,
-  deleteExpense,
-  downloadExpenseDocument,
-  reopenExpense,
-  updateExpense,
-  type Expense,
-  type ExpenseRegister,
-} from "@/lib/api/expenses"
+import { approveExpense, deleteExpense, downloadExpenseDocument, reopenExpense, updateExpense } from "@/lib/api/expense"
+import type { Expense, ExpenseRegister } from "@/lib/api/types/expense"
 import { categoryLabel, day, draftOf, eur, expenseStatus, formatIban, isPayable, percent } from "@/lib/promoter/expenses"
 import { errorMessage, toast } from "@/lib/toast"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_CARD } from "@/components/ui/editorial"

@@ -1,14 +1,8 @@
 "use client"
 
 import { Pill } from "@/components/discovery/filter-pill"
-import {
-  GENRE_LABELS,
-  SIZE_TIER_LABELS,
-  type DiscoveryArtistFilters,
-  type MusicGenre,
-  type SizeTier,
-  type LiveFilter,
-} from "@/lib/api/discovery"
+import { GENRE_LABELS, SIZE_TIER_LABELS } from "@/lib/api/discovery"
+import type { DiscoveryArtistFilters, MusicGenre, SizeTier, LiveFilter } from "@/lib/api/types/discovery"
 
 const SIZE_TIERS: SizeTier[] = ["NO_SPOTIFY", "MICRO", "SMALL", "EMERGING", "GROWING", "ESTABLISHED"]
 const GENRES: MusicGenre[] = [

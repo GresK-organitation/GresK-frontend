@@ -4,14 +4,9 @@ import { useRef, useState } from "react"
 import { Loader2, Paperclip, Send, X } from "lucide-react"
 import Link from "next/link"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_CARD, EDITORIAL_INPUT } from "@/components/ui/editorial"
-import {
-  REPLY_ALLOWED_EXTENSIONS,
-  REPLY_MAX_FILES,
-  REPLY_MAX_TOTAL_BYTES,
-  replyToEmail,
-  type EmailDetailResponse,
-} from "@/lib/api/emails"
-import { ApiException } from "@/lib/api/client"
+import { REPLY_ALLOWED_EXTENSIONS, REPLY_MAX_FILES, REPLY_MAX_TOTAL_BYTES, replyToEmail } from "@/lib/api/email"
+import type { EmailDetailResponse } from "@/lib/api/types/email"
+import { ApiError } from "@/lib/api/client"
 import { errorMessage, toast } from "@/lib/toast"
 
 /**
@@ -73,7 +68,7 @@ export function EmailReplyComposer({
       onSent(sent)
     } catch (e) {
       // 409 = Gmail sin conectar o sin permiso de envío: se explica y se enlaza a los ajustes
-      if (e instanceof ApiException && e.status === 409) setNeedsGmail(true)
+      if (e instanceof ApiError && e.status === 409) setNeedsGmail(true)
       toast.error(errorMessage(e, "No se pudo enviar la respuesta."))
     } finally {
       setSending(false)

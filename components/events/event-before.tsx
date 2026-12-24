@@ -7,8 +7,9 @@ import { AuthModal } from "@/components/auth/auth-modal"
 import { Poster } from "@/components/explora/feed-card"
 import { useNow } from "@/hooks/use-enriched-tickets"
 import { useAuth } from "@/lib/auth-context"
-import { ApiException } from "@/lib/api/client"
-import { formatGenres, purchaseTicket, purchasedTicketHref, type EventResponse } from "@/lib/api/events"
+import { ApiError } from "@/lib/api/client"
+import { formatGenres, purchaseTicket, purchasedTicketHref } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
 import { redeemEarlyAccess } from "@/lib/api/passport"
 import { countdown, localTime, longDate, saleState } from "@/lib/events/sheet"
 import { untilLabel } from "@/lib/utils/night"
@@ -266,12 +267,12 @@ function EarlyAccess({ eventId }: { eventId: string }) {
       await redeemEarlyAccess(eventId)
       setMessage("Acceso anticipado canjeado.")
     } catch (e) {
-      const status = e instanceof ApiException ? e.status : 0
+      const status = e instanceof ApiError ? e.status : 0
       setMessage(
         status === 404 ? "Este concierto no tiene acceso anticipado."
           : status === 409 ? "Ya lo habías canjeado."
           : status === 422 ? "El cupo de acceso anticipado se ha agotado."
-          : status === 403 ? (e as ApiException).message
+          : status === 403 ? (e as ApiError).message
           : "No se pudo canjear el acceso anticipado.",
       )
     } finally {

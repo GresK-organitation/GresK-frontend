@@ -2,16 +2,11 @@
 
 import { useState } from "react"
 import { Plus, IdCard, ChevronDown, Loader2 } from "lucide-react"
-import {
-  type BandMemberResponse,
-  type DocumentType,
-  getBandMembers,
-  addBandMember,
-  updateBandMemberDocument,
-} from "@/lib/api/band-members"
+import type { BandMemberResponse, DocumentType } from "@/lib/api/types/artist"
+import { getBandMembers, addBandMember, updateBandMemberDocument } from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
 import { errorMessage } from "@/lib/toast"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 import { editorialStatusBadge } from "@/components/ui/editorial"
 
 const DOCUMENT_LABELS: Record<DocumentType, string> = {
@@ -110,7 +105,7 @@ function AddMemberForm({
       await addBandMember(artistId, { name: name.trim(), roleInBand: role.trim() || undefined })
       onDone()
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "Error al añadir el miembro")
+      setError(e instanceof ApiError ? e.message : "Error al añadir el miembro")
     } finally {
       setSaving(false)
     }
@@ -257,7 +252,7 @@ function DocumentForm({
       })
       onDone()
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "Error al guardar el documento")
+      setError(e instanceof ApiError ? e.message : "Error al guardar el documento")
     } finally {
       setSaving(false)
     }

@@ -11,13 +11,8 @@ import {
 } from "@/components/ui/editorial"
 import { useEffect, useMemo, useState } from "react"
 import { Loader2, AlertCircle, Pencil, Trash2, BookText } from "lucide-react"
-import {
-  getClauseTemplates,
-  deleteClauseTemplate,
-  type ClauseTemplate,
-  type ClauseCategory,
-} from "@/lib/api/clause-templates"
-import type { ContractType } from "@/lib/api/contracts"
+import { getClauseTemplates, deleteClauseTemplate } from "@/lib/api/contract"
+import type { ClauseTemplate, ClauseCategory, ContractType } from "@/lib/api/types/contract"
 import { ClauseTemplateModal } from "@/components/promoter/clause-template-modal"
 
 const CATEGORY_LABEL: Record<ClauseCategory, string> = {

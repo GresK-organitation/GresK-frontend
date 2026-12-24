@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import type { DiscoveryArtistSummaryResponse, SizeTier } from "@/lib/api/discovery"
+import type { DiscoveryArtistSummaryResponse, SizeTier } from "@/lib/api/types/discovery"
 import { levelOfTier, type DepthLevel } from "@/lib/discovery/depth"
 
 const KEY = "gresk_descent_log"

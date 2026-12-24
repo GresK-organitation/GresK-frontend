@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { distanceLabel, Poster, type FeedItem } from "@/components/explora/feed-card"
 import { shortDate } from "@/lib/discovery/artist-blurb"
-import type { EventResponse } from "@/lib/api/events"
+import type { EventResponse } from "@/lib/api/types/event"
 
 export function ShelfTitle({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-2 font-sans text-xl! font-black uppercase tracking-tight text-black">{children}</h2>

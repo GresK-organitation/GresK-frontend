@@ -2,18 +2,11 @@
 
 import { useState } from "react"
 import { Plus, Mail, Phone, Star, Pencil, UserMinus, ChevronDown, Loader2 } from "lucide-react"
-import {
-  type RosterMemberResponse,
-  type RosterMemberPayload,
-  type RosterRole,
-  getRosterMembers,
-  addRosterMember,
-  updateRosterMember,
-  deactivateRosterMember,
-} from "@/lib/api/roster"
+import type { RosterMemberResponse, RosterMemberPayload, RosterRole } from "@/lib/api/types/artist"
+import { getRosterMembers, addRosterMember, updateRosterMember, deactivateRosterMember } from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
 import { errorMessage } from "@/lib/toast"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 
 const ROLE_LABELS: Record<RosterRole, string> = {
   BOOKING_AGENT: "Booking",
@@ -269,7 +262,7 @@ function RosterMemberForm({
       }
       onDone()
     } catch (e) {
-      setError(e instanceof ApiException ? e.message : "Error al guardar el contacto")
+      setError(e instanceof ApiError ? e.message : "Error al guardar el contacto")
     } finally {
       setSaving(false)
     }

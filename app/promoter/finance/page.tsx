@@ -3,12 +3,8 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { Euro, Percent, TrendingUp, Wallet, ArrowDownToLine, ArrowUpFromLine, PiggyBank, AlertTriangle } from "lucide-react"
-import {
-  getPromoterDashboard,
-  getPromoterEvents,
-  type PromoterDashboard,
-  type PromoterEvent,
-} from "@/lib/api/promoter"
+import { getPromoterDashboard, getPromoterEvents } from "@/lib/api/promoter"
+import type { PromoterDashboard, PromoterEvent } from "@/lib/api/types/promoter"
 import { CashFlowCalendar } from "@/components/promoter/cash-flow-calendar"
 import { KpiSparkline } from "@/components/promoter/kpi-sparkline"
 import {

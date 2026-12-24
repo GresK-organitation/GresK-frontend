@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { downloadInvoicePdf, getEventInvoices, markInvoicePaid, type InvoiceResponse, type SalesInvoiceStatus } from "@/lib/api/finance"
+import { downloadInvoicePdf, getEventInvoices, markInvoicePaid } from "@/lib/api/finance"
+import type { InvoiceResponse, SalesInvoiceStatus } from "@/lib/api/types/finance"
 import { InvoiceModal } from "@/components/promoter/invoice-modal"
 import { RectifyInvoiceModal } from "@/components/promoter/rectify-invoice-modal"
 import { EDITORIAL_BTN, EDITORIAL_CARD, SkeletonBlock, editorialStatusBadge } from "@/components/ui/editorial"

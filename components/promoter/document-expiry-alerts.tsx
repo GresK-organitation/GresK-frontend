@@ -1,11 +1,8 @@
 "use client"
 
 import { BellRing, Check, Loader2 } from "lucide-react"
-import {
-  type DocumentType,
-  getDocumentExpiryAlerts,
-  markDocumentExpiryAlertRead,
-} from "@/lib/api/band-members"
+import type { DocumentType } from "@/lib/api/types/artist"
+import { getDocumentExpiryAlerts, markDocumentExpiryAlertRead } from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
 import { errorMessage } from "@/lib/toast"
 import { statusClasses } from "@/lib/status-colors"

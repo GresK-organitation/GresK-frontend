@@ -6,12 +6,8 @@ import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescri
 import { Pill } from "@/components/discovery/filter-pill"
 import { FilterBarAdvancedFields, countAdvancedFilters } from "@/components/discovery/filter-bar-advanced-fields"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
-import {
-  GENRE_LABELS,
-  type DiscoveryArtistFilters,
-  type MusicGenre,
-  type DiscoverySort,
-} from "@/lib/api/discovery"
+import { GENRE_LABELS } from "@/lib/api/discovery"
+import type { DiscoveryArtistFilters, MusicGenre, DiscoverySort } from "@/lib/api/types/discovery"
 
 const GENRES: MusicGenre[] = [
   "ROCK", "POP", "TECHNO", "REGGAETON", "HIP_HOP", "HOUSE", "INDIE", "METAL",

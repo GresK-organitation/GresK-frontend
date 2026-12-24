@@ -16,7 +16,8 @@ import { distanceMeters, useGeolocation, type Coords } from "@/hooks/use-geoloca
 import { useLocalText } from "@/hooks/use-local-pref"
 import { useAuth } from "@/lib/auth-context"
 import { usePlayer } from "@/lib/player-context"
-import { GENRE_LABELS, type DiscoveryArtistSummaryResponse, type MusicGenre } from "@/lib/api/discovery"
+import { GENRE_LABELS } from "@/lib/api/discovery"
+import type { DiscoveryArtistSummaryResponse, MusicGenre } from "@/lib/api/types/discovery"
 
 const CITY_KEY = "gresk_explora_city"
 const DAY_MS = 24 * 60 * 60 * 1000

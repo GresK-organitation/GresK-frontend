@@ -1,4 +1,4 @@
-import type { SizeTier } from "@/lib/api/discovery"
+import type { SizeTier } from "@/lib/api/types/discovery"
 
 /** Profundidad de un artista: de 0 (suena en todas partes) a 3 (casi nadie lo ha oído). */
 export type DepthLevel = 0 | 1 | 2 | 3

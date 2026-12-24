@@ -11,7 +11,8 @@ import {
 import { BrandForm } from "@/components/promoter/contract/brand-form"
 import { CompanyForm } from "@/components/promoter/contract/company-form"
 import { EMPTY_PARTY } from "@/components/promoter/contract/form"
-import { getCompanyProfile, type ContractParty } from "@/lib/api/contracts"
+import { getCompanyProfile } from "@/lib/api/contract"
+import type { ContractParty } from "@/lib/api/types/contract"
 import { loadFailed } from "@/lib/toast"
 
 export default function CompanyDataPage() {

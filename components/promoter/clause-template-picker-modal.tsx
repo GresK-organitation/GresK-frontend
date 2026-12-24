@@ -4,8 +4,8 @@ import { useState } from "react"
 import { X, BookText, Loader2 } from "lucide-react"
 import { useLoad } from "@/hooks/use-load"
 import { errorMessage } from "@/lib/toast"
-import { getClauseTemplates } from "@/lib/api/clause-templates"
-import type { ContractType } from "@/lib/api/contracts"
+import { getClauseTemplates } from "@/lib/api/contract"
+import type { ContractType } from "@/lib/api/types/contract"
 
 interface Props {
   contractType: ContractType

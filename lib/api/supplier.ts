@@ -1,18 +1,16 @@
-import { authedFetch, apiError } from "./client"
-import { allPages, type PageResponse } from "./page"
-
-// ── Enums ─────────────────────────────────────────────────────────────────────
-
-export type SupplierCategory =
-  | "SOUND"
-  | "LIGHTING"
-  | "BACKLINE_RENTAL"
-  | "STAGING"
-  | "CATERING"
-  | "ACCOMMODATION"
-  | "TRANSPORT"
-  | "SECURITY"
-  | "OTHER"
+import { request } from "./client"
+import { allPages } from "./page"
+import type { PageResponse } from "./types/page"
+import type {
+  CreateCatalogItemPayload,
+  CreateSupplierPayload,
+  PricingUnit,
+  SupplierCatalogItem,
+  SupplierCategory,
+  SupplierResponse,
+  SupplierUsageLine,
+  SupplierUsageSummary,
+} from "./types/supplier"
 
 export const SUPPLIER_CATEGORY_LABELS: Record<SupplierCategory, string> = {
   SOUND: "Sonido",
@@ -26,8 +24,6 @@ export const SUPPLIER_CATEGORY_LABELS: Record<SupplierCategory, string> = {
   OTHER: "Otros",
 }
 
-export type PricingUnit = "FLAT" | "PER_DAY" | "PER_UNIT" | "PER_PERSON"
-
 export const PRICING_UNIT_LABELS: Record<PricingUnit, string> = {
   FLAT: "Tarifa plana",
   PER_DAY: "Por día",
@@ -35,93 +31,14 @@ export const PRICING_UNIT_LABELS: Record<PricingUnit, string> = {
   PER_PERSON: "Por persona",
 }
 
-// ── Response types ────────────────────────────────────────────────────────────
-
-export interface SupplierCatalogItem {
-  id: string
-  category: SupplierCategory
-  itemName: string
-  unitPriceAmount: number
-  unitPriceCurrency: string
-  pricingUnit: PricingUnit
-  leadTimeDays: number | null
-  active: boolean
-  notes: string | null
-}
-
-export interface SupplierResponse {
-  id: string
-  promoterId: string
-  name: string
-  specialties: SupplierCategory[]
-  contactName: string | null
-  contactEmail: string | null
-  contactPhone: string | null
-  serviceCity: string | null
-  active: boolean
-  catalog: SupplierCatalogItem[]
-  createdAt: string
-}
-
-export interface CreateSupplierPayload {
-  name: string
-  specialties: SupplierCategory[]
-  contactName?: string | null
-  contactEmail?: string | null
-  contactPhone?: string | null
-  serviceCity?: string | null
-}
-
-export interface CreateCatalogItemPayload {
-  category: SupplierCategory
-  itemName: string
-  unitPriceAmount: number
-  unitPriceCurrency: string
-  pricingUnit: PricingUnit
-  leadTimeDays?: number | null
-  notes?: string | null
-}
-
-/** Resumen de uso de un proveedor en las cotizaciones de la promotora. */
-export interface SupplierUsageSummary {
-  supplierId: string
-  eventsCount: number
-  /** Un importe por moneda. */
-  totals: { amount: number; currency: string }[]
-  lastUsedAt: string | null
-  lastEventTitle: string | null
-}
-
-export interface SupplierUsageLine {
-  eventId: string
-  eventTitle: string
-  eventDate: string | null
-  description: string
-  quantity: number
-  unitCost: number | null
-  currency: string | null
-  subtotal: number | null
-}
-
 // ── CRUD ──────────────────────────────────────────────────────────────────────
 
 export async function createSupplier(payload: CreateSupplierPayload): Promise<SupplierResponse> {
-  const res = await authedFetch("/api/v1/suppliers", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  })
-  if (!res.ok) {
-    throw await apiError(res, "Error al crear el proveedor")
-  }
-  return res.json()
+  return request<SupplierResponse>("/api/v1/suppliers", "Error al crear el proveedor", "POST", payload)
 }
 
 export async function getSupplier(supplierId: string): Promise<SupplierResponse> {
-  const res = await authedFetch(`/api/v1/suppliers/${supplierId}`)
-  if (!res.ok) {
-    throw await apiError(res, "Proveedor no encontrado")
-  }
-  return res.json()
+  return request<SupplierResponse>(`/api/v1/suppliers/${supplierId}`, "Proveedor no encontrado")
 }
 
 /** Los proveedores de la promotora. Sin `activeOnly` también salen los que están de baja. */
@@ -141,22 +58,11 @@ export async function addCatalogItem(
   supplierId: string,
   payload: CreateCatalogItemPayload,
 ): Promise<SupplierCatalogItem> {
-  const res = await authedFetch(`/api/v1/suppliers/${supplierId}/catalog-items`, {
-    method: "POST",
-    body: JSON.stringify(payload),
-  })
-  if (!res.ok) {
-    throw await apiError(res, "Error al añadir el ítem de catálogo")
-  }
-  return res.json()
+  return request<SupplierCatalogItem>(`/api/v1/suppliers/${supplierId}/catalog-items`, "Error al añadir el ítem de catálogo", "POST", payload)
 }
 
 export async function deactivateSupplier(supplierId: string): Promise<SupplierResponse> {
-  const res = await authedFetch(`/api/v1/suppliers/${supplierId}/deactivate`, { method: "PATCH" })
-  if (!res.ok) {
-    throw await apiError(res, "Error al desactivar el proveedor")
-  }
-  return res.json()
+  return request<SupplierResponse>(`/api/v1/suppliers/${supplierId}/deactivate`, "Error al desactivar el proveedor", "PATCH")
 }
 
 /** Dónde se ha usado cada proveedor (ausentes = nunca usado). */
@@ -174,8 +80,6 @@ function listAll<T>(path: string, errorText: string, filters = new URLSearchPara
     const params = new URLSearchParams(filters)
     params.set("page", String(page))
     params.set("size", String(size))
-    const res = await authedFetch(`${path}?${params}`)
-    if (!res.ok) throw await apiError(res, errorText)
-    return res.json()
+    return request<PageResponse<T>>(`${path}?${params}`, errorText)
   })
 }

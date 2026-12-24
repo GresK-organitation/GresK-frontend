@@ -38,12 +38,14 @@ import {
   TECHNICAL_RIDER_CATEGORIES,
   HOSPITALITY_RIDER_CATEGORIES,
   FULFILLMENT_SOURCE_LABELS,
-  type FulfillmentSource,
-  type RiderResponse,
-  type StageElementData,
-  type StaffMemberData,
-  type UpdateRiderPayload,
-} from "@/lib/api/riders"
+} from "@/lib/api/rider"
+import type {
+  FulfillmentSource,
+  RiderResponse,
+  StageElementData,
+  StaffMemberData,
+  UpdateRiderPayload,
+} from "@/lib/api/types/rider"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 
 /** Pausa tras la última tecla antes de guardar. */

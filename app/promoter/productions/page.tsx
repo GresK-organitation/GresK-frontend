@@ -16,8 +16,10 @@ import {
 } from "lucide-react"
 import { errorMessage, toast } from "@/lib/toast"
 import { SavedViews, type SavedView } from "@/components/promoter/saved-views"
-import { getShows, duplicateShow, cancelShow, SHOW_DRAFT_STORAGE_KEY, type ShowResponse, type ShowStatus } from "@/lib/api/shows"
-import { getPromoterEvents, type PromoterEvent } from "@/lib/api/promoter"
+import { getShows, duplicateShow, cancelShow, SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/show"
+import type { ShowResponse, ShowStatus } from "@/lib/api/types/show"
+import { getPromoterEvents } from "@/lib/api/promoter"
+import type { PromoterEvent } from "@/lib/api/types/promoter"
 import { PriceControl, pricingFrom } from "@/components/promoter/price-control"
 import { DuplicateShowModal } from "@/components/promoter/duplicate-show-modal"
 import {

@@ -1,17 +1,15 @@
-import { ApiException } from "@/lib/api/client"
-import { getContracts } from "@/lib/api/contracts"
-import {
-  getContractInstallments,
-  getEventInvoices,
-  getEventPnl,
-  getSettlements,
-  type EventPnlResponse,
-  type InvoiceResponse,
-  type PaymentInstallmentResponse,
-  type SettlementResponse,
-} from "@/lib/api/finance"
-import { getExpensesSummary, type ProductionExpenses } from "@/lib/api/expenses"
-import type { PromoterEvent } from "@/lib/api/promoter"
+import { ApiError } from "@/lib/api/client"
+import { getContracts } from "@/lib/api/contract"
+import { getContractInstallments, getEventInvoices, getEventPnl, getSettlements } from "@/lib/api/finance"
+import type {
+  EventPnlResponse,
+  InvoiceResponse,
+  PaymentInstallmentResponse,
+  SettlementResponse,
+} from "@/lib/api/types/finance"
+import { getExpensesSummary } from "@/lib/api/expense"
+import type { ProductionExpenses } from "@/lib/api/types/expense"
+import type { PromoterEvent } from "@/lib/api/types/promoter"
 
 // No existe un endpoint agregado de finanzas: se compone en cliente con una
 // petición por evento. Se limita a los más recientes para acotar el fan-out.
@@ -131,7 +129,7 @@ export async function loadFinanceOverview(
       events.map(async (event) => {
         const [pnl, invoices] = await Promise.all([
           getEventPnl(event.id).catch((e: unknown) => {
-            if (e instanceof ApiException && e.status === 404) return null
+            if (e instanceof ApiError && e.status === 404) return null
             return null
           }),
           getEventInvoices(event.id).catch((): InvoiceResponse[] => []),

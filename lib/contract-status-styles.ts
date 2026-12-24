@@ -1,5 +1,5 @@
 import { editorialStatusBadge } from "../components/ui/editorial"
-import type { ContractStatus } from "./api/contracts"
+import type { ContractStatus } from "@/lib/api/types/contract"
 
 export const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   DRAFT: "Borrador",

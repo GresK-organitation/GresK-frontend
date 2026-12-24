@@ -2,12 +2,10 @@
 
 import { useEffect, useState } from "react"
 import { X, Loader2, AlertCircle } from "lucide-react"
-import { getContracts, type ContractSummaryResponse } from "@/lib/api/contracts"
-import {
-  createSettlementAgreement,
-  type SettlementDealType,
-  type SettlementAgreementResponse,
-} from "@/lib/api/finance"
+import { getContracts } from "@/lib/api/contract"
+import type { ContractSummaryResponse } from "@/lib/api/types/contract"
+import { createSettlementAgreement } from "@/lib/api/finance"
+import type { SettlementDealType, SettlementAgreementResponse } from "@/lib/api/types/finance"
 
 const DEAL_TYPE_LABEL: Record<SettlementDealType, string> = {
   FLAT_FEE: "Caché fijo",

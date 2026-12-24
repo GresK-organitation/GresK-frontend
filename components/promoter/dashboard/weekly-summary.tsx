@@ -1,5 +1,5 @@
-import type { ShowResponse } from "@/lib/api/shows"
-import type { PromoterEvent } from "@/lib/api/promoter"
+import type { ShowResponse } from "@/lib/api/types/show"
+import type { PromoterEvent } from "@/lib/api/types/promoter"
 import { SkeletonBlock } from "@/components/ui/editorial"
 
 const DAY_MS = 86_400_000

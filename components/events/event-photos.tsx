@@ -6,7 +6,7 @@ import { ConcertPhotos } from "@/components/journal/concert-photos"
 import { PhotoViewer, Thumbnails } from "@/components/inicio/photos"
 import { photoSets, type Photo } from "@/components/inicio/model"
 import { createJournalEntry, getEventJournal, uploadJournalMedia } from "@/lib/api/journal"
-import type { EventResponse } from "@/lib/api/events"
+import type { EventResponse } from "@/lib/api/types/event"
 import { photoUrl } from "@/lib/utils/image"
 import { SHEET_BTN, SHEET_BTN_INVERSE, SheetSection } from "./shared"
 

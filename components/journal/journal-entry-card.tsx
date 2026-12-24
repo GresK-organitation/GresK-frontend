@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Calendar, MapPin, ImageIcon } from "lucide-react"
-import type { JournalEntryResponse } from "@/lib/api/journal"
+import type { JournalEntryResponse } from "@/lib/api/types/journal"
 
 export const GENRE_LABELS: Record<string, string> = {
   ROCK: "Rock", POP: "Pop", TECHNO: "Techno", REGGAETON: "Reggaeton", HIP_HOP: "Hip-Hop",

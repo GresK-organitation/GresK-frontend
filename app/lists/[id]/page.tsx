@@ -5,14 +5,8 @@ import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { ChevronLeft, Lock, Pencil, Plus, Trash2, Users } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
-import {
-  getCuratedList,
-  deleteCuratedList,
-  followList,
-  getListFollowers,
-  unfollowList,
-  type CuratedListItem,
-} from "@/lib/api/curated-lists"
+import { getCuratedList, deleteCuratedList, followList, getListFollowers, unfollowList } from "@/lib/api/curation"
+import type { CuratedListItem } from "@/lib/api/types/curation"
 import { getJournalEntry } from "@/lib/api/journal"
 import { Navbar } from "@/components/dashboard/navbar"
 import { FollowToggle } from "@/components/social/follow-toggle"

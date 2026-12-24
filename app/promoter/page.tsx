@@ -18,7 +18,7 @@ import { CustomizePanel, type DashboardPrefs } from "@/components/promoter/dashb
 import { GettingStarted, type StartStep } from "@/components/promoter/dashboard/getting-started"
 import { QuickActions } from "@/components/promoter/quick-actions"
 import { completeAgendaEntry, deleteAgendaEntry } from "@/lib/api/agenda"
-import { approveDraft, linkEmailToEvent } from "@/lib/api/emails"
+import { approveDraft, linkEmailToEvent } from "@/lib/api/email"
 import { buildShowHealth, type HealthItem } from "@/lib/dashboard/show-health"
 import { useDashboardData } from "@/hooks/use-dashboard-data"
 import { errorMessage, toast } from "@/lib/toast"

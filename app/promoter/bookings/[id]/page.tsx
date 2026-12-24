@@ -14,11 +14,9 @@ import {
   skipMilestone,
   getDaySheet,
   updateDaySheet,
-  type BookingResponse,
-  type BookingStatus,
-  type DaySheet,
-} from "@/lib/api/bookings"
-import { createShow, SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/shows"
+} from "@/lib/api/booking"
+import type { BookingResponse, BookingStatus, DaySheet } from "@/lib/api/types/booking"
+import { createShow, SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/show"
 import {
   EDITORIAL_BTN,
   EDITORIAL_BTN_INVERSE,

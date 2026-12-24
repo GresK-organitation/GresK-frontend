@@ -3,7 +3,8 @@
 import { useState } from "react"
 import { X, Loader2, AlertCircle } from "lucide-react"
 import { toDateInput } from "@/lib/utils/date-input"
-import { createSupplierInvoice, type CostLine, type SupplierInvoiceResponse } from "@/lib/api/finance"
+import { createSupplierInvoice } from "@/lib/api/finance"
+import type { CostLine, SupplierInvoiceResponse } from "@/lib/api/types/finance"
 
 interface SupplierInvoiceModalProps {
   eventId: string

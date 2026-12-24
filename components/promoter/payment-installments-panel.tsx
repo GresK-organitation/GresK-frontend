@@ -5,16 +5,13 @@ import {
 } from "@/components/ui/editorial"
 import { useState } from "react"
 import { Plus, Loader2, AlertCircle, X, Check, Ban } from "lucide-react"
-import {
-  getContractInstallments,
-  createDeposit,
-  payInstallment,
-  cancelInstallment,
-  type PaymentInstallmentResponse,
-  type InstallmentPurpose,
-  type InstallmentStatus,
-  type WithholdingKind,
-} from "@/lib/api/finance"
+import { getContractInstallments, createDeposit, payInstallment, cancelInstallment } from "@/lib/api/finance"
+import type {
+  PaymentInstallmentResponse,
+  InstallmentPurpose,
+  InstallmentStatus,
+  WithholdingKind,
+} from "@/lib/api/types/finance"
 import { useLoad } from "@/hooks/use-load"
 import { toDateInput } from "@/lib/utils/date-input"
 import { eur } from "@/lib/promoter/expenses"

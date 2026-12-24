@@ -1,5 +1,5 @@
 import Link from "next/link"
-import type { ShowResponse } from "@/lib/api/shows"
+import type { ShowResponse } from "@/lib/api/types/show"
 
 const DAY_MS = 86_400_000
 const SPAN_DAYS = 30

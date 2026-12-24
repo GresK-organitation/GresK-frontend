@@ -49,7 +49,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/lib/auth-context"
-import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/shows"
+import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/show"
 import { SESSION_EXPIRED_EVENT } from "@/lib/api/client"
 import { getUnassigned, UNASSIGNED_CHANGED_EVENT } from "@/lib/api/overview"
 import { toast } from "@/lib/toast"

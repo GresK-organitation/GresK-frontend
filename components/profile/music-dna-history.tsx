@@ -3,7 +3,8 @@
 import { useState } from "react"
 import { ChevronDown, ChevronUp, TrendingUp, TrendingDown, Minus } from "lucide-react"
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
-import { getMyMusicDnaHistory, DIMENSION_ORDER, type UserMusicDnaResponse } from "@/lib/api/music-dna"
+import { getMyMusicDnaHistory, DIMENSION_ORDER } from "@/lib/api/musicdna"
+import type { UserMusicDnaResponse } from "@/lib/api/types/musicdna"
 
 const averageScore = (dna: UserMusicDnaResponse) =>
   DIMENSION_ORDER.reduce((sum, { key }) => sum + dna[key].score, 0) / DIMENSION_ORDER.length

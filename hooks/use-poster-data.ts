@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { splitTickets, useEnrichedTickets, useNow } from "@/hooks/use-enriched-tickets"
 import { useDiscoveryLog } from "@/hooks/use-discovery-log"
-import { getMyJournalEntries, type JournalEntryResponse } from "@/lib/api/journal"
-import { getUserAttendedEvents } from "@/lib/api/reviews"
+import { getMyJournalEntries } from "@/lib/api/journal"
+import type { JournalEntryResponse } from "@/lib/api/types/journal"
+import { getUserAttendedEvents } from "@/lib/api/review"
 import { buildPoster, type Poster, type PosterJournalEntry, type PosterShow } from "@/lib/profile/poster"
 import { totalPages as pagesOf } from "@/lib/api/page"
 

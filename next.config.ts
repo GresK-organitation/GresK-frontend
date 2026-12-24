@@ -1,4 +1,5 @@
 import type { NextConfig } from "next"
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants"
 
 /** Direcciones que cambiaron de sitio y siguen en enlaces guardados. */
 const MOVED: [from: string, to: string][] = [
@@ -28,4 +29,11 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+/** La dirección del backend queda fijada al compilar: sin ella saldría una web que no puede cargar nada. */
+export default function config(phase: string): NextConfig {
+  const needsApi = phase === PHASE_PRODUCTION_BUILD || phase === PHASE_DEVELOPMENT_SERVER
+  if (needsApi && !process.env.NEXT_PUBLIC_API_URL) {
+    throw new Error("Falta NEXT_PUBLIC_API_URL, la URL del backend. Mira .env.example.")
+  }
+  return nextConfig
+}

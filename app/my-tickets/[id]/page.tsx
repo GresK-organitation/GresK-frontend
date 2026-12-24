@@ -13,9 +13,10 @@ import {
   XCircle,
 } from "lucide-react"
 import { Navbar } from "@/components/dashboard/navbar"
-import { ApiException } from "@/lib/api/client"
-import { getTicketQrImage } from "@/lib/api/tickets"
-import { getEvent, formatGenres, type EventResponse } from "@/lib/api/events"
+import { ApiError } from "@/lib/api/client"
+import { getTicketQrImage } from "@/lib/api/ticket"
+import { getEvent, formatGenres } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
 import { fmtDate, fmtTime } from "@/hooks/use-enriched-tickets"
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -76,7 +77,7 @@ function TicketQrPage() {
       } catch (e) {
         if (cancelled) return
         setQrError(true)
-        if (e instanceof ApiException && e.status === 409) setInvalid(e.message)
+        if (e instanceof ApiError && e.status === 409) setInvalid(e.message)
       } finally {
         if (!cancelled) setLoading(false)
       }

@@ -15,15 +15,8 @@ import {
   SectionHeading,
   SkeletonBlock,
 } from "@/components/ui/editorial"
-import {
-  getSettlement,
-  calculateSettlement,
-  approveSettlement,
-  voidSettlement,
-  type SettlementResponse,
-  type SettlementDealType,
-  type SettlementStatus,
-} from "@/lib/api/finance"
+import { getSettlement, calculateSettlement, approveSettlement, voidSettlement } from "@/lib/api/finance"
+import type { SettlementResponse, SettlementDealType, SettlementStatus } from "@/lib/api/types/finance"
 
 const DEAL_TYPE_LABEL: Record<SettlementDealType, string> = {
   FLAT_FEE: "Caché fijo",

@@ -24,7 +24,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react"
 import { globalSearch } from "@/lib/api/overview"
-import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/shows"
+import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/show"
 import { useAuth } from "@/lib/auth-context"
 
 // ── Acciones ──────────────────────────────────────────────────────────────────

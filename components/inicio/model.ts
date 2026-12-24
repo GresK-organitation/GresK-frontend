@@ -1,8 +1,8 @@
-import type { Chronicle } from "@/lib/api/tendencias"
-import type { RecommendationResponse } from "@/lib/api/tastemakers"
-import type { ReviewResponse } from "@/lib/api/reviews"
-import type { FollowingJournalEntry } from "@/lib/api/journal"
-import type { UserSummary } from "@/lib/api/social"
+import type { Chronicle } from "@/lib/api/types/trends"
+import type { RecommendationResponse } from "@/lib/api/types/tastemaker"
+import type { ReviewResponse } from "@/lib/api/types/review"
+import type { FollowingJournalEntry } from "@/lib/api/types/journal"
+import type { UserSummary } from "@/lib/api/types/social"
 
 /** Lo publicado en este plazo cuenta como historia y puede salir en "La noche de tu gente". */
 const RECENT_MS = 30 * 24 * 60 * 60 * 1000

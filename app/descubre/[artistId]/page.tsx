@@ -18,7 +18,7 @@ import {
   SkeletonBlock,
 } from "@/components/ui/editorial"
 import { useAuth } from "@/lib/auth-context"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 import {
   getArtistDiscoveryDetail,
   voteBringThem,
@@ -28,12 +28,14 @@ import {
   getBringThemMe,
   GENRE_LABELS,
   SIZE_TIER_LABELS,
-  type ArtistDiscoveryDetailResponse,
-  type ArtistPastEvent,
-  type ArtistRatingBreakdown,
-  type MusicGenre,
-  type BringThemHeatmapCell,
 } from "@/lib/api/discovery"
+import type {
+  ArtistDiscoveryDetailResponse,
+  ArtistPastEvent,
+  ArtistRatingBreakdown,
+  MusicGenre,
+  BringThemHeatmapCell,
+} from "@/lib/api/types/discovery"
 
 const TAB_IDS = ["resumen", "eventos", "demanda"] as const
 
@@ -142,11 +144,11 @@ function ArtistDiscoveryDetailPage() {
         setMyCityActiveCount(res.myCityActiveCount)
       }
     } catch (err) {
-      if (err instanceof ApiException && err.status === 429) {
+      if (err instanceof ApiError && err.status === 429) {
         setVoteError("Has alcanzado el límite diario de votos. Inténtalo mañana.")
-      } else if (err instanceof ApiException && err.status === 409) {
+      } else if (err instanceof ApiError && err.status === 409) {
         setVoteError("Este artista ya está consolidado y no participa en Bring Them.")
-      } else if (err instanceof ApiException && err.code === "CITY_REQUIRED_TO_VOTE") {
+      } else if (err instanceof ApiError && err.code === "CITY_REQUIRED_TO_VOTE") {
         setVoteError(err.message)
       } else {
         setVoteError("No se ha podido registrar tu voto. Inténtalo de nuevo.")

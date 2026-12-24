@@ -11,14 +11,13 @@ import {
   ChevronUp,
   ChevronDown,
 } from "lucide-react"
-import {
-  setShowListingDraft,
-  type ShowResponse,
-  type ShowGenre,
-} from "@/lib/api/shows"
-import { getEvent, type EventResponse } from "@/lib/api/events"
-import { getMyArtists, getRecentArtists, type RecentArtist } from "@/lib/api/artist"
-import { ApiException, fieldError } from "@/lib/api/client"
+import { setShowListingDraft } from "@/lib/api/show"
+import type { ShowResponse, ShowGenre } from "@/lib/api/types/show"
+import { getEvent } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
+import { getMyArtists, getRecentArtists } from "@/lib/api/artist"
+import type { RecentArtist } from "@/lib/api/types/artist"
+import { ApiError, fieldError } from "@/lib/api/client"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_CARD, EDITORIAL_INPUT, editorialTabClass } from "@/components/ui/editorial"
 import { loadFailed } from "@/lib/toast"
 
@@ -129,7 +128,7 @@ export function ListingSection({
       setSaved(true)
       setOpen(false)
     } catch (e) {
-      const capacity = e instanceof ApiException && e.code === "VENUE_CAPACITY_EXCEEDED"
+      const capacity = e instanceof ApiError && e.code === "VENUE_CAPACITY_EXCEEDED"
         ? e.message
         : fieldError(e, "totalCapacity")
       if (capacity) {

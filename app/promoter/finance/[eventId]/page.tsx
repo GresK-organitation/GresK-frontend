@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useLoad } from "@/hooks/use-load"
 import { useParams, useRouter } from "next/navigation"
 import { Loader2, Pencil, Trash2, ShieldAlert, Truck, AlertCircle } from "lucide-react"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 import {
   createEventPlan,
   getEventPlan,
@@ -14,13 +14,11 @@ import {
   validateSupplierInvoice,
   disputeSupplierInvoice,
   markSupplierInvoicePaid,
-  type EventPnlResponse,
-  type CostLine,
-  type CostSubcategory,
-  type SupplierInvoiceResponse,
 } from "@/lib/api/finance"
-import { getExpensesSummary } from "@/lib/api/expenses"
-import { getPromoterEvents, type PromoterEvent } from "@/lib/api/promoter"
+import type { EventPnlResponse, CostLine, CostSubcategory, SupplierInvoiceResponse } from "@/lib/api/types/finance"
+import { getExpensesSummary } from "@/lib/api/expense"
+import { getPromoterEvents } from "@/lib/api/promoter"
+import type { PromoterEvent } from "@/lib/api/types/promoter"
 import {
   EDITORIAL_BTN_INVERSE,
   EDITORIAL_CARD,
@@ -86,7 +84,7 @@ async function loadFinance(eventId: string): Promise<EventFinance | null> {
     const supplierInvoices = await getEventSupplierInvoices(eventId).catch(() => [])
     return { pnl, planId: plan?.id ?? null, costLines: plan?.costLines ?? [], supplierInvoices }
   } catch (e) {
-    if (e instanceof ApiException && e.status === 404) return null
+    if (e instanceof ApiError && e.status === 404) return null
     throw e
   }
 }

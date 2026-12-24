@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Plus } from "lucide-react"
-import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/shows"
+import { SHOW_DRAFT_STORAGE_KEY } from "@/lib/api/show"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 
 /** Accesos directos a lo que la promotora hace cada día: una acción principal y las secundarias. */

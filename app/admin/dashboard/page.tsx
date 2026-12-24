@@ -2,14 +2,8 @@
 
 import { useState, useEffect, useCallback, type FormEvent } from "react"
 import { Navbar } from "@/components/dashboard/navbar"
-import {
-  listPromoters,
-  approvePromoter,
-  listUsers,
-  suspendUser,
-  activateUser,
-  type AdminAccount,
-} from "@/lib/api/admin"
+import { listPromoters, approvePromoter, listUsers, suspendUser, activateUser } from "@/lib/api/account"
+import type { AdminAccount } from "@/lib/api/types/account"
 import {
   listFeedSources,
   createFeedSource,
@@ -17,22 +11,13 @@ import {
   rejectFeedSource,
   getChronicles,
   hideChronicle,
-  type FeedSource,
-  type Chronicle,
-} from "@/lib/api/tendencias"
+} from "@/lib/api/trends"
+import type { FeedSource, Chronicle } from "@/lib/api/types/trends"
 import { revokeStamp } from "@/lib/api/passport"
-import { totalPages } from "@/lib/api/page"
+import { totalPages, allPages } from "@/lib/api/page"
 import { JournalReports } from "@/components/admin/journal-reports"
-import {
-  inviteTastemaker,
-  revokeTastemaker,
-  listTastemakers,
-  TASTEMAKER_TYPE_LABELS,
-  type TastemakerResponse,
-  type TastemakerType,
-  type TastemakerStatus,
-} from "@/lib/api/tastemakers"
-import { allPages } from "@/lib/api/page"
+import { inviteTastemaker, revokeTastemaker, listTastemakers, TASTEMAKER_TYPE_LABELS } from "@/lib/api/tastemaker"
+import type { TastemakerResponse, TastemakerType, TastemakerStatus } from "@/lib/api/types/tastemaker"
 
 // ── Constantes ───────────────────────────────────────────────────────────────
 

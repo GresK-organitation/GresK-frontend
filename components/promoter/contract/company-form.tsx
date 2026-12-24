@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
-import { saveCompanyProfile, type ContractParty } from "@/lib/api/contracts"
+import { saveCompanyProfile } from "@/lib/api/contract"
+import type { ContractParty } from "@/lib/api/types/contract"
 import { errorMessage, toast } from "@/lib/toast"
 import { PartyFields } from "./fields"
 

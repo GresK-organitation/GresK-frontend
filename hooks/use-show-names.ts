@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { getShows } from "@/lib/api/shows"
+import { getShows } from "@/lib/api/show"
 
 /** Cache en memoria (30 s) para que varias listas de la misma visita no repitan la petición de producciones. */
 let cache: { at: number; promise: Promise<Map<string, string>> } | null = null

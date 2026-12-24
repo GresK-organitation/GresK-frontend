@@ -40,9 +40,8 @@ import {
   cloneContract,
   downloadContractPdf,
   isShareable,
-  type ContractSummaryResponse,
-  type ContractType,
-} from "@/lib/api/contracts"
+} from "@/lib/api/contract"
+import type { ContractSummaryResponse, ContractType } from "@/lib/api/types/contract"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

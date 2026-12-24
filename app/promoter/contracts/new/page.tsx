@@ -36,21 +36,14 @@ import {
   type ContractForm,
 } from "@/components/promoter/contract/form"
 import { ContractPreview } from "@/components/promoter/contract/preview"
-import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
-import { getShows, type ShowResponse } from "@/lib/api/shows"
-import { getBlueprints, type Blueprint } from "@/lib/api/blueprints"
+import { getMyArtists } from "@/lib/api/artist"
+import type { PromoterArtist } from "@/lib/api/types/artist"
+import { getShows } from "@/lib/api/show"
+import type { ShowResponse } from "@/lib/api/types/show"
+import { getBlueprints, createContract, getBranding, getCompanyProfile, getCounterparties, linkContract, updateContract } from "@/lib/api/contract"
+import type { Blueprint, ContractType, Counterparty } from "@/lib/api/types/contract"
 import { LayoutFields } from "@/components/promoter/contract/layout-fields"
 import { DEFAULT_LAYOUT } from "@/components/promoter/contract/layout"
-import {
-  createContract,
-  getBranding,
-  getCompanyProfile,
-  getCounterparties,
-  linkContract,
-  updateContract,
-  type ContractType,
-  type Counterparty,
-} from "@/lib/api/contracts"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 
 const TYPES: { value: ContractType; text: string }[] = [

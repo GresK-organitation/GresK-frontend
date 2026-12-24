@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { payExpenses, type Expense, type ExpenseRegister } from "@/lib/api/expenses"
+import { payExpenses } from "@/lib/api/expense"
+import type { Expense, ExpenseRegister } from "@/lib/api/types/expense"
 import { eur, formatIban } from "@/lib/promoter/expenses"
 import { errorMessage, toast } from "@/lib/toast"
 import { EDITORIAL_BTN_INVERSE, EDITORIAL_CARD } from "@/components/ui/editorial"

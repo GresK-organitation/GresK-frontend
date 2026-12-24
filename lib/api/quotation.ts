@@ -1,39 +1,5 @@
-import { authedFetch, apiError } from "./client"
-import type { RiderItemCategory, FulfillmentSource } from "./riders"
-
-// ── Enums ─────────────────────────────────────────────────────────────────────
-
-export type QuoteStatus = "DRAFT" | "CONFIRMED"
-
-// ── Response types ────────────────────────────────────────────────────────────
-
-export interface EventQuoteLine {
-  id: string
-  riderType: "TECHNICAL" | "HOSPITALITY"
-  riderId: string
-  lineItemId: string
-  category: RiderItemCategory
-  description: string
-  quantity: number
-  fulfillmentSource: FulfillmentSource
-  supplierId: string | null
-  catalogItemId: string | null
-  unitCostAmount: number | null
-  unitCostCurrency: string | null
-  subtotal: number
-}
-
-export interface EventQuoteResponse {
-  id: string
-  eventId: string
-  promoterId: string
-  currency: string
-  status: QuoteStatus
-  lines: EventQuoteLine[]
-  totalEstimatedCost: number
-  createdAt: string
-  updatedAt: string
-}
+import { apiError, authedFetch, request } from "./client"
+import type { EventQuoteResponse } from "./types/quotation"
 
 // ── CRUD ──────────────────────────────────────────────────────────────────────
 
@@ -55,11 +21,7 @@ export async function createEventQuote(eventId: string, currency: string): Promi
 }
 
 export async function getEventQuote(eventId: string): Promise<EventQuoteResponse> {
-  const res = await authedFetch(`/api/v1/events/${eventId}/quote`)
-  if (!res.ok) {
-    throw await apiError(res, "Cotización no encontrada")
-  }
-  return res.json()
+  return request<EventQuoteResponse>(`/api/v1/events/${eventId}/quote`, "Cotización no encontrada")
 }
 
 export async function assignQuoteLineSupplier(
@@ -81,9 +43,5 @@ export async function assignQuoteLineSupplier(
 }
 
 export async function confirmEventQuote(eventId: string): Promise<EventQuoteResponse> {
-  const res = await authedFetch(`/api/v1/events/${eventId}/quote/confirm`, { method: "POST" })
-  if (!res.ok) {
-    throw await apiError(res, "Error al confirmar la cotización")
-  }
-  return res.json()
+  return request<EventQuoteResponse>(`/api/v1/events/${eventId}/quote/confirm`, "Error al confirmar la cotización", "POST")
 }

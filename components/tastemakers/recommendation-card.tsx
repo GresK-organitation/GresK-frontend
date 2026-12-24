@@ -3,17 +3,12 @@
 import Link from "next/link"
 import { CalendarDays, ListMusic, MapPin, Mic2, Sparkle } from "lucide-react"
 import { useLoad } from "@/hooks/use-load"
-import { getEvent } from "@/lib/api/events"
+import { getEvent } from "@/lib/api/event"
 import { getArtistDiscoveryDetail } from "@/lib/api/discovery"
-import { getVenue } from "@/lib/api/venues"
-import { getCuratedList } from "@/lib/api/curated-lists"
-import {
-  getTastemaker,
-  RECOMMENDATION_TARGET_LABELS,
-  type RecommendationResponse,
-  type RecommendationTargetType,
-  type TastemakerResponse,
-} from "@/lib/api/tastemakers"
+import { getVenue } from "@/lib/api/venue"
+import { getCuratedList } from "@/lib/api/curation"
+import { getTastemaker, RECOMMENDATION_TARGET_LABELS } from "@/lib/api/tastemaker"
+import type { RecommendationResponse, RecommendationTargetType, TastemakerResponse } from "@/lib/api/types/tastemaker"
 import { TastemakerTypeBadge, SponsoredBadge, ConflictOfInterestNotice, RecommendationStatusBadge } from "./badges"
 
 export interface TargetPreview {

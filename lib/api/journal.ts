@@ -1,152 +1,44 @@
-import { authedFetch, apiError } from "./client"
-import type { PageResponse } from "./page"
-
-// ── Enums ─────────────────────────────────────────────────────────────────────
-
-export type DatePrecision = "EXACT_DATE" | "MONTH" | "YEAR"
-export type JournalVisibility = "PRIVATE" | "PUBLIC"
-export type MediaType = "PHOTO" | "VIDEO"
-export type MusicGenre =
-  | "ROCK" | "POP" | "TECHNO" | "REGGAETON" | "HIP_HOP" | "HOUSE" | "INDIE" | "METAL"
-  | "TRAP" | "JAZZ" | "CLASSICAL" | "FLAMENCO" | "R_AND_B" | "PUNK" | "LATIN_JAZZ"
-  | "ELECTRONIC" | "SURPRISE"
-
-// ── Value objects ─────────────────────────────────────────────────────────────
-
-export interface JournalCriterion {
-  label: string
-  value: number
-}
-
-export interface JournalMedia {
-  mediaId: string
-  mediaType: MediaType
-  url: string
-  displayOrder: number
-  durationSeconds: number | null
-}
-
-// ── Response shapes ───────────────────────────────────────────────────────────
-
-export interface JournalEntryResponse {
-  entryId: string
-  userId: string
-  artistName: string | null
-  artistId: string | null
-  date: string
-  datePrecision: DatePrecision
-  venueName: string | null
-  city: string | null
-  eventId: string | null
-  notes: string | null
-  criteria: JournalCriterion[]
-  media: JournalMedia[]
-  genre: MusicGenre | null
-  visibility: JournalVisibility
-  source: "MANUAL" | "BULK_IMPORT"
-  createdAt: string
-  updatedAt: string
-}
-
-export interface RatingTemplateResponse {
-  suggestions: string[]
-}
-
-export interface BulkImportResponse {
-  created: JournalEntryResponse[]
-  failures: { index: number; reason: string }[]
-}
-
-// ── Request shapes ────────────────────────────────────────────────────────────
-
-export interface CreateJournalEntryRequest {
-  artistName?: string | null
-  artistId?: string | null
-  date: string
-  datePrecision: DatePrecision
-  venueName?: string | null
-  city?: string | null
-  eventId?: string | null
-  notes?: string | null
-  criteria?: JournalCriterion[]
-  genre?: MusicGenre | null
-  visibility?: JournalVisibility
-}
-
-export interface UpdateJournalEntryRequest extends CreateJournalEntryRequest {
-  visibility: JournalVisibility
-}
-
-export interface BulkCreateJournalEntriesRequest {
-  entries: CreateJournalEntryRequest[]
-}
-
-export interface JournalEntryFilters {
-  artistId?: string
-  genre?: MusicGenre
-  dateFrom?: string
-  dateTo?: string
-  page?: number
-  size?: number
-}
-
-// ── API functions ─────────────────────────────────────────────────────────────
+import { apiError, authedFetch, request } from "./client"
+import type {
+  BulkCreateJournalEntriesRequest,
+  BulkImportResponse,
+  CreateJournalEntryRequest,
+  FollowingJournalEntry,
+  JournalEntryFilters,
+  JournalEntryResponse,
+  MediaType,
+  MusicGenre,
+  RatingTemplateResponse,
+  ReportedJournalEntry,
+  UpdateJournalEntryRequest,
+} from "./types/journal"
+import type { PageResponse } from "./types/page"
 
 export async function createJournalEntry(
   payload: CreateJournalEntryRequest,
 ): Promise<JournalEntryResponse> {
-  const res = await authedFetch("/api/v1/journal/entries", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  })
-  if (!res.ok) {
-    throw await apiError(res, "Error al crear la entrada de diario")
-  }
-  return res.json()
+  return request<JournalEntryResponse>("/api/v1/journal/entries", "Error al crear la entrada de diario", "POST", payload)
 }
 
 export async function bulkCreateJournalEntries(
   payload: BulkCreateJournalEntriesRequest,
 ): Promise<BulkImportResponse> {
-  const res = await authedFetch("/api/v1/journal/entries/bulk", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  })
-  // El backend siempre responde 201 aunque haya fallos parciales — solo lanzamos
-  // excepción ante un fallo real de la petición (4xx/5xx distinto del propio 201).
-  if (!res.ok) {
-    throw await apiError(res, "Error al importar el historial")
-  }
-  return res.json()
+  return request<BulkImportResponse>("/api/v1/journal/entries/bulk", "Error al importar el historial", "POST", payload)
 }
 
 export async function updateJournalEntry(
   id: string,
   payload: UpdateJournalEntryRequest,
 ): Promise<JournalEntryResponse> {
-  const res = await authedFetch(`/api/v1/journal/entries/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  })
-  if (!res.ok) {
-    throw await apiError(res, "Error al actualizar la entrada")
-  }
-  return res.json()
+  return request<JournalEntryResponse>(`/api/v1/journal/entries/${id}`, "Error al actualizar la entrada", "PUT", payload)
 }
 
 export async function deleteJournalEntry(id: string): Promise<void> {
-  const res = await authedFetch(`/api/v1/journal/entries/${id}`, { method: "DELETE" })
-  if (!res.ok) {
-    throw await apiError(res, "Error al borrar la entrada")
-  }
+  await request(`/api/v1/journal/entries/${id}`, "Error al borrar la entrada", "DELETE")
 }
 
 export async function getJournalEntry(id: string): Promise<JournalEntryResponse> {
-  const res = await authedFetch(`/api/v1/journal/entries/${id}`)
-  if (!res.ok) {
-    throw await apiError(res, "Entrada no encontrada")
-  }
-  return res.json()
+  return request<JournalEntryResponse>(`/api/v1/journal/entries/${id}`, "Entrada no encontrada")
 }
 
 // Nota: a diferencia de lib/api/events.ts (que devuelve solo `.content`), aquí devolvemos
@@ -162,11 +54,7 @@ export async function getMyJournalEntries(
   if (filters.dateFrom) qs.set("dateFrom", filters.dateFrom)
   if (filters.dateTo) qs.set("dateTo", filters.dateTo)
 
-  const res = await authedFetch(`/api/v1/journal/entries/mine?${qs.toString()}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar el diario")
-  }
-  return res.json()
+  return request<PageResponse<JournalEntryResponse>>(`/api/v1/journal/entries/mine?${qs.toString()}`, "Error al cargar el diario")
 }
 
 export async function uploadJournalMedia(
@@ -191,62 +79,31 @@ export async function uploadJournalMedia(
 }
 
 export async function deleteJournalMedia(entryId: string, mediaId: string): Promise<void> {
-  const res = await authedFetch(`/api/v1/journal/entries/${entryId}/media/${mediaId}`, {
-    method: "DELETE",
-  })
-  if (!res.ok) {
-    throw await apiError(res, "Error al borrar el adjunto")
-  }
+  await request(`/api/v1/journal/entries/${entryId}/media/${mediaId}`, "Error al borrar el adjunto", "DELETE")
 }
 
 export async function getRatingTemplates(genre?: MusicGenre): Promise<RatingTemplateResponse> {
   const qs = genre ? `?genre=${genre}` : ""
-  const res = await authedFetch(`/api/v1/journal/rating-templates${qs}`)
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar las sugerencias")
-  }
-  return res.json()
-}
-
-// ── Social: fotos de la gente que sigues y reportes ──────────────────────────
-
-export interface FollowingJournalEntry {
-  entry: JournalEntryResponse
-  authorName: string | null
+  return request<RatingTemplateResponse>(`/api/v1/journal/rating-templates${qs}`, "Error al cargar las sugerencias")
 }
 
 export async function getFollowingJournal(): Promise<FollowingJournalEntry[]> {
-  const res = await authedFetch("/api/v1/journal/following")
-  if (!res.ok) throw await apiError(res, "No se pudieron cargar las fotos de tu gente")
-  return res.json()
+  return request<FollowingJournalEntry[]>("/api/v1/journal/following", "No se pudieron cargar las fotos de tu gente")
 }
 
 /** Fotos y vídeos de un concierto: los tuyos y los que comparte la gente que sigues. */
 export async function getEventJournal(eventId: string): Promise<FollowingJournalEntry[]> {
-  const res = await authedFetch(`/api/v1/journal/events/${eventId}`)
-  if (!res.ok) throw await apiError(res, "Error al cargar las fotos del concierto")
-  return res.json()
+  return request<FollowingJournalEntry[]>(`/api/v1/journal/events/${eventId}`, "Error al cargar las fotos del concierto")
 }
 
 export async function reportJournalEntry(entryId: string): Promise<void> {
-  const res = await authedFetch(`/api/v1/journal/entries/${entryId}/reports`, { method: "POST" })
-  if (!res.ok) throw await apiError(res, "No se pudo enviar el reporte")
-}
-
-export interface ReportedJournalEntry {
-  entry: JournalEntryResponse
-  authorName: string | null
-  reportCount: number
-  firstReportedAt: string
+  await request(`/api/v1/journal/entries/${entryId}/reports`, "No se pudo enviar el reporte", "POST")
 }
 
 export async function getJournalReports(page = 0, size = 20): Promise<PageResponse<ReportedJournalEntry>> {
-  const res = await authedFetch(`/api/v1/admin/journal-reports?page=${page}&size=${size}`)
-  if (!res.ok) throw await apiError(res, "No se pudieron cargar los reportes")
-  return res.json()
+  return request<PageResponse<ReportedJournalEntry>>(`/api/v1/admin/journal-reports?page=${page}&size=${size}`, "No se pudieron cargar los reportes")
 }
 
 export async function resolveJournalReport(entryId: string, action: "remove" | "dismiss"): Promise<void> {
-  const res = await authedFetch(`/api/v1/admin/journal-reports/${entryId}/${action}`, { method: "POST" })
-  if (!res.ok) throw await apiError(res, "No se pudo resolver el reporte")
+  await request(`/api/v1/admin/journal-reports/${entryId}/${action}`, "No se pudo resolver el reporte", "POST")
 }

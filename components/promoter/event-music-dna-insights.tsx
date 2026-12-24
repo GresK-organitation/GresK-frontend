@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { getEventMusicDnaInsights, type EventMusicDnaInsightsResponse, type UpperDimensionKey } from "@/lib/api/music-dna"
+import { getEventMusicDnaInsights } from "@/lib/api/musicdna"
+import type { EventMusicDnaInsightsResponse, UpperDimensionKey } from "@/lib/api/types/musicdna"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
 
 const AXIS_LABELS: { key: UpperDimensionKey; label: string }[] = [

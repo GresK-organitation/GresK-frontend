@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { Search, MapPin, Building2 } from "lucide-react"
-import { createVenue, getVenue, searchVenues, type VenueResponse, type VenueSearchResult } from "@/lib/api/venues"
+import { createVenue, getVenue, searchVenues } from "@/lib/api/venue"
+import type { VenueResponse, VenueSearchResult } from "@/lib/api/types/venue"
 
 /**
  * Buscador de recintos con autocompletado (`/venues/search`) para evitar duplicados

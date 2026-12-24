@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { ContractVersion } from "../api/contract-versions.ts"
+import type { ContractVersion } from "@/lib/api/types/contract"
 import { emptyForm, EMPTY_PARTY, toPayload, type ContractForm } from "../../components/promoter/contract/form.ts"
 import { contractDifferences } from "./contract-differences.ts"
 

@@ -2,7 +2,8 @@
 
 import { useEffect, useEffectEvent, useState } from "react"
 import { Loader2 } from "lucide-react"
-import { calculateWithholding, type WithholdingKind } from "@/lib/api/finance"
+import { calculateWithholding } from "@/lib/api/finance"
+import type { WithholdingKind } from "@/lib/api/types/finance"
 
 const WITHHOLDING_LABEL: Record<WithholdingKind, string> = {
   NONE: "Sin retención",

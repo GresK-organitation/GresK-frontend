@@ -14,9 +14,12 @@ import { SavedArtists } from "@/components/profile/saved-artists"
 import { SharePosterButton } from "@/components/profile/poster/share-poster-button"
 import { usePosterData } from "@/hooks/use-poster-data"
 import { useNow } from "@/hooks/use-enriched-tickets"
-import { getUserDashboard, updateUserProfile, type UserDashboardResponse } from "@/lib/api/user"
-import { getUserAttendedEvents, type AttendedEventResponse } from "@/lib/api/reviews"
-import { getFollowStats, setPrivacy, getFollowRequests, type FollowStats } from "@/lib/api/social"
+import { getUserDashboard, updateUserProfile } from "@/lib/api/user"
+import type { UserDashboardResponse } from "@/lib/api/types/user"
+import { getUserAttendedEvents } from "@/lib/api/review"
+import type { AttendedEventResponse } from "@/lib/api/types/review"
+import { getFollowStats, setPrivacy, getFollowRequests } from "@/lib/api/social"
+import type { FollowStats } from "@/lib/api/types/social"
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 

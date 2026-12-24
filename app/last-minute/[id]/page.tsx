@@ -18,7 +18,8 @@ import {
   AlertTriangle,
   Flame,
 } from "lucide-react"
-import { getEvent, purchaseTicket, purchasedTicketHref, formatGenres, type EventResponse } from "@/lib/api/events"
+import { getEvent, purchaseTicket, purchasedTicketHref, formatGenres } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
 import { Navbar } from "@/components/dashboard/navbar"
 import { EditorialShell, EditorialBackLink, EmptyBlock, SectionHeading, EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
 import { useAuth } from "@/lib/auth-context"

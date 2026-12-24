@@ -2,7 +2,8 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { getBranding, type ContractLayout } from "@/lib/api/contracts"
+import { getBranding } from "@/lib/api/contract"
+import type { ContractLayout } from "@/lib/api/types/contract"
 import { errorMessage, toast } from "@/lib/toast"
 import { useLogo } from "./layout"
 import { TokenTextarea } from "./token-textarea"

@@ -4,7 +4,7 @@ import Image from "next/image"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Maximize2, QrCode } from "lucide-react"
-import { getTicketQrImage } from "@/lib/api/tickets"
+import { getTicketQrImage } from "@/lib/api/ticket"
 import { SkeletonBlock } from "@/components/ui/editorial"
 import { fmtTime, whenLabel, type EnrichedTicket } from "@/hooks/use-enriched-tickets"
 

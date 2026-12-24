@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Mail, CheckCircle2, Unlink, Loader2, ShieldCheck, Zap, GitBranch } from "lucide-react"
-import { getGmailStatus, getGmailAuthUrl, disconnectGmail, type GmailStatus } from "@/lib/api/emails"
+import { getGmailStatus, getGmailAuthUrl, disconnectGmail } from "@/lib/api/email"
+import type { GmailStatus } from "@/lib/api/types/email"
 import { errorMessage, toast } from "@/lib/toast"
 import {
   EDITORIAL_BTN,

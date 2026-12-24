@@ -4,7 +4,8 @@ import { useEffect, useState } from "react"
 import { Loader2, Sparkles } from "lucide-react"
 import { EDITORIAL_BTN, EDITORIAL_CARD } from "@/components/ui/editorial"
 import { NegotiationView } from "@/components/promoter/email/negotiation-view"
-import { getEmailNegotiation, refreshEmailNegotiation, type Negotiation } from "@/lib/api/emails"
+import { getEmailNegotiation, refreshEmailNegotiation } from "@/lib/api/email"
+import type { Negotiation } from "@/lib/api/types/email"
 import { errorMessage, toast } from "@/lib/toast"
 
 /** Negociación del hilo en el detalle de un email: se muestra si existe y se puede generar o actualizar. */

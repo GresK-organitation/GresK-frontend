@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, SkeletonBlock } from "@/components/ui/editorial"
 import { HelpTip } from "@/components/ui/help-tip"
-import { createShare, getShare, publicUrl, revokeShare, type DocumentKind, type ShareInfo } from "@/lib/api/sharing"
+import { createShare, getShare, publicUrl, revokeShare } from "@/lib/api/sharing"
+import type { DocumentKind, ShareInfo } from "@/lib/api/types/sharing"
 import { errorMessage, toast } from "@/lib/toast"
 import { DocumentDialog, FIELD, VALIDITY } from "./document-dialog"
 

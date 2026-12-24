@@ -3,7 +3,8 @@
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, SkeletonBlock } from "@/components/ui/editorial"
-import { getBranding, saveBranding, uploadBrandingLogo, type Branding } from "@/lib/api/contracts"
+import { getBranding, saveBranding, uploadBrandingLogo } from "@/lib/api/contract"
+import type { Branding } from "@/lib/api/types/contract"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
 
 const MAX_LOGO_BYTES = 500 * 1024

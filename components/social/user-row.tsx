@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { User } from "lucide-react"
 import type { ReactNode } from "react"
-import type { UserSummary } from "@/lib/api/social"
+import type { UserSummary } from "@/lib/api/types/social"
 
 interface UserRowProps {
   user: UserSummary

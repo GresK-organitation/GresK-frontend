@@ -10,13 +10,15 @@ import {
   getSupplierUsageSummary,
   SUPPLIER_CATEGORY_LABELS,
   PRICING_UNIT_LABELS,
-  type SupplierResponse,
-  type SupplierCategory,
-  type SupplierCatalogItem,
-  type SupplierUsageLine,
-  type SupplierUsageSummary,
-  type PricingUnit,
 } from "@/lib/api/supplier"
+import type {
+  SupplierResponse,
+  SupplierCategory,
+  SupplierCatalogItem,
+  SupplierUsageLine,
+  SupplierUsageSummary,
+  PricingUnit,
+} from "@/lib/api/types/supplier"
 import { SupplierQuoteRequest } from "@/components/promoter/supplier-quote-request"
 import { errorMessage, toast } from "@/lib/toast"
 import { SectionTabs, DIRECTORY_TABS } from "@/components/promoter/section-tabs"

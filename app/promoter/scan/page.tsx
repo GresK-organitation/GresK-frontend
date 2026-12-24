@@ -4,14 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import jsQR from "jsqr"
 import { CheckCircle2, XCircle, AlertTriangle, Camera, KeyRound, Phone, Mail } from "lucide-react"
-import { scanTicket } from "@/lib/api/tickets"
+import { scanTicket } from "@/lib/api/ticket"
 import { scanRejection, type ScanRejection } from "@/lib/tickets/status"
-import { getShows, type ShowResponse } from "@/lib/api/shows"
-import { getEvent, type EventResponse } from "@/lib/api/events"
-import { getVenueProfile, type VenueProfileResponse } from "@/lib/api/venues"
+import { getShows } from "@/lib/api/show"
+import type { ShowResponse } from "@/lib/api/types/show"
+import { getEvent } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
+import { getVenueProfile } from "@/lib/api/venue"
+import type { VenueProfileResponse } from "@/lib/api/types/venue"
 import { getMyArtists } from "@/lib/api/artist"
 import { LiveAccessCounter } from "@/components/promoter/live-access-panel"
-import { ApiException } from "@/lib/api/client"
+import { ApiError } from "@/lib/api/client"
 import { toast } from "@/lib/toast"
 import {
   EDITORIAL_BTN,
@@ -167,7 +170,7 @@ function ScannerBlock({ eventId }: { eventId: string }) {
       await scanTicket(ticketId)
       result = { kind: "success", ticketId }
     } catch (e) {
-      if (e instanceof ApiException) {
+      if (e instanceof ApiError) {
         result = { kind: scanRejection(e.status, e.code), ticketId, message: e.message }
       } else {
         result = { kind: "error", ticketId, message: "Error de red al escanear la entrada." }

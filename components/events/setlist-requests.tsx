@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { confirmSetlist, getSetlist, proposeSong, upvoteSong, type SetlistResponse } from "@/lib/api/setlists"
-import { ApiException } from "@/lib/api/client"
+import { confirmSetlist, getSetlist, proposeSong, upvoteSong } from "@/lib/api/setlist"
+import type { SetlistResponse } from "@/lib/api/types/setlist"
+import { ApiError } from "@/lib/api/client"
 import { EDITORIAL_INPUT } from "@/components/ui/editorial"
 import { SHEET_BTN, SHEET_BTN_INVERSE, SheetSection } from "./shared"
 
@@ -27,7 +28,7 @@ export function SetlistRequests({ eventId, headliner, canPropose, isPromoter, on
       .then(setSetlist)
       // Sin lista todavía (404), o sin sesión para leerla, se invita a proponer la primera.
       .catch((e) => {
-        if (e instanceof ApiException && [401, 403, 404].includes(e.status)) setSetlist({ eventId, status: "DRAFT", songs: [] })
+        if (e instanceof ApiError && [401, 403, 404].includes(e.status)) setSetlist({ eventId, status: "DRAFT", songs: [] })
       })
   }, [eventId, canPropose])
 

@@ -9,8 +9,8 @@ import {
   ChevronLeft, ArrowRight, Check, MapPin, Music2, Phone, Globe, Building2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { MIN_PASSWORD_LENGTH, registerPromoter } from "@/lib/api/auth"
-import { ApiException } from "@/lib/api/client"
+import { MIN_PASSWORD_LENGTH, registerPromoter } from "@/lib/api/account"
+import { ApiError } from "@/lib/api/client"
 
 // ── Datos ────────────────────────────────────────────────────────────────────
 
@@ -130,12 +130,12 @@ export default function TrabajaConNosotrosPage() {
       )
       router.push("/promoter/pending")
     } catch (err) {
-      if (err instanceof ApiException && err.status === 409) {
+      if (err instanceof ApiError && err.status === 409) {
         setStep(1)
         setApiError("Este correo ya está registrado.")
       } else {
-        if (err instanceof ApiException && err.code?.startsWith("PASSWORD_")) setStep(1)
-        setApiError(err instanceof ApiException ? err.message : "No se ha podido completar el registro. Inténtalo de nuevo.")
+        if (err instanceof ApiError && err.code?.startsWith("PASSWORD_")) setStep(1)
+        setApiError(err instanceof ApiError ? err.message : "No se ha podido completar el registro. Inténtalo de nuevo.")
       }
     } finally {
       setLoading(false)

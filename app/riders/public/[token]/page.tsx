@@ -12,7 +12,8 @@ import {
   CheckCircle2,
   SlidersHorizontal,
 } from "lucide-react"
-import { getPublicRider, RIDER_ITEM_CATEGORY_LABELS, isHospitalityCategory, type PublicRiderResponse } from "@/lib/api/riders"
+import { getPublicRider, RIDER_ITEM_CATEGORY_LABELS, isHospitalityCategory } from "@/lib/api/rider"
+import type { PublicRiderResponse } from "@/lib/api/types/rider"
 
 const STAGE_ELEMENT_ICONS: Record<string, string> = {
   DRUM_KIT: "🥁", GUITAR_AMP: "🎸", BASS_AMP: "🔊", VOCAL_MIC: "🎤",

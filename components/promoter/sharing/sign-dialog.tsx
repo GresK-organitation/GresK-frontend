@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
-import { signContract, uploadSignedPdf, type ContractResponse } from "@/lib/api/contracts"
+import { signContract, uploadSignedPdf } from "@/lib/api/contract"
+import type { ContractResponse } from "@/lib/api/types/contract"
 import { errorMessage, toast } from "@/lib/toast"
 import { DocumentDialog } from "./document-dialog"
 

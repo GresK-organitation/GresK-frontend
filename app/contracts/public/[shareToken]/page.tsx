@@ -12,12 +12,8 @@ import {
   Star,
   FileSignature,
 } from "lucide-react"
-import {
-  getPublicContract,
-  type PublicContractResponse,
-  type ContractStatus,
-  type ContractType,
-} from "@/lib/api/contracts"
+import { getPublicContract } from "@/lib/api/contract"
+import type { PublicContractResponse, ContractStatus, ContractType } from "@/lib/api/types/contract"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

@@ -1,49 +1,27 @@
-import { authedFetch, apiError } from "./client"
-import { allPages, type PageResponse } from "./page"
-
-export type ArtistStatus = "confirmed" | "negotiating" | "available" | "inactive"
-
-export interface ArtistNextGig {
-  kind: "EVENT" | "BOOKING"
-  refId: string
-  title: string
-  city?: string
-  /** Fecha ISO */
-  date: string
-}
-
-export interface PromoterArtist {
-  id: string
-  name: string
-  imageUrl: string
-  genres: string[]
-  origin: string
-  bio: string
-  status: ArtistStatus
-  fee: string        // caché aproximado
-  eventsPlayed: number
-  avgRating: number
-  followers: string  // seguidores en redes
-  contact: string    // email o manager
-  socialSpotify?: string
-  socialInstagram?: string
-  tags: string[]     // etiquetas libres
-  /** Caché en euros (lectura numérica de `fee`); null si el texto no contiene cifras. */
-  feeMin?: number | null
-  feeMax?: number | null
-  /** Próximo bolo con la promotora (evento o booking activo). */
-  nextGig?: ArtistNextGig
-  /** Fecha ISO del último bolo ya celebrado. */
-  lastEventDate?: string
-  /** Alertas de documentos por caducar sin leer. */
-  pendingDocAlerts?: number
-  /** Contratos vinculados que aún no están firmados. */
-  openContracts?: number
-  createdAt: string
-  spotifyLinked?: boolean
-  spotifyArtistId?: string
-  spotifyName?: string
-}
+import { API_BASE_URL, apiError, authedFetch, request } from "./client"
+import { allPages } from "./page"
+import type {
+  AddBandMemberPayload,
+  ArtistDraftPayload,
+  ArtistExploreProfile,
+  ArtistSpotifyMetrics,
+  BandMemberResponse,
+  DocumentExpiryAlertResponse,
+  EpkAssetResponse,
+  EpkShareLinkResponse,
+  GenerateEpkShareLinkPayload,
+  PromoterArtist,
+  RecentArtist,
+  RosterMemberPayload,
+  RosterMemberResponse,
+  SpotifyArtistSuggestion,
+  TourHistoryEntry,
+  TractionSnapshot,
+  UpdateBandMemberDocumentPayload,
+  UpdateRosterMemberPayload,
+  UploadEpkAssetMeta,
+} from "./types/artist"
+import type { PageResponse } from "./types/page"
 
 // Respuesta → label display (para toPromoterArtist)
 const ENUM_TO_GENRE: Record<string, string> = {
@@ -90,15 +68,6 @@ interface ArtistApiResponse {
   } | null
 }
 
-export interface SpotifyArtistSuggestion {
-  spotifyArtistId: string
-  name: string
-  imageUrl: string | null
-  genres: string[]
-  popularity: number
-  followers: number
-}
-
 function toPromoterArtist(r: ArtistApiResponse): PromoterArtist {
   return {
     id: r.id,
@@ -136,25 +105,6 @@ function toPromoterArtist(r: ArtistApiResponse): PromoterArtist {
     pendingDocAlerts: r.summary?.pendingDocAlerts ?? 0,
     openContracts: r.summary?.openContracts ?? 0,
   }
-}
-
-export interface ArtistDraftPayload {
-  name: string
-  origin: string
-  genres: string[]       // enum values: "ROCK", "INDIE", …
-  bio: string
-  status: string
-  fee: string
-  contact: string
-  socialSpotify: string
-  socialInstagram: string
-  followers: string
-  imageFile: File | null
-  tags: string[]
-  spotifyArtistId?: string
-  spotifyName?: string
-  spotifyImageUrl?: string
-  spotifyGenres?: string[]
 }
 
 export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterArtist> {
@@ -206,11 +156,7 @@ export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterA
 /** Toda la cartera, por orden alfabético. */
 export async function getMyArtists(): Promise<PromoterArtist[]> {
   const artists = await allPages<ArtistApiResponse>(async (page, size) => {
-    const res = await authedFetch(`/api/v1/artists/me?page=${page}&size=${size}`)
-    if (!res.ok) {
-      throw await apiError(res, "Error al cargar artistas")
-    }
-    return res.json() as Promise<PageResponse<ArtistApiResponse>>
+    return request<PageResponse<ArtistApiResponse>>(`/api/v1/artists/me?page=${page}&size=${size}`, "Error al cargar artistas")
   })
   return artists.map(toPromoterArtist)
 }
@@ -220,49 +166,192 @@ export async function updateArtistStatus(
   id: string,
   status: PromoterArtist["status"],
 ): Promise<void> {
-  const res = await authedFetch(`/api/v1/artists/${id}/status`, {
-    method: "PATCH",
-    body: JSON.stringify({ status: status.toUpperCase() }),
-  })
-
-  if (!res.ok) {
-    throw await apiError(res, "Error al cambiar el estado")
-  }
+  await request(`/api/v1/artists/${id}/status`, "Error al cambiar el estado", "PATCH", { status: status.toUpperCase() })
 }
 
 export async function deleteArtist(id: string): Promise<void> {
-  const res = await authedFetch(`/api/v1/artists/${id}`, { method: "DELETE" })
-
-  if (!res.ok) {
-    throw await apiError(res, "Error al eliminar el artista")
-  }
-}
-
-export interface RecentArtist {
-  id: string
-  name: string
-  imageUrl: string | null
+  await request(`/api/v1/artists/${id}`, "Error al eliminar el artista", "DELETE")
 }
 
 /** Artistas usados recientemente por la promotora — sugerencias rápidas para el selector de la ficha de venta. */
 export async function getRecentArtists(): Promise<RecentArtist[]> {
-  const res = await authedFetch("/api/v1/promoters/me/artists/recent")
-
-  if (!res.ok) {
-    throw await apiError(res, "Error al cargar artistas recientes")
-  }
-
-  return res.json() as Promise<RecentArtist[]>
+  return request<RecentArtist[]>("/api/v1/promoters/me/artists/recent", "Error al cargar artistas recientes")
 }
 
 export async function searchSpotifyArtists(name: string): Promise<SpotifyArtistSuggestion[]> {
-  const res = await authedFetch(
-    `/api/v1/artists/spotify/search?name=${encodeURIComponent(name)}`
-  )
+  return request<SpotifyArtistSuggestion[]>(`/api/v1/artists/spotify/search?name=${encodeURIComponent(name)}`, "Error al buscar en Spotify")
+}
 
+// ── Miembros de la banda y sus documentos ───────────────────────────────────
+
+// ── Band members ──────────────────────────────────────────────────────────────
+
+export async function addBandMember(
+  artistId: string,
+  payload: AddBandMemberPayload,
+): Promise<BandMemberResponse> {
+  return request<BandMemberResponse>(`/api/v1/artists/${artistId}/band-members`, "Error al añadir el miembro de banda", "POST", payload)
+}
+
+export async function getBandMembers(artistId: string): Promise<BandMemberResponse[]> {
+  return request<BandMemberResponse[]>(`/api/v1/artists/${artistId}/band-members`, "Error al cargar los miembros de banda")
+}
+
+export async function updateBandMemberDocument(
+  artistId: string,
+  bandMemberId: string,
+  payload: UpdateBandMemberDocumentPayload,
+): Promise<BandMemberResponse> {
+  return request<BandMemberResponse>(`/api/v1/artists/${artistId}/band-members/${bandMemberId}/documents`, "Error al actualizar el documento", "PUT", payload)
+}
+
+// ── Alertas de caducidad (promotora, no por artista) ─────────────────────────
+
+/** Todas, leídas incluidas: primero las que están sin leer. */
+export function getDocumentExpiryAlerts(): Promise<DocumentExpiryAlertResponse[]> {
+  return allPages<DocumentExpiryAlertResponse>(async (page, size) => {
+    return request<PageResponse<DocumentExpiryAlertResponse>>(`/api/v1/promoter/document-expiry-alerts?page=${page}&size=${size}`, "Error al cargar las alertas de documentación")
+  })
+}
+
+export async function markDocumentExpiryAlertRead(
+  alertId: string,
+): Promise<DocumentExpiryAlertResponse> {
+  return request<DocumentExpiryAlertResponse>(`/api/v1/promoter/document-expiry-alerts/${alertId}/read`, "Error al marcar la alerta como leída", "PATCH")
+}
+
+// ── Equipo y contactos ──────────────────────────────────────────────────────
+
+export async function addRosterMember(
+  artistId: string,
+  payload: RosterMemberPayload,
+): Promise<RosterMemberResponse> {
+  return request<RosterMemberResponse>(`/api/v1/artists/${artistId}/roster`, "Error al añadir el contacto", "POST", payload)
+}
+
+export async function getRosterMembers(artistId: string): Promise<RosterMemberResponse[]> {
+  return request<RosterMemberResponse[]>(`/api/v1/artists/${artistId}/roster`, "Error al cargar el roster")
+}
+
+export async function updateRosterMember(
+  artistId: string,
+  rosterMemberId: string,
+  payload: UpdateRosterMemberPayload,
+): Promise<RosterMemberResponse> {
+  return request<RosterMemberResponse>(`/api/v1/artists/${artistId}/roster/${rosterMemberId}`, "Error al actualizar el contacto", "PUT", payload)
+}
+
+export async function deactivateRosterMember(artistId: string, rosterMemberId: string): Promise<void> {
+  await request(`/api/v1/artists/${artistId}/roster/${rosterMemberId}/deactivate`, "Error al desactivar el contacto", "POST")
+}
+
+// ── Dossier de prensa (EPK) ─────────────────────────────────────────────────
+
+export async function uploadEpkAsset(
+  artistId: string,
+  meta: UploadEpkAssetMeta,
+  file: File,
+): Promise<EpkAssetResponse> {
+  const formData = new FormData()
+  formData.append("data", new Blob([JSON.stringify(meta)], { type: "application/json" }))
+  formData.append("file", file)
+  const res = await authedFetch(`/api/v1/artists/${artistId}/epk`, {
+    method: "POST",
+    body: formData,
+  })
   if (!res.ok) {
-    throw await apiError(res, "Error al buscar en Spotify")
+    throw await apiError(res, "Error al subir el archivo")
   }
+  return res.json()
+}
 
-  return res.json() as Promise<SpotifyArtistSuggestion[]>
+export async function addEpkAssetVersion(
+  artistId: string,
+  epkAssetId: string,
+  file: File,
+): Promise<EpkAssetResponse> {
+  const formData = new FormData()
+  formData.append("file", file)
+  const res = await authedFetch(`/api/v1/artists/${artistId}/epk/${epkAssetId}/versions`, {
+    method: "POST",
+    body: formData,
+  })
+  if (!res.ok) {
+    throw await apiError(res, "Error al añadir la nueva versión")
+  }
+  return res.json()
+}
+
+export async function getEpkAssets(artistId: string): Promise<EpkAssetResponse[]> {
+  return request<EpkAssetResponse[]>(`/api/v1/artists/${artistId}/epk`, "Error al cargar el EPK")
+}
+
+export async function archiveEpkAsset(artistId: string, epkAssetId: string): Promise<void> {
+  await request(`/api/v1/artists/${artistId}/epk/${epkAssetId}/archive`, "Error al archivar el archivo", "POST")
+}
+
+export async function generateEpkShareLink(
+  artistId: string,
+  epkAssetId: string,
+  payload: GenerateEpkShareLinkPayload,
+): Promise<EpkShareLinkResponse> {
+  return request<EpkShareLinkResponse>(`/api/v1/artists/${artistId}/epk/${epkAssetId}/share-link`, "Error al generar el enlace de compartición", "POST", payload)
+}
+
+export async function revokeEpkShareLink(artistId: string, shareLinkId: string): Promise<void> {
+  await request(`/api/v1/artists/${artistId}/epk/share-link/${shareLinkId}/revoke`, "Error al revocar el enlace", "POST")
+}
+
+/** publicUrl viene relativo al backend (p.ej. "/api/v1/public/epk/token") — no al origen del frontend. */
+export function getEpkPublicDownloadUrl(publicUrl: string): string {
+  return `${API_BASE_URL}${publicUrl}`
+}
+
+// ── Presentación en Explora ─────────────────────────────────────────────────
+
+export async function getExploreProfile(artistId: string): Promise<ArtistExploreProfile> {
+  return request<ArtistExploreProfile>(`/api/v1/artists/${artistId}/explore-profile`, "No se pudo cargar el perfil de Explora")
+}
+
+export async function saveExploreProfile(
+  artistId: string,
+  profile: ArtistExploreProfile,
+): Promise<ArtistExploreProfile> {
+  return request<ArtistExploreProfile>(`/api/v1/artists/${artistId}/explore-profile`, "No se pudo guardar el perfil de Explora", "PUT", profile)
+}
+
+// ── Métricas de Spotify ─────────────────────────────────────────────────────
+
+/**
+ * Devuelve null si el artista no está vinculado a Spotify o aún no se ha
+ * generado ningún snapshot (el job corre cada 3 días) — estado esperado, no error.
+ */
+export async function getArtistSpotifyMetrics(artistId: string): Promise<ArtistSpotifyMetrics | null> {
+  const res = await authedFetch(`/api/v1/artists/${artistId}/spotify-metrics`)
+  if (res.status === 404) return null
+  if (!res.ok) {
+    throw await apiError(res, "Error al cargar las métricas de Spotify")
+  }
+  return res.json()
+}
+
+// ── Historial de gira ───────────────────────────────────────────────────────
+
+export async function getArtistTourHistory(artistId: string): Promise<TourHistoryEntry[]> {
+  return request<TourHistoryEntry[]>(`/api/v1/artists/${artistId}/tour-history`, "Error al cargar el histórico de giras")
+}
+
+// ── Tracción ────────────────────────────────────────────────────────────────
+
+/**
+ * Devuelve null si aún no se ha generado ningún snapshot para el artista
+ * (el job corre cada 3 días) — es un estado esperado, no un error.
+ */
+export async function getArtistTraction(artistId: string): Promise<TractionSnapshot | null> {
+  const res = await authedFetch(`/api/v1/artists/${artistId}/traction`)
+  if (res.status === 404) return null
+  if (!res.ok) {
+    throw await apiError(res, "Error al cargar la tracción del artista")
+  }
+  return res.json()
 }

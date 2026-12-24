@@ -2,9 +2,10 @@
 
 import { useState } from "react"
 import { Mail, Loader2 } from "lucide-react"
-import { getShows, type ShowResponse } from "@/lib/api/shows"
+import { getShows } from "@/lib/api/show"
+import type { ShowResponse } from "@/lib/api/types/show"
 import { EDITORIAL_BTN } from "@/components/ui/editorial"
-import type { SupplierResponse } from "@/lib/api/supplier"
+import type { SupplierResponse } from "@/lib/api/types/supplier"
 
 function formatDate(iso: string | null): string {
   if (!iso) return "fecha por confirmar"

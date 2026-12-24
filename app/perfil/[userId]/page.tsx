@@ -9,7 +9,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { MusicDnaComparison } from "@/components/profile/music-dna-comparison"
 import { FollowUserButton } from "@/components/social/follow-user-button"
 import { FollowList } from "@/components/social/follow-list"
-import { getFollowStats, type FollowStats } from "@/lib/api/social"
+import { getFollowStats } from "@/lib/api/social"
+import type { FollowStats } from "@/lib/api/types/social"
 
 const TAB_TRIGGER_CLASS =
   "rounded-none border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black data-[state=active]:bg-black data-[state=active]:text-white"

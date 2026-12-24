@@ -8,9 +8,10 @@ import { EventBefore } from "@/components/events/event-before"
 import { SHEET_BTN } from "@/components/events/shared"
 import { EditorialBackLink, EmptyBlock, SkeletonBlock } from "@/components/ui/editorial"
 import { useNow } from "@/hooks/use-enriched-tickets"
-import { ApiException } from "@/lib/api/client"
-import { getEvent, type EventResponse } from "@/lib/api/events"
-import { getUserTickets } from "@/lib/api/tickets"
+import { ApiError } from "@/lib/api/client"
+import { getEvent } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
+import { getUserTickets } from "@/lib/api/ticket"
 import { isSold } from "@/lib/tickets/status"
 import { useAuth } from "@/lib/auth-context"
 import { hasEnded } from "@/lib/events/sheet"
@@ -43,7 +44,7 @@ function EventSheet({ id }: { id: string }) {
       .then((e) => !cancelled && setEvent(e))
       .catch((e) => {
         // 400 = la dirección no lleva un identificador válido.
-        if (!cancelled) setError(e instanceof ApiException && [400, 404].includes(e.status) ? "missing" : "failed")
+        if (!cancelled) setError(e instanceof ApiError && [400, 404].includes(e.status) ? "missing" : "failed")
       })
     return () => {
       cancelled = true

@@ -2,11 +2,8 @@
 
 import { useState } from "react"
 import { X, CheckSquare, Clock, Bell } from "lucide-react"
-import {
-  createAgendaEntry,
-  type AgendaEntryType,
-  type RecurrenceFrequency,
-} from "@/lib/api/agenda"
+import { createAgendaEntry } from "@/lib/api/agenda"
+import type { AgendaEntryType, RecurrenceFrequency } from "@/lib/api/types/agenda"
 import { statusClasses } from "@/lib/status-colors"
 import { toInstant } from "@/lib/utils/date-input"
 

@@ -31,7 +31,7 @@ export const toast = {
   info: (message: string) => emit("info", message),
 }
 
-/** Texto legible de cualquier error capturado (`ApiException`, `Error` o desconocido). */
+/** Texto legible de cualquier error capturado (`ApiError`, `Error` o desconocido). */
 export function errorMessage(err: unknown, fallback = "No se pudo completar la acción. Inténtalo de nuevo."): string {
   if (err instanceof Error && err.message) return err.message
   return fallback

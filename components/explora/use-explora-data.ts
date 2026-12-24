@@ -1,9 +1,11 @@
 "use client"
 
 import { useCallback, useEffect, useEffectEvent, useState } from "react"
-import { ApiException } from "@/lib/api/client"
-import { getDiscoveryArtists, type DiscoveryArtistFilters, type DiscoveryArtistSummaryResponse } from "@/lib/api/discovery"
-import { getEvents, type EventResponse } from "@/lib/api/events"
+import { ApiError } from "@/lib/api/client"
+import { getDiscoveryArtists } from "@/lib/api/discovery"
+import type { DiscoveryArtistFilters, DiscoveryArtistSummaryResponse } from "@/lib/api/types/discovery"
+import { getEvents } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
 import { totalPages as pagesOf } from "@/lib/api/page"
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
@@ -26,7 +28,7 @@ function freshPages(key: string) {
 export type FeedError = "login" | "failed" | null
 
 export function feedErrorOf(e: unknown): FeedError {
-  return e instanceof ApiException && (e.status === 401 || e.status === 403) ? "login" : "failed"
+  return e instanceof ApiError && (e.status === 401 || e.status === 403) ? "login" : "failed"
 }
 
 interface Feed extends Pages {

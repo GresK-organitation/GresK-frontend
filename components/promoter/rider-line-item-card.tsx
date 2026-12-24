@@ -3,13 +3,8 @@
 import { errorMessage, toast } from "@/lib/toast"
 import { useState } from "react"
 import { Trash2, Loader2, Check, X, ArrowLeftRight } from "lucide-react"
-import {
-  RIDER_ITEM_CATEGORY_LABELS,
-  FULFILLMENT_SOURCE_LABELS,
-  type RiderLineItem,
-  type FulfillmentSource,
-  type CreateRiderLineItemPayload,
-} from "@/lib/api/riders"
+import { RIDER_ITEM_CATEGORY_LABELS, FULFILLMENT_SOURCE_LABELS } from "@/lib/api/rider"
+import type { RiderLineItem, FulfillmentSource, CreateRiderLineItemPayload } from "@/lib/api/types/rider"
 
 interface RiderLineItemCardProps {
   item: RiderLineItem

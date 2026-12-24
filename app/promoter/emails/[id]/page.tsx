@@ -21,12 +21,14 @@ import {
   getPendingDrafts,
   getEmailThread,
   reprocessEmail,
-  type EmailDetailResponse,
-  type DraftReplyResponse,
-  type RiderVersionResponse,
-  type EmailClassification,
-  type ProcessingStatus,
-} from "@/lib/api/emails"
+} from "@/lib/api/email"
+import type {
+  EmailDetailResponse,
+  DraftReplyResponse,
+  RiderVersionResponse,
+  EmailClassification,
+  ProcessingStatus,
+} from "@/lib/api/types/email"
 
 import { EmailReplyComposer } from "@/components/promoter/email/email-reply-composer"
 import { EmailAttachmentsCard } from "@/components/promoter/email/email-attachments-card"

@@ -4,13 +4,9 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Loader2 } from "lucide-react"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_CARD } from "@/components/ui/editorial"
-import {
-  getSuggestedShows,
-  linkEmail,
-  type EmailDetailResponse,
-  type ShowSuggestion,
-} from "@/lib/api/emails"
-import { getShow } from "@/lib/api/shows"
+import { getSuggestedShows, linkEmail } from "@/lib/api/email"
+import type { EmailDetailResponse, ShowSuggestion } from "@/lib/api/types/email"
+import { getShow } from "@/lib/api/show"
 import { notifyUnassignedChanged } from "@/lib/api/overview"
 import { errorMessage, toast } from "@/lib/toast"
 

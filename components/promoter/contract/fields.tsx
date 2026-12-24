@@ -7,7 +7,13 @@ import { EDITORIAL_BTN, EDITORIAL_CARD } from "@/components/ui/editorial"
 import { HelpTip } from "@/components/ui/help-tip"
 import { ClauseTemplatePickerModal } from "@/components/promoter/clause-template-picker-modal"
 import { TokenTextarea } from "./token-textarea"
-import type { ContractClause, ContractParty, ContractType, PaymentTerm, WithholdingTaxType } from "@/lib/api/contracts"
+import type {
+  ContractClause,
+  ContractParty,
+  ContractType,
+  PaymentTerm,
+  WithholdingTaxType,
+} from "@/lib/api/types/contract"
 import {
   PAYMENT_PLANS,
   WITHHOLDING_LABEL,

@@ -2,8 +2,9 @@
 
 import Image from "next/image"
 import { useRef, useState } from "react"
-import { createArtist, searchSpotifyArtists, type SpotifyArtistSuggestion } from "@/lib/api/artist"
-import { ApiException } from "@/lib/api/client"
+import { createArtist, searchSpotifyArtists } from "@/lib/api/artist"
+import type { SpotifyArtistSuggestion } from "@/lib/api/types/artist"
+import { ApiError } from "@/lib/api/client"
 import {
   EDITORIAL_BTN_INVERSE,
   EDITORIAL_CARD,
@@ -152,7 +153,7 @@ export default function NewArtistPage() {
       await createArtist(draft)
       router.push("/promoter/artists")
     } catch (e) {
-      setSaveError(e instanceof ApiException ? e.message : "Error al guardar el artista. Inténtalo de nuevo.")
+      setSaveError(e instanceof ApiError ? e.message : "Error al guardar el artista. Inténtalo de nuevo.")
       setSaving(false)
     }
   }

@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ListMusic, Lock } from "lucide-react"
-import type { CuratedListResponse } from "@/lib/api/curated-lists"
+import type { CuratedListResponse } from "@/lib/api/types/curation"
 
 export function ListCard({ list }: { list: CuratedListResponse }) {
   return (

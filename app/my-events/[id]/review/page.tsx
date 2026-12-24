@@ -18,12 +18,8 @@ import {
   SectionHeading,
   SkeletonBlock,
 } from "@/components/ui/editorial"
-import {
-  getUserAttendedEvents,
-  submitReview,
-  updateReview,
-  type AttendedEventResponse,
-} from "@/lib/api/reviews"
+import { getUserAttendedEvents, submitReview, updateReview } from "@/lib/api/review"
+import type { AttendedEventResponse } from "@/lib/api/types/review"
 import { createJournalEntry, uploadJournalMedia } from "@/lib/api/journal"
 import { ConcertPhotos } from "@/components/journal/concert-photos"
 

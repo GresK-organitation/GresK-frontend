@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { ChevronDown, ChevronUp, MessageSquare } from "lucide-react"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
-import type { EmailDetailResponse } from "@/lib/api/emails"
+import type { EmailDetailResponse } from "@/lib/api/types/email"
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("es-ES", {

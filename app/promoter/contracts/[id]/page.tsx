@@ -43,25 +43,14 @@ import { ContractPreview } from "@/components/promoter/contract/preview"
 import { LayoutFields } from "@/components/promoter/contract/layout-fields"
 import { DEFAULT_LAYOUT } from "@/components/promoter/contract/layout"
 import { unfilledTokens } from "@/components/promoter/contract/tokens"
-import { createBlueprint } from "@/lib/api/blueprints"
-import { getMyArtists, type PromoterArtist } from "@/lib/api/artist"
-import { getShows, type ShowResponse } from "@/lib/api/shows"
-import { getArtistRiders, type RiderResponse } from "@/lib/api/riders"
-import {
-  archiveContract,
-  cancelContract,
-  cloneContract,
-  downloadContractPdf,
-  getContract,
-  isShareable,
-  linkContract,
-  reopenContract,
-  sendContract,
-  unlinkContractEvent,
-  updateContract,
-  uploadSignedPdf,
-  type ContractResponse,
-} from "@/lib/api/contracts"
+import { createBlueprint, archiveContract, cancelContract, cloneContract, downloadContractPdf, getContract, isShareable, linkContract, reopenContract, sendContract, unlinkContractEvent, updateContract, uploadSignedPdf } from "@/lib/api/contract"
+import { getMyArtists } from "@/lib/api/artist"
+import type { PromoterArtist } from "@/lib/api/types/artist"
+import { getShows } from "@/lib/api/show"
+import type { ShowResponse } from "@/lib/api/types/show"
+import { getArtistRiders } from "@/lib/api/rider"
+import type { RiderResponse } from "@/lib/api/types/rider"
+import type { ContractResponse } from "@/lib/api/types/contract"
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage } from "@/lib/contract-status-styles"
 import { useAutosave } from "@/hooks/use-autosave"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"

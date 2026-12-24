@@ -22,14 +22,18 @@ import {
   duplicateShow,
   getShowTimeline,
   addTimelineEntry,
-  type ShowResponse,
-  type ShowStatus,
-  type CostLineItem,
-  type FinancialViabilityReport,
-  type ShowLogEntryResponse,
-} from "@/lib/api/shows"
-import { getShowOverview, type ShowOverview } from "@/lib/api/overview"
-import { getExpenses, type ExpenseRegister } from "@/lib/api/expenses"
+} from "@/lib/api/show"
+import type {
+  ShowResponse,
+  ShowStatus,
+  CostLineItem,
+  FinancialViabilityReport,
+  ShowLogEntryResponse,
+} from "@/lib/api/types/show"
+import { getShowOverview } from "@/lib/api/overview"
+import type { ShowOverview } from "@/lib/api/types/overview"
+import { getExpenses } from "@/lib/api/expense"
+import type { ExpenseRegister } from "@/lib/api/types/expense"
 import type { ExpenseAlert } from "@/lib/promoter/expenses"
 import { ExpensesSummary } from "@/components/promoter/show/expenses/expenses-summary"
 import { ExpensesPanel } from "@/components/promoter/show/expenses/expenses-panel"

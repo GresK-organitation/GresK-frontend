@@ -2,9 +2,9 @@
 
 import Link from "next/link"
 import { ArrowRight, QrCode } from "lucide-react"
-import type { ShowResponse } from "@/lib/api/shows"
-import type { PromoterEvent } from "@/lib/api/promoter"
-import type { PendingRiderResponse } from "@/lib/api/riders"
+import type { ShowResponse } from "@/lib/api/types/show"
+import type { PromoterEvent } from "@/lib/api/types/promoter"
+import type { PendingRiderResponse } from "@/lib/api/types/rider"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
 import type { HealthItem } from "@/lib/dashboard/show-health"
 import { ShowHealthRow } from "@/components/promoter/dashboard/show-health-row"

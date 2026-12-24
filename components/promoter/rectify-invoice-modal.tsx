@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { AlertCircle, Loader2, X } from "lucide-react"
-import { rectifyInvoice, type InvoiceResponse } from "@/lib/api/finance"
+import { rectifyInvoice } from "@/lib/api/finance"
+import type { InvoiceResponse } from "@/lib/api/types/finance"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_INPUT } from "@/components/ui/editorial"
 import { errorMessage } from "@/lib/toast"
 

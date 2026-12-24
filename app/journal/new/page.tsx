@@ -4,16 +4,14 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ChevronLeft, ArrowRight, Zap, Check } from "lucide-react"
-import {
-  createJournalEntry,
-  uploadJournalMedia,
-  getRatingTemplates,
-  type CreateJournalEntryRequest,
-  type JournalCriterion,
-  type MusicGenre,
-  type DatePrecision,
-  type JournalVisibility,
-} from "@/lib/api/journal"
+import { createJournalEntry, uploadJournalMedia, getRatingTemplates } from "@/lib/api/journal"
+import type {
+  CreateJournalEntryRequest,
+  JournalCriterion,
+  MusicGenre,
+  DatePrecision,
+  JournalVisibility,
+} from "@/lib/api/types/journal"
 import { RatingCriteriaEditor } from "@/components/journal/rating-criteria-editor"
 import { MediaUploader, type PendingMedia } from "@/components/journal/media-uploader"
 

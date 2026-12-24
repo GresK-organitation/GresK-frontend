@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { ArrowRight, Loader2, RefreshCw } from "lucide-react"
 import { EDITORIAL_BTN, EDITORIAL_CARD, editorialStatusBadge } from "@/components/ui/editorial"
-import type { Negotiation, NegotiationStatus } from "@/lib/api/emails"
+import type { Negotiation, NegotiationStatus } from "@/lib/api/types/email"
 
 const STATUS_META: Record<NegotiationStatus, { label: string; tone: "info" | "success" | "warning" | "neutral" }> = {
   OPEN: { label: "En curso", tone: "info" },

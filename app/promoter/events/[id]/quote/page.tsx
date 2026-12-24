@@ -4,17 +4,14 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { ChevronLeft, Loader2, AlertCircle, Calculator, Check, Lock } from "lucide-react"
-import { getEvent, type EventResponse } from "@/lib/api/events"
-import {
-  createEventQuote,
-  getEventQuote,
-  assignQuoteLineSupplier,
-  confirmEventQuote,
-  type EventQuoteResponse,
-  type EventQuoteLine,
-} from "@/lib/api/quotation"
-import { searchSuppliers, type SupplierResponse, type SupplierCategory } from "@/lib/api/supplier"
-import { RIDER_ITEM_CATEGORY_LABELS, FULFILLMENT_SOURCE_LABELS, type RiderItemCategory } from "@/lib/api/riders"
+import { getEvent } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
+import { createEventQuote, getEventQuote, assignQuoteLineSupplier, confirmEventQuote } from "@/lib/api/quotation"
+import type { EventQuoteResponse, EventQuoteLine } from "@/lib/api/types/quotation"
+import { searchSuppliers } from "@/lib/api/supplier"
+import type { SupplierResponse, SupplierCategory } from "@/lib/api/types/supplier"
+import { RIDER_ITEM_CATEGORY_LABELS, FULFILLMENT_SOURCE_LABELS } from "@/lib/api/rider"
+import type { RiderItemCategory } from "@/lib/api/types/rider"
 import { BRUTAL_CARD, BRUTAL_BTN_PRIMARY } from "@/lib/ui"
 
 // Best-effort mapping from rider line item categories to supplier categories,

@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { getUserTickets, type TicketResponse } from "@/lib/api/tickets"
-import { getEvent, type EventResponse } from "@/lib/api/events"
+import { getUserTickets } from "@/lib/api/ticket"
+import type { TicketResponse } from "@/lib/api/types/ticket"
+import { getEvent } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
 import { isSold, ticketNotice } from "@/lib/tickets/status"
 
 export interface EnrichedTicket {

@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { getLogo, type ContractLayout } from "@/lib/api/contracts"
+import { getLogo } from "@/lib/api/contract"
+import type { ContractLayout } from "@/lib/api/types/contract"
 
 export const DEFAULT_LAYOUT: ContractLayout = {
   title: null, intro: null, footer: null, logoId: null,

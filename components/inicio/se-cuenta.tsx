@@ -1,4 +1,4 @@
-import type { Chronicle } from "@/lib/api/tendencias"
+import type { Chronicle } from "@/lib/api/types/trends"
 import { ago } from "./model"
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const

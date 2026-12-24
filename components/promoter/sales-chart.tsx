@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import type { EventSalesTimeline } from "@/lib/api/events"
+import type { EventSalesTimeline } from "@/lib/api/types/event"
 import { EDITORIAL_CARD } from "@/components/ui/editorial"
 
 const LABEL = "font-mono text-[11px] font-bold uppercase tracking-widest text-black/65"

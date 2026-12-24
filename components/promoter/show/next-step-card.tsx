@@ -1,8 +1,8 @@
 "use client"
 
 import { Copy } from "lucide-react"
-import type { ShowResponse, ShowStatus } from "@/lib/api/shows"
-import type { ReadinessRequirement } from "@/lib/api/overview"
+import type { ShowResponse, ShowStatus } from "@/lib/api/types/show"
+import type { ReadinessRequirement } from "@/lib/api/types/overview"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_CARD } from "@/components/ui/editorial"
 
 export type StepKind = "hold" | "confirm" | "openSales" | "start" | "finish" | "settle" | "cancel" | "duplicate" | "celebrated"

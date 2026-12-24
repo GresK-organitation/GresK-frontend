@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react"
 import { X } from "lucide-react"
-import { addListItem, type ListEntryType } from "@/lib/api/curated-lists"
-import { ApiException } from "@/lib/api/client"
-import { getMyJournalEntries, type JournalEntryResponse } from "@/lib/api/journal"
-import { getUserAttendedEvents, getEventReviews, type ReviewResponse, type AttendedEventResponse } from "@/lib/api/reviews"
+import { addListItem } from "@/lib/api/curation"
+import type { ListEntryType } from "@/lib/api/types/curation"
+import { ApiError } from "@/lib/api/client"
+import { getMyJournalEntries } from "@/lib/api/journal"
+import type { JournalEntryResponse } from "@/lib/api/types/journal"
+import { getUserAttendedEvents, getEventReviews } from "@/lib/api/review"
+import type { ReviewResponse, AttendedEventResponse } from "@/lib/api/types/review"
 
 interface Props {
   listId: string
@@ -59,8 +62,8 @@ export function AddItemModal({ listId, existingEntryIds, onClose, onAdded }: Pro
       await addListItem(listId, { entryType: tab, entryId })
       onAdded()
     } catch (e) {
-      if (e instanceof ApiException && e.status === 409) setError("Ese elemento ya está en la lista.")
-      else if (e instanceof ApiException && e.status === 404) setError("Ese elemento ya no existe.")
+      if (e instanceof ApiError && e.status === 409) setError("Ese elemento ya está en la lista.")
+      else if (e instanceof ApiError && e.status === 404) setError("Ese elemento ya no existe.")
       else setError("Error al añadir el elemento.")
     } finally {
       setAdding(null)

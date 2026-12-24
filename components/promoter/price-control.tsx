@@ -1,7 +1,8 @@
 "use client"
 
 import { useId, useState } from "react"
-import { removeDiscount, setDiscount, type EventResponse } from "@/lib/api/events"
+import { removeDiscount, setDiscount } from "@/lib/api/event"
+import type { EventResponse } from "@/lib/api/types/event"
 import { errorMessage, toast } from "@/lib/toast"
 import {
   hoursBefore,
