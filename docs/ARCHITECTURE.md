@@ -1,64 +1,52 @@
 # GresK — Arquitectura Frontend
 
-## Stack
-- **Framework**: Next.js 16.2.2 — App Router (no Pages Router)
-- **Lenguaje**: TypeScript strict
-- **Estilos**: Tailwind CSS v4 (PostCSS)
-- **Fuentes**: `next/font/google` — Geist Sans + Geist Mono
-- **Iconos**: `lucide-react` (⚠️ `Instagram` no existe — usar `Link2`)
-- **Imágenes**: `next/image` con `fill` + `object-cover grayscale`
-- **Estado global**: React Context (`lib/auth-context.tsx`)
-- **Datos**: Mock data estática (`lib/mock-data.ts`) — sin backend real
+Next.js 16 (App Router), React 19, TypeScript estricto y Tailwind 4. El mapa de carpetas está en el [README](../README.md);
+aquí, las decisiones.
 
----
-
-## Estructura de carpetas
+## Capas
 
 ```
-GresK-frontend/
-├── app/                          # App Router — cada carpeta = ruta
-│   ├── layout.tsx                # Root layout: fuentes, AuthProvider
-│   ├── globals.css               # Variables CSS, reset
-│   ├── page.tsx                  # / → Homepage (flash deals + mapa)
-│   ├── feed/
-│   │   └── page.tsx              # /feed → Feed usuario logueado
-│   ├── discover/
-│   │   └── page.tsx              # /discover → Búsqueda y filtros
-│   ├── events/
-│   │   └── [id]/page.tsx         # /events/[id] → Detalle evento (DICE-style)
-│   ├── last-minute/
-│   │   └── [id]/page.tsx         # /last-minute/[id] → Flash deal detalle
-│   ├── my-events/
-│   │   ├── page.tsx              # /my-events → Historial + pendientes
-│   │   └── [id]/review/page.tsx  # /my-events/[id]/review → Valorar evento
-│   └── promoter/
-│       ├── page.tsx              # /promoter → Dashboard promotora
-│       ├── new-event/page.tsx    # /promoter/new-event → Crear evento (5 pasos)
-│       └── artists/
-│           └── new/page.tsx      # /promoter/artists/new → Crear artista (4 pasos)
-│
-├── components/
-│   ├── dashboard/
-│   │   ├── navbar.tsx            # Navbar fija, role-aware
-│   │   ├── tier-card.tsx         # Tarjeta nivel/puntos usuario
-│   │   ├── event-map.tsx         # Mapa leaflet con eventos
-│   │   └── event-strip.tsx       # Tira horizontal de eventos
-│   ├── promoter/
-│   │   └── artists-section.tsx   # Gestión artistas promotora (CRUD)
-│   ├── auth/
-│   │   └── auth-modal.tsx        # Modal login/registro con selector de rol
-│   └── ui/                       # Componentes base (shadcn + custom)
-│       ├── button.tsx
-│       ├── card.tsx
-│       ├── progress.tsx
-│       └── sparkles.tsx          # Animación sparkles SVG
-│
-├── lib/
-│   ├── mock-data.ts              # Todos los tipos e interfaces + datos mock
-│   └── auth-context.tsx          # Context: isLoggedIn, role, login, logout
-│
-└── docs/                         # Esta documentación
+app/ (rutas)  →  components/ (por dominio)  →  hooks/  →  lib/ (reglas)  →  lib/api/ (backend)
 ```
+
+- Una página reúne datos y piezas. Si crece, sus partes van a `components/<dominio>/`.
+- `components/ui/` no conoce la API ni el negocio.
+- `lib/` no importa React, salvo los dos contextos (`auth-context.tsx`, `player-context.tsx`).
+- Las reglas que se puedan equivocar (dinero, fechas, estados) van a `lib/<dominio>/` con su test al lado.
+
+## Servidor o cliente
+
+El access token vive en la memoria del navegador (`docs/AUTH.md`): el servidor de Next no puede pedir nada con sesión.
+
+| Página | Dónde se pinta |
+|---|---|
+| Landing, `/tendencias`, contratos, riders y cartas de ADN compartidos | Servidor, con `publicRequest` |
+| Todo lo que necesita sesión, incluidos `/perfil/[userId]` y `/tastemakers/[id]` | Cliente, con `authedFetch` o `request` |
+| `/events/[id]`, `/last-minute/[id]` | Cliente: se ven sin cuenta, pero cambian según quién mira |
+
+En una página de servidor, solo la pieza que necesita estado lleva `"use client"` (`landing-session.tsx`,
+`share-card-button.tsx`).
+
+## Datos en el cliente
+
+- `useLoad(clave, pedir)` (`hooks/use-load.ts`) pide datos al montar o cuando cambia la clave, y devuelve
+  `{ data, error, loading }`. Sustituye a `useEffect` + `useState`.
+- Un estado que se calcula a partir de otro no se guarda: se deriva al pintar. Para empezar de cero al cambiar de elemento se
+  usa `key`.
+- Preferencias del navegador: `useLocalPref`. Lo que solo existe en el navegador espera a `useMounted`.
+
+## Carga, errores y direcciones que no existen
+
+`loading.tsx`, `error.tsx` y `not-found.tsx` están en la raíz, en `(fan)` y en `promoter/`, con las piezas de
+`components/ui/page-states.tsx`. `global-error.tsx` cubre un fallo del propio layout. Un error al cargar datos se enseña en la
+pantalla; `error.tsx` es para lo inesperado.
+
+Las direcciones que cambiaron de sitio se redirigen en `MOVED` (`next.config.ts`).
+
+## Imágenes
+
+Siempre `next/image`. Quien las reduce es Cloudinary, no el servidor de Next: `lib/utils/image-loader.ts` pide cada foto al
+ancho que hace falta. La única excepción es `AvatarImage` de Radix, que pinta su propio `<img>`.
 
 ---
 
@@ -66,16 +54,17 @@ GresK-frontend/
 
 | Ruta | Acceso | Descripción |
 |------|--------|-------------|
-| `/` | Público | Homepage: flash deals + mapa |
-| `/feed` | Usuario | Feed personalizado |
-| `/discover` | Público | Búsqueda de eventos |
+| `/` | Público | Landing para promotoras |
+| `/feed` | Usuario | Inicio: su gente y lo que se cuenta |
+| `/explora`, `/descubre` | Usuario | Recorrido diario y buscador de artistas |
+| `/my-tickets` | Usuario | Mi Noche: entradas y qué hacer esta semana |
 | `/events/[id]` | Público | Detalle evento |
-| `/last-minute/[id]` | Público | Flash deal detalle |
+| `/last-minute/[id]` | Público | Oferta de última hora |
 | `/my-events` | Usuario | Historial de asistencia |
 | `/my-events/[id]/review` | Usuario | Formulario valoración |
 | `/promoter` | Promotora | Dashboard KPIs + gestión |
 | `/promoter/new-event` | Promotora | Crear show — un solo formulario editorial con apartados colapsables (01 datos básicos, 02 recinto/aforo, ficha de venta pública con cartel, 04 rider técnico, 05 simulador P&L) y panel lateral "Vínculos"; recupera el borrador en curso en este navegador. Reenvía nombre/fecha/recinto a la ficha ya creada con `lib/promoter/listing-sync.ts` (el backend no lo hace). Plan de mejora y auditoría de vínculos: `docs/planning/PLAN_PRODUCCIONES.md` |
-| `/promoter/productions` | Promotora | Listado unificado: cifras de cartera, segmentos Próximas/En venta/Pasadas/Todas y una tarjeta por concierto con carril de etapa, alertas y una acción primaria (resto en `[ … ]`); combina el Show con su Event (ventas, flash deal). `/promoter/shows` y `/promoter/events` redirigen aquí — siguen existiendo solo como alias |
+| `/promoter/productions` | Promotora | Listado unificado: cifras de cartera, segmentos Próximas/En venta/Pasadas/Todas y una tarjeta por concierto con carril de etapa, alertas y una acción primaria (resto en `[ … ]`); combina el Show con su Event (ventas, flash deal). `/promoter/shows` y `/promoter/events` redirigen aquí |
 | `/promoter/shows/[id]` | Promotora | Ficha de show: hold/confirm/abrir venta/…, simulador, bitácora |
 | `/promoter/events/[id]/quote` | Promotora | Cotización del Event vinculado a una producción |
 | `/promoter/venues` | Promotora | Listado de recintos reutilizables |
@@ -84,7 +73,7 @@ GresK-frontend/
 
 ### Show, Venue y Event
 
-Un `Show` (`lib/api/shows.ts`) es la producción operativa de un concierto:
+Un `Show` (`lib/api/show.ts`) es la producción operativa de un concierto:
 recinto+aforo elegido, simulador de viabilidad (P&L, no persiste los
 `costLineItems` — guardarlos en el formulario) y una máquina de estados
 `BORRADOR → OPCION_HOLD → CONFIRMADO → EN_VENTA → EN_EJECUCION → FINALIZADO →
@@ -98,7 +87,7 @@ cualquier momento antes de `EN_VENTA` con `setShowListingDraft` (`PUT
 `Event` ya existente — falla con 422 si el promotor no ha completado antes la
 ficha. Editar la ficha después de creada sigue siendo posible desde
 `/promoter/shows/[id]` (misma llamada) o directamente sobre el `Event` con
-`PUT /api/v1/events/{id}` (`updateEvent` en `lib/api/events.ts`, patch parcial:
+`PUT /api/v1/events/{id}` (`updateEvent` en `lib/api/event.ts`, patch parcial:
 un campo omitido no se borra).
 
 `Show` y `Event` siguen siendo dos aggregates separados en el backend (y dos
@@ -112,7 +101,7 @@ que además se marca activo en `/promoter/shows/*` y `/promoter/events/*` vía
 `matchPrefixes`, porque esas fichas de detalle siguen viviendo en sus rutas
 originales.
 
-Un `Venue` (`lib/api/venues.ts`) es la ficha técnica del recinto (aforos
+Un `Venue` (`lib/api/venue.ts`) es la ficha técnica del recinto (aforos
 modulares, curfew, plan de evacuación, licencia, carga/descarga), registrada
 una vez y reutilizada en varios shows como una foto fija (`show.venueBooking`)
 — editar el recinto después no afecta a shows ya confirmados.
@@ -120,18 +109,6 @@ una vez y reutilizada en varios shows como una foto fija (`show.venueBooking`)
 ---
 
 ## Patrones de código
-
-### Componentes de página
-```tsx
-"use client"   // siempre en páginas con interactividad
-export default function XPage() { ... }
-```
-
-### Parámetros de ruta dinámica
-```tsx
-import { useParams } from "next/navigation"
-const { id } = useParams<{ id: string }>()
-```
 
 ### Formularios multi-step
 ```tsx
@@ -149,38 +126,8 @@ sección con `open`/`setOpen` local (mismo patrón que ya usaba
 independiente contra su propio endpoint — no hay "siguiente" ni validación
 bloqueante entre apartados, solo un estado `disabled` mientras falte una
 dependencia (p.ej. el recinto no se puede elegir hasta que el show tenga id).
-No usa `components/ui/accordion.tsx` (shadcn) porque su dependencia
-`@radix-ui/react-accordion` no está instalada en este proyecto — antes de
-usar cualquier componente de `components/ui/`, comprobar que el paquete de
-Radix que envuelve esté en `package.json`/`node_modules`, no solo que el
-archivo exista.
 ```tsx
 const [open, setOpen] = useState(true)
 // <button onClick={() => setOpen(o => !o)}>{open ? "Ocultar" : "Mostrar"}</button>
 // {open && <div>...</div>}
-```
-
-### Navegación programática
-```tsx
-import { useRouter } from "next/navigation"
-const router = useRouter()
-router.push("/feed")
-```
-
-### Image con fill (requiere padre con position relative + dimensiones)
-```tsx
-<div className="relative h-48 w-full">
-  <Image src={url} alt={alt} fill className="object-cover grayscale" />
-</div>
-```
-
----
-
-## Dependencias clave en package.json
-```json
-"next": "16.2.2",
-"react": "^19",
-"tailwindcss": "^4",
-"lucide-react": "latest",
-"next/font/google": "built-in"
 ```
