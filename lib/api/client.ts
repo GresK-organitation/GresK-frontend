@@ -116,7 +116,15 @@ export async function authedFetch(path: string, options: RequestInit = {}): Prom
  * para cuando el backend no explica el motivo. Una respuesta sin JSON (204…) devuelve `null`.
  */
 export async function request<T = void>(path: string, failure: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await authedFetch(path, { method, body: body === undefined ? undefined : JSON.stringify(body) })
+  return payload(await authedFetch(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }), failure)
+}
+
+/** Lo mismo sin sesión, para lo que puede ver cualquiera. Es la que usan los componentes de servidor. */
+export async function publicRequest<T>(path: string, failure: string): Promise<T> {
+  return payload(await publicFetch(path), failure)
+}
+
+async function payload<T>(res: Response, failure: string): Promise<T> {
   if (!res.ok) throw await apiError(res, failure)
   const json = res.headers.get("Content-Type")?.includes("json") && res.status !== 204
   return (json ? await res.json() : null) as T

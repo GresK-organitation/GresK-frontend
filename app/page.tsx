@@ -1,10 +1,5 @@
-"use client"
-
-import { useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
-import { useAuth } from "@/lib/auth-context"
-import { AuthModal } from "@/components/auth/auth-modal"
+import { LandingSession } from "@/components/landing/landing-session"
 import { LandingSurvey } from "@/components/landing/landing-survey"
 import { ShowJourney } from "@/components/landing/show-journey"
 
@@ -83,8 +78,6 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
 // ── Página ───────────────────────────────────────────────────────────────────
 
 export default function LandingPage() {
-  const { isReady, isLoggedIn, role, logout } = useAuth()
-  const [authOpen, setAuthOpen] = useState(false)
   const cfg = LANDING_CONFIG
 
   return (
@@ -106,23 +99,7 @@ export default function LandingPage() {
             <a href="#recorrido" className="hidden hover:text-[#FF3B00] sm:inline">Cómo funciona</a>
             <a href="#publico" className="hidden hover:text-[#FF3B00] sm:inline">Tu público</a>
             <a href="#estado" className="hidden hover:text-[#FF3B00] md:inline">En qué punto estamos</a>
-            {isLoggedIn ? (
-              <>
-                <Link
-                  href={role === "promoter" ? "/promoter" : role === "admin" ? "/admin" : "/feed"}
-                  className="underline underline-offset-4 hover:text-[#FF3B00]"
-                >
-                  {role === "promoter" ? "Ir al panel" : "Ir a la app"}
-                </Link>
-                <button type="button" onClick={logout} className="underline underline-offset-4 hover:text-[#FF3B00]">
-                  Salir
-                </button>
-              </>
-            ) : isReady && (
-              <button type="button" onClick={() => setAuthOpen(true)} className="underline underline-offset-4 hover:text-[#FF3B00]">
-                Entrar
-              </button>
-            )}
+            <LandingSession />
             <a href="#opinion" className="bg-black px-4 py-3 font-bold text-white hover:bg-neutral-800">
               Dar mi opinión →
             </a>
@@ -364,7 +341,6 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </div>
   )
 }

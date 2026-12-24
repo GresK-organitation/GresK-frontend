@@ -28,7 +28,7 @@ export interface UserDashboardResponse {
   musicGenres: string[]
   events:      DashboardEvent[]
   music:       DashboardMusic[]
-  isPrivate?:  boolean         // no confirmado en el contrato del dashboard — ver PUT /users/me/privacy
+  isPrivate?:  boolean         // el backend aún no lo envía: hasta entonces se ve siempre como pública
 }
 
 export interface UpdateUserProfilePayload {

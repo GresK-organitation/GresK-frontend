@@ -1,4 +1,4 @@
-import { apiError, publicFetch, authedFetch, request } from "./client"
+import { apiError, publicRequest, authedFetch, request } from "./client"
 import { allPages } from "./page"
 import type { PageResponse } from "./types/page"
 import type {
@@ -69,11 +69,7 @@ export async function cloneRider(riderId: string): Promise<RiderResponse> {
 }
 
 export async function getPublicRider(riderId: string, token: string): Promise<PublicRiderResponse> {
-  const res = await publicFetch(`/api/v1/riders/${riderId}/public/${token}`)
-  if (!res.ok) {
-    throw await apiError(res, "Rider no disponible")
-  }
-  return res.json()
+  return publicRequest(`/api/v1/riders/${riderId}/public/${token}`, "Rider no disponible")
 }
 
 /** Todos los riders de la promotora, el último actualizado primero. */

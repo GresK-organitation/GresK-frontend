@@ -1,4 +1,4 @@
-import { apiError, authedFetch, request } from "./client"
+import { apiError, authedFetch, request, publicFetch } from "./client"
 import type {
   DimensionKey,
   EventMusicDnaInsightsResponse,
@@ -60,7 +60,7 @@ export async function generateMusicDnaCard(): Promise<MusicDnaCardResponse> {
  * userId ni nada identificable. Devuelve null si el token no existe (404).
  */
 export async function getPublicMusicDnaCard(shareToken: string): Promise<PublicMusicDnaCardResponse | null> {
-  const res = await authedFetch(`/api/v1/music-dna/cards/${shareToken}`)
+  const res = await publicFetch(`/api/v1/music-dna/cards/${shareToken}`)
   if (res.status === 404) return null
   if (!res.ok) {
     throw await apiError(res, "Error al cargar la carta de ADN musical")

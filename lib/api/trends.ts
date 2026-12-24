@@ -1,4 +1,4 @@
-import { request } from "./client"
+import { publicRequest, request } from "./client"
 import { allPages } from "./page"
 import type { PageResponse } from "./types/page"
 import type {
@@ -20,7 +20,7 @@ export async function getChronicles(params?: { page?: number; size?: number }): 
   qs.set("page", String(params?.page ?? 0))
   qs.set("size", String(params?.size ?? 20))
 
-  return request<PageResponse<Chronicle>>(`/api/v1/tendencias/chronicles?${qs.toString()}`, "Error al cargar las crónicas")
+  return publicRequest<PageResponse<Chronicle>>(`/api/v1/tendencias/chronicles?${qs.toString()}`, "Error al cargar las crónicas")
 }
 
 // ── Datos propios (público) ──────────────────────────────────────────────────
@@ -35,7 +35,7 @@ export async function getMostReviewedArtists(params?: {
   if (params?.to) qs.set("to", params.to)
   qs.set("limit", String(params?.limit ?? 10))
 
-  return request<ArtistMostReviewed[]>(`/api/v1/tendencias/artists/most-reviewed?${qs.toString()}`, "Error al cargar artistas más reseñados")
+  return publicRequest<ArtistMostReviewed[]>(`/api/v1/tendencias/artists/most-reviewed?${qs.toString()}`, "Error al cargar artistas más reseñados")
 }
 
 export async function getTopRatedArtists(params?: {
@@ -46,7 +46,7 @@ export async function getTopRatedArtists(params?: {
   qs.set("minReviews", String(params?.minReviews ?? 5))
   qs.set("limit", String(params?.limit ?? 10))
 
-  return request<ArtistTopRated[]>(`/api/v1/tendencias/artists/top-rated?${qs.toString()}`, "Error al cargar artistas mejor valorados")
+  return publicRequest<ArtistTopRated[]>(`/api/v1/tendencias/artists/top-rated?${qs.toString()}`, "Error al cargar artistas mejor valorados")
 }
 
 export async function getMostVisitedVenues(params?: {
@@ -59,7 +59,7 @@ export async function getMostVisitedVenues(params?: {
   if (params?.to) qs.set("to", params.to)
   qs.set("limit", String(params?.limit ?? 10))
 
-  return request<VenueMostVisited[]>(`/api/v1/tendencias/venues/most-visited?${qs.toString()}`, "Error al cargar salas más visitadas")
+  return publicRequest<VenueMostVisited[]>(`/api/v1/tendencias/venues/most-visited?${qs.toString()}`, "Error al cargar salas más visitadas")
 }
 
 export async function getTrendingGenres(params: {
@@ -76,7 +76,7 @@ export async function getTrendingGenres(params: {
   qs.set("previousTo", params.previousTo)
   qs.set("limit", String(params.limit ?? 10))
 
-  return request<GenreTrending[]>(`/api/v1/tendencias/genres/trending?${qs.toString()}`, "Error al cargar géneros en tendencia")
+  return publicRequest<GenreTrending[]>(`/api/v1/tendencias/genres/trending?${qs.toString()}`, "Error al cargar géneros en tendencia")
 }
 
 export async function getMostDiscussedEvents(params?: {
@@ -89,7 +89,7 @@ export async function getMostDiscussedEvents(params?: {
   if (params?.to) qs.set("to", params.to)
   qs.set("limit", String(params?.limit ?? 10))
 
-  return request<EventMostDiscussed[]>(`/api/v1/tendencias/events/most-discussed?${qs.toString()}`, "Error al cargar eventos más comentados")
+  return publicRequest<EventMostDiscussed[]>(`/api/v1/tendencias/events/most-discussed?${qs.toString()}`, "Error al cargar eventos más comentados")
 }
 
 export async function getHighestSellThroughEvents(params?: {
@@ -102,7 +102,7 @@ export async function getHighestSellThroughEvents(params?: {
   if (params?.to) qs.set("to", params.to)
   qs.set("limit", String(params?.limit ?? 10))
 
-  return request<EventHighestSellThrough[]>(`/api/v1/tendencias/events/highest-sell-through?${qs.toString()}`, "Error al cargar eventos con mejor sell-through")
+  return publicRequest<EventHighestSellThrough[]>(`/api/v1/tendencias/events/highest-sell-through?${qs.toString()}`, "Error al cargar eventos con mejor sell-through")
 }
 
 // ── Administración de medios (rol ADMIN) ─────────────────────────────────────

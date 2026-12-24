@@ -1,9 +1,5 @@
-"use client"
-
-import { useEffect, useState } from "react"
-import { useParams, useSearchParams } from "next/navigation"
+import type { Metadata } from "next"
 import {
-  Loader2,
   AlertCircle,
   Music2,
   Layers,
@@ -13,7 +9,6 @@ import {
   SlidersHorizontal,
 } from "lucide-react"
 import { getPublicRider, RIDER_ITEM_CATEGORY_LABELS, isHospitalityCategory } from "@/lib/api/rider"
-import type { PublicRiderResponse } from "@/lib/api/types/rider"
 
 const STAGE_ELEMENT_ICONS: Record<string, string> = {
   DRUM_KIT: "🥁", GUITAR_AMP: "🎸", BASS_AMP: "🔊", VOCAL_MIC: "🎤",
@@ -53,32 +48,19 @@ function Field({ label, value }: { label: string; value?: string | number | null
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default function PublicRiderPage() {
-  const { token } = useParams<{ token: string }>()
-  const searchParams = useSearchParams()
-  const riderId = searchParams.get("riderId") ?? ""
+/** El enlace es la llave: no debe acabar en un buscador. */
+export const metadata: Metadata = { title: "Rider · GresK", robots: { index: false } }
 
-  const [rider, setRider] = useState<PublicRiderResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError]     = useState(false)
+interface Props {
+  params: Promise<{ token: string }>
+  searchParams: Promise<{ riderId?: string }>
+}
 
-  useEffect(() => {
-    const request = riderId
-      ? getPublicRider(riderId, token)
-      : Promise.reject(new Error("missing riderId"))
-    request
-      .then(setRider)
-      .catch(() => setError(true))
-      .finally(() => setLoading(false))
-  }, [riderId, token])
+export default async function PublicRiderPage({ params, searchParams }: Props) {
+  const [{ token }, { riderId }] = await Promise.all([params, searchParams])
+  const rider = riderId ? await getPublicRider(riderId, token).catch(() => null) : null
 
-  if (loading) return (
-    <div className="flex min-h-screen items-center justify-center bg-white">
-      <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-    </div>
-  )
-
-  if (error || !rider) return (
+  if (!rider) return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white text-center px-4">
       <AlertCircle className="h-10 w-10 text-gray-300" />
       <p className="font-black text-black">Rider no disponible</p>
@@ -100,7 +82,7 @@ export default function PublicRiderPage() {
             <span className="rounded-full bg-black px-3 py-0.5 text-xs font-bold text-white">
               {rider.status === "PUBLISHED" ? "Listo" : "Borrador"}
             </span>
-            <span className="text-xs text-gray-400">Actualizado el {new Date(rider.updatedAt).toLocaleDateString("es-ES")}</span>
+            <span className="text-xs text-gray-400">Actualizado el {new Date(rider.updatedAt).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}</span>
           </div>
         </div>
       </header>

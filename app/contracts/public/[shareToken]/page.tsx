@@ -1,10 +1,6 @@
-"use client"
-
+import type { Metadata } from "next"
 import Image from "next/image"
-import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
 import {
-  Loader2,
   AlertCircle,
   Mic2,
   Users,
@@ -13,7 +9,7 @@ import {
   FileSignature,
 } from "lucide-react"
 import { getPublicContract } from "@/lib/api/contract"
-import type { PublicContractResponse, ContractStatus, ContractType } from "@/lib/api/types/contract"
+import type { ContractStatus, ContractType } from "@/lib/api/types/contract"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -46,7 +42,7 @@ const TYPE_ICON: Record<ContractType, React.ReactNode> = {
 
 function formatDate(iso: string | null) {
   if (!iso) return "—"
-  return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })
+  return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" })
 }
 
 function formatCurrency(amount: number | null, currency: string | null) {
@@ -65,35 +61,17 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default function PublicContractPage() {
-  const { shareToken } = useParams<{ shareToken: string }>()
+/** El enlace es la llave: no debe acabar en un buscador. */
+export const metadata: Metadata = { title: "Contrato · GresK", robots: { index: false } }
 
-  const [contract, setContract] = useState<PublicContractResponse | null>(null)
-  const [loading, setLoading]   = useState(true)
-  const [error, setError]       = useState<string | null>(null)
+export default async function PublicContractPage({ params }: { params: Promise<{ shareToken: string }> }) {
+  const contract = await getPublicContract((await params).shareToken).catch(() => null)
 
-  useEffect(() => {
-    getPublicContract(shareToken)
-      .then(setContract)
-      .catch(() => setError("Este contrato no está disponible o el enlace ha caducado."))
-      .finally(() => setLoading(false))
-  }, [shareToken])
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-white">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-400" />
-      </div>
-    )
-  }
-
-  if (error || !contract) {
+  if (!contract) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-white px-4">
         <AlertCircle className="mb-4 h-10 w-10 text-gray-300" />
-        <p className="text-center text-sm text-gray-500">
-          {error ?? "Contrato no disponible"}
-        </p>
+        <p className="text-center text-sm text-gray-500">Este contrato no está disponible o el enlace ha caducado.</p>
       </div>
     )
   }

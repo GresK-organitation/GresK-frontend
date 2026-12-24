@@ -1,8 +1,5 @@
-"use client"
-
-import type { ReactNode } from "react"
+import { Suspense, type ReactNode } from "react"
 import Link from "next/link"
-import { useLoad } from "@/hooks/use-load"
 import {
   getMostReviewedArtists,
   getTopRatedArtists,
@@ -12,7 +9,7 @@ import {
   getHighestSellThroughEvents,
 } from "@/lib/api/trends"
 
-// ── Helpers de fecha (mismo patrón que tendencias-view.tsx) ──────────────────
+// ── Helpers de fecha ──────────────────
 
 function daysAgo(days: number): string {
   return new Date(Date.now() - days * 24 * 3600000).toISOString().slice(0, 10)
@@ -128,49 +125,50 @@ interface Props extends RankingQuery {
 
 /** Un ranking a ancho completo: el #01 en un bloque naranja y el resto en filas. Cada fila enlaza a su ficha. */
 export function RankingCard({ id, label, limit, days, minReviews, note }: Props) {
-  const { data: rows, error, loading } = useLoad([id, limit, days, minReviews].join(":"), () =>
-    fetchRanking(id, { limit, days, minReviews }),
-  )
-  const [first, ...rest] = rows ?? []
-
   return (
     <div className="bg-white p-5">
       <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-black/50">{label}</p>
       {note && <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-black/35">{note}</p>}
 
-      {loading ? (
-        <div className="mt-3 h-24 w-full animate-pulse bg-black/10" />
-      ) : error || !first ? (
-        <p className="py-6 font-mono text-xs font-bold uppercase tracking-widest text-black/40">SIN DATOS</p>
-      ) : (
-        <>
-          <MaybeLink
-            href={first.href}
-            className="group -mx-5 mt-3 flex items-center gap-4 bg-[#FF3B00] px-5 py-5 text-white transition-colors hover:bg-black"
-          >
-            <span className="font-mono text-5xl font-black leading-none">#01</span>
-            <div className="min-w-0 flex-1">
-              <p className="break-words font-sans text-2xl font-black uppercase leading-tight">{first.label}</p>
-              <p className="mt-1 font-mono text-xs font-bold text-white/80">{first.value}</p>
-            </div>
-            {first.href && <span className="shrink-0 font-mono text-2xl font-black">-&gt;</span>}
-          </MaybeLink>
-
-          <div className="mt-1 flex flex-col">
-            {rest.map((row, i) => (
-              <MaybeLink
-                key={`${row.label}-${i}`}
-                href={row.href}
-                className="group flex items-center gap-3 border-t border-black/15 py-3 transition-colors hover:bg-black/5 first:border-t-0"
-              >
-                <span className="font-mono text-sm font-black text-black/40">{String(i + 2).padStart(2, "0")}</span>
-                <p className="min-w-0 flex-1 truncate font-sans text-sm font-bold uppercase text-black">{row.label}</p>
-                <p className="shrink-0 font-mono text-[11px] text-black/50">{row.value}</p>
-              </MaybeLink>
-            ))}
-          </div>
-        </>
-      )}
+      <Suspense key={`${days}:${minReviews}`} fallback={<div className="mt-3 h-24 w-full animate-pulse bg-black/10" />}>
+        <Rows id={id} query={{ limit, days, minReviews }} />
+      </Suspense>
     </div>
+  )
+}
+
+async function Rows({ id, query }: { id: RankingId; query: RankingQuery }) {
+  const [first, ...rest] = await fetchRanking(id, query).catch(() => [])
+  if (!first) {
+    return <p className="py-6 font-mono text-xs font-bold uppercase tracking-widest text-black/40">SIN DATOS</p>
+  }
+  return (
+    <>
+      <MaybeLink
+        href={first.href}
+        className="group -mx-5 mt-3 flex items-center gap-4 bg-[#FF3B00] px-5 py-5 text-white transition-colors hover:bg-black"
+      >
+        <span className="font-mono text-5xl font-black leading-none">#01</span>
+        <div className="min-w-0 flex-1">
+          <p className="break-words font-sans text-2xl font-black uppercase leading-tight">{first.label}</p>
+          <p className="mt-1 font-mono text-xs font-bold text-white/80">{first.value}</p>
+        </div>
+        {first.href && <span className="shrink-0 font-mono text-2xl font-black">-&gt;</span>}
+      </MaybeLink>
+
+      <div className="mt-1 flex flex-col">
+        {rest.map((row, i) => (
+          <MaybeLink
+            key={`${row.label}-${i}`}
+            href={row.href}
+            className="group flex items-center gap-3 border-t border-black/15 py-3 transition-colors hover:bg-black/5 first:border-t-0"
+          >
+            <span className="font-mono text-sm font-black text-black/40">{String(i + 2).padStart(2, "0")}</span>
+            <p className="min-w-0 flex-1 truncate font-sans text-sm font-bold uppercase text-black">{row.label}</p>
+            <p className="shrink-0 font-mono text-[11px] text-black/50">{row.value}</p>
+          </MaybeLink>
+        ))}
+      </div>
+    </>
   )
 }

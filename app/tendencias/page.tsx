@@ -1,13 +1,16 @@
-import { Suspense } from "react"
+import type { Metadata } from "next"
 import { EditorialShell } from "@/components/ui/editorial"
-import { RankingsView } from "@/components/tendencias/rankings-view"
+import { RankingsView, type RankingsParams } from "@/components/tendencias/rankings-view"
 
-export default function TendenciasPage() {
+export const metadata: Metadata = {
+  title: "Rankings · GresK",
+  description: "Los artistas, salas y conciertos que más dan que hablar.",
+}
+
+export default async function TendenciasPage({ searchParams }: { searchParams: Promise<RankingsParams> }) {
   return (
     <EditorialShell>
-      <Suspense fallback={null}>
-        <RankingsView />
-      </Suspense>
+      <RankingsView params={await searchParams} />
     </EditorialShell>
   )
 }

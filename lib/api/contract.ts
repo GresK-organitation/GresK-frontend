@@ -1,4 +1,4 @@
-import { apiError, publicFetch, authedFetch, request } from "./client"
+import { apiError, publicRequest, authedFetch, request } from "./client"
 import { allPages } from "./page"
 import type {
   Blueprint,
@@ -93,11 +93,7 @@ export function isShareable(status: ContractStatus): boolean {
 }
 
 export async function getPublicContract(shareToken: string): Promise<PublicContractResponse> {
-  const res = await publicFetch(`/api/v1/contracts/public/${shareToken}`)
-  if (!res.ok) {
-    throw await apiError(res, "Contrato no disponible")
-  }
-  return res.json()
+  return publicRequest(`/api/v1/contracts/public/${shareToken}`, "Contrato no disponible")
 }
 
 /** Todo lo que ha pasado con el contrato, lo último primero. */

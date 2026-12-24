@@ -14,8 +14,6 @@ export interface AddressResponse {
   street: string
   city: string
   country: string
-  latitude: number
-  longitude: number
 }
 
 /** Resultado del autocompletado — combina catálogo propio con sugerencias externas. */

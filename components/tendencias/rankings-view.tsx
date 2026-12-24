@@ -1,7 +1,4 @@
-"use client"
-
-import { useState } from "react"
-import { useSearchParams } from "next/navigation"
+import Link from "next/link"
 import { EditorialBackLink } from "@/components/ui/editorial"
 import {
   RankingCard,
@@ -21,15 +18,27 @@ const chipClass = (active: boolean) =>
     active ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white"
   }`
 
+/** `?ranking=` destaca una categoría; `?dias=` y `?min=` son los filtros. */
+export interface RankingsParams {
+  ranking?: string
+  dias?: string
+  min?: string
+}
+
 /**
  * Pantalla de Rankings (destino de "Ver todo" en Inicio): las seis categorías con su
  * top 10. Si llega `?ranking=<id>`, esa categoría va primera y a ancho completo.
  */
-export function RankingsView() {
-  const params = useSearchParams()
-  const selectedId = RANKINGS.find((r) => r.id === params.get("ranking"))?.id ?? null
-  const [days, setDays] = useState(RANKING_WINDOW_DAYS)
-  const [minReviews, setMinReviews] = useState(3)
+export function RankingsView({ params }: { params: RankingsParams }) {
+  const selectedId = RANKINGS.find((r) => r.id === params.ranking)?.id ?? null
+  const days = PERIODS.find((p) => String(p.days) === params.dias)?.days ?? RANKING_WINDOW_DAYS
+  const minReviews = MIN_REVIEWS_OPTIONS.find((n) => String(n) === params.min) ?? MIN_REVIEWS_OPTIONS[0]
+
+  const hrefWith = (change: { dias?: number; min?: number }) => {
+    const query = new URLSearchParams({ dias: String(change.dias ?? days), min: String(change.min ?? minReviews) })
+    if (selectedId) query.set("ranking", selectedId)
+    return `/tendencias?${query}`
+  }
 
   const ordered = selectedId
     ? [...RANKINGS.filter((r) => r.id === selectedId), ...RANKINGS.filter((r) => r.id !== selectedId)]
@@ -50,9 +59,9 @@ export function RankingsView() {
             PERIODO
           </span>
           {PERIODS.map((p) => (
-            <button key={p.days} onClick={() => setDays(p.days)} className={chipClass(days === p.days)}>
+            <Link key={p.days} href={hrefWith({ dias: p.days })} replace scroll={false} aria-current={days === p.days} className={chipClass(days === p.days)}>
               [ {p.label} ]
-            </button>
+            </Link>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -60,9 +69,9 @@ export function RankingsView() {
             MÍN. RESEÑAS
           </span>
           {MIN_REVIEWS_OPTIONS.map((n) => (
-            <button key={n} onClick={() => setMinReviews(n)} className={chipClass(minReviews === n)}>
+            <Link key={n} href={hrefWith({ min: n })} replace scroll={false} aria-current={minReviews === n} className={chipClass(minReviews === n)}>
               [ {n} ]
-            </button>
+            </Link>
           ))}
         </div>
       </div>
