@@ -365,9 +365,9 @@ function RosterMemberForm({
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">{label}</label>
+    <label className="block">
+      <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">{label}</span>
       {children}
-    </div>
+    </label>
   )
 }

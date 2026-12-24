@@ -202,14 +202,14 @@ function Field({
   className?: string
 }) {
   return (
-    <div className={className}>
-      <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
+    <label className={`block ${className}`}>
+      <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
         {label}
-      </label>
-      <div className="mt-1.5 border border-black bg-white p-3 focus-within:bg-[#F4F1EA]">
+      </span>
+      <span className="mt-1.5 block border border-black bg-white p-3 focus-within:bg-[#F4F1EA]">
         {children}
-      </div>
-    </div>
+      </span>
+    </label>
   )
 }
 
