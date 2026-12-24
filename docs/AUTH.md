@@ -42,7 +42,7 @@ niega el backend.
 
 ## Contraseñas
 
-Mínimo `MIN_PASSWORD_LENGTH` (`lib/api/auth.ts`). El backend rechaza además las más comunes, con un mensaje que se
+Mínimo `MIN_PASSWORD_LENGTH` (`lib/api/account.ts`). El backend rechaza además las más comunes, con un mensaje que se
 enseña tal cual.
 
 ## Dominios

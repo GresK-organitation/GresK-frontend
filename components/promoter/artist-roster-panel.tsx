@@ -9,9 +9,9 @@ import { errorMessage } from "@/lib/toast"
 import { ApiError } from "@/lib/api/client"
 
 const ROLE_LABELS: Record<RosterRole, string> = {
-  BOOKING_AGENT: "Booking",
-  MANAGEMENT: "Management",
-  TOUR_MANAGER: "Tour manager",
+  BOOKING_AGENT: "Contratación",
+  MANAGEMENT: "Representación",
+  TOUR_MANAGER: "Jefe de gira",
   PR: "PR",
   LEGAL: "Legal",
   OTHER: "Otro",
@@ -41,7 +41,7 @@ export function ArtistRosterPanel({ artistId }: { artistId: string }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
-          Roster de representación
+          Equipo del artista
         </p>
         <button
           onClick={() => { setEditing(null); setShowForm((v) => !v) }}
@@ -64,12 +64,12 @@ export function ArtistRosterPanel({ artistId }: { artistId: string }) {
       {loading && (
         <div className="flex items-center gap-2 border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Cargando roster…
+          Cargando el equipo…
         </div>
       )}
 
       {!loading && error && (
-        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{errorMessage(error, "No se pudo cargar el roster")}</div>
+        <div className="border border-black bg-white p-4 font-mono text-xs uppercase tracking-widest text-black/60">{errorMessage(error, "No se pudo cargar el equipo")}</div>
       )}
 
       {!loading && !error && (
@@ -85,7 +85,7 @@ export function ArtistRosterPanel({ artistId }: { artistId: string }) {
 
           {visible.length === 0 ? (
             <div className="border border-dashed border-black/40 bg-white p-6 text-center font-mono text-xs uppercase tracking-widest text-black/65">
-              Sin contactos en el roster todavía.
+              Todavía no hay contactos en el equipo.
             </div>
           ) : (
             <div className="space-y-3">

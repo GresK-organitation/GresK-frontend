@@ -123,8 +123,8 @@ function LastMinuteDetailPage() {
   if (!event) {
     return (
       <EditorialShell>
-        <EditorialBackLink href="/feed" label="VOLVER AL FEED" />
-        <EmptyBlock title="[ FLASH DEAL NO ENCONTRADO ]" />
+        <EditorialBackLink href="/feed" label="VOLVER AL INICIO" />
+        <EmptyBlock title="[ OFERTA NO ENCONTRADA ]" />
       </EditorialShell>
     )
   }
@@ -158,7 +158,7 @@ function LastMinuteDetailPage() {
 
       <main className="mx-auto max-w-6xl px-4 pt-24 pb-32 md:px-8">
         {/* Back */}
-        <EditorialBackLink href="/feed" label="VOLVER AL FEED" />
+        <EditorialBackLink href="/feed" label="VOLVER AL INICIO" />
 
         {/* Flash deal banner */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-black bg-black p-4 text-white">
@@ -168,7 +168,7 @@ function LastMinuteDetailPage() {
             </div>
             <div>
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FF3B00]">
-                [ FLASH DEAL · GRESK ]
+                [ ÚLTIMA HORA · GRESK ]
               </p>
               <p className="font-sans text-sm font-black uppercase">Oferta relámpago exclusiva</p>
             </div>
@@ -305,7 +305,7 @@ function LastMinuteDetailPage() {
             <div className="mt-4 flex flex-col gap-4 border border-black bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-black/50">
-                  {hasDiscount ? "PRECIO FLASH" : "PRECIO"}
+                  {hasDiscount ? "PRECIO REBAJADO" : "PRECIO"}
                 </p>
                 <div className="mt-1 flex items-baseline gap-2">
                   <span className="font-mono text-4xl font-black text-black">

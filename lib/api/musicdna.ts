@@ -74,7 +74,7 @@ export async function getPublicMusicDnaCard(shareToken: string): Promise<PublicM
  * backend cuenta una vez por carta, canal y día. 202 sin body.
  */
 export async function recordMusicDnaCardShare(shareToken: string, channel: MusicDnaShareChannel): Promise<void> {
-  await request(`/api/v1/music-dna/cards/${shareToken}/shares`, "Error al registrar el share", "POST", { channel })
+  await request(`/api/v1/music-dna/cards/${shareToken}/shares`, "Error al registrar que se ha compartido", "POST", { channel })
 }
 
 /**
@@ -85,7 +85,7 @@ export async function getEventMusicDnaInsights(eventId: string): Promise<EventMu
   const res = await authedFetch(`/api/v1/events/${eventId}/music-dna-insights`)
   if (res.status === 404) return null
   if (!res.ok) {
-    throw await apiError(res, "Error al cargar los insights de ADN musical")
+    throw await apiError(res, "Error al cargar el ADN musical del público")
   }
   return res.json()
 }

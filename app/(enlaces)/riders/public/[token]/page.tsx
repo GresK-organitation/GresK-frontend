@@ -91,7 +91,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
 
         {/* Sound check */}
         {(rider.soundCheckDurationMinutes || rider.soundCheckNotes) && (
-          <Section icon={<Music2 className="h-3.5 w-3.5" />} title="Sound Check">
+          <Section icon={<Music2 className="h-3.5 w-3.5" />} title="Prueba de sonido">
             <div className="grid grid-cols-2 gap-4">
               <Field label="Duración" value={rider.soundCheckDurationMinutes ? `${rider.soundCheckDurationMinutes} min` : null} />
             </div>
@@ -158,7 +158,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
                 <Field label="Tomas corriente" value={sd.powerOutlets} />
                 {sd.hasDrumRiser && (
                   <div className="col-span-2 flex items-center gap-1.5 text-sm font-semibold text-black">
-                    <CheckCircle2 className="h-4 w-4" /> Drum riser necesario
+                    <CheckCircle2 className="h-4 w-4" /> Tarima de batería necesaria
                   </div>
                 )}
               </div>
@@ -167,7 +167,7 @@ export default async function PublicRiderPage({ params, searchParams }: Props) {
             {rider.stageElements.length > 0 && (
               <div>
                 <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                  Stage plot ({rider.stageElements.length} elementos)
+                  Plano de escenario ({rider.stageElements.length} elementos)
                 </p>
                 {/* Visual stage plot */}
                 <div className="rounded-2xl border border-gray-200 bg-gray-50 p-1">

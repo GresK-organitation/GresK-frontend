@@ -82,7 +82,7 @@ export async function skipMilestone(
 export async function getVenueGantt(filters: GetVenueGanttFilters): Promise<VenueGanttRow[]> {
   const qs = new URLSearchParams({ from: filters.from, to: filters.to })
   if (filters.venueId) qs.set("venueId", filters.venueId)
-  return request<VenueGanttRow[]>(`/api/v1/bookings/venues/gantt?${qs.toString()}`, "Error al cargar el Gantt")
+  return request<VenueGanttRow[]>(`/api/v1/bookings/venues/gantt?${qs.toString()}`, "Error al cargar el calendario por recinto")
 }
 
 /** `null` si la reserva todavía no tiene. */

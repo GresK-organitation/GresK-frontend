@@ -73,7 +73,7 @@ export default function VenuesPage() {
                 </h2>
                 <p className="mt-1 max-w-lg font-mono text-xs opacity-60">
                   {isAdmin
-                    ? "Nombre y dirección para empezar — luego completas aforos, curfew, licencia y carga/descarga en su ficha."
+                    ? "Nombre y dirección para empezar — luego completas aforos, hora límite, licencia y carga/descarga en su ficha."
                     : "Nombre y dirección para empezar. Queda pendiente hasta que el equipo de Gresk verifique su ficha técnica."}
                 </p>
               </div>
@@ -120,7 +120,7 @@ export default function VenuesPage() {
 
 function VenueCard({ venue }: { venue: VenueResponse }) {
   const missing = [
-    !venue.curfewPolicy && "Curfew",
+    !venue.curfewPolicy && "Hora límite",
     !venue.evacuationPlan && "Plan de evacuación",
     venue.licenses.length === 0 && "Licencia",
     !venue.loadingDockSpec && "Carga/descarga",

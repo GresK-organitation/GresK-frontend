@@ -164,7 +164,7 @@ export async function removeDiscount(id: string): Promise<EventResponse> {
 }
 
 export async function updateEarlyAccess(id: string, payload: EarlyAccessPayload): Promise<void> {
-  await request(`/api/v1/events/${id}/early-access`, "Error al configurar el Early Access", "PUT", payload)
+  await request(`/api/v1/events/${id}/early-access`, "Error al configurar el Acceso anticipado", "PUT", payload)
 }
 
 export async function getCalendarEvents(

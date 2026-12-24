@@ -41,7 +41,7 @@ const SUBCATEGORY_LABEL: Record<CostSubcategory, string> = {
   INSURANCE: "Seguro",
   VAT_TAX: "IVA / impuestos",
   SGAE_ROYALTIES: "Derechos SGAE",
-  TICKETING_COMMISSION: "Comisión ticketing",
+  TICKETING_COMMISSION: "Comisión de venta de entradas",
   BAR_PERCENTAGE: "Porcentaje de barra",
   OTHER: "Otros",
 }

@@ -272,8 +272,8 @@ export default function FinancePage() {
         </section>
 
         <p className="mb-14 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
-          <span className="flex items-center gap-1.5"><TrendingUp className="h-3 w-3" />Ticket medio {(dashboard?.avgTicketPrice ?? 0).toFixed(0)}€</span>
-          <span>Sell-through {(dashboard?.sellThrough ?? 0).toFixed(0)}%</span>
+          <span className="flex items-center gap-1.5"><TrendingUp className="h-3 w-3" />Entrada media {(dashboard?.avgTicketPrice ?? 0).toFixed(0)}€</span>
+          <span>Aforo vendido {(dashboard?.sellThrough ?? 0).toFixed(0)}%</span>
           {overview?.truncated && <span>{`// Resumen de los ${overview.eventsAnalyzed} eventos más recientes`}</span>}
         </p>
 

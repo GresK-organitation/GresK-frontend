@@ -31,7 +31,7 @@ export function ArtistTractionPanel({ artistId }: { artistId: string }) {
         {!spotifyLoading && !spotifyError && !spotify && (
           <div className="border border-dashed border-black/40 bg-white p-6 text-center font-mono text-xs uppercase tracking-widest text-black/65">
             Sin datos de Spotify todavía — vincula el artista a un perfil de Spotify al editarlo, o espera al
-            próximo snapshot (se recolecta cada 3 días).
+            próximo recuento (se hace cada 3 días).
           </div>
         )}
 
@@ -67,7 +67,7 @@ export function ArtistTractionPanel({ artistId }: { artistId: string }) {
               </div>
             </div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
-              Snapshot del {spotify.snapshotDate}
+              Datos del {spotify.snapshotDate}
               {spotify.lastReleaseDate ? ` · Último lanzamiento: ${spotify.lastReleaseDate}` : ""}
             </p>
           </>
@@ -97,7 +97,7 @@ export function ArtistTractionPanel({ artistId }: { artistId: string }) {
 
       {!loading && !error && !snapshot && (
         <div className="border border-dashed border-black/40 bg-white p-6 text-center font-mono text-xs uppercase tracking-widest text-black/65">
-          Aún no hay datos de tracción para este artista — el snapshot se genera cada 3 días.
+          Aún no hay datos de tracción para este artista — se leen cada 3 días.
         </div>
       )}
 
@@ -124,7 +124,7 @@ export function ArtistTractionPanel({ artistId }: { artistId: string }) {
             </div>
           </div>
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
-            Snapshot del {snapshot.snapshotDate}
+            Datos del {snapshot.snapshotDate}
           </p>
         </>
       )}

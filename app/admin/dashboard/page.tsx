@@ -353,7 +353,7 @@ export default function AdminDashboardPage() {
       setNewSourceUrl("")
       await fetchFeedSources()
     } catch {
-      setCreateError("Error al añadir el medio (¿feed duplicado?)")
+      setCreateError("Error al añadir el medio (¿ya existe?)")
     } finally {
       setCreatingSource(false)
     }
@@ -647,7 +647,7 @@ export default function AdminDashboardPage() {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Feed URL</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Dirección RSS</label>
                 <input
                   type="url"
                   required
@@ -691,7 +691,7 @@ export default function AdminDashboardPage() {
                     <thead>
                       <tr className="border-b border-gray-100 bg-gray-50">
                         <th className="px-5 py-3 text-left font-bold text-xs uppercase tracking-widest text-gray-500">Nombre</th>
-                        <th className="px-5 py-3 text-left font-bold text-xs uppercase tracking-widest text-gray-500 hidden md:table-cell">Feed URL</th>
+                        <th className="px-5 py-3 text-left font-bold text-xs uppercase tracking-widest text-gray-500 hidden md:table-cell">Dirección RSS</th>
                         <th className="px-5 py-3 text-left font-bold text-xs uppercase tracking-widest text-gray-500">Estado</th>
                         <th className="px-5 py-3 text-right font-bold text-xs uppercase tracking-widest text-gray-500">Acción</th>
                       </tr>

@@ -21,7 +21,7 @@ import type { ShowTabId } from "@/components/promoter/show/show-tabs"
 const TYPE_LABEL: Record<ContractType, string> = {
   PERFORMANCE: "Actuación",
   REPRESENTATION: "Representación",
-  TICKETING: "Ticketing",
+  TICKETING: "Venta de entradas",
   PRIVATE_FESTIVAL: "Festival privado",
 }
 

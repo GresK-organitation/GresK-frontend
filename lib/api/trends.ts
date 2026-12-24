@@ -102,7 +102,7 @@ export async function getHighestSellThroughEvents(params?: {
   if (params?.to) qs.set("to", params.to)
   qs.set("limit", String(params?.limit ?? 10))
 
-  return publicRequest<EventHighestSellThrough[]>(`/api/v1/tendencias/events/highest-sell-through?${qs.toString()}`, "Error al cargar eventos con mejor sell-through")
+  return publicRequest<EventHighestSellThrough[]>(`/api/v1/tendencias/events/highest-sell-through?${qs.toString()}`, "Error al cargar los eventos que más venden")
 }
 
 // ── Administración de medios (rol ADMIN) ─────────────────────────────────────

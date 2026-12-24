@@ -14,10 +14,6 @@ import type {
   VenueSearchResult,
 } from "./types/venue"
 
-export const DAYS_OF_WEEK = [
-  "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY",
-] as const
-
 // ── Helper de error ──────────────────────────────────────────────────────────
 // ── Recintos ─────────────────────────────────────────────────────────────────
 
@@ -71,7 +67,7 @@ export async function addCapacityConfiguration(
 }
 
 export async function updateCurfew(venueId: string, payload: CurfewPayload): Promise<VenueResponse> {
-  return request<VenueResponse>(`/api/v1/venues/${venueId}/curfew`, "Error al guardar el curfew", "PUT", payload)
+  return request<VenueResponse>(`/api/v1/venues/${venueId}/curfew`, "Error al guardar la hora límite", "PUT", payload)
 }
 
 export async function updateEvacuationPlan(venueId: string, payload: EvacuationPlanPayload): Promise<VenueResponse> {

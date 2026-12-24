@@ -42,7 +42,7 @@ import { errorMessage, toast } from "@/lib/toast"
 const CLASSIFICATION_META: Record<EmailClassification, { label: string }> = {
   RIDER:        { label: "Rider técnico" },
   CACHE:        { label: "Caché / Honorarios" },
-  HORARIO:      { label: "Horario / Soundcheck" },
+  HORARIO:      { label: "Horario / Prueba de sonido" },
   CONTRATO:     { label: "Contrato" },
   LOGISTICA:    { label: "Logística" },
   CONFIRMACION: { label: "Confirmación" },
@@ -445,7 +445,7 @@ export default function EmailDetailPage() {
                       <p className="mt-1 font-mono text-[11px] text-black/70">
                         {email.processingStatus === "DEAD_LETTER"
                           ? "Este email superó el límite de reintentos y no pudo ser procesado."
-                          : "El pipeline de IA encontró un error. Se reintentará automáticamente."}
+                          : "La IA no ha podido leerlo. Se reintentará solo."}
                       </p>
                       {email.lastError && (
                         <p className="mt-2 break-words font-mono text-[11px] text-black/65">Motivo: {PROCESSING_ERRORS[email.lastError]}</p>

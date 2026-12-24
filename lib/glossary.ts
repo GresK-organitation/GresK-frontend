@@ -11,12 +11,12 @@ export interface GlossaryEntry {
 
 export const GLOSSARY = {
   opcion: {
-    label: "Opción (hold)",
+    label: "Opción",
     text: "Fecha reservada de palabra o por escrito mientras cierras los detalles. Caduca: si no la confirmas a tiempo, se libera.",
   },
   hold: {
-    label: "Hold",
-    text: "Reserva provisional de una fecha con un artista. Hold 1 es la primera opción; Hold 2, la segunda en cola si el primero cae.",
+    label: "Opción de fecha",
+    text: "Reserva provisional de una fecha con un artista. La opción 1 tiene prioridad; la 2 espera por si la primera cae. En inglés, «hold».",
   },
   exclusividad: {
     label: "Exclusividad",
@@ -28,7 +28,7 @@ export const GLOSSARY = {
   },
   tipocontrato: {
     label: "Tipo de contrato",
-    text: "Actuación: un concierto concreto. Representación: management del artista. Ticketing: venta de entradas. Festival privado: actuación en un evento cerrado.",
+    text: "Actuación: un concierto concreto. Representación: llevar la carrera del artista. Venta de entradas: acuerdo con quien las vende. Festival privado: actuación en un evento cerrado.",
   },
   clausula: {
     label: "Cláusula",
@@ -75,7 +75,7 @@ export const GLOSSARY = {
     text: "Parte del caché que se retiene y se ingresa a Hacienda al pagar a un artista, según su residencia fiscal.",
   },
   gantt: {
-    label: "Vista Gantt",
+    label: "Calendario por recinto",
     text: "Calendario en barras: cada reserva es una barra de fecha a fecha, para ver solapes de un vistazo.",
   },
   bringthem: {

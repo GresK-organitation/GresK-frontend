@@ -117,7 +117,7 @@ function TicketQrPage() {
           className="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 transition-colors hover:text-black"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al feed
+          Volver al inicio
         </Link>
 
         {/* Header success */}
@@ -174,7 +174,7 @@ function TicketQrPage() {
                 <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
                   QR no disponible
                 </p>
-                {!invalid && <p className="text-[10px] text-gray-400">Muestra el ID de ticket en taquilla</p>}
+                {!invalid && <p className="text-[10px] text-gray-400">Enseña el número de la entrada en taquilla</p>}
               </div>
             ) : (
               <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">

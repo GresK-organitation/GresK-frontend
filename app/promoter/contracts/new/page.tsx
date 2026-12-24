@@ -48,7 +48,7 @@ import { errorMessage, loadFailed, toast } from "@/lib/toast"
 
 const TYPES: { value: ContractType; text: string }[] = [
   { value: "PERFORMANCE", text: "Un concierto concreto." },
-  { value: "REPRESENTATION", text: "Management del artista." },
+  { value: "REPRESENTATION", text: "Llevar la carrera del artista." },
   { value: "TICKETING", text: "Venta de entradas." },
   { value: "PRIVATE_FESTIVAL", text: "Actuación en un evento cerrado." },
 ]

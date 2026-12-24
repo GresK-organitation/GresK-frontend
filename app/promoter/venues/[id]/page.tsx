@@ -1,5 +1,6 @@
 "use client"
 
+import { BOOKING_STATUS_LABEL } from "@/lib/promoter/booking-status"
 import { useLoad } from "@/hooks/use-load"
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
@@ -214,15 +215,7 @@ function Field({
 
 const inputCls = "w-full bg-transparent font-mono text-sm text-black outline-none placeholder:text-black/55"
 
-// ── Bookings del recinto ─────────────────────────────────────────────────────
-
-const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
-  HOLD_1: "Hold 1",
-  HOLD_2: "Hold 2",
-  CONFIRMED: "Confirmado",
-  EXPIRED: "Caducada",
-  CANCELLED: "Cancelado",
-}
+// ── Reservas del recinto ─────────────────────────────────────────────────────
 
 const BOOKING_STATUS_STYLE: Record<BookingStatus, string> = {
   HOLD_1: editorialStatusBadge("warning"),
@@ -262,13 +255,13 @@ function BookingsSection({ venueId }: { venueId: string }) {
   return (
     <section className={`sticky top-8 p-6 ${EDITORIAL_CARD}`}>
       <div className="mb-4 flex items-center justify-between">
-        <SectionHeader icon={CalendarClock} title="Bookings" />
+        <SectionHeader icon={CalendarClock} title="Reservas de fecha" />
         <button
           onClick={() => setShowCreateModal(true)}
           className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]"
         >
           <Plus className="h-3 w-3" />
-          Nuevo hold
+          Nueva opción
         </button>
       </div>
 
@@ -453,7 +446,7 @@ function CurfewSection({
       onUpdate(updated)
       setEditing(false)
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al guardar el curfew")
+      setError(e instanceof Error ? e.message : "Error al guardar la hora límite")
     } finally {
       setSaving(false)
     }
@@ -462,7 +455,7 @@ function CurfewSection({
   return (
     <section className={`p-6 ${EDITORIAL_CARD}`}>
       <div className="flex items-center justify-between">
-        <SectionHeader icon={Volume2} title="Curfew" />
+        <SectionHeader icon={Volume2} title="Hora límite de ruido" />
         {!editing && !readOnly && (
           <button onClick={() => setEditing(true)} className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 transition-colors hover:text-[#FF3B00]">
             {venue.curfewPolicy ? "Editar" : "Configurar"}

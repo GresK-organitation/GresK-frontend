@@ -550,7 +550,7 @@ function VenueSection({
 
           {selectedVenue && (
             <Link href={`/promoter/venues/${selectedVenue.id}`} target="_blank" className="mt-4 inline-block font-mono text-[11px] font-bold uppercase tracking-widest text-black/60 hover:text-[#FF3B00]">
-              <MapPin className="mr-1 inline h-3 w-3" />Ver ficha técnica (curfew, evacuación, carga) -&gt;
+              <MapPin className="mr-1 inline h-3 w-3" />Ver ficha técnica (hora límite, evacuación, carga) -&gt;
             </Link>
           )}
         </>

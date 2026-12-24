@@ -1,5 +1,6 @@
 "use client"
 
+import { BOOKING_STATUS_LABEL } from "@/lib/promoter/booking-status"
 import { useLoad } from "@/hooks/use-load"
 import { useState } from "react"
 import { useParams, useRouter } from "next/navigation"
@@ -32,14 +33,6 @@ import {
 import { endOfDay, toDateInput, toInstant } from "@/lib/utils/date-input"
 import { toast } from "@/lib/toast"
 
-const STATUS_LABEL: Record<BookingStatus, string> = {
-  HOLD_1: "Hold 1",
-  HOLD_2: "Hold 2",
-  CONFIRMED: "Confirmado",
-  EXPIRED: "Caducada",
-  CANCELLED: "Cancelado",
-}
-
 const STATUS_STYLE: Record<BookingStatus, string> = {
   HOLD_1: editorialStatusBadge("warning"),
   HOLD_2: editorialStatusBadge("info"),
@@ -49,7 +42,7 @@ const STATUS_STYLE: Record<BookingStatus, string> = {
 }
 
 const PROMOTE_LABEL: Partial<Record<BookingStatus, string>> = {
-  HOLD_1: "Subir a Hold 2",
+  HOLD_1: "Pasar a Opción 2",
   HOLD_2: "Confirmar",
 }
 
@@ -216,7 +209,7 @@ export default function BookingDetailPage() {
   if (error && !booking) {
     return (
       <PromoterPage>
-        <EditorialBackLink href="/promoter/bookings" label="BOOKINGS" />
+        <EditorialBackLink href="/promoter/bookings" label="RESERVAS" />
         <EmptyBlock title={error} />
       </PromoterPage>
     )
@@ -232,11 +225,11 @@ export default function BookingDetailPage() {
 
   return (
     <PromoterPage>
-      <EditorialBackLink href="/promoter/bookings" label="BOOKINGS" />
+      <EditorialBackLink href="/promoter/bookings" label="RESERVAS DE FECHA" />
 
       {/* Header */}
       <div className="mb-8 border-b-2 border-black pb-4 sm:pb-6">
-        <span className={STATUS_STYLE[booking.status]}>{STATUS_LABEL[booking.status]}</span>
+        <span className={STATUS_STYLE[booking.status]}>{BOOKING_STATUS_LABEL[booking.status]}</span>
         <h1 className="editorial-title mt-3 font-sans text-[1.65rem] font-black uppercase leading-none tracking-tight text-black sm:text-5xl">
           {booking.artistName ?? "Artista"}
         </h1>
@@ -259,7 +252,7 @@ export default function BookingDetailPage() {
       {booking.status === "CONFIRMED" && (
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border border-black bg-black p-5 text-white">
           <div>
-            <p className="font-sans text-sm font-black uppercase tracking-tight">Hold confirmado — listo para producir</p>
+            <p className="font-sans text-sm font-black uppercase tracking-tight">Fecha confirmada, lista para producir</p>
             <p className="mt-1 font-mono text-[11px] text-white/60">Crea la producción con el artista y la fecha ya cargados.</p>
           </div>
           <button

@@ -81,7 +81,7 @@ export function EditProfileModal({
           <div>
             <p className="font-sans text-sm font-black uppercase text-black">Cuenta privada</p>
             <p className="mt-0.5 font-mono text-[11px] text-black/50">
-              Solo tus followers aceptados verán tu lista de seguidores/seguidos.
+              Solo los seguidores que aceptes verán tu lista de seguidores/seguidos.
             </p>
           </div>
           <button

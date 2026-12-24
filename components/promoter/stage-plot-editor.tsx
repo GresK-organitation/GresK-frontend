@@ -15,8 +15,8 @@ const ELEMENT_TYPES: { type: string; label: string; icon: string }[] = [
   { type: "PIANO",      label: "Piano",        icon: "🎼" },
   { type: "MONITOR",    label: "Monitor",      icon: "📢" },
   { type: "DI_BOX",     label: "DI Box",       icon: "🔌" },
-  { type: "STAGE_BOX",  label: "Stage Box",    icon: "📦" },
-  { type: "CUSTOM",     label: "Custom",       icon: "⭐" },
+  { type: "STAGE_BOX",  label: "Caja de escenario",    icon: "📦" },
+  { type: "CUSTOM",     label: "Otro",       icon: "⭐" },
 ]
 
 function iconForType(type: string): string {

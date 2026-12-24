@@ -122,5 +122,5 @@ export async function getTastemakerRecommendationsManage(
 
 /** Feed cronológico de recomendaciones de los creadores que sigues. */
 export async function getTastemakerFeed(page = 0, size = 20): Promise<PageResponse<RecommendationResponse>> {
-  return request<PageResponse<RecommendationResponse>>(`/api/v1/users/me/tastemaker-feed?page=${page}&size=${size}`, "Error al cargar tu feed de creadores")
+  return request<PageResponse<RecommendationResponse>>(`/api/v1/users/me/tastemaker-feed?page=${page}&size=${size}`, "Error al cargar tus creadores")
 }

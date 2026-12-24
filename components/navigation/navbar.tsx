@@ -52,7 +52,7 @@ export function Navbar() {
         ? [
             { label: "Diario", href: "/journal" },
             { label: "Listas", href: "/lists" },
-            { label: "Feed", href: "/feed" },
+            { label: "Inicio", href: "/feed" },
             { label: "Creadores", href: "/creadores" },
           ]
         : []
@@ -160,7 +160,7 @@ export function Navbar() {
                     asChild
                     className="rounded-full border border-gray-300 bg-white text-black text-sm font-semibold hover:bg-gray-50 hover:border-black shadow-none"
                   >
-                    <Link href="/feed">Feed</Link>
+                    <Link href="/feed">Inicio</Link>
                   </Button>
                   <Button
                     asChild

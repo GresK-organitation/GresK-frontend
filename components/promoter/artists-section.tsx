@@ -1165,7 +1165,7 @@ function NextGig({ artist }: { artist: PromoterArtist }) {
         className="mt-0.5 max-w-[11rem] truncate font-mono text-[11px] uppercase tracking-widest text-black/65"
         title={gig.title}
       >
-        {gig.kind === "BOOKING" ? "Booking · " : ""}
+        {gig.kind === "BOOKING" ? "Contratación · " : ""}
         {gig.title}
       </p>
     </div>
@@ -1431,7 +1431,7 @@ type DetailTab = "resumen" | "epk" | "roster" | "banda" | "historico" | "traccio
 const DETAIL_TABS: { id: DetailTab; label: string }[] = [
   { id: "resumen", label: "Resumen" },
   { id: "epk", label: "EPK" },
-  { id: "roster", label: "Roster" },
+  { id: "roster", label: "Equipo" },
   { id: "banda", label: "Banda" },
   { id: "historico", label: "Histórico" },
   { id: "traccion", label: "Tracción" },
@@ -1467,7 +1467,7 @@ function ArtistDetail({ artist }: { artist: PromoterArtist }) {
             {/* Contacto */}
             <div className="border border-black bg-white p-4">
               <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
-                Contacto / Manager
+                Contacto / Representante
               </p>
               <a
                 href={`mailto:${artist.contact}`}

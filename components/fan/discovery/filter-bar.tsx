@@ -14,7 +14,7 @@ const GENRES: MusicGenre[] = [
   "TRAP", "JAZZ", "CLASSICAL", "FLAMENCO", "R_AND_B", "PUNK", "LATIN_JAZZ", "ELECTRONIC",
 ]
 const SORTS: { value: DiscoverySort; label: string }[] = [
-  { value: "GRESK_SCORE", label: "GresK Score" },
+  { value: "GRESK_SCORE", label: "Nota GresK" },
   { value: "SMALLEST", label: "Más pequeños primero" },
   { value: "MOST_RECENT", label: "Más recientes" },
   { value: "EARLIEST_DISCOVERY", label: "Descubrimientos más antiguos" },

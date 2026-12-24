@@ -140,7 +140,7 @@ export default function SettlementDetailPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Stat label="Taquilla bruta" value={formatMoney(settlement.grossBoxOffice, settlement.currency)} />
                 <Stat label="Taquilla neta" value={formatMoney(settlement.netBoxOffice, settlement.currency)} />
-                <Stat label="Comisión ticketing deducida" value={formatMoney(settlement.ticketingCommissionDeducted, settlement.currency)} />
+                <Stat label="Comisión de venta de entradas deducida" value={formatMoney(settlement.ticketingCommissionDeducted, settlement.currency)} />
                 <Stat label="Componente garantizado" value={formatMoney(settlement.guaranteedComponent, settlement.currency)} />
                 <Stat label="Componente porcentual" value={formatMoney(settlement.percentageComponent, settlement.currency)} />
                 <Stat label="A pagar al artista" value={formatMoney(settlement.artistPayableAmount, settlement.currency)} inverse />

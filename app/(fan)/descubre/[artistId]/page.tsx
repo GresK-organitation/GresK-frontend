@@ -214,7 +214,7 @@ function ArtistDiscoveryDetailPage() {
 
         {/* Stats */}
         <div className="grid grid-cols-4 gap-px border-b border-black bg-black">
-          <Stat value={artist.greskScore.toFixed(1)} label="Score" />
+          <Stat value={artist.greskScore.toFixed(1)} label="GresK" />
           <Stat value={artist.avgRating > 0 ? `${artist.avgRating.toFixed(1)}★` : "—"} label="Nota" />
           <Stat value={String(artist.greskReviewCount)} label="Reseñas" />
           <Stat value={String(demandCount)} label="Demanda" />

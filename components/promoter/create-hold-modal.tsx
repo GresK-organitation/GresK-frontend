@@ -1,5 +1,6 @@
 "use client"
 
+import { BOOKING_STATUS_LABEL } from "@/lib/promoter/booking-status"
 import { useEffect, useState } from "react"
 import { X, Plus, Trash2, AlertTriangle } from "lucide-react"
 import { createHold, checkExclusivity } from "@/lib/api/booking"
@@ -22,10 +23,7 @@ interface Props {
 
 const CUSTOM_VENUE_VALUE = "__custom__"
 
-const HOLD_LEVEL_LABEL: Record<HoldLevel, string> = {
-  HOLD_1: "Opción 1",
-  HOLD_2: "Opción 2",
-}
+const HOLD_LEVELS: HoldLevel[] = ["HOLD_1", "HOLD_2"]
 
 const DEFAULT_MILESTONES: MilestoneBlueprint[] = [
   { type: "PAYMENT", title: "Depósito inicial", offsetDays: -30 },
@@ -123,7 +121,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
     if (!selectedVenueId) return "Selecciona un recinto"
     if (!venueName.trim() || !country.trim() || !city.trim()) return "Completa los datos del recinto"
     if (!eventDate) return "La fecha del evento es obligatoria"
-    if (!holdExpiresAt) return "La fecha de expiración del hold es obligatoria"
+    if (!holdExpiresAt) return "Indica cuándo caduca la opción"
     if (new Date(endOfDay(holdExpiresAt)) <= new Date()) return "La fecha de expiración debe ser futura"
     return null
   }
@@ -222,8 +220,8 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
               <option value={CUSTOM_VENUE_VALUE}>Recinto no catalogado…</option>
             </select>
             <p className="mt-1.5 font-mono text-[11px] text-black/65">
-              Al elegir un recinto del catálogo, el hold queda enlazado a su ficha
-              (aforos, curfew, licencias) y aparecerá en su listado de reservas.
+              Al elegir un recinto del catálogo, la opción queda enlazada a su ficha
+              (aforos, hora límite, licencias) y aparecerá en su listado de reservas.
             </p>
 
             {isCustomVenue && (
@@ -277,13 +275,13 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
             <div>
               <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Nivel</label>
               <div className="mt-1.5 flex gap-2">
-                {(Object.keys(HOLD_LEVEL_LABEL) as HoldLevel[]).map((lvl) => (
+                {HOLD_LEVELS.map((lvl) => (
                   <button
                     key={lvl}
                     onClick={() => setHoldLevel(lvl)}
                     className={`flex-1 ${editorialTabClass(holdLevel === lvl)}`}
                   >
-                    {HOLD_LEVEL_LABEL[lvl]}
+                    {BOOKING_STATUS_LABEL[lvl]}
                   </button>
                 ))}
               </div>
@@ -293,7 +291,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
           {/* Expiración del hold */}
           <div>
             <label className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
-              El hold expira el *
+              La opción caduca el *
             </label>
             <input
               type="date"
@@ -432,7 +430,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
             disabled={saving}
             className={`flex-1 ${EDITORIAL_BTN_INVERSE}`}
           >
-            {saving ? "Guardando…" : "Crear hold"}
+            {saving ? "Guardando…" : "Crear opción"}
           </button>
         </div>
       </div>

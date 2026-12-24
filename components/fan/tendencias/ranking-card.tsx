@@ -40,7 +40,7 @@ export const RANKINGS: { id: RankingId; label: string }[] = [
   { id: "venues-most-visited", label: "Salas más visitadas" },
   { id: "genres-trending", label: "Géneros en tendencia" },
   { id: "events-most-discussed", label: "Eventos más comentados" },
-  { id: "events-highest-sell-through", label: "Mejor sell-through" },
+  { id: "events-highest-sell-through", label: "Con más aforo vendido" },
 ]
 
 export interface RankingRow {

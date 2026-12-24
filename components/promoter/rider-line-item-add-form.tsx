@@ -9,7 +9,7 @@ import type { RiderItemCategory, CreateRiderLineItemPayload } from "@/lib/api/ty
 /** Lo que se pide más a menudo en cada categoría: se ofrece al escribir. */
 const SUGGESTIONS: Record<RiderItemCategory, string[]> = {
   SOUND_PA: ["Mesa FOH digital", "Sistema PA con subwoofers", "Monitores de escenario (wedge)", "Sistema in-ear", "Caja de inyección (DI)"],
-  MICROPHONE: ["Micrófono vocal dinámico", "Micrófono inalámbrico", "Kit de micros de batería", "Pies de micro"],
+  MICROPHONE: ["Micrófono vocal dinámico", "Micrófono inalámbrico", "Juego de micros de batería", "Pies de micro"],
   BACKLINE: ["Batería completa", "Amplificador de guitarra", "Amplificador de bajo con pantalla", "Mesa de mezclas DJ", "Reproductores CDJ", "Teclado con soporte"],
   LIGHTING: ["Focos frontales", "Cabezas móviles", "Máquina de humo", "Técnico de luces"],
   STAGE: ["Tarima de batería", "Tarima para teclados", "Moqueta", "Cortina de fondo"],

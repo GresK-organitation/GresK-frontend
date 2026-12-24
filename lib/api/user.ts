@@ -4,7 +4,7 @@ import type { UpdateUserProfilePayload, UserDashboardResponse } from "./types/us
 // ── Llamadas ─────────────────────────────────────────────────────────────────
 
 export async function getUserDashboard(): Promise<UserDashboardResponse> {
-  return request<UserDashboardResponse>("/api/v1/users/me/dashboard", "Error al cargar el dashboard")
+  return request<UserDashboardResponse>("/api/v1/users/me/dashboard", "Error al cargar el panel")
 }
 
 export async function updateUserProfile(payload: UpdateUserProfilePayload): Promise<void> {

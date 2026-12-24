@@ -14,7 +14,7 @@ const LEVELS: { label: string; value: PassportLevel }[] = [
   { label: "Platino", value: "PLATINUM" },
 ]
 
-// Configura el Early Access del Event vinculado a un show — fuera del wizard
+// Configura el Acceso anticipado del Event vinculado a un show — fuera del wizard
 // de creación, editable en cualquier momento una vez existe el Event.
 export function EarlyAccessSection({ eventId }: { eventId: string }) {
   const [open, setOpen] = useState(false)
@@ -52,7 +52,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
       if (e instanceof ApiError && e.status === 404) {
         setError("Este evento no pertenece a tu cuenta de promotora.")
       } else {
-        setError(e instanceof Error ? e.message : "Error al guardar el Early Access")
+        setError(e instanceof Error ? e.message : "Error al guardar el acceso anticipado")
       }
     } finally {
       setSaving(false)
@@ -66,7 +66,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-4 text-left">
         <div>
           <h2 className="font-sans text-lg font-black uppercase tracking-tight text-black">
-            <span className="text-[#FF3B00]">{"//"}</span> Early Access
+            <span className="text-[#FF3B00]">{"//"}</span> Acceso anticipado
           </h2>
           <p className="mt-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
             Da acceso anticipado a fans con nivel de Pasaporte Digital suficiente.
@@ -122,7 +122,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
           )}
 
           <button onClick={handleSave} disabled={saving} className={EDITORIAL_BTN_INVERSE}>
-            {saving ? "Guardando…" : "Guardar Early Access"}
+            {saving ? "Guardando…" : "Guardar acceso anticipado"}
           </button>
         </div>
       )}

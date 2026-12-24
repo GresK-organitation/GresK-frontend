@@ -193,7 +193,7 @@ function GmailSettingsContent() {
                       2
                     </div>
                     <div>
-                      <p className="font-sans text-sm font-black uppercase tracking-tight text-black">Pipeline de clasificación IA</p>
+                      <p className="font-sans text-sm font-black uppercase tracking-tight text-black">Cómo se clasifica cada email</p>
                       <p className="mt-0.5 font-mono text-[11px] text-black/60">
                         Primero unas reglas y, solo si hacen falta, la IA. Se clasifica cada email y se sacan los datos importantes. La IA no recibe la dirección completa de quien escribe.
                       </p>

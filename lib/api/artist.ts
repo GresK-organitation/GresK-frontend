@@ -230,7 +230,7 @@ export async function addRosterMember(
 }
 
 export async function getRosterMembers(artistId: string): Promise<RosterMemberResponse[]> {
-  return request<RosterMemberResponse[]>(`/api/v1/artists/${artistId}/roster`, "Error al cargar el roster")
+  return request<RosterMemberResponse[]>(`/api/v1/artists/${artistId}/roster`, "Error al cargar el equipo")
 }
 
 export async function updateRosterMember(

@@ -1,5 +1,6 @@
 "use client"
 
+import { BOOKING_STATUS_LABEL } from "@/lib/promoter/booking-status"
 import { HelpTip } from "@/components/ui/help-tip"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -63,9 +64,9 @@ export default function VenueGanttPage() {
   return (
     <PromoterPage>
       <EditorialBackLink href="/promoter/bookings" label="BOOKINGS" />
-      <EditorialPageTitle eyebrow="Panel de promotora" title="Gantt por recinto" help={<HelpTip term="gantt" />} />
+      <EditorialPageTitle eyebrow="Panel de promotora" title="Reservas por recinto" help={<HelpTip term="gantt" />} />
       <p className="-mt-4 mb-8 font-mono text-xs text-black/60 sm:-mt-6">
-        Vista simplificada de reservas por venue y fecha
+        Las reservas de cada recinto, fecha a fecha
       </p>
 
       <div className="mb-8 flex flex-wrap items-end gap-3">
@@ -128,7 +129,7 @@ export default function VenueGanttPage() {
             {(["HOLD_1", "HOLD_2", "CONFIRMED", "EXPIRED", "CANCELLED"] as const).map((s) => (
               <div key={s} className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
                 <span className={`h-3 w-3 ${STATUS_BAR[s]}`} />
-                {s === "HOLD_1" ? "Hold 1" : s === "HOLD_2" ? "Hold 2" : s === "CONFIRMED" ? "Confirmado" : s === "EXPIRED" ? "Caducada" : "Cancelado"}
+                {BOOKING_STATUS_LABEL[s]}
               </div>
             ))}
           </div>

@@ -159,7 +159,7 @@ export function AgendaEntryModal({ onClose, onCreated, defaultDate, linkedEvent 
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ej: Llamada con el venue"
+              placeholder="Ej: Llamada con el recinto"
               maxLength={120}
               className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-black placeholder:text-gray-500 transition-all focus:border-black focus:outline-none"
             />

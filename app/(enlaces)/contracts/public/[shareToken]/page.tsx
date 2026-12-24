@@ -30,7 +30,7 @@ const STATUS_STYLE: Record<ContractStatus, string> = {
 
 const TYPE_LABEL: Record<ContractType, string> = {
   PERFORMANCE: "Actuación", REPRESENTATION: "Representación",
-  TICKETING: "Ticketing", PRIVATE_FESTIVAL: "Festival privado",
+  TICKETING: "Venta de entradas", PRIVATE_FESTIVAL: "Festival privado",
 }
 
 const TYPE_ICON: Record<ContractType, React.ReactNode> = {

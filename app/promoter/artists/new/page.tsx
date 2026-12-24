@@ -778,7 +778,7 @@ function ContactSection({
     >
       {/* Email */}
       <div>
-        <Label>Email de contacto / Manager *</Label>
+        <Label>Email de contacto / Representante *</Label>
         <div className="mt-2 border border-black bg-white p-4 focus-within:bg-[#F4F1EA]">
           <div className="flex items-center gap-2">
             <Mail className="h-4 w-4 text-black/60" />

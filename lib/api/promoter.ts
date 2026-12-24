@@ -2,7 +2,7 @@ import { request } from "./client"
 import type { BringThemLead, BringThemLeadFilters, PromoterDashboard, PromoterEvent } from "./types/promoter"
 
 export async function getPromoterDashboard(): Promise<PromoterDashboard> {
-  return request<PromoterDashboard>("/api/v1/promoters/me/dashboard", "Error al cargar el dashboard")
+  return request<PromoterDashboard>("/api/v1/promoters/me/dashboard", "Error al cargar el panel")
 }
 
 export async function getPromoterEvents(): Promise<PromoterEvent[]> {
