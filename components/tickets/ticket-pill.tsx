@@ -9,7 +9,7 @@ import { usePlayer } from "@/lib/player-context"
 import { dayOfTickets, useEnrichedTickets, useNow, whenLabel } from "@/hooks/use-enriched-tickets"
 
 // Mismas rutas "de consumidor" que la barra inferior; la píldora no tiene sentido donde ya se ve la entrada.
-const SHOW_ON = ["/feed", "/explora", "/descubre", "/tendencias", "/tastemakers", "/perfil", "/radar"]
+const SHOW_ON = ["/feed", "/explora", "/descubre", "/tendencias", "/tastemakers", "/perfil"]
 const dismissKey = (ticketId: string) => `gresk_pill_dismissed_${ticketId}`
 
 function isDismissed(ticketId: string): boolean {
@@ -62,7 +62,7 @@ export function TicketPill() {
           href={
             dayOf.length > 1
               ? "/my-tickets"
-              : `/tickets/${target.ticket.id}?eventId=${target.ticket.eventId}`
+              : `/my-tickets/${target.ticket.id}?eventId=${target.ticket.eventId}`
           }
           className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3"
         >

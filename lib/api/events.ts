@@ -323,7 +323,7 @@ export interface TicketPurchaseResponse {
 /** Pantalla de confirmación de la compra. */
 export function purchasedTicketHref(ticket: TicketPurchaseResponse): string {
   const demo = ticket.paymentMode === "SIMULATED" ? "&pago=simulado" : ""
-  return `/tickets/${ticket.id}?eventId=${ticket.eventId}${demo}`
+  return `/my-tickets/${ticket.id}?eventId=${ticket.eventId}${demo}`
 }
 
 /**

@@ -13,7 +13,7 @@ const TAB_ITEMS = [
     icon: Compass,
     matchPrefixes: ["/explora", "/descubre", "/tendencias", "/tastemakers"],
   },
-  { label: "Mi Noche", href: "/my-tickets", icon: Ticket, matchPrefixes: ["/my-tickets", "/tickets", "/radar"] },
+  { label: "Mi Noche", href: "/my-tickets", icon: Ticket, matchPrefixes: ["/my-tickets"] },
   { label: "Perfil", href: "/perfil", icon: User, matchPrefixes: ["/perfil"] },
 ]
 

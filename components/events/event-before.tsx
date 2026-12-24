@@ -140,7 +140,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
                 {state === "hasTicket" && (
                   <>
                     <Status title="Vas a ir" note={null} />
-                    <Link href={`/tickets/${ticketId}?eventId=${event.id}`} className={SHEET_BTN_INVERSE}>[ Ver mi entrada ]</Link>
+                    <Link href={`/my-tickets/${ticketId}?eventId=${event.id}`} className={SHEET_BTN_INVERSE}>[ Ver mi entrada ]</Link>
                   </>
                 )}
                 {state === "soldOut" && (
@@ -149,7 +149,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
                 {state === "cancelled" && (
                   <>
                     <Status title="Cancelado" note="No se puede comprar" />
-                    {ticketId && <Link href={`/tickets/${ticketId}?eventId=${event.id}`} className={SHEET_BTN_INVERSE}>Ver mi entrada</Link>}
+                    {ticketId && <Link href={`/my-tickets/${ticketId}?eventId=${event.id}`} className={SHEET_BTN_INVERSE}>Ver mi entrada</Link>}
                     <Link href="/explora" className={SHEET_BTN}>Ver otros conciertos</Link>
                   </>
                 )}

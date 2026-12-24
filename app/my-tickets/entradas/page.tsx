@@ -78,7 +78,7 @@ export default function MisEntradasPage() {
                 {nextUp.event?.place ?? nextUp.event?.city ?? "—"}
               </p>
               <Link
-                href={`/tickets/${nextUp.ticket.id}?eventId=${nextUp.ticket.eventId}`}
+                href={`/my-tickets/${nextUp.ticket.id}?eventId=${nextUp.ticket.eventId}`}
                 className={`mt-5 flex min-h-14 w-full items-center justify-center gap-3 border-2 px-4 font-mono text-sm font-bold uppercase tracking-widest transition-colors ${
                   today
                     ? "border-black bg-black text-white hover:bg-white hover:text-black"

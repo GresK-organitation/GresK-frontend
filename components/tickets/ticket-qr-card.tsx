@@ -34,7 +34,7 @@ function TicketQrSlide({
   }, [ticket.id])
 
   const { label } = whenLabel(event?.eventDate, now)
-  const href = `/tickets/${ticket.id}?eventId=${ticket.eventId}`
+  const href = `/my-tickets/${ticket.id}?eventId=${ticket.eventId}`
 
   return (
     <Link href={href} className={`group block border border-black bg-white ${className}`}>
