@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Plus } from "lucide-react"
-import { ArtistsSection } from "@/components/promoter/artists-section"
+import { ArtistsSection } from "@/components/promoter/artists/artists-section"
 import { EDITORIAL_BTN_INVERSE, EditorialPageTitle, PromoterPage } from "@/components/ui/editorial"
 
 export default function ArtistsPage() {
