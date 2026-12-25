@@ -28,7 +28,7 @@ export function MusicDnaComparison({ otherUserId, otherUserName }: MusicDnaCompa
     const available = myDna ?? otherDna
     const notice = !myDna
       ? "Todavía no tienes tu ADN musical calculado, así que no podemos comparar."
-      : `${otherUserName} todavía no tiene ADN musical calculado.`
+      : `No hay ADN musical de ${otherUserName}: todavía no está calculado o su cuenta es privada y no la sigues.`
 
     return (
       <div>
