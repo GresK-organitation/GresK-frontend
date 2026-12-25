@@ -20,6 +20,8 @@ const MOVED: [from: string, to: string][] = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // AGENTS.md se escribe a mano: `next dev` no debe modificarlo.
+  agentRules: false,
   redirects: async () => MOVED.map(([source, destination]) => ({ source, destination, permanent: true })),
   // La versión que acompaña a cada error en Sentry.
   env: { NEXT_PUBLIC_APP_VERSION: version },
