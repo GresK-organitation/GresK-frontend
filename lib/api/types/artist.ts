@@ -70,6 +70,12 @@ export interface ArtistDraftPayload {
   spotifyGenres?: string[]
 }
 
+/** La ficha guardada de un artista, para editarla. */
+export interface SavedArtist extends Required<Omit<ArtistDraftPayload, "imageFile">> {
+  /** La foto subida; la de Spotify va aparte. */
+  photoUrl: string | null
+}
+
 export interface RecentArtist {
   id: string
   name: string

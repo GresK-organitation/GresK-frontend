@@ -45,7 +45,7 @@ export function SpotifySearch({ draft, update }: { draft: ArtistDraft; update: U
     const mapped = mapSpotifyGenres(s.genres)
     if (mapped.length > 0) update("genres", mapped)
     // Imagen: usar la de Spotify como preview si no hay fichero propio
-    if (!draft.imageFile && s.imageUrl) update("imagePreview", s.imageUrl)
+    if (!draft.imageFile && !draft.savedPhoto && s.imageUrl) update("imagePreview", s.imageUrl)
     setSpotifyResults([])
     setSpotifyQuery("")
   }
@@ -56,7 +56,7 @@ export function SpotifySearch({ draft, update }: { draft: ArtistDraft; update: U
     update("spotifyImageUrl", "")
     update("spotifyGenres", [])
     // Si el preview viene de Spotify (no hay File), limpiarlo también
-    if (!draft.imageFile) update("imagePreview", null)
+    if (!draft.imageFile) update("imagePreview", draft.savedPhoto)
   }
 
   return (
@@ -94,7 +94,7 @@ export function SpotifySearch({ draft, update }: { draft: ArtistDraft; update: U
                 </p>
               )}
               <p className="mt-1 font-mono text-[11px] text-black/65">
-                Nombre, géneros e imagen pre-rellenados
+                Sus oyentes y su foto salen de este perfil
               </p>
             </div>
             <button

@@ -362,6 +362,7 @@
   "PUT /api/v1/artists/{artistId}/band-members/{bandMemberId}/documents",
   "PUT /api/v1/artists/{artistId}/explore-profile",
   "PUT /api/v1/artists/{artistId}/roster/{rosterMemberId}",
+  "PUT /api/v1/artists/{id}",
   "PUT /api/v1/bookings/{bookingId}/day-sheet",
   "PUT /api/v1/clause-templates/{templateId}",
   "PUT /api/v1/contract-blueprints/{id}",

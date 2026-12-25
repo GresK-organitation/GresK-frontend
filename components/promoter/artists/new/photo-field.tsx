@@ -21,8 +21,8 @@ export function PhotoField({ draft, update }: { draft: ArtistDraft; update: Upda
   function clearImage() {
     if (draft.imageFile) URL.revokeObjectURL(draft.imagePreview ?? "")
     update("imageFile", null)
-    // Si hay imagen de Spotify, restaurarla; si no, limpiar
-    update("imagePreview", draft.spotifyImageUrl || null)
+    // Vuelve a la guardada o a la de Spotify, si las hay
+    update("imagePreview", draft.savedPhoto ?? (draft.spotifyImageUrl || null))
     if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
@@ -30,7 +30,7 @@ export function PhotoField({ draft, update }: { draft: ArtistDraft; update: Upda
     <div className="mt-8">
       <div className="mb-2 flex items-center justify-between">
         <Label>Foto del artista</Label>
-        {isLinked && draft.spotifyImageUrl && !draft.imageFile && (
+        {isLinked && draft.spotifyImageUrl && !draft.imageFile && !draft.savedPhoto && (
           <span className="font-mono text-[11px] text-black/65">Desde Spotify</span>
         )}
       </div>
@@ -60,13 +60,15 @@ export function PhotoField({ draft, update }: { draft: ArtistDraft; update: Upda
               <Upload className="h-3 w-3" />
               {draft.imageFile ? "Reemplazar" : "Subir foto propia"}
             </button>
-            <button
-              onClick={clearImage}
-              className="flex items-center gap-1.5 border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black/60 transition-colors hover:bg-black hover:text-white"
-            >
-              <Trash2 className="h-3 w-3" />
-              Eliminar
-            </button>
+            {draft.imageFile && (
+              <button
+                onClick={clearImage}
+                className="flex items-center gap-1.5 border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black/60 transition-colors hover:bg-black hover:text-white"
+              >
+                <Trash2 className="h-3 w-3" />
+                {draft.savedPhoto ? "Dejar la que tenía" : "Eliminar"}
+              </button>
+            )}
           </div>
         </div>
       ) : (

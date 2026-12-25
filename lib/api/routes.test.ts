@@ -41,6 +41,8 @@ const ROUTES: Record<string, Record<string, Row>> = {
     disconnectCalendarAccount: [["A"], "DELETE /api/v1/agenda/calendar-sync/A"],
   },
   artist: {
+    getArtist: [["A"], "GET /api/v1/artists/A"],
+    updateArtist: [["A", { name: "Ana", status: "available" }], "PUT /api/v1/artists/A", FORM],
     createArtist: [[{ name: "Ana", status: "available" }], "POST /api/v1/artists", FORM],
     getMyArtists: [[], `GET /api/v1/artists/me?${page}`],
     updateArtistStatus: [["A", "confirmed"], "PATCH /api/v1/artists/A/status", { status: "CONFIRMED" }],
