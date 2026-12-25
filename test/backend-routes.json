@@ -80,6 +80,7 @@
   "GET /api/v1/events/last-minute",
   "GET /api/v1/events/{eventId}/access-stats",
   "GET /api/v1/events/{eventId}/checklist",
+  "GET /api/v1/events/{eventId}/early-access",
   "GET /api/v1/events/{eventId}/music-dna-insights",
   "GET /api/v1/events/{eventId}/quote",
   "GET /api/v1/events/{eventId}/sales-timeline",

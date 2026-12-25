@@ -279,6 +279,7 @@ const ROUTES: Record<string, Record<string, Row>> = {
   },
   passport: {
     getMyPassport: [[], "GET /api/v1/users/me/passport"],
+    getEarlyAccess: [["E"], "GET /api/v1/events/E/early-access"],
     redeemEarlyAccess: [["E"], "POST /api/v1/events/E/early-access/redeem"],
     revokeStamp: [["A", P], "POST /api/v1/passport/stamps/A/revoke", P],
   },

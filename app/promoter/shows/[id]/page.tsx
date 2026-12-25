@@ -39,6 +39,7 @@ import { ExpensesSummary } from "@/components/promoter/show/expenses/expenses-su
 import { ExpensesPanel } from "@/components/promoter/show/expenses/expenses-panel"
 import { ClosingPanel } from "@/components/promoter/show/expenses/closing-panel"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
+import { cancelWarning } from "@/lib/promoter/cancel-warning"
 import { ShowStageBar } from "@/components/promoter/show/show-stage-bar"
 import { NextStepCard, type StepKind } from "@/components/promoter/show/next-step-card"
 import { DocumentsPanel } from "@/components/promoter/show/documents-panel"
@@ -200,7 +201,7 @@ export default function ShowDetailPage() {
       case "settle": return changeTab("cierre")
       case "duplicate": return setShowDuplicateModal(true)
       case "cancel":
-        if (!window.confirm("¿Descartar esta producción? Pasará a «Cancelada» y dejará de aparecer entre las próximas.")) return
+        if (!show || !window.confirm(cancelWarning(show))) return
         return runAction((showId) => cancelShow(showId))
       case "celebrated":
         // Se celebró: recorre los pasos que faltan para dejarla finalizada y lista para cerrar.

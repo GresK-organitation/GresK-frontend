@@ -2,20 +2,14 @@
 
 import { useEffect, useState } from "react"
 import { CheckCircle2, AlertTriangle } from "lucide-react"
-import { getEvent, updateEarlyAccess } from "@/lib/api/event"
+import { updateEarlyAccess } from "@/lib/api/event"
+import { getEarlyAccess } from "@/lib/api/passport"
 import type { PassportLevel } from "@/lib/api/types/passport"
+import { PASSPORT_LEVELS } from "@/lib/passport/levels"
 import { ApiError } from "@/lib/api/client"
 import { EDITORIAL_BTN_INVERSE, EDITORIAL_CARD, EDITORIAL_INPUT, editorialTabClass } from "@/components/ui/editorial"
 
-const LEVELS: { label: string; value: PassportLevel }[] = [
-  { label: "Bronce",  value: "BRONZE" },
-  { label: "Plata",   value: "SILVER" },
-  { label: "Oro",     value: "GOLD" },
-  { label: "Platino", value: "PLATINUM" },
-]
-
-// Configura el Acceso anticipado del Event vinculado a un show — fuera del wizard
-// de creación, editable en cualquier momento una vez existe el Event.
+/** El acceso anticipado del concierto de una producción. Mientras está activo, solo compra quien lo ha canjeado. */
 export function EarlyAccessSection({ eventId }: { eventId: string }) {
   const [open, setOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -27,11 +21,12 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    getEvent(eventId)
-      .then((e) => {
-        setEnabled(e.earlyAccessEnabled ?? false)
-        setMinLevel((e.earlyAccessMinLevel as PassportLevel) ?? "SILVER")
-        setQuota(e.earlyAccessQuota != null ? String(e.earlyAccessQuota) : "")
+    getEarlyAccess(eventId)
+      .then((access) => {
+        if (!access.minLevel) return
+        setEnabled(access.enabled)
+        setMinLevel(access.minLevel)
+        setQuota(String(access.quota))
       })
       .catch(() => {})
       .finally(() => setLoaded(true))
@@ -69,7 +64,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
             <span className="text-[#c42e00]">{"//"}</span> Acceso anticipado
           </h2>
           <p className="mt-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
-            Da acceso anticipado a fans con nivel de Pasaporte Digital suficiente.
+            Mientras está activado solo compran los fans con ese nivel. Al desactivarlo se abre la venta a todos.
           </p>
         </div>
         <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest text-black">{open ? "Ocultar" : "Mostrar"}</span>
@@ -85,7 +80,7 @@ export function EarlyAccessSection({ eventId }: { eventId: string }) {
             <div>
               <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">Nivel mínimo</span>
               <div className="mt-1.5 flex flex-wrap gap-2">
-                {LEVELS.map((l) => (
+                {PASSPORT_LEVELS.map((l) => (
                   <button
                     key={l.value}
                     onClick={() => setMinLevel(l.value)}

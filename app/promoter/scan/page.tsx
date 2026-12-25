@@ -51,6 +51,7 @@ const OUTCOME_META: Record<ScanKind, { label: string; hint: string; ok: boolean;
   "already-used": { label: "Entrada ya usada", hint: "Esta entrada ya entró antes.", ok: false, icon: AlertTriangle },
   "not-found":    { label: "Entrada no encontrada", hint: "El código no existe o no es de ninguno de tus eventos.", ok: false, icon: XCircle },
   "cancelled":    { label: "Entrada cancelada", hint: "Ya no vale para entrar.", ok: false, icon: XCircle },
+  "doors-closed": { label: "No es la hora", hint: "Se entra desde 6 horas antes del concierto hasta 8 después.", ok: false, icon: XCircle },
   "pending":      { label: "Entrada sin pagar", hint: "El pago no se ha completado.", ok: false, icon: XCircle },
   "error":        { label: "No se pudo comprobar", hint: "Inténtalo de nuevo.", ok: false, icon: XCircle },
 }

@@ -106,7 +106,8 @@ export function EventAfter({ event }: { event: EventResponse }) {
 
       <div className="mx-auto flex max-w-2xl flex-col gap-10 px-4 pt-7">
         {isLoggedIn && !data && !failed && <SkeletonBlock className="h-64" />}
-        {mine && (mine.pending ? <RatePrompt ticketId={mine.ticketId} /> : <MyNight event={event} mine={mine} summary={summary} alone={others.length === 0} />)}
+        {mine?.pending && <RatePrompt ticketId={mine.ticketId} />}
+        {mine?.reviewId && <MyNight event={event} mine={mine} summary={summary} alone={others.length === 0} />}
         {data && role === "user" && <EventPhotos event={event} accountId={accountId} attended={!!mine} />}
         {others.length > 0 && <EventReviews reviews={others} following={data!.following} />}
         {headliner && <SeeAgain artist={headliner} isLoggedIn={isLoggedIn} eventId={event.id} now={now} />}

@@ -162,7 +162,7 @@ export function NextStepCard({
         {canDiscard && !overdue && (
           <button onClick={() => onRun("cancel")} disabled={busy}
             className="ml-auto text-sm font-semibold text-black/65 underline underline-offset-4 hover:text-[#c42e00]">
-            Descartar producción
+            {show.status === "EN_VENTA" ? "Cancelar producción" : "Descartar producción"}
           </button>
         )}
       </div>

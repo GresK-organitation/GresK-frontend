@@ -6,12 +6,15 @@ import { useRouter } from "next/navigation"
 import { AuthModal } from "@/components/auth/auth-modal"
 import { Poster } from "@/components/fan/explora/feed-card"
 import { useNow } from "@/hooks/use-enriched-tickets"
+import { useLoad } from "@/hooks/use-load"
 import { useAuth } from "@/lib/auth-context"
-import { ApiError } from "@/lib/api/client"
-import { formatGenres, purchaseTicket, purchasedTicketHref } from "@/lib/api/event"
+import { formatGenres, purchasedTicketHref } from "@/lib/api/event"
 import type { EventResponse } from "@/lib/api/types/event"
-import { redeemEarlyAccess } from "@/lib/api/passport"
+import { getEarlyAccess } from "@/lib/api/passport"
+import type { EarlyAccessResponse } from "@/lib/api/types/passport"
 import { countdown, localTime, longDate, saleState } from "@/lib/events/sheet"
+import { levelLabel } from "@/lib/passport/levels"
+import { buyTicket } from "@/lib/tickets/purchase"
 import { untilLabel } from "@/lib/utils/night"
 import { Lineup, LiveProof } from "./lineup"
 import { SetlistRequests } from "./setlist-requests"
@@ -39,6 +42,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   const state = saleState(event, !!ticketId, now)
+  const { data: earlyAccess } = useLoad(state === "onSale" ? `${event.id}:${isLoggedIn}` : null, () => getEarlyAccess(event.id))
   const left = countdown(event.eventDate, now)
   const headliner = event.artists[0]
   const place = event.place ?? event.city
@@ -71,7 +75,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
     setBuying(true)
     setError(null)
     try {
-      const ticket = await purchaseTicket(event.id, recommendationId)
+      const ticket = await buyTicket(event.id, recommendationId)
       router.push(purchasedTicketHref(ticket))
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo completar la compra.")
@@ -134,6 +138,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
                       <Availability event={event} now={now} discounted={discounted} />
                     </div>
                     <SoldBar event={event} />
+                    {earlyAccess?.enabled && <EarlyAccessNote access={earlyAccess} />}
                     {buyButton}
                     <p className="font-sans text-[13px] text-black/65">Te llega a Mi Noche al momento, con su QR.</p>
                   </>
@@ -159,7 +164,6 @@ export function EventBefore({ event, ticketId, recommendationId }: {
                 {error && <p role="alert" className="font-sans text-sm font-bold text-[#c42e00]">{error}</p>}
               </div>
 
-              {state === "onSale" && isLoggedIn && role === "user" && <EarlyAccess eventId={event.id} />}
             </div>
 
             {(event.description || event.genres.length > 0) && (
@@ -256,34 +260,15 @@ function Closed({ title, note }: { title: string; note: string | null }) {
   )
 }
 
-/** Acceso anticipado del pasaporte. El evento no dice si lo ofrece: si no existe, el canje responde 404 y se avisa. */
-function EarlyAccess({ eventId }: { eventId: string }) {
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
-
-  async function redeem() {
-    setBusy(true)
-    try {
-      await redeemEarlyAccess(eventId)
-      setMessage("Acceso anticipado canjeado.")
-    } catch (e) {
-      const status = e instanceof ApiError ? e.status : 0
-      setMessage(
-        status === 404 ? "Este concierto no tiene acceso anticipado."
-          : status === 409 ? "Ya lo habías canjeado."
-          : status === 422 ? "El cupo de acceso anticipado se ha agotado."
-          : status === 403 ? (e as ApiError).message
-          : "No se pudo canjear el acceso anticipado.",
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (message) return <p role="status" className="font-sans text-sm">{message}</p>
+/** Venta anticipada del pasaporte: quién puede comprar ahora. Comprar la canjea sola (`buyTicket`). */
+function EarlyAccessNote({ access }: { access: EarlyAccessResponse }) {
   return (
-    <button type="button" onClick={redeem} disabled={busy} className="min-h-11 self-start text-left font-sans text-sm underline underline-offset-4 hover:text-[#c42e00] disabled:opacity-60">
-      {busy ? "Canjeando…" : "Canjear acceso anticipado con mi pasaporte"}
-    </button>
+    <p className="border border-black bg-[#F4F1EA] p-3 font-sans text-sm">
+      <strong>Venta anticipada.</strong>{" "}
+      {access.redeemed
+        ? "Ya la has canjeado: puedes comprar."
+        : `Solo para pasaportes de nivel ${access.minLevel ? levelLabel(access.minLevel) : "alto"} o más. ${
+          access.remaining === 1 ? "Queda 1 plaza." : access.remaining > 0 ? `Quedan ${access.remaining} plazas.` : "No quedan plazas."}`}
+    </p>
   )
 }

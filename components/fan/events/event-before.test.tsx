@@ -18,16 +18,25 @@ const event = (patch: Partial<EventResponse> = {}) => ({
 
 const purchases: unknown[] = []
 let answer: () => Response
+let access: object
+let redeemed: boolean
 const buy = () => screen.getByRole("button", { name: /Comprar entrada/ })
 
 beforeEach(() => {
   Object.assign(session, { isLoggedIn: true, role: "user" })
   push.mockReset()
   purchases.length = 0
+  access = { enabled: false, minLevel: null, quota: 0, remaining: 0, redeemed: false }
+  redeemed = false
   answer = () => Response.json({ id: "t1", eventId: "e1", paymentMode: "SIMULATED" })
   Element.prototype.scrollIntoView = vi.fn()
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} })
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    if (url.endsWith("/early-access")) return Response.json(access)
+    if (url.endsWith("/early-access/redeem")) {
+      redeemed = true
+      return new Response(null, { status: 204 })
+    }
     if (!url.endsWith("/api/v1/tickets")) return Response.json({}, { status: 404 })
     purchases.push(JSON.parse(init!.body as string))
     return answer()
@@ -48,6 +57,18 @@ test("si se agota mientras compras, lo dice y deja volver a intentarlo", async (
   expect(await screen.findByRole("alert")).toHaveTextContent("Ya no quedan entradas.")
   expect(buy()).toBeEnabled()
   expect(push).not.toHaveBeenCalled()
+})
+
+test("en venta anticipada, comprar canjea el acceso y sigue", async () => {
+  access = { enabled: true, minLevel: "GOLD", quota: 20, remaining: 3, redeemed: false }
+  answer = () => redeemed
+    ? Response.json({ id: "t1", eventId: "e1", paymentMode: "REAL" })
+    : Response.json({ status: 403, detail: "Canjea antes tu acceso.", code: "EARLY_ACCESS_REQUIRED" }, { status: 403 })
+  render(<EventBefore event={event()} ticketId={null} />)
+  expect(await screen.findByText(/nivel Oro o más. Quedan 3 plazas/)).toBeVisible()
+  await userEvent.click(buy())
+  await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/my-tickets/t1?eventId=e1"))
+  expect(purchases).toHaveLength(2)
 })
 
 test("sin sesión pide entrar en vez de comprar", async () => {

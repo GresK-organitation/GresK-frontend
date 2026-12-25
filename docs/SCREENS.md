@@ -72,13 +72,14 @@ de Spotify. Sigue al cambiar de pantalla, y `TicketPill` (el atajo a la entrada 
 
 - `saleState` decide el bloque: a la venta (con oferta, precio tachado y `Acaba en…`), `Vas a ir`, `Agotado`, `Cancelado`, `Ya ha empezado` o `Aún no a la venta`. La venta se
   cierra a la hora de inicio.
+- **Venta anticipada:** mientras esté activa, el bloque dice qué nivel hace falta y cuántas plazas quedan. Al comprar se canjea sola (`lib/tickets/purchase.ts`).
 - Si el servidor responde `paymentMode: SIMULATED`, la entrada avisa `Pago simulado (demo)`.
 - Iniciar sesión desde aquí no saca de la ficha (`AuthModal stay`).
 
 **Después** (`event-after.tsx`): la nota global y su reparto (solo asistencias verificadas, salvo que no haya), `Tú estuviste`, tu nota frente a la media, las fotos de la noche, lo que
 dice la gente (primero quien sigues) y `Vuelve a verlo`. Las fotos son tuyas y de quien sigues, nunca de desconocidos.
 
-`/my-events/[id]/review` sirve para valorar y para editar.
+`/my-events/[id]/review` sirve para valorar y para editar. Solo valora quien entró: sin la entrada escaneada, la pantalla lo explica.
 
 ### Perfil: tu cartel
 
@@ -104,6 +105,7 @@ dice la gente (primero quien sigues) y `Vuelve a verlo`. Las fotos son tuyas y d
 Las fichas siguen en `/promoter/shows/[id]` y `/promoter/events/[id]/quote`, y el menú marca «Producciones» en todas (`matchPrefixes`).
 
 - **Estados:** `BORRADOR → OPCION_HOLD → CONFIRMADO → EN_VENTA → EN_EJECUCION → FINALIZADO → LIQUIDADO`, y `CANCELADO` desde cualquiera anterior a `EN_EJECUCION`.
+  Cancelar cancela también el concierto y sus entradas, y antes de confirmar se avisa (`lib/promoter/cancel-warning.ts`).
 - **La ficha de venta** se rellena en cualquier momento antes de vender, con `setShowListingDraft`. Abrir la venta solo publica esa ficha, y falla con 422 si no está.
 - **El recinto** (`Venue`) se copia al reservarlo: cambiarlo después no afecta a las producciones que ya lo tienen.
 

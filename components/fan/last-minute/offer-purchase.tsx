@@ -2,9 +2,10 @@
 
 import { useState } from "react"
 import { Zap, AlertTriangle } from "lucide-react"
-import { purchaseTicket, purchasedTicketHref } from "@/lib/api/event"
+import { purchasedTicketHref } from "@/lib/api/event"
 import type { EventResponse } from "@/lib/api/types/event"
 import { EDITORIAL_BTN_INVERSE } from "@/components/ui/editorial"
+import { buyTicket } from "@/lib/tickets/purchase"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
 import type { OfferPrice } from "./offer-price"
@@ -38,7 +39,7 @@ export function OfferPurchase({ event, price, expired, recommendationId }: {
     setBuying(true)
     setBuyError(null)
     try {
-      const ticket = await purchaseTicket(event.id, recommendationId)
+      const ticket = await buyTicket(event.id, recommendationId)
       router.push(purchasedTicketHref(ticket))
     } catch (e) {
       setBuyError(e instanceof Error ? e.message : "Error al procesar la compra")
