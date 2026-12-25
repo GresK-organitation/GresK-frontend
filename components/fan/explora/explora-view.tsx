@@ -1,52 +1,29 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import dynamic from "next/dynamic"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Search } from "lucide-react"
 import { AuthModal } from "@/components/auth/auth-modal"
 import { Navbar } from "@/components/navigation/navbar"
-import { distanceLabel, FeedCard, liveLine, type FeedItem } from "@/components/fan/explora/feed-card"
+import { FeedCard, type FeedItem } from "@/components/fan/explora/feed-card"
+import { buildFeedItem, eventDistances } from "@/components/fan/explora/feed-item"
+import { GigsSection } from "@/components/fan/explora/gigs-section"
 import { LivelyVenues, SomeoneWasThere, TopLive, usePulse } from "@/components/fan/explora/pulse"
-import { NewcomerGrid, PosterShelf, ShelfTitle } from "@/components/fan/explora/shelves"
+import { NewcomerGrid } from "@/components/fan/explora/shelves"
 import { useArtistPages, useUpcomingEvents } from "@/components/fan/explora/use-explora-data"
-import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_INPUT, EmptyBlock, SkeletonBlock } from "@/components/ui/editorial"
+import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EmptyBlock, SkeletonBlock } from "@/components/ui/editorial"
 import { useDiscoveryLog } from "@/hooks/use-discovery-log"
-import { distanceMeters, useGeolocation, type Coords } from "@/hooks/use-geolocation"
+import { type Coords } from "@/hooks/use-geolocation"
 import { useLocalText } from "@/hooks/use-local-pref"
 import { useAuth } from "@/lib/auth-context"
 import { usePlayer } from "@/lib/player-context"
-import { GENRE_LABELS } from "@/lib/api/discovery"
-import type { DiscoveryArtistSummaryResponse, MusicGenre } from "@/lib/api/types/discovery"
+import type { DiscoveryArtistSummaryResponse } from "@/lib/api/types/discovery"
 
 const CITY_KEY = "gresk_explora_city"
 const DAY_MS = 24 * 60 * 60 * 1000
-const MAP_RADIUS = 5000
 
 // La ciudad y la posición sobreviven a la visita a una ficha.
 let savedScroll = 0
-
-// Mapbox pesa mucho: solo se descarga si el usuario abre el mapa.
-const RadarMap = dynamic(() => import("@/components/fan/discovery/radar-map").then((m) => m.RadarMap), {
-  ssr: false,
-  loading: () => <SkeletonBlock className="h-72" />,
-})
-
-/** Las etiquetas propias mandan sobre los géneros de la lista cerrada. */
-function subtitleOf(a: DiscoveryArtistSummaryResponse): string {
-  const own = a.styleTags?.slice(0, 2) ?? []
-  const style = own.length > 0 ? own : a.genres.slice(0, 2).map((g) => GENRE_LABELS[g as MusicGenre] ?? g)
-  return [style.join(" / "), a.city ?? a.origin.split(",")[0]].filter(Boolean).join(" · ")
-}
-
-/** Pide la ubicación; solo se monta cuando el usuario toca el botón. */
-function Locator({ onResult }: { onResult: (coords: Coords | null) => void }) {
-  const { coords, denied } = useGeolocation()
-  useEffect(() => {
-    if (coords) onResult(denied ? null : coords)
-  }, [coords, denied, onResult])
-  return null
-}
 
 /**
  * Explora: un solo recorrido hacia abajo, sin botones de filtro.
@@ -60,29 +37,16 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
   const pulse = usePulse(String(isLoggedIn))
   const [savedCity, saveCity] = useLocalText(CITY_KEY)
   const city = savedCity ?? ""
-  const [cityDraft, setCityDraft] = useState("")
-  const [cityOpen, setCityOpen] = useState(false)
   const player = usePlayer()
   const [authOpen, setAuthOpen] = useState(false)
-  const [locating, setLocating] = useState(false)
   const [coords, setCoords] = useState<Coords | null>(null)
-  const [locationDenied, setLocationDenied] = useState(false)
-  const [showMap, setShowMap] = useState(false)
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [today] = useState(() => Math.floor(Date.now() / DAY_MS))
   const sentinelRef = useRef<HTMLDivElement>(null)
   const restoredRef = useRef(false)
 
   function applyCity(next: string) {
-    const value = next.trim()
     savedScroll = 0
-    saveCity(value)
-    setCityOpen(false)
-  }
-
-  function toggleCity() {
-    setCityDraft(city)
-    setCityOpen((o) => !o)
+    saveCity(next.trim())
   }
 
   const reloadKey = String(isLoggedIn)
@@ -116,61 +80,11 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
     if (target > 0) setTimeout(() => window.scrollTo(0, target), 60)
   }, [feed.artists.length])
 
-  const onLocated = useCallback((result: Coords | null) => {
-    setCoords(result)
-    setLocationDenied(!result)
-  }, [])
-
-  // Conciertos de la semana en la ciudad elegida; con ubicación, del más cercano al más lejano.
-  const distances = new Map<string, number>()
-  if (coords) {
-    for (const e of events) {
-      if (e.latitude != null && e.longitude != null) {
-        distances.set(e.id, distanceMeters(coords, { lat: e.latitude, lng: e.longitude }))
-      }
-    }
-  }
-  const gigs = thisWeek.filter((e) => !city || e.city?.toLowerCase().includes(city.toLowerCase()))
-  if (coords) gigs.sort((a, b) => (distances.get(a.id) ?? Infinity) - (distances.get(b.id) ?? Infinity))
-  const shownGigs = gigs.slice(0, 10)
-  const mapEvents = shownGigs
-    .filter((e) => e.latitude != null && e.longitude != null)
-    .map((e) => ({ id: e.id, title: e.title, latitude: e.latitude!, longitude: e.longitude! }))
-  const mapCenter = coords ?? (mapEvents[0] ? { lat: mapEvents[0].latitude, lng: mapEvents[0].longitude } : null)
-
+  const distances = eventDistances(events, coords)
   const newestIds = new Set(newest.artists.slice(0, 4).map((a) => a.artistId))
 
-  function toItem(a: DiscoveryArtistSummaryResponse): FeedItem {
-    const next = events.find((e) => e.artists?.some((x) => x.id === a.artistId))
-    const soon = next && thisWeek.some((e) => e.id === next.id)
-    const meters = next ? distances.get(next.id) : undefined
-    const shared = a.genres.find((g) => favoriteGenres.includes(g))
-    const reason =
-      soon && meters != null
-        ? `Toca a ${distanceLabel(meters)}`
-        : soon
-          ? "Toca esta semana"
-          : shared
-            ? `Por tu género: ${GENRE_LABELS[shared as MusicGenre] ?? shared}`
-            : a.greskReviewCount > 0 && a.avgRating >= 4
-              ? "Gusta a quien le ha visto"
-              : newestIds.has(a.artistId)
-                ? "Nuevo en GresK"
-                : a.greskDemandCount > 0
-                  ? "La gente lo pide"
-                  : "Por descubrir"
-    return {
-      artistId: a.artistId,
-      name: a.name,
-      artist: a,
-      subtitle: subtitleOf(a),
-      soundsLike: a.soundsLike,
-      spotifyUrl: a.spotifyUrl,
-      image: a.imageAssetId ?? a.spotifyImageUrl ?? next?.coverImageUrl ?? null,
-      live: next ? liveLine(next.eventDate, next.place) : null,
-      reason,
-    }
-  }
+  const toItem = (a: DiscoveryArtistSummaryResponse) =>
+    buildFeedItem(a, { events, thisWeek, distances, favoriteGenres, newestIds })
 
   // El artista del día sale de la primera página, con foto si la hay, y cambia cada día.
   const firstPage = feed.artists.slice(0, 10)
@@ -221,8 +135,6 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
     )
   }
 
-  const link = "min-h-11 font-mono text-[11px] font-bold uppercase tracking-wider text-black underline underline-offset-4"
-
   return (
     <div className="min-h-screen bg-[#F4F1EA]">
       <Navbar />
@@ -238,73 +150,14 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
         {error && !daily && renderError()}
 
         {(events.length > 0 || city) && (
-          <section aria-label="Conciertos de la semana">
-            <ShelfTitle>{coords || city ? "Tocan cerca esta semana" : "Tocan esta semana"}</ShelfTitle>
-            <div className="mb-2 flex flex-wrap items-center gap-x-4">
-              <button type="button" onClick={toggleCity} aria-expanded={cityOpen} className={link}>
-                {city ? `En ${city}` : "Cualquier ciudad"} · cambiar
-              </button>
-              {!coords && (
-                <button type="button" onClick={() => setLocating(true)} disabled={locating} className={link}>
-                  {locationDenied ? "Ubicación no disponible" : locating ? "Buscando…" : "Usar mi ubicación"}
-                </button>
-              )}
-              {mapCenter && mapEvents.length > 0 && (
-                <button type="button" onClick={() => setShowMap((v) => !v)} aria-expanded={showMap} className={link}>
-                  {showMap ? "Ocultar mapa" : "Mapa"}
-                </button>
-              )}
-            </div>
-            {locating && !coords && !locationDenied && <Locator onResult={onLocated} />}
-
-            {cityOpen && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  applyCity(cityDraft)
-                }}
-                className="mb-3 flex gap-2"
-              >
-                <input
-                  autoFocus
-                  value={cityDraft}
-                  onChange={(e) => setCityDraft(e.target.value)}
-                  placeholder="Escribe una ciudad"
-                  aria-label="Ciudad"
-                  className={EDITORIAL_INPUT}
-                />
-                <button type="submit" className={`${EDITORIAL_BTN_INVERSE} shrink-0`}>
-                  Ver
-                </button>
-                {city && (
-                  <button type="button" onClick={() => applyCity("")} className={`${EDITORIAL_BTN} shrink-0`}>
-                    Quitar
-                  </button>
-                )}
-              </form>
-            )}
-
-            {showMap && mapCenter && (
-              <div className="mb-3 h-72 overflow-hidden border border-black">
-                <RadarMap
-                  latitude={mapCenter.lat}
-                  longitude={mapCenter.lng}
-                  radiusMeters={MAP_RADIUS}
-                  events={mapEvents}
-                  selectedEventId={selectedEventId}
-                  onSelectEvent={setSelectedEventId}
-                />
-              </div>
-            )}
-
-            {shownGigs.length > 0 ? (
-              <PosterShelf events={shownGigs} distances={distances} />
-            ) : (
-              <p className="font-mono text-xs font-bold uppercase tracking-wider text-black/65">
-                Nadie toca aquí esta semana
-              </p>
-            )}
-          </section>
+          <GigsSection
+            thisWeek={thisWeek}
+            distances={distances}
+            city={city}
+            onCity={applyCity}
+            coords={coords}
+            onCoords={setCoords}
+          />
         )}
 
         {others.slice(0, 2).map((a) => renderCard(toItem(a), "tall"))}
