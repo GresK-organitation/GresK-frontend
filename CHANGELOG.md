@@ -10,10 +10,11 @@ Primera versión con la que enseñar GresK. Va con la versión del mismo nombre 
 ### Añadido
 
 - **Sesión que se renueva sola** y se comparte entre pestañas. Nada de ella se guarda en `localStorage`.
+- **Giras:** quién viaja, trayectos, hoteles con su reparto de habitaciones, contactos y libro de gira en PDF. También el equipo de la promotora, con sus documentos.
 - **Se puede instalar** como aplicación. Sin conexión solo enseña un aviso.
 - **Páginas legales** y analítica opcional sin cookies.
 - **Páginas de error, carga y «no encontrado»** en toda la web.
-- **Tests:** unitarios, de componentes y cinco recorridos con navegador contra el backend de verdad.
+- **Tests:** unitarios, de componentes y seis recorridos con navegador contra el backend de verdad.
 - **Errores en Sentry,** apagado mientras no haya `NEXT_PUBLIC_SENTRY_DSN`, sin datos personales.
 - **Despliegue en Vercel** desde `main`, con etiqueta de versión.
 - **Cabeceras de seguridad** y una política de contenido con la lista cerrada de servicios que puede usar la web.
