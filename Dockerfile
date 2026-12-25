@@ -22,6 +22,8 @@ RUN npm run build
 
 # ── 3. Ejecución ─────────────────────────────────────────────────────────────
 FROM node:24-alpine
+# Parches de seguridad de Alpine publicados después de la imagen base
+RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build --chown=node:node /app/.next/standalone ./
