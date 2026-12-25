@@ -3,18 +3,7 @@
 Lo que se nota al usar o desplegar la web. Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). El detalle técnico, con sus commits, está en el
 [plan de refactorización](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/engineering/refactor-plan.md).
 
-## [Sin publicar]
-
-### Añadido
-
-- **Errores en Sentry,** apagado mientras no haya `NEXT_PUBLIC_SENTRY_DSN`, sin datos personales.
-- **Despliegue en Vercel** desde `main`, con etiqueta de versión.
-
-### Corregido
-
-- La foto del artista no se veía en su ficha de Descubre, en el buscador ni en las recomendaciones.
-
-## [0.1.0-mvp] - 2026-12-24
+## [0.1.0-mvp] - 2026-12-25
 
 Primera versión con la que enseñar GresK. Va con la versión del mismo nombre del [backend](https://github.com/GresK-organitation/GresK-backend/blob/dev/CHANGELOG.md).
 
@@ -25,6 +14,9 @@ Primera versión con la que enseñar GresK. Va con la versión del mismo nombre 
 - **Páginas legales** y analítica opcional sin cookies.
 - **Páginas de error, carga y «no encontrado»** en toda la web.
 - **Tests:** unitarios, de componentes y cinco recorridos con navegador contra el backend de verdad.
+- **Errores en Sentry,** apagado mientras no haya `NEXT_PUBLIC_SENTRY_DSN`, sin datos personales.
+- **Despliegue en Vercel** desde `main`, con etiqueta de versión.
+- **Cabeceras de seguridad** y una política de contenido con la lista cerrada de servicios que puede usar la web.
 
 ### Cambiado
 
@@ -40,6 +32,13 @@ Primera versión con la que enseñar GresK. Va con la versión del mismo nombre 
 - `/descubre` sin sesión enseñaba un error en vez de invitar a entrar.
 - Con el backend caído, la web fingía haber iniciado sesión.
 - En producción, una encuesta sin destino configurado se perdía sin avisar.
+- La foto del artista no se veía en su ficha de Descubre, en el buscador ni en las recomendaciones.
+- **Privacidad:** los ajustes enseñaban siempre «pública» y no salía la pestaña de solicitudes.
+- **Perfil:** guardar los géneros fallaba, y guardar el nombre borraba la ciudad y la descripción.
+- **Salas recomendadas:** daban error a los fans.
+- **Última hora:** compartir no hacía nada, y se prometía un precio mejor que el de otras plataformas sin poder saberlo.
+- Seguir, aceptar solicitudes, crear un presupuesto o mover una factura avisan si fallan; antes no pasaba nada.
+- **Artistas:** fuera el botón «Editar», que llevaba a una página que no existe.
 
 ### Limitaciones conocidas
 
@@ -48,5 +47,4 @@ Primera versión con la que enseñar GresK. Va con la versión del mismo nombre 
 - El diario, las listas, los creadores y el registro siguen con el diseño anterior.
 - Los textos legales tienen datos por completar.
 
-[Sin publicar]: https://github.com/GresK-organitation/GresK-frontend/commits/dev
-[0.1.0-mvp]: https://github.com/GresK-organitation/GresK-frontend/tree/dev
+[0.1.0-mvp]: https://github.com/GresK-organitation/GresK-frontend/releases/tag/v0.1.0-mvp
