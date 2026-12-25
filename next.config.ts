@@ -1,5 +1,6 @@
 import type { NextConfig } from "next"
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants"
+import { securityHeaders } from "./lib/security-headers"
 import { version } from "./package.json"
 
 /** Direcciones que cambiaron de sitio y siguen en enlaces guardados. */
@@ -18,6 +19,7 @@ const MOVED: [from: string, to: string][] = [
 ]
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   redirects: async () => MOVED.map(([source, destination]) => ({ source, destination, permanent: true })),
   // La versión que acompaña a cada error en Sentry.
   env: { NEXT_PUBLIC_APP_VERSION: version },
@@ -41,5 +43,6 @@ export default function config(phase: string): NextConfig {
   if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_SITE_URL) {
     console.warn("Falta NEXT_PUBLIC_SITE_URL: el sitemap y la imagen al compartir apuntarán a localhost.")
   }
-  return nextConfig
+  const headers = securityHeaders(process.env, phase === PHASE_DEVELOPMENT_SERVER)
+  return { ...nextConfig, headers: async () => [{ source: "/:path*", headers }] }
 }
