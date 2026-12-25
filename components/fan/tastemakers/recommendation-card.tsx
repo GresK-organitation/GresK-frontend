@@ -5,7 +5,7 @@ import { CalendarDays, ListMusic, MapPin, Mic2, Sparkle } from "lucide-react"
 import { useLoad } from "@/hooks/use-load"
 import { getEvent } from "@/lib/api/event"
 import { getArtistDiscoveryDetail } from "@/lib/api/discovery"
-import { getVenue } from "@/lib/api/venue"
+import { getVenueSummary } from "@/lib/api/venue"
 import { getCuratedList } from "@/lib/api/curation"
 import { getTastemaker, RECOMMENDATION_TARGET_LABELS } from "@/lib/api/tastemaker"
 import type { RecommendationResponse, RecommendationTargetType, TastemakerResponse } from "@/lib/api/types/tastemaker"
@@ -50,8 +50,8 @@ export async function resolveTarget(rec: RecommendationResponse): Promise<Target
         }
       }
       case "VENUE": {
-        const venue = await getVenue(rec.targetId)
-        return { title: venue.name, subtitle: venue.address?.city, href: null }
+        const venue = await getVenueSummary(rec.targetId)
+        return { title: venue.name, subtitle: venue.city, href: null }
       }
       case "CURATED_LIST": {
         const list = await getCuratedList(rec.targetId)

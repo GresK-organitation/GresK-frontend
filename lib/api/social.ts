@@ -71,6 +71,12 @@ export async function rejectFollowRequest(requesterId: string): Promise<void> {
 
 // ── Privacidad de la cuenta ──────────────────────────────────────────────────
 
+/** Si mi cuenta es privada. */
+export async function getPrivacy(): Promise<boolean> {
+  const { isPrivate } = await request<{ isPrivate: boolean }>("/api/v1/users/me/privacy", "Error al cargar la privacidad de la cuenta")
+  return isPrivate
+}
+
 export async function setPrivacy(isPrivate: boolean): Promise<void> {
   await request("/api/v1/users/me/privacy", "Error al actualizar la privacidad de la cuenta", "PUT", { isPrivate })
 }

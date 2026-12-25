@@ -22,13 +22,14 @@ export interface DashboardMusic {
 export interface UserDashboardResponse {
   userId:      string
   name:        string
+  description: string
+  city:        string
   tier:        string          // "FREE" | "PREMIUM"
   points:      number
   avatarUrl:   string | null
   musicGenres: string[]
   events:      DashboardEvent[]
   music:       DashboardMusic[]
-  isPrivate?:  boolean         // el backend aún no lo envía: hasta entonces se ve siempre como pública
 }
 
 export interface UpdateUserProfilePayload {

@@ -23,22 +23,27 @@ function ModalActions({
   onCancel,
   onSave,
   saving,
+  error,
   disabled,
 }: {
   onCancel: () => void
   onSave: () => void
   saving: boolean
+  error: string | null
   disabled: boolean
 }) {
   return (
-    <div className="mt-6 flex gap-3">
-      <button onClick={onCancel} className={`${EDITORIAL_BTN} flex-1`}>
-        Cancelar
-      </button>
-      <button onClick={onSave} disabled={saving || disabled} className={`${EDITORIAL_BTN_INVERSE} flex-1`}>
-        {saving ? "Guardando…" : "Guardar"}
-      </button>
-    </div>
+    <>
+      {error && <p role="alert" className="mt-4 font-mono text-[11px] font-bold text-[#c42e00]">{error}</p>}
+      <div className="mt-6 flex gap-3">
+        <button onClick={onCancel} className={`${EDITORIAL_BTN} flex-1`}>
+          Cancelar
+        </button>
+        <button onClick={onSave} disabled={saving || disabled} className={`${EDITORIAL_BTN_INVERSE} flex-1`}>
+          {saving ? "Guardando…" : "Guardar"}
+        </button>
+      </div>
+    </>
   )
 }
 
@@ -47,6 +52,7 @@ export function EditProfileModal({
   city,
   isPrivate,
   saving,
+  error,
   privacySaving,
   onNameChange,
   onCityChange,
@@ -58,6 +64,7 @@ export function EditProfileModal({
   city: string
   isPrivate: boolean
   saving: boolean
+  error: string | null
   privacySaving: boolean
   onNameChange: (v: string) => void
   onCityChange: (v: string) => void
@@ -102,7 +109,7 @@ export function EditProfileModal({
           </button>
         </div>
       </div>
-      <ModalActions onCancel={onClose} onSave={onSave} saving={saving} disabled={!name.trim() || !city.trim()} />
+      <ModalActions onCancel={onClose} onSave={onSave} saving={saving} error={error} disabled={!name.trim() || !city.trim()} />
     </ModalFrame>
   )
 }
@@ -111,6 +118,7 @@ export function EditGenresModal({
   allGenres,
   selected,
   saving,
+  error,
   onToggle,
   onSave,
   onClose,
@@ -118,6 +126,7 @@ export function EditGenresModal({
   allGenres: string[]
   selected: string[]
   saving: boolean
+  error: string | null
   onToggle: (g: string) => void
   onSave: () => void
   onClose: () => void
@@ -137,7 +146,7 @@ export function EditGenresModal({
           </button>
         ))}
       </div>
-      <ModalActions onCancel={onClose} onSave={onSave} saving={saving} disabled={selected.length === 0} />
+      <ModalActions onCancel={onClose} onSave={onSave} saving={saving} error={error} disabled={selected.length === 0} />
     </ModalFrame>
   )
 }

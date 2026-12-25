@@ -7,7 +7,7 @@ import { FollowList } from "@/components/fan/social/follow-list"
 import { FollowRequestsList } from "@/components/fan/social/follow-requests-list"
 import { getUserDashboard } from "@/lib/api/user"
 import type { UserDashboardResponse } from "@/lib/api/types/user"
-import { getFollowRequests } from "@/lib/api/social"
+import { getFollowRequests, getPrivacy } from "@/lib/api/social"
 
 type SocialSubTab = "followers" | "following" | "requests"
 
@@ -40,9 +40,12 @@ function PerfilSocialPage() {
     let cancelled = false
     getUserDashboard()
       .then((dash) => {
-        if (cancelled) return
-        setDashboard(dash)
-        setIsPrivate(dash.isPrivate ?? false)
+        if (!cancelled) setDashboard(dash)
+      })
+      .catch(() => {})
+    getPrivacy()
+      .then((value) => {
+        if (!cancelled) setIsPrivate(value)
       })
       .catch(() => {})
     getFollowRequests()

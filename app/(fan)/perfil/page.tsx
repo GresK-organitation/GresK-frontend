@@ -18,7 +18,8 @@ import { getUserDashboard, updateUserProfile } from "@/lib/api/user"
 import type { UserDashboardResponse } from "@/lib/api/types/user"
 import { getUserAttendedEvents } from "@/lib/api/review"
 import type { AttendedEventResponse } from "@/lib/api/types/review"
-import { getFollowStats, setPrivacy, getFollowRequests } from "@/lib/api/social"
+import { errorMessage } from "@/lib/toast"
+import { getFollowStats, setPrivacy, getFollowRequests, getPrivacy } from "@/lib/api/social"
 import type { FollowStats } from "@/lib/api/types/social"
 
 // ── Constantes ────────────────────────────────────────────────────────────────
@@ -75,6 +76,7 @@ function ProfilePage() {
   const [editName,   setEditName]   = useState("")
   const [editCity,   setEditCity]   = useState("")
   const [editSaving, setEditSaving] = useState(false)
+  const [saveError,  setSaveError]  = useState<string | null>(null)
 
   const [followStats,     setFollowStats]     = useState<FollowStats | null>(null)
   const [pendingRequests, setPendingRequests] = useState(0)
@@ -95,8 +97,6 @@ function ProfilePage() {
       .then(([dash, events]) => {
         if (cancelled) return
         setDashboard(dash)
-        setIsPrivate(dash.isPrivate ?? false)
-
         setEvents(events)
         setEventsCount(events.length)
 
@@ -121,6 +121,11 @@ function ProfilePage() {
     getFollowStats(dashboard.userId)
       .then((stats) => {
         if (!cancelled) setFollowStats(stats)
+      })
+      .catch(() => {})
+    getPrivacy()
+      .then((value) => {
+        if (!cancelled) setIsPrivate(value)
       })
       .catch(() => {})
     getFollowRequests()
@@ -148,13 +153,15 @@ function ProfilePage() {
   function openEditProfile() {
     setShowSettings(false)
     setEditName(dashboard?.name ?? "")
-    setEditCity("")
+    setEditCity(dashboard?.city ?? "")
+    setSaveError(null)
     setShowEditProfile(true)
   }
 
   function openEditGenres() {
     setShowSettings(false)
     setEditGenres(dashboard?.musicGenres ?? [])
+    setSaveError(null)
     setShowEditGenres(true)
   }
 
@@ -164,14 +171,14 @@ function ProfilePage() {
     try {
       await updateUserProfile({
         name:        editName,
-        description: "",
+        description: dashboard.description,
         city:        editCity,
         musicGenres: dashboard.musicGenres,
       })
-      setDashboard({ ...dashboard, name: editName })
+      setDashboard({ ...dashboard, name: editName, city: editCity })
       setShowEditProfile(false)
     } catch (err) {
-      console.error("Error actualizando perfil:", err)
+      setSaveError(errorMessage(err, "No se ha podido guardar el perfil"))
     } finally {
       setEditSaving(false)
     }
@@ -183,14 +190,14 @@ function ProfilePage() {
     try {
       await updateUserProfile({
         name:        dashboard.name,
-        description: "",
-        city:        editCity,
+        description: dashboard.description,
+        city:        dashboard.city,
         musicGenres: editGenres,
       })
       setDashboard({ ...dashboard, musicGenres: editGenres })
       setShowEditGenres(false)
     } catch (err) {
-      console.error("Error actualizando géneros:", err)
+      setSaveError(errorMessage(err, "No se han podido guardar los géneros"))
     } finally {
       setGenreSaving(false)
     }
@@ -317,6 +324,7 @@ function ProfilePage() {
           city={editCity}
           isPrivate={isPrivate}
           saving={editSaving}
+          error={saveError}
           privacySaving={privacySaving}
           onNameChange={setEditName}
           onCityChange={setEditCity}
@@ -331,6 +339,7 @@ function ProfilePage() {
           allGenres={ALL_GENRES}
           selected={editGenres}
           saving={genreSaving}
+          error={saveError}
           onToggle={toggleGenre}
           onSave={handleSaveGenres}
           onClose={() => setShowEditGenres(false)}

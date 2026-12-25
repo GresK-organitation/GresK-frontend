@@ -370,6 +370,7 @@ const ROUTES: Record<string, Record<string, Row>> = {
     getFollowRequests: [[], `GET /api/v1/users/me/follow-requests?${pageOf(20)}`],
     acceptFollowRequest: [["U"], "POST /api/v1/users/U/follow-requests/accept"],
     rejectFollowRequest: [["U"], "POST /api/v1/users/U/follow-requests/reject"],
+    getPrivacy: [[], "GET /api/v1/users/me/privacy"],
     setPrivacy: [[true], "PUT /api/v1/users/me/privacy", { isPrivate: true }],
   },
   supplier: {
@@ -430,6 +431,7 @@ const ROUTES: Record<string, Record<string, Row>> = {
     getVenues: [[{ q: "apolo" }], `GET /api/v1/venues?q=apolo&${page}`],
     verifyVenue: [["V"], "POST /api/v1/venues/V/verify"],
     getVenue: [["V"], "GET /api/v1/venues/V"],
+    getVenueSummary: [["V"], "GET /api/v1/venues/V/summary"],
     searchVenues: [["sala b"], "GET /api/v1/venues/search?q=sala%20b"],
     getVenueProfile: [["V"], "GET /api/v1/venues/V/profile"],
     updateVenueProfile: [["V", P], "PUT /api/v1/venues/V/profile", P],

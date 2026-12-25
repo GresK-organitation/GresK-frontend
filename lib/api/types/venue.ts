@@ -16,6 +16,14 @@ export interface AddressResponse {
   country: string
 }
 
+/** Lo que un fan puede saber de una sala. */
+export interface VenueSummary {
+  id: string
+  name: string
+  street: string
+  city: string
+}
+
 /** Resultado del autocompletado — combina catálogo propio con sugerencias externas. */
 export interface VenueSearchResult {
   existingVenueId: string | null

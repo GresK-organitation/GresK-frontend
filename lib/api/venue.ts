@@ -12,6 +12,7 @@ import type {
   VenueProfileResponse,
   VenueResponse,
   VenueSearchResult,
+  VenueSummary,
 } from "./types/venue"
 
 // ── Helper de error ──────────────────────────────────────────────────────────
@@ -36,6 +37,11 @@ export async function verifyVenue(id: string): Promise<VenueResponse> {
 
 export async function getVenue(id: string): Promise<VenueResponse> {
   return request<VenueResponse>(`/api/v1/venues/${id}`, "Recinto no encontrado")
+}
+
+/** Nombre y dirección: es lo único de una sala que puede pedir un fan. */
+export async function getVenueSummary(id: string): Promise<VenueSummary> {
+  return request<VenueSummary>(`/api/v1/venues/${id}/summary`, "Recinto no encontrado")
 }
 
 /** Autocompletado de alta: combina el catálogo de Gresk con sugerencias de Google Places. */
