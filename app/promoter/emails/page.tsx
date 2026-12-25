@@ -226,6 +226,7 @@ export default function EmailInboxPage() {
       ) : filtered.length === 0 ? (
         <EmptyBlock
           title={emails.length === 0 ? "No hay emails recibidos aún" : "No hay emails con esos filtros"}
+          description={emails.length === 0 ? "Aquí llegan los correos con la etiqueta de Gmail que elijas en los ajustes de Gmail." : undefined}
         />
       ) : (
         <div className={`divide-y divide-black/15 overflow-hidden ${EDITORIAL_CARD}`}>

@@ -132,6 +132,7 @@ Plan: `docs/planning/PLAN_PRODUCCIONES.md`.
 - **Inicio** avisa durante un mes cuando un artista llega a 25, 50, 100 o 250 votos en la ciudad de la promotora, o uno suyo en cualquiera.
 - **Cotización:** cada línea nace sin proveedor. El más barato se sugiere con un botón; elige la promotora.
 - **Reprogramar una reserva** avisa si la fecha choca con la exclusividad de otra del artista, y deja guardarla.
+- **Correo:** solo entran las conversaciones con la etiqueta de Gmail elegida en `emails/settings` (`gmail-label-card.tsx`); sin ella, ninguna.
 - **Editar un artista** usa el mismo formulario que el alta (`components/promoter/artists/new/artist-form.tsx`).
 
 ## Landing

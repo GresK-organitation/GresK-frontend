@@ -10,6 +10,7 @@ import type {
   EmailDetailResponse,
   EmailResponse,
   EventEmailSummary,
+  GmailLabel,
   GmailStatus,
   LinkEmailRequest,
   Negotiation,
@@ -36,6 +37,22 @@ export async function disconnectGmail(): Promise<void> {
 
 export async function getGmailStatus(): Promise<GmailStatus> {
   return request<GmailStatus>("/api/v1/email/gmail/status", "Error al cargar el estado de Gmail")
+}
+
+/** Las etiquetas que la promotora ha creado en su Gmail. */
+export function getGmailLabels(): Promise<GmailLabel[]> {
+  return request<GmailLabel[]>("/api/v1/email/gmail/labels", "Error al cargar tus etiquetas de Gmail")
+}
+
+/** Solo se leen las conversaciones con esa etiqueta. */
+export function chooseGmailLabel(labelId: string): Promise<GmailStatus> {
+  return request<GmailStatus>("/api/v1/email/gmail/label", "Error al guardar la etiqueta", "PUT", { labelId })
+}
+
+/** Trae ya los últimos correos con la etiqueta elegida. Devuelve cuántos ha leído. */
+export async function syncGmailNow(): Promise<number> {
+  const result = await request<{ ingested: number }>("/api/v1/email/gmail/sync-now", "Error al leer los correos", "POST")
+  return result.ingested
 }
 
 // ── Inbox ─────────────────────────────────────────────────────────────────────
