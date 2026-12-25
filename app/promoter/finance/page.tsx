@@ -11,6 +11,7 @@ import { FinanceKpis } from "@/components/promoter/finance/finance-kpis"
 import { CashFlowCalendar } from "@/components/promoter/cash-flow-calendar"
 import { loadFinanceOverview, type FinanceOverview } from "@/lib/promoter/finance-overview"
 import { EDITORIAL_BTN, EditorialPageTitle, PromoterPage, SectionHeading, SkeletonBlock } from "@/components/ui/editorial"
+import { loadFailed } from "@/lib/toast"
 
 export default function FinancePage() {
   const [dashboard, setDashboard] = useState<PromoterDashboard | null>(null)
@@ -28,10 +29,10 @@ export default function FinancePage() {
         // bloquear el primer pintado de la página.
         loadFinanceOverview(evts)
           .then(setOverview)
-          .catch(console.error)
+          .catch(loadFailed("los resultados por evento"))
           .finally(() => setOverviewLoading(false))
       })
-      .catch((e) => { console.error(e); setOverviewLoading(false) })
+      .catch(() => { loadFailed("las finanzas")(); setOverviewLoading(false) })
       .finally(() => setLoading(false))
   }, [])
 

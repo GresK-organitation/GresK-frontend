@@ -38,7 +38,7 @@ import type { ExpenseAlert } from "@/lib/promoter/expenses"
 import { ExpensesSummary } from "@/components/promoter/show/expenses/expenses-summary"
 import { ExpensesPanel } from "@/components/promoter/show/expenses/expenses-panel"
 import { ClosingPanel } from "@/components/promoter/show/expenses/closing-panel"
-import { errorMessage, toast } from "@/lib/toast"
+import { errorMessage, loadFailed, toast } from "@/lib/toast"
 import { ShowStageBar } from "@/components/promoter/show/show-stage-bar"
 import { NextStepCard, type StepKind } from "@/components/promoter/show/next-step-card"
 import { DocumentsPanel } from "@/components/promoter/show/documents-panel"
@@ -553,7 +553,7 @@ function TimelineSection({ showId, refreshKey }: { showId: string; refreshKey: s
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(() => {
-    return getShowTimeline(showId).then(setEntries).catch(console.error)
+    return getShowTimeline(showId).then(setEntries).catch(loadFailed("las notas de la bitácora"))
   }, [showId])
 
   // refreshKey (el status del show) fuerza refetch tras cada transición de estado —
@@ -570,7 +570,7 @@ function TimelineSection({ showId, refreshKey }: { showId: string; refreshKey: s
       setDescription("")
       await load()
     } catch (e) {
-      console.error(e)
+      toast.error(errorMessage(e, "No se pudo añadir la nota"))
     } finally {
       setSaving(false)
     }

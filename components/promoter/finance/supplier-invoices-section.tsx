@@ -7,6 +7,7 @@ import type { CostLine, SupplierInvoiceResponse } from "@/lib/api/types/finance"
 import { EDITORIAL_CARD, SectionHeading } from "@/components/ui/editorial"
 import { SupplierInvoiceModal } from "@/components/promoter/supplier-invoice-modal"
 import { BADGE_ALERT, BADGE_NEUTRAL, BADGE_OUTLINE, BADGE_SOLID, EMPTY_TEXT, ICON_BTN, SMALL_BTN, formatDate, formatMoney } from "./event-finance-shared"
+import { errorMessage, toast } from "@/lib/toast"
 
 export function SupplierInvoicesSection({ eventId, costLines, invoices, onChange }: {
   eventId: string
@@ -23,8 +24,8 @@ export function SupplierInvoicesSection({ eventId, costLines, invoices, onChange
       setActionId(id)
       const updated = await action(id)
       onChange((prev) => prev.map((i) => (i.id === id ? updated : i)))
-    } catch {
-      // no-op
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo actualizar la factura"))
     } finally {
       setActionId(null)
     }

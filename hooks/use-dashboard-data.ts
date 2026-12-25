@@ -17,6 +17,7 @@ import { getContract, getContracts } from "@/lib/api/contract"
 import type { ContractResponse } from "@/lib/api/types/contract"
 import { getContractInstallments } from "@/lib/api/finance"
 import type { PaymentInstallmentResponse } from "@/lib/api/types/finance"
+import { loadFailed } from "@/lib/toast"
 
 /** Plazo de pago con los datos del contrato al que pertenece. */
 export interface DashboardInstallment extends PaymentInstallmentResponse {
@@ -52,7 +53,7 @@ export function useDashboardData(todayStr: string) {
   const [contractCount, setContractCount] = useState<number | null>(null)
 
   useEffect(() => {
-    getPromoterDashboard().then(setDashboard).catch(console.error)
+    getPromoterDashboard().then(setDashboard).catch(loadFailed("las cifras del panel"))
     getPendingRiders().then(setPendingRiders).catch(() => setPendingRiders([]))
     getPromoterEmails().then(setEmails).catch(() => setEmails([]))
     getPendingDrafts().then(setDrafts).catch(() => setDrafts([]))

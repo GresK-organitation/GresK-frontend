@@ -19,6 +19,7 @@ import {
   SkeletonBlock,
   editorialTabClass,
 } from "@/components/ui/editorial"
+import { loadFailed } from "@/lib/toast"
 
 export default function VenuesPage() {
   const router = useRouter()
@@ -32,7 +33,7 @@ export default function VenuesPage() {
   useEffect(() => {
     getVenues()
       .then(setVenues)
-      .catch(console.error)
+      .catch(loadFailed("los recintos"))
       .finally(() => setLoading(false))
   }, [])
 

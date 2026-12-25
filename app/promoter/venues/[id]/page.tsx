@@ -75,7 +75,7 @@ export default function VenueDetailPage() {
   const [verifyError, setVerifyError] = useState<string | null>(null)
 
   useEffect(() => {
-    getVenue(id).then(setVenue).catch(console.error).finally(() => setLoading(false))
+    getVenue(id).then(setVenue).catch(loadFailed("los datos del recinto")).finally(() => setLoading(false))
   }, [id])
 
   if (loading) {

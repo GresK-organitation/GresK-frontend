@@ -18,7 +18,7 @@ import { getUserDashboard, updateUserProfile } from "@/lib/api/user"
 import type { UserDashboardResponse } from "@/lib/api/types/user"
 import { getUserAttendedEvents } from "@/lib/api/review"
 import type { AttendedEventResponse } from "@/lib/api/types/review"
-import { errorMessage } from "@/lib/toast"
+import { errorMessage, toast } from "@/lib/toast"
 import { getFollowStats, setPrivacy, getFollowRequests, getPrivacy } from "@/lib/api/social"
 import type { FollowStats } from "@/lib/api/types/social"
 
@@ -144,7 +144,7 @@ function ProfilePage() {
       await setPrivacy(next)
       setIsPrivate(next)
     } catch (err) {
-      console.error("Error al actualizar la privacidad:", err)
+      toast.error(errorMessage(err, "No se pudo cambiar la privacidad"))
     } finally {
       setPrivacySaving(false)
     }

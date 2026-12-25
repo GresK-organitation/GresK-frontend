@@ -6,6 +6,7 @@ import { getFollowRequests, acceptFollowRequest, rejectFollowRequest } from "@/l
 import type { FollowRequest } from "@/lib/api/types/social"
 import { EmptyBlock, SkeletonBlock } from "@/components/ui/editorial"
 import { UserRow } from "@/components/fan/social/user-row"
+import { errorMessage, toast } from "@/lib/toast"
 
 export function FollowRequestsList() {
   const [requests, setRequests] = useState<FollowRequest[]>([])
@@ -33,7 +34,7 @@ export function FollowRequestsList() {
       await acceptFollowRequest(requesterId)
       setRequests((prev) => prev.filter((r) => r.requester.id !== requesterId))
     } catch (err) {
-      console.error("Error al aceptar la solicitud:", err)
+      toast.error(errorMessage(err, "No se pudo aceptar la solicitud"))
     } finally {
       setPendingAction(null)
     }
@@ -45,7 +46,7 @@ export function FollowRequestsList() {
       await rejectFollowRequest(requesterId)
       setRequests((prev) => prev.filter((r) => r.requester.id !== requesterId))
     } catch (err) {
-      console.error("Error al rechazar la solicitud:", err)
+      toast.error(errorMessage(err, "No se pudo rechazar la solicitud"))
     } finally {
       setPendingAction(null)
     }

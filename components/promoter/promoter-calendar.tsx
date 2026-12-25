@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { ChevronLeft, ChevronRight, Calendar } from "lucide-react"
 import { getCalendarEvents, getCalendarHeatmap } from "@/lib/api/event"
+import { loadFailed } from "@/lib/toast"
 import type { CalendarEventResponse } from "@/lib/api/types/event"
 import { heatmapStyle } from "@/components/promoter/calendar/agenda-meta"
 import { DayCell } from "@/components/promoter/calendar/day-cell"
@@ -87,8 +88,8 @@ export function PromoterCalendar() {
       const hmMap = new Map<string, number>()
       hm.days.forEach((d) => hmMap.set(d.date, d.avgOccupationPercentage))
       setHeatmap(hmMap)
-    } catch (err) {
-      console.error(err)
+    } catch {
+      loadFailed("los datos del calendario")()
     } finally {
       setLoading(false)
     }

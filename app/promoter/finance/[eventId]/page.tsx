@@ -11,7 +11,7 @@ import { getExpensesSummary } from "@/lib/api/expense"
 import { getPromoterEvents } from "@/lib/api/promoter"
 import type { PromoterEvent } from "@/lib/api/types/promoter"
 import { EDITORIAL_BTN_INVERSE, EDITORIAL_INPUT, EmptyBlock, EditorialBackLink, PromoterPage, SkeletonBlock } from "@/components/ui/editorial"
-import { loadFailed } from "@/lib/toast"
+import { errorMessage, loadFailed, toast } from "@/lib/toast"
 import { CostLinesSection } from "@/components/promoter/finance/cost-lines-section"
 import { formatDate, LABEL } from "@/components/promoter/finance/event-finance-shared"
 import { PnlSection } from "@/components/promoter/finance/pnl-section"
@@ -80,8 +80,8 @@ export default function EventFinancePage() {
         deviationThresholdPercentage: threshold.trim() !== "" ? Number(threshold) : undefined,
       })
       reload()
-    } catch {
-      // no-op
+    } catch (e) {
+      toast.error(errorMessage(e, "No se pudo crear el presupuesto"))
     } finally {
       setCreatingPlan(false)
     }

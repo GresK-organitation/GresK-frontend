@@ -38,6 +38,7 @@ import {
   SkeletonBlock,
   editorialStatusBadge,
 } from "@/components/ui/editorial"
+import { loadFailed } from "@/lib/toast"
 
 const DRAFT_KEY = SHOW_DRAFT_STORAGE_KEY
 
@@ -429,7 +430,7 @@ function VenueSection({
   const [warning, setWarning] = useState<string | null>(null)
 
   useEffect(() => {
-    getVenues().then(setVenues).catch(console.error).finally(() => setLoading(false))
+    getVenues().then(setVenues).catch(loadFailed("los recintos")).finally(() => setLoading(false))
   }, [])
 
   const selectedVenue = venues.find((v) => v.id === venueId) ?? null

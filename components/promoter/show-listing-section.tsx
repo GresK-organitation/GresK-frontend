@@ -76,7 +76,7 @@ export function ListingSection({
       setCoverPreview(e.coverImageUrl)
       setSelectedArtists(e.artists ?? [])
       prechargedFromVenue.current = true
-    }).catch(console.error).finally(() => setLoaded(true))
+    }).catch(loadFailed("los datos de la ficha de venta")).finally(() => setLoaded(true))
   }, [eventId, loaded])
 
   // Si todavía no hay Event, precarga el aforo desde el recinto ya asignado al show.

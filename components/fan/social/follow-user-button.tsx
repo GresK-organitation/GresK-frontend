@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Check, Clock } from "lucide-react"
 import { followUser, unfollowUser } from "@/lib/api/social"
+import { errorMessage, toast } from "@/lib/toast"
 
 interface FollowUserButtonProps {
   userId: string
@@ -44,7 +45,7 @@ export function FollowUserButton({
         onChange?.({ isFollowing: nowFollowing, hasPendingRequest: nowPending })
       }
     } catch (err) {
-      console.error("Error al actualizar el follow:", err)
+      toast.error(errorMessage(err, "No se pudo actualizar el seguimiento"))
     } finally {
       setLoading(false)
     }
