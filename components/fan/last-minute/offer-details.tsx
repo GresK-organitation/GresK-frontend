@@ -70,7 +70,7 @@ export function OfferDetails({ event, discountPct, dateStr, timeStr }: {
             title="Mejor precio"
             description={
               event.discountedAmount != null
-                ? `${discountPct}% más barato que en cualquier otra plataforma.`
+                ? `${discountPct}% menos que el precio original.`
                 : "Precio directo sin intermediarios."
             }
           />

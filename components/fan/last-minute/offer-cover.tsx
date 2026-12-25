@@ -1,14 +1,14 @@
 "use client"
 
-import { useState } from "react"
 import Image from "next/image"
-import { Heart, Share2 } from "lucide-react"
+import { Share2 } from "lucide-react"
+import { useShare } from "@/components/fan/events/shared"
 import type { EventResponse } from "@/lib/api/types/event"
 import type { OfferPrice } from "./offer-price"
 
 export function OfferCover({ event, price }: { event: EventResponse; price: OfferPrice }) {
   const { hasDiscount, originalPrice, flashPrice, discountPct } = price
-  const [liked, setLiked] = useState(false)
+  const { share, notice } = useShare(event.id, event.title)
 
   return (
     <div className="relative aspect-square w-full overflow-hidden border border-black bg-black/5">
@@ -40,14 +40,13 @@ export function OfferCover({ event, price }: { event: EventResponse; price: Offe
 
       {/* Actions */}
       <div className="absolute bottom-0 right-0 flex items-center">
+        {notice && (
+          <span role="status" className="border-l border-t border-black bg-white px-3 py-2.5 font-mono text-[11px] font-bold text-black">
+            {notice}
+          </span>
+        )}
         <button
-          onClick={() => setLiked(!liked)}
-          aria-label="Guardar"
-          className="flex h-10 w-10 items-center justify-center border-l border-t border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
-        >
-          <Heart className={`h-4 w-4 ${liked ? "fill-[#FF3B00] text-[#c42e00]" : ""}`} />
-        </button>
-        <button
+          onClick={() => void share()}
           aria-label="Compartir"
           className="flex h-10 w-10 items-center justify-center border-l border-t border-black bg-white text-black transition-colors hover:bg-black hover:text-white"
         >
