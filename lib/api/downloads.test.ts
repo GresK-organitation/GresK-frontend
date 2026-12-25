@@ -3,6 +3,7 @@ import { downloadContractPdf } from "./contract"
 import { downloadAttachment } from "./email"
 import { downloadExpenseDocument } from "./expense"
 import { downloadInvoicePdf } from "./finance"
+import { downloadRoomingListCsv, downloadTourBookPdf } from "./logistics"
 import { downloadRiderPdf } from "./rider"
 import { startSession } from "./session"
 import { getTicketQrImage } from "./ticket"
@@ -26,7 +27,9 @@ test.each([
   ["contrato", () => downloadContractPdf("c", "CT-2027-1"), "contrato-CT-2027-1.pdf"],
   ["rider", () => downloadRiderPdf("r"), "rider-r.pdf"],
   ["factura", () => downloadInvoicePdf({ id: "f", invoiceNumber: "INV-2027-1" }), "INV-2027-1.pdf"],
-])("el PDF de un %s se guarda con su nombre y se libera la memoria", async (_, download, name) => {
+  ["libro de gira", () => downloadTourBookPdf("g"), "libro-de-gira-g.pdf"],
+  ["reparto de habitaciones", () => downloadRoomingListCsv("h"), "habitaciones-h.csv"],
+])("el fichero de un %s se guarda con su nombre y se libera la memoria", async (_, download, name) => {
   reply(() => new Response("%PDF"))
   await download()
   expect(clicked).toEqual([{ href: "blob:pdf", download: name }])
@@ -48,6 +51,7 @@ test("si el PDF falla no se descarga nada", async () => {
   await expect(downloadContractPdf("c", "1")).rejects.toThrow("Error al descargar PDF")
   await expect(downloadRiderPdf("r")).rejects.toThrow("Error al descargar PDF")
   await expect(downloadInvoicePdf({ id: "f", invoiceNumber: "1" })).rejects.toThrow("Error al descargar el PDF")
+  await expect(downloadTourBookPdf("g")).rejects.toThrow("Error al descargar el PDF")
   expect(clicked).toEqual([])
 })
 
