@@ -9,6 +9,7 @@ Playwright recorre la app compilada contra el backend de verdad, con una base de
 | `fan/pantallas` | Las pantallas de fan a 375 px: nada se sale de la pantalla |
 | `promotora/show` | Crear el show con sala nueva, ficha y viabilidad, abrir la venta, y que un fan lo encuentre |
 | `promotora/documentos` | Contrato y rider, de cero al PDF descargado |
+| `promotora/gira` | Equipo, gira, grupo, un trayecto y un hotel repartido, hasta el CSV y el libro en PDF |
 | `landing` | Encuesta de principio a fin y páginas legales |
 
 Cada pantalla pasa por axe (`support/axe.ts`): una falta crítica o seria de WCAG 2.1 AA hace fallar la prueba. Los de fan van a 375 px de ancho.

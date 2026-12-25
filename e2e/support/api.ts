@@ -64,6 +64,24 @@ export async function createArtist(request: APIRequestContext, session: string):
   return name
 }
 
+/** Una fecha reservada para ese artista y un músico en su banda: de ahí salen las fechas y el grupo de una gira. */
+export async function prepareTour(request: APIRequestContext, session: string, artist: string, date: string) {
+  const headers = { Authorization: `Bearer ${session}` }
+  const { content } = await (await request.get(url("/artists/me?size=100"), { headers })).json()
+  const { id: artistId } = content.find((a: { name: string }) => a.name === artist)
+  const band = await request.post(url(`/artists/${artistId}/band-members`), { headers, data: { name: "Músico de prueba", roleInBand: "Voz" } })
+  expect(band.ok(), await band.text()).toBe(true)
+  const hold = await request.post(url("/bookings/holds"), {
+    headers,
+    data: {
+      artistId, eventDate: `${date}T12:00:00Z`, holdLevel: "HOLD_1", holdExpiresAt: new Date(Date.now() + 7 * 24 * 3600_000).toISOString(),
+      venue: { venueId: null, venueName: "Sala de la gira", country: "España", region: null, city: "València", radiusKm: null },
+      milestoneBlueprints: [], exclusivity: { country: "España", region: null, city: "València", radiusKm: null, daysBefore: 0, daysAfter: 0 },
+    },
+  })
+  expect(hold.ok(), await hold.text()).toBe(true)
+}
+
 /** Entra sin pasar por el formulario: deja la cookie de sesión en el navegador de la prueba y devuelve el token. */
 export function signIn(page: Page, who: Credentials) {
   return token(page.request, who)
