@@ -71,4 +71,5 @@ test("fotos: lo de Cloudinary se recorta y lo de fuera se deja igual", () => {
   expect(photoUrl("https://i.scdn.co/x")).toBe("https://i.scdn.co/x")
   expect(photoUrl(`${base}/otra/x`)).toBe(`${base}/otra/x`)
   expect(photoUrl(null)).toBeNull()
+  expect(photoUrl("https://gresk.test/images/sin-foto.png")).toBeNull()
 })

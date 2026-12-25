@@ -12,7 +12,7 @@ export function PersonAvatar({ name, url, className = "h-14 w-14 text-sm" }: {
 }) {
   const [failed, setFailed] = useState(false)
   // Sin foto propia el backend manda una de muestra (la misma cara para todos): mejor las iniciales.
-  const src = url?.includes("main-sample") ? null : photoUrl(url, { w: 160, ar: "1:1" })
+  const src = photoUrl(url, { w: 160, ar: "1:1" })
   const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()
 
   return (

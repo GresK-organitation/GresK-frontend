@@ -1,6 +1,9 @@
 const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD ?? "dzfgoh6hu"
 const CLOUDINARY_PUBLIC_ID = /((?:events|artists|promoters|users|journal)\/[^?#]+)$/
 
+/** La que manda el backend cuando algo no tiene foto (`gresk.images.default-url`). */
+const DEFAULT_IMAGE = "/images/sin-foto.png"
+
 interface PhotoOptions {
   w?: number
   /** Proporción de recorte, p. ej. "4:5", "16:9", "1:1". */
@@ -11,10 +14,11 @@ interface PhotoOptions {
  * Normaliza lo que devuelve la API a una URL de foto limpia: la API mezcla identificadores
  * de Cloudinary ("events/covers/x", "/events/covers/x"), URLs con recorte circular y outline
  * pensadas para avatares, y URLs externas (Spotify). Todo lo de Cloudinary se rehace con
- * un recorte rectangular; lo externo se devuelve tal cual.
+ * un recorte rectangular; lo externo se devuelve tal cual. `null` si no hay foto, para que cada pieza ponga
+ * sus iniciales.
  */
 export function photoUrl(ref: string | null | undefined, { w = 900, ar }: PhotoOptions = {}): string | null {
-  if (!ref) return null
+  if (!ref || ref.endsWith(DEFAULT_IMAGE)) return null
 
   let publicId: string
   if (ref.includes("res.cloudinary.com")) {
