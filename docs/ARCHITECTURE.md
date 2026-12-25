@@ -46,6 +46,12 @@ pantalla; `error.tsx` es para lo inesperado.
 
 Las direcciones que cambiaron de sitio se redirigen en `MOVED` (`next.config.ts`).
 
+## Cabeceras de seguridad
+
+Las pone `next.config.ts` en todas las respuestas desde `lib/security-headers.ts`. La política de contenido (CSP) es una lista cerrada: el backend, Mapbox, Plausible, Spotify y Sentry.
+**Un servicio externo nuevo hay que añadirlo ahí** o el navegador lo bloqueará. `script-src` lleva `'unsafe-inline'` porque las páginas se generan al compilar y Next mete en ellas sus
+propios scripts; un `nonce` obligaría a pintarlas en cada visita.
+
 ## Errores en Sentry
 
 `lib/monitoring` manda a Sentry los fallos inesperados del navegador y del servidor de Next, solo si hay `NEXT_PUBLIC_SENTRY_DSN`. No se mandan los errores de red ni los 4xx, y antes de
