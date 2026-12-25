@@ -1,5 +1,5 @@
 import { request } from "./client"
-import type { BringThemLead, BringThemLeadFilters, PromoterDashboard, PromoterEvent } from "./types/promoter"
+import type { BringThemLead, BringThemLeadFilters, BringThemMilestone, PromoterDashboard, PromoterEvent } from "./types/promoter"
 
 export async function getPromoterDashboard(): Promise<PromoterDashboard> {
   return request<PromoterDashboard>("/api/v1/promoters/me/dashboard", "Error al cargar el panel")
@@ -19,4 +19,9 @@ export async function getPromoterBringThemLeads(
   if (filters.limit != null) qs.set("limit", String(filters.limit))
   const query = qs.toString()
   return request<BringThemLead[]>(`/api/v1/promoters/me/bring-them/demand${query ? `?${query}` : ""}`, "Error al cargar la demanda de Bring Them")
+}
+
+/** Hitos de votos del último mes: los de mi ciudad y los de mis artistas en cualquiera. */
+export function getBringThemMilestones(): Promise<BringThemMilestone[]> {
+  return request<BringThemMilestone[]>("/api/v1/promoters/me/bring-them/milestones", "Error al cargar los avisos de Bring Them")
 }

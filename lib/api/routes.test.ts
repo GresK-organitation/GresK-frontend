@@ -288,11 +288,13 @@ const ROUTES: Record<string, Record<string, Row>> = {
   promoter: {
     getPromoterDashboard: [[], "GET /api/v1/promoters/me/dashboard"],
     getPromoterEvents: [[], "GET /api/v1/promoters/me/events"],
+    getBringThemMilestones: [[], "GET /api/v1/promoters/me/bring-them/milestones"],
     getPromoterBringThemLeads: [[{ citySlug: "vic", minVotes: 0, limit: 5 }], "GET /api/v1/promoters/me/bring-them/demand?citySlug=vic&minVotes=0&limit=5"],
   },
   quotation: {
     createEventQuote: [["E", "EUR"], "POST /api/v1/events/E/quote", { currency: "EUR" }],
     getEventQuote: [["E"], "GET /api/v1/events/E/quote"],
+    getSupplierSuggestions: [["A"], "GET /api/v1/events/A/quote/suggestions"],
     assignQuoteLineSupplier: [["E", "L", P], "POST /api/v1/events/E/quote/lines/L/supplier", P],
     confirmEventQuote: [["E"], "POST /api/v1/events/E/quote/confirm"],
   },

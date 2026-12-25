@@ -1,5 +1,5 @@
 import { apiError, authedFetch, request } from "./client"
-import type { EventQuoteResponse } from "./types/quotation"
+import type { EventQuoteResponse, SupplierSuggestion } from "./types/quotation"
 
 // ── CRUD ──────────────────────────────────────────────────────────────────────
 
@@ -22,6 +22,11 @@ export async function createEventQuote(eventId: string, currency: string): Promi
 
 export async function getEventQuote(eventId: string): Promise<EventQuoteResponse> {
   return request<EventQuoteResponse>(`/api/v1/events/${eventId}/quote`, "Cotización no encontrada")
+}
+
+/** Un proveedor sugerido por cada línea que todavía no tiene; vacío si está confirmada. */
+export function getSupplierSuggestions(eventId: string): Promise<SupplierSuggestion[]> {
+  return request<SupplierSuggestion[]>(`/api/v1/events/${eventId}/quote/suggestions`, "Error al buscar proveedores")
 }
 
 export async function assignQuoteLineSupplier(

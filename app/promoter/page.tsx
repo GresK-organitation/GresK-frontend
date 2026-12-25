@@ -68,7 +68,7 @@ export default function PromoterHomePage() {
   }, [])
 
   const data = useDashboardData(todayStr)
-  const { dashboard, shows, events, emails, drafts, pendingRiders, docAlerts, agendaItems, contracts, installments, gmailConnected, artistCount, contractCount, setAgendaItems, reloadEmails } = data
+  const { dashboard, shows, events, emails, drafts, pendingRiders, docAlerts, milestones, agendaItems, contracts, installments, gmailConnected, artistCount, contractCount, setAgendaItems, reloadEmails } = data
 
   const greeting = useMemo(() => {
     const h = new Date().getHours()
@@ -167,10 +167,10 @@ export default function PromoterHomePage() {
   const nowItems = useMemo(
     () =>
       buildNowItems(
-        { now, todayStr, agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts },
+        { now, todayStr, agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts, milestones },
         { onCompleteTask: handleCompleteTask, onOpenChecklist: setChecklistModal, reloadEmails },
       ),
-    [now, todayStr, agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts, handleCompleteTask, reloadEmails],
+    [now, todayStr, agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts, milestones, handleCompleteTask, reloadEmails],
   )
 
   const loadingNow = [agendaItems, emails, drafts, shows, pendingRiders, installments, docAlerts].some((x) => x === null)

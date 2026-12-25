@@ -1,8 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { getPromoterDashboard, getPromoterEvents } from "@/lib/api/promoter"
-import type { PromoterDashboard, PromoterEvent } from "@/lib/api/types/promoter"
+import { getBringThemMilestones, getPromoterDashboard, getPromoterEvents } from "@/lib/api/promoter"
+import type { BringThemMilestone, PromoterDashboard, PromoterEvent } from "@/lib/api/types/promoter"
 import { getShows } from "@/lib/api/show"
 import type { ShowResponse } from "@/lib/api/types/show"
 import { getDocumentExpiryAlerts, getMyArtists } from "@/lib/api/artist"
@@ -44,6 +44,7 @@ export function useDashboardData(todayStr: string) {
   const [shows, setShows] = useState<ShowResponse[] | null>(null)
   const [events, setEvents] = useState<PromoterEvent[] | null>(null)
   const [docAlerts, setDocAlerts] = useState<DocumentExpiryAlertResponse[] | null>(null)
+  const [milestones, setMilestones] = useState<BringThemMilestone[] | null>(null)
   const [agendaItems, setAgendaItems] = useState<AgendaViewItem[] | null>(null)
   const [contracts, setContracts] = useState<ContractResponse[] | null>(null)
   const [installments, setInstallments] = useState<DashboardInstallment[] | null>(null)
@@ -61,6 +62,7 @@ export function useDashboardData(todayStr: string) {
     getMyArtists().then((a) => setArtistCount(a.length)).catch(() => setArtistCount(null))
     getShows().then(setShows).catch(() => setShows([]))
     getPromoterEvents().then(setEvents).catch(() => setEvents([]))
+    getBringThemMilestones().then(setMilestones).catch(() => setMilestones([]))
     getDocumentExpiryAlerts()
       .then((a) => setDocAlerts(a.filter((x) => !x.read)))
       .catch(() => setDocAlerts([]))
@@ -126,6 +128,7 @@ export function useDashboardData(todayStr: string) {
     shows,
     events,
     docAlerts,
+    milestones,
     agendaItems,
     setAgendaItems,
     contracts,

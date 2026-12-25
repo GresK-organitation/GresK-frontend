@@ -31,6 +31,16 @@ export interface BringThemLead {
   verifiedAttendeeShare:   number   // 0–1
 }
 
+/** Un artista que ha llegado a 25, 50, 100 o 250 votos en una ciudad. */
+export interface BringThemMilestone {
+  artistId: string
+  artistName: string
+  citySlug: string
+  cityDisplayName: string
+  votes: number
+  reachedAt: string
+}
+
 export interface BringThemLeadFilters {
   citySlug?:  string
   minVotes?:  number

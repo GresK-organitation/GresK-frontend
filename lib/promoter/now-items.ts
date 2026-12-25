@@ -8,7 +8,7 @@ const DAY_MS = 86_400_000
 /** Lo que se lee para saber qué pide atención. `null` = todavía cargando. */
 export type NowData = Pick<
   DashboardData,
-  "agendaItems" | "emails" | "drafts" | "shows" | "events" | "pendingRiders" | "installments" | "docAlerts"
+  "agendaItems" | "emails" | "drafts" | "shows" | "events" | "pendingRiders" | "installments" | "docAlerts" | "milestones"
 > & { now: number; todayStr: string }
 
 export interface NowActions {
@@ -27,6 +27,7 @@ export function buildNowItems(data: NowData, actions: NowActions): NowItem[] {
     ...riderItems(data, actions),
     ...paymentItems(data),
     ...documentItems(data),
+    ...milestoneItems(data),
   ]
 }
 
@@ -223,4 +224,16 @@ function documentItems({ docAlerts, now }: NowData): NowItem[] {
     })
   }
   return items
+}
+
+function milestoneItems({ milestones }: NowData): NowItem[] {
+  return (milestones ?? []).map((m) => ({
+    id: `votes-${m.artistId}-${m.citySlug}-${m.votes}`,
+    urgency: 2,
+    kind: "Demanda de los fans",
+    title: `${m.votes} personas piden a ${m.artistName} en ${m.cityDisplayName}`,
+    detail: `Desde el ${new Date(m.reachedAt).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}`,
+    actionLabel: "VER",
+    href: "/promoter/bring-them",
+  }))
 }

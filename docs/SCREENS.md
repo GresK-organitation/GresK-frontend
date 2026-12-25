@@ -127,6 +127,13 @@ Plan: `docs/planning/PLAN_PRODUCCIONES.md`.
 - El caché sale del contrato, no se apunta a mano.
 - El coste va siempre sin IVA; lo pagado y lo que falta por pagar, con impuestos.
 
+### Otras reglas del panel
+
+- **Inicio** avisa durante un mes cuando un artista llega a 25, 50, 100 o 250 votos en la ciudad de la promotora, o uno suyo en cualquiera.
+- **Cotización:** cada línea nace sin proveedor. El más barato se sugiere con un botón; elige la promotora.
+- **Reprogramar una reserva** avisa si la fecha choca con la exclusividad de otra del artista, y deja guardarla.
+- **Editar un artista** usa el mismo formulario que el alta (`components/promoter/artists/new/artist-form.tsx`).
+
 ## Landing
 
 `app/page.tsx`, para validar el producto con promotoras. Lenguaje editorial y cabecera propia.
