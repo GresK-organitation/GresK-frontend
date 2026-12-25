@@ -5,16 +5,10 @@ import { Plus, IdCard, ChevronDown, Loader2 } from "lucide-react"
 import type { BandMemberResponse, DocumentType } from "@/lib/api/types/artist"
 import { getBandMembers, addBandMember, updateBandMemberDocument } from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
+import { DOCUMENT_LABELS } from "@/lib/promoter/documents"
 import { errorMessage } from "@/lib/toast"
 import { ApiError } from "@/lib/api/client"
 import { editorialStatusBadge } from "@/components/ui/editorial"
-
-const DOCUMENT_LABELS: Record<DocumentType, string> = {
-  NATIONAL_ID: "DNI",
-  PASSPORT: "Pasaporte",
-  WORK_VISA: "Visado de trabajo",
-  RESIDENCE_PERMIT: "Permiso de residencia",
-}
 
 function daysUntil(dateIso: string): number {
   const diff = new Date(dateIso).getTime() - Date.now()

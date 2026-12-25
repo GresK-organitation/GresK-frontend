@@ -1,18 +1,11 @@
 "use client"
 
 import { BellRing, Check, Loader2 } from "lucide-react"
-import type { DocumentType } from "@/lib/api/types/artist"
 import { getDocumentExpiryAlerts, markDocumentExpiryAlertRead } from "@/lib/api/artist"
 import { useLoad } from "@/hooks/use-load"
+import { DOCUMENT_LABELS } from "@/lib/promoter/documents"
 import { errorMessage } from "@/lib/toast"
 import { statusClasses } from "@/lib/promoter/status-colors"
-
-const DOCUMENT_LABELS: Record<DocumentType, string> = {
-  NATIONAL_ID: "DNI",
-  PASSPORT: "Pasaporte",
-  WORK_VISA: "Visado de trabajo",
-  RESIDENCE_PERMIT: "Permiso de residencia",
-}
 
 function severity(dateIso: string): "success" | "warning" | "error" {
   const days = Math.ceil((new Date(dateIso).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
