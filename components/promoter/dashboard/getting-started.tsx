@@ -81,3 +81,19 @@ export function GettingStarted({
     </section>
   )
 }
+
+/** Pasos para una cuenta nueva, o `null` si falta algún dato por cargar: serían pasos falsos. */
+export function buildStartSteps({ gmailConnected, artistCount, contractCount, showCount }: {
+  gmailConnected: boolean | null
+  artistCount: number | null
+  contractCount: number | null
+  showCount: number | null
+}): StartStep[] | null {
+  if (gmailConnected === null || artistCount === null || contractCount === null || showCount === null) return null
+  return [
+    { key: "gmail", title: "Conecta tu Gmail", description: "Los emails de artistas y proveedores se clasifican y se asignan a cada producción solos.", href: "/promoter/emails/settings", cta: "Conectar Gmail", done: gmailConnected },
+    { key: "artist", title: "Añade tu primer artista", description: "Con su ficha podrás reservar fechas, firmar contratos y montar el cartel.", href: "/promoter/artists/new", cta: "Añadir artista", done: artistCount > 0 },
+    { key: "show", title: "Crea tu primera producción", description: "Nombre, fecha y recinto bastan para empezar; el resto se completa después.", href: "/promoter/new-event?new=1", cta: "Crear producción", done: showCount > 0 },
+    { key: "contract", title: "Crea un contrato", description: "Vincúlalo a una producción y los pagos y avisos se organizan solos.", href: "/promoter/contracts/new", cta: "Crear contrato", done: contractCount > 0 },
+  ]
+}

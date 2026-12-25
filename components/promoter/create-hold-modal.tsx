@@ -2,7 +2,7 @@
 
 import { BOOKING_STATUS_LABEL } from "@/lib/promoter/booking-status"
 import { useEffect, useState } from "react"
-import { X, Plus, Trash2, AlertTriangle } from "lucide-react"
+import { X } from "lucide-react"
 import { createHold, checkExclusivity } from "@/lib/api/booking"
 import type { HoldLevel, MilestoneBlueprint, ExclusivityConflict } from "@/lib/api/types/booking"
 import { getMyArtists } from "@/lib/api/artist"
@@ -12,6 +12,9 @@ import type { VenueResponse } from "@/lib/api/types/venue"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, editorialTabClass } from "@/components/ui/editorial"
 import { ApiError } from "@/lib/api/client"
 import { loadFailed } from "@/lib/toast"
+import { ExclusivityFields, type Exclusivity } from "@/components/promoter/hold/exclusivity-fields"
+import { MilestoneFields } from "@/components/promoter/hold/milestone-fields"
+import { VenueFields, type CustomVenue } from "@/components/promoter/hold/venue-fields"
 import { endOfDay, toInstant } from "@/lib/utils/date-input"
 
 interface Props {
@@ -20,8 +23,6 @@ interface Props {
   /** Preselecciona el recinto cuando el modal se abre desde la ficha de un recinto. */
   initialVenueId?: string
 }
-
-const CUSTOM_VENUE_VALUE = "__custom__"
 
 const HOLD_LEVELS: HoldLevel[] = ["HOLD_1", "HOLD_2"]
 
@@ -37,9 +38,7 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
   const [venues, setVenues] = useState<VenueResponse[]>([])
   const [venuesLoaded, setVenuesLoaded] = useState(false)
   const [selectedVenueId, setSelectedVenueId] = useState<string>(initialVenueId ?? "")
-  const [customVenueName, setCustomVenueName] = useState("")
-  const [customCountry, setCustomCountry] = useState("")
-  const [customCity, setCustomCity] = useState("")
+  const [custom, setCustom] = useState<CustomVenue>({ name: "", country: "", city: "" })
   const [region, setRegion] = useState("")
 
   const [eventDate, setEventDate] = useState("")
@@ -48,9 +47,8 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
 
   const [milestones, setMilestones] = useState<MilestoneBlueprint[]>(DEFAULT_MILESTONES)
 
-  const [daysBefore, setDaysBefore] = useState(15)
-  const [daysAfter, setDaysAfter] = useState(15)
-  const [radiusKm, setRadiusKm] = useState("")
+  const [exclusivity, setExclusivity] = useState<Exclusivity>({ daysBefore: 15, daysAfter: 15, radiusKm: "" })
+  const { daysBefore, daysAfter, radiusKm } = exclusivity
 
   const [conflicts, setConflicts] = useState<ExclusivityConflict[]>([])
   const [checkingConflicts, setCheckingConflicts] = useState(false)
@@ -64,13 +62,12 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
     getVenues().then(setVenues).catch(loadFailed("las salas")).finally(() => setVenuesLoaded(true))
   }, [])
 
-  const isCustomVenue = selectedVenueId === CUSTOM_VENUE_VALUE
   const catalogVenue = venues.find((v) => v.id === selectedVenueId) ?? null
 
   const venueId = catalogVenue ? catalogVenue.id : null
-  const venueName = catalogVenue ? catalogVenue.name : customVenueName
-  const country = catalogVenue ? catalogVenue.address.country : customCountry
-  const city = catalogVenue ? catalogVenue.address.city : customCity
+  const venueName = catalogVenue ? catalogVenue.name : custom.name
+  const country = catalogVenue ? catalogVenue.address.country : custom.country
+  const city = catalogVenue ? catalogVenue.address.city : custom.city
 
   // Preview de conflictos de exclusividad al cambiar artista/venue/fecha.
   useEffect(() => {
@@ -103,18 +100,6 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
     }, 500)
     return () => clearTimeout(timer)
   }, [artistId, venueId, venueName, country, region, city, eventDate, radiusKm, daysBefore, daysAfter])
-
-  function updateMilestone(index: number, patch: Partial<MilestoneBlueprint>) {
-    setMilestones((prev) => prev.map((m, i) => (i === index ? { ...m, ...patch } : m)))
-  }
-
-  function addMilestone() {
-    setMilestones((prev) => [...prev, { type: "CUSTOM", title: "", offsetDays: -7 }])
-  }
-
-  function removeMilestone(index: number) {
-    setMilestones((prev) => prev.filter((_, i) => i !== index))
-  }
 
   function validate(): string | null {
     if (!artistId) return "Selecciona un artista"
@@ -203,68 +188,16 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
             </select>
           </label>
 
-          {/* Recinto */}
-          <div>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Recinto *</span>
-            <select
-              aria-label="Recinto"
-              value={selectedVenueId}
-              onChange={(e) => setSelectedVenueId(e.target.value)}
-              className="mt-1.5 w-full px-4 py-3 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
-            >
-              <option value="">
-                {venuesLoaded ? "Selecciona un recinto..." : "Cargando recintos..."}
-              </option>
-              {venues.map((v) => (
-                <option key={v.id} value={v.id}>{v.name} — {v.address.city}</option>
-              ))}
-              <option value={CUSTOM_VENUE_VALUE}>Recinto no catalogado…</option>
-            </select>
-            <p className="mt-1.5 font-mono text-[11px] text-black/65">
-              Al elegir un recinto del catálogo, la opción queda enlazada a su ficha
-              (aforos, hora límite, licencias) y aparecerá en su listado de reservas.
-            </p>
-
-            {isCustomVenue && (
-              <div className="mt-2 space-y-2">
-                <input
-                  aria-label="Nombre del recinto"
-                  type="text"
-                  value={customVenueName}
-                  onChange={(e) => setCustomVenueName(e.target.value)}
-                  placeholder="Nombre del recinto"
-                  className="w-full px-4 py-3 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    aria-label="País"
-                    type="text"
-                    value={customCountry}
-                    onChange={(e) => setCustomCountry(e.target.value)}
-                    placeholder="País"
-                    className="w-full px-4 py-2.5 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
-                  />
-                  <input
-                    aria-label="Ciudad"
-                    type="text"
-                    value={customCity}
-                    onChange={(e) => setCustomCity(e.target.value)}
-                    placeholder="Ciudad"
-                    className="w-full px-4 py-2.5 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
-                  />
-                </div>
-              </div>
-            )}
-
-            <input
-              aria-label="Región o provincia"
-              type="text"
-              value={region}
-              onChange={(e) => setRegion(e.target.value)}
-              placeholder="Región / provincia (opcional, para exclusividad)"
-              className="mt-2 w-full px-4 py-2.5 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
-            />
-          </div>
+          <VenueFields
+            venues={venues}
+            loaded={venuesLoaded}
+            selectedId={selectedVenueId}
+            onSelect={setSelectedVenueId}
+            custom={custom}
+            onCustom={(change) => setCustom((prev) => ({ ...prev, ...change }))}
+            region={region}
+            onRegion={setRegion}
+          />
 
           {/* Fecha del evento + nivel de hold */}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -306,117 +239,16 @@ export function CreateHoldModal({ onClose, onCreated, initialVenueId }: Props) {
             />
           </label>
 
-          {/* Exclusividad */}
-          <div>
-            <p className="mb-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
-              Exclusividad territorial
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <label className="block">
-                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Días antes</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={daysBefore}
-                  onChange={(e) => setDaysBefore(Number(e.target.value))}
-                  className="mt-1 w-full px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
-                />
-              </label>
-              <label className="block">
-                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Días después</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={daysAfter}
-                  onChange={(e) => setDaysAfter(Number(e.target.value))}
-                  className="mt-1 w-full px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
-                />
-              </label>
-              <label className="block">
-                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Radio (km)</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={radiusKm}
-                  onChange={(e) => setRadiusKm(e.target.value)}
-                  placeholder="—"
-                  className="mt-1 w-full px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
-                />
-              </label>
-            </div>
+          <ExclusivityFields
+            value={exclusivity}
+            onChange={(change) => setExclusivity((prev) => ({ ...prev, ...change }))}
+            checking={checkingConflicts}
+            conflicts={conflicts}
+            force={forceIgnoreConflicts}
+            onForce={setForceIgnoreConflicts}
+          />
 
-            {checkingConflicts && (
-              <p className="mt-2 font-mono text-[11px] text-black/65">Comprobando conflictos...</p>
-            )}
-
-            {conflicts.length > 0 && (
-              <div className="mt-3 border-2 border-[#FF3B00] bg-white p-4">
-                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
-                  <AlertTriangle className="h-4 w-4 shrink-0" />
-                  Conflictos de exclusividad detectados
-                </div>
-                <ul className="mt-2 space-y-1 font-mono text-[11px] text-black/70">
-                  {conflicts.map((c) => (
-                    <li key={c.conflictingBookingId}>
-                      {c.venueName} ({new Date(c.eventDate).toLocaleDateString("es-ES")})
-                    </li>
-                  ))}
-                </ul>
-                <label className="mt-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-black">
-                  <input
-                    type="checkbox"
-                    className="accent-black"
-                    checked={forceIgnoreConflicts}
-                    onChange={(e) => setForceIgnoreConflicts(e.target.checked)}
-                  />
-                  Forzar de todas formas
-                </label>
-              </div>
-            )}
-          </div>
-
-          {/* Hitos */}
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">Hitos</p>
-              <button
-                onClick={addMilestone}
-                className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-black transition-colors hover:text-[#c42e00]"
-              >
-                <Plus className="h-3 w-3" />
-                Añadir
-              </button>
-            </div>
-            <div className="space-y-2">
-              {milestones.map((m, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <input
-                    aria-label="Título del hito"
-                    type="text"
-                    value={m.title}
-                    onChange={(e) => updateMilestone(i, { title: e.target.value })}
-                    placeholder="Título del hito"
-                    className="flex-1 px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA] placeholder:text-black/55"
-                  />
-                  <input
-                    aria-label="Días respecto al evento (negativo = antes)"
-                    type="number"
-                    value={m.offsetDays}
-                    onChange={(e) => updateMilestone(i, { offsetDays: Number(e.target.value) })}
-                    title="Días respecto al evento (negativo = antes)"
-                    className="w-20 px-3 py-2 border border-black bg-white font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
-                  />
-                  <button
-                    aria-label="Quitar hito"
-                    onClick={() => removeMilestone(i)}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center border border-black text-black transition-colors hover:bg-[#FF3B00]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+          <MilestoneFields milestones={milestones} onChange={setMilestones} />
 
           {error && (
             <p className="border border-[#FF3B00] bg-white px-4 py-3 text-center font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">

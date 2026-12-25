@@ -1,9 +1,12 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { ChevronLeft, ChevronRight, Calendar, MapPin, X, CheckSquare, Clock, Bell } from "lucide-react"
+import { ChevronLeft, ChevronRight, Calendar } from "lucide-react"
 import { getCalendarEvents, getCalendarHeatmap } from "@/lib/api/event"
 import type { CalendarEventResponse } from "@/lib/api/types/event"
+import { heatmapStyle } from "@/components/promoter/calendar/agenda-meta"
+import { DayCell } from "@/components/promoter/calendar/day-cell"
+import { DayPanel } from "@/components/promoter/calendar/day-panel"
 import { getAgendaView } from "@/lib/api/agenda"
 import type { AgendaViewItem } from "@/lib/api/types/agenda"
 
@@ -14,29 +17,8 @@ const MONTH_NAMES = [
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
 ]
 
-const STATUS_META: Record<string, { label: string; className: string }> = {
-  DRAFT:       { label: "Borrador",   className: "border-black/40 bg-white text-black/60" },
-  PUBLISHED:   { label: "Publicado",  className: "border-black bg-black text-white" },
-  LAST_MINUTE: { label: "En vivo",    className: "border-black bg-black text-white" },
-  SOLD_OUT:    { label: "Agotado",    className: "border-black bg-black text-white" },
-  COMPLETED:   { label: "Finalizado", className: "border-black/20 bg-[#F4F1EA] text-black/65" },
-  CANCELLED:   { label: "Cancelado",  className: "border-[#FF3B00] bg-white text-[#c42e00]" },
-}
-
-const AGENDA_TYPE_META: Record<string, { label: string; icon: React.ElementType; pill: string }> = {
-  TASK:        { label: "Tarea",        icon: CheckSquare, pill: "bg-black text-white" },
-  APPOINTMENT: { label: "Cita",         icon: Clock,       pill: "border border-black bg-white text-black" },
-  REMINDER:    { label: "Recordatorio", icon: Bell,        pill: "border border-[#FF3B00] bg-white text-[#c42e00]" },
-}
-
 function localDateStr(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-}
-
-function heatmapStyle(pct: number): React.CSSProperties {
-  // 0% → white (255,255,255) · 100% → dark gray (60,60,60)
-  const v = Math.round(255 - (pct / 100) * 195)
-  return { backgroundColor: `rgb(${v},${v},${v})` }
 }
 
 function pad(n: number) {
@@ -198,103 +180,18 @@ export function PromoterCalendar() {
                       )
                     }
 
-                    const { day, dateStr } = cell
-                    const dayEvents  = eventsByDate.get(dateStr) ?? []
-                    const dayAgenda  = agendaByDate.get(dateStr) ?? []
-                    const hmPct      = heatmap.get(dateStr)
-                    const hasContent = dayEvents.length > 0 || dayAgenda.length > 0
-                    const isToday    = dateStr === todayStr
-                    const isSelected = selectedDate === dateStr
-
-                    const textOnDark = hmPct !== undefined && hmPct > 55
-
+                    const { dateStr } = cell
                     return (
-                      <div
+                      <DayCell
                         key={dateStr}
-                        onClick={() =>
-                          hasContent && setSelectedDate(isSelected ? null : dateStr)
-                        }
-                        style={{
-                          ...(hmPct !== undefined ? heatmapStyle(hmPct) : {}),
-                          ...(isSelected
-                            ? { outline: "2px solid black", outlineOffset: "-2px" }
-                            : {}),
-                        }}
-                        className={[
-                          "min-h-[76px] p-1.5 transition-colors",
-                          hasContent ? "cursor-pointer hover:brightness-95" : "",
-                        ]
-                          .join(" ")
-                          .trim()}
-                      >
-                        {/* El número es el botón para el teclado: su clic sube a la celda, que abre el día. */}
-                        <DayNumber
-                          day={dateStr}
-                          open={hasContent ? isSelected : null}
-                          className={[
-                            "mb-0.5 inline-flex h-5 w-5 items-center justify-center font-mono text-[11px] font-bold",
-                            isToday
-                              ? "bg-[#FF3B00] text-black"
-                              : textOnDark
-                              ? "text-white/70"
-                              : "text-black/60",
-                            hasContent && !isToday
-                              ? textOnDark
-                                ? "text-white font-black"
-                                : "text-black font-black"
-                              : "",
-                          ]
-                            .join(" ")
-                            .trim()}
-                        >
-                          {day}
-                        </DayNumber>
-
-                        {/* Pills: eventos GresK + entradas de agenda */}
-                        <div className="space-y-0.5">
-                          {/* Eventos GresK */}
-                          {dayEvents.slice(0, 2).map((event) => (
-                            <div
-                              key={event.id}
-                              className={[
-                                "truncate px-1 py-0.5 text-[9px] font-bold leading-tight",
-                                textOnDark
-                                  ? "bg-white/20 text-white"
-                                  : "bg-black/10 text-black",
-                              ].join(" ")}
-                            >
-                              {event.title}
-                            </div>
-                          ))}
-
-                          {/* Entradas de agenda (coloreadas) */}
-                          {dayAgenda.slice(0, Math.max(0, 2 - dayEvents.length)).map((item) => {
-                            const meta = AGENDA_TYPE_META[item.type] ?? AGENDA_TYPE_META.TASK
-                            const Icon = meta.icon
-                            return (
-                              <div
-                                key={item.id}
-                                className={`flex items-center gap-0.5 truncate px-1 py-0.5 text-[9px] font-bold leading-tight ${meta.pill}`}
-                              >
-                                <Icon className="h-2 w-2 shrink-0" />
-                                <span className="truncate">{item.title}</span>
-                              </div>
-                            )
-                          })}
-
-                          {/* Overflow total */}
-                          {dayEvents.length + dayAgenda.length > 2 && (
-                            <p
-                              className={[
-                                "text-[8px] font-bold",
-                                textOnDark ? "text-white/60" : "text-black/65",
-                              ].join(" ")}
-                            >
-                              +{dayEvents.length + dayAgenda.length - 2} más
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                        {...cell}
+                        events={eventsByDate.get(dateStr) ?? []}
+                        agenda={agendaByDate.get(dateStr) ?? []}
+                        occupancy={heatmap.get(dateStr)}
+                        isToday={dateStr === todayStr}
+                        isSelected={dateStr === selectedDate}
+                        onSelect={() => setSelectedDate(dateStr === selectedDate ? null : dateStr)}
+                      />
                     )
                   })}
                 </div>
@@ -306,120 +203,12 @@ export function PromoterCalendar() {
         {/* Side panel */}
         <div className="w-64 shrink-0 xl:w-72">
           {selectedDate && (selectedEvents.length > 0 || selectedAgenda.length > 0) ? (
-            <div className="border border-black bg-white p-5">
-              {/* Panel header */}
-              <div className="mb-4 flex items-start justify-between gap-2">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
-                  {new Date(selectedDate + "T12:00:00").toLocaleDateString("es-ES", {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                  })}
-                </p>
-                <button
-                  aria-label="Cerrar el día"
-                  onClick={() => setSelectedDate(null)}
-                  className="flex h-6 w-6 shrink-0 items-center justify-center border border-black transition-colors hover:bg-black hover:text-white"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {/* Eventos GresK */}
-                {selectedEvents.map((event) => {
-                  const meta = STATUS_META[event.status] ?? STATUS_META["DRAFT"]
-                  return (
-                    <div
-                      key={event.id}
-                      className="border border-black/20 bg-[#F4F1EA] p-3"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">
-                            {event.genre}
-                          </p>
-                          <p className="mt-0.5 text-sm font-black leading-tight text-black">
-                            {event.title}
-                          </p>
-                        </div>
-                        <span
-                          className={`shrink-0 border px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest ${meta.className}`}
-                        >
-                          {meta.label}
-                        </span>
-                      </div>
-                      {(event.venue || event.city) && (
-                        <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-black/60">
-                          <MapPin className="h-3 w-3 shrink-0" />
-                          {[event.venue, event.city].filter(Boolean).join(", ")}
-                        </p>
-                      )}
-                      <div className="mt-3 space-y-1">
-                        <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-widest">
-                          <span className="text-black/65">Vendido</span>
-                          <span className="text-black">{event.soldPercentage}%</span>
-                        </div>
-                        <div className="relative h-1.5 w-full overflow-hidden border border-black bg-white">
-                          <div
-                            className="absolute inset-y-0 left-0 bg-black transition-all duration-700 ease-out"
-                            style={{ width: `${event.soldPercentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-
-                {/* Separador si hay ambos tipos */}
-                {selectedEvents.length > 0 && selectedAgenda.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <div className="h-px flex-1 bg-black/15" />
-                    <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-black/65">Agenda</p>
-                    <div className="h-px flex-1 bg-black/15" />
-                  </div>
-                )}
-
-                {/* Entradas de agenda */}
-                {selectedAgenda.map((item) => {
-                  const meta = AGENDA_TYPE_META[item.type] ?? AGENDA_TYPE_META.TASK
-                  const Icon = meta.icon
-                  return (
-                    <div
-                      key={item.id}
-                      className={`p-3 ${meta.pill}`}
-                    >
-                      <div className="flex items-start gap-2">
-                        <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        <div className="min-w-0 flex-1">
-                          <p className={`text-[9px] font-bold uppercase tracking-widest opacity-70`}>
-                            {meta.label}
-                          </p>
-                          <p className={`mt-0.5 text-sm font-black leading-tight ${item.completed ? "line-through opacity-50" : ""}`}>
-                            {item.title}
-                          </p>
-                          {item.startAt && !item.allDay && (
-                            <p className="mt-0.5 text-[11px] font-medium opacity-70">
-                              {new Date(item.startAt).toLocaleTimeString("es-ES", {
-                                hour: "2-digit", minute: "2-digit",
-                              })}
-                              {item.endAt && ` → ${new Date(item.endAt).toLocaleTimeString("es-ES", {
-                                hour: "2-digit", minute: "2-digit",
-                              })}`}
-                            </p>
-                          )}
-                          {item.label && (
-                            <span className="mt-1 inline-block border border-current px-2 py-0.5 text-[9px] font-bold">
-                              {item.label}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+            <DayPanel
+              date={selectedDate}
+              events={selectedEvents}
+              agenda={selectedAgenda}
+              onClose={() => setSelectedDate(null)}
+            />
           ) : (
             <div className="flex flex-col items-center justify-center border border-dashed border-black/40 bg-[#F4F1EA] px-4 py-12 text-center">
               <Calendar className="h-6 w-6 text-black/55" />
@@ -452,16 +241,4 @@ export function PromoterCalendar() {
       </div>
     </section>
   )
-}
-
-/** Con contenido (`open` no nulo) es un botón; un día vacío solo enseña su número. */
-function DayNumber({ day, open, className, children }: {
-  day: string
-  open: boolean | null
-  className: string
-  children: React.ReactNode
-}) {
-  if (open === null) return <span className={className}>{children}</span>
-  const name = new Date(`${day}T00:00:00`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })
-  return <button type="button" aria-expanded={open} aria-label={`Ver el ${name}`} className={className}>{children}</button>
 }

@@ -33,6 +33,8 @@ const MAX_CONTRACTS = 25
  * Carga del dashboard por bloques independientes: cada fuente tiene su propio
  * estado (`null` = cargando) para que un bloque lento o caído no bloquee al resto.
  */
+export type DashboardData = ReturnType<typeof useDashboardData>
+
 export function useDashboardData(todayStr: string) {
   const [dashboard, setDashboard] = useState<PromoterDashboard | null>(null)
   const [pendingRiders, setPendingRiders] = useState<PendingRiderResponse[] | null>(null)

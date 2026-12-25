@@ -1,36 +1,28 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import Link from "next/link"
-import { Flame } from "lucide-react"
 import { PromoterCalendar } from "@/components/promoter/promoter-calendar"
 import { RiderChecklistModal } from "@/components/promoter/rider-checklist-modal"
 import { DocumentExpiryAlerts } from "@/components/promoter/document-expiry-alerts"
 import { AgendaEntryModal } from "@/components/promoter/agenda-entry-modal"
-import { ActiveShowCard, NextShowCard, pickActiveShows } from "@/components/promoter/next-show-card"
-import { NowList, type NowItem } from "@/components/promoter/now-list"
+import { pickActiveShows } from "@/components/promoter/next-show-card"
+import { NowList } from "@/components/promoter/now-list"
 import { AgendaToday } from "@/components/promoter/dashboard/agenda-today"
 import { InboxBlock } from "@/components/promoter/dashboard/inbox-block"
 import { PaymentsDue } from "@/components/promoter/dashboard/payments-due"
-import { ShowTimeline } from "@/components/promoter/dashboard/show-timeline"
 import { WeeklySummary } from "@/components/promoter/dashboard/weekly-summary"
+import { ActiveShows } from "@/components/promoter/dashboard/active-shows"
+import { BringThemLink } from "@/components/promoter/dashboard/bring-them-link"
 import { CustomizePanel, type DashboardPrefs } from "@/components/promoter/dashboard/customize-panel"
-import { GettingStarted, type StartStep } from "@/components/promoter/dashboard/getting-started"
+import { buildStartSteps, GettingStarted } from "@/components/promoter/dashboard/getting-started"
 import { QuickActions } from "@/components/promoter/quick-actions"
 import { completeAgendaEntry, deleteAgendaEntry } from "@/lib/api/agenda"
-import { approveDraft, linkEmailToEvent } from "@/lib/api/email"
+import { buildNowItems } from "@/lib/promoter/now-items"
 import { buildShowHealth, type HealthItem } from "@/lib/promoter/show-health"
 import { useDashboardData } from "@/hooks/use-dashboard-data"
 import { errorMessage, toast } from "@/lib/toast"
 import { useLocalPref } from "@/hooks/use-local-pref"
-import {
-  EDITORIAL_CARD,
-  EmptyBlock,
-  EditorialPageTitle,
-  PromoterPage,
-  SectionHeading,
-  SkeletonBlock,
-} from "@/components/ui/editorial"
+import { EDITORIAL_CARD, EditorialPageTitle, PromoterPage, SectionHeading, SkeletonBlock } from "@/components/ui/editorial"
 
 // ── Bloques configurables ────────────────────────────────────────────────────
 
@@ -51,7 +43,6 @@ const EMPTY_SNOOZE: Record<string, number> = {}
 
 /** Bloques con cabecera numerada (01 /, 02 /…); el resto va sin número. */
 const NUMBERED = new Set(["ahora", "agenda", "shows", "pagos", "docs"])
-const DAY_MS = 86_400_000
 
 function isTypingTarget(t: EventTarget | null) {
   const el = t as HTMLElement | null
@@ -156,10 +147,6 @@ export default function PromoterHomePage() {
 
   // ── Shows activos y su semáforo ──
   const activeShows = useMemo(() => (shows ? pickActiveShows(shows) : null), [shows])
-  const nextShow = activeShows?.[0] ?? null
-  const otherShows = useMemo(() => activeShows?.slice(1) ?? [], [activeShows])
-
-  const eventOf = (showId: string) => events?.find((e) => e.showId === showId) ?? null
 
   const healthByShow = useMemo(() => {
     const map: Record<string, HealthItem[]> = {}
@@ -177,172 +164,14 @@ export default function PromoterHomePage() {
   }, [activeShows, events, contracts, installments, pendingRiders, todayStr, now])
 
   // ── "Ahora": todo lo accionable, agrupado por show ──
-  const nowItems = useMemo<NowItem[]>(() => {
-    const items: NowItem[] = []
-    const showOfEvent = (eventId: string | null | undefined) =>
-      eventId ? (shows ?? []).find((s) => s.linkedMarketplaceEventId === eventId)?.name : undefined
-    const eventOptions = (events ?? []).map((e) => ({ value: e.id, label: e.title }))
-
-    for (const t of agendaItems ?? []) {
-      if (t.type === "TASK" && !t.completed && t.source !== "GRESK_EVENT") {
-        items.push({
-          id: `task-${t.id}`,
-          urgency: 1,
-          kind: "Tarea",
-          title: t.title,
-          detail: t.startAt && !t.allDay
-            ? new Date(t.startAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
-            : "Hoy",
-          actionLabel: "COMPLETAR",
-          onAction: () => handleCompleteTask(t.id),
-        })
-      }
-    }
-
-    const unlinked: NonNullable<typeof emails> = []
-    for (const e of emails ?? []) {
-      if (e.processingStatus === "FAILED" || e.processingStatus === "DEAD_LETTER") {
-        items.push({
-          id: `email-${e.id}`,
-          urgency: 0,
-          kind: "La IA no pudo leer este email",
-          title: e.subject,
-          detail: e.fromAddress,
-          actionLabel: "REVISAR",
-          href: `/promoter/emails/${e.id}`,
-          group: showOfEvent(e.eventId),
-        })
-      } else if (e.classification === "CAMBIO") {
-        items.push({
-          id: `email-${e.id}`,
-          urgency: 0,
-          kind: "Cambio recibido",
-          title: e.subject,
-          detail: e.fromAddress,
-          actionLabel: "REVISAR",
-          href: `/promoter/emails/${e.id}`,
-          group: showOfEvent(e.eventId),
-        })
-      } else if (!e.eventId && e.classification && e.classification !== "OTRO") {
-        unlinked.push(e)
-      }
-    }
-    for (const e of unlinked.slice(0, 3)) {
-      items.push({
-        id: `email-${e.id}`,
-        urgency: 1,
-        kind: "Email sin vincular",
-        title: e.subject,
-        detail: e.fromAddress,
-        actionLabel: "ABRIR",
-        href: `/promoter/emails/${e.id}`,
-        select: {
-          placeholder: "Vincular a…",
-          options: eventOptions,
-          onSelect: (eventId) => {
-            linkEmailToEvent(e.id, eventId).then(reloadEmails).catch((err) => toast.error(`No se pudo vincular el email. ${errorMessage(err, "Inténtalo de nuevo.")}`))
-          },
-        },
-      })
-    }
-    if (unlinked.length > 3) {
-      items.push({
-        id: "email-unlinked-more",
-        urgency: 2,
-        kind: "Emails sin vincular",
-        title: `${unlinked.length - 3} correos más sin vincular a un evento`,
-        actionLabel: "BANDEJA",
-        href: "/promoter/emails",
-      })
-    }
-
-    for (const d of drafts ?? []) {
-      if (d.status !== "PENDING_REVIEW") continue
-      const src = (emails ?? []).find((e) => e.id === d.emailId)
-      items.push({
-        id: `draft-${d.id}`,
-        urgency: 1,
-        kind: "Borrador por aprobar",
-        title: d.subject || "Respuesta sin asunto",
-        detail: src ? `Para ${src.fromName ?? src.fromAddress}` : undefined,
-        actionLabel: "REVISAR",
-        href: `/promoter/emails/${d.emailId}`,
-        group: showOfEvent(src?.eventId),
-        secondary: {
-          label: "APROBAR",
-          confirm: "Se aprobará y enviará esta respuesta. ¿Continuar?",
-          onAction: () => {
-            approveDraft(d.id).then(reloadEmails).catch((err) => toast.error(`No se pudo aprobar el borrador. ${errorMessage(err, "Inténtalo de nuevo.")}`))
-          },
-        },
-      })
-    }
-
-    for (const sh of shows ?? []) {
-      if (sh.status !== "OPCION_HOLD" || !sh.holdWindow) continue
-      const left = new Date(sh.holdWindow.expiresAt).getTime() - now
-      if (sh.holdWindow.expired || left <= 2 * DAY_MS) {
-        items.push({
-          id: `hold-${sh.id}`,
-          urgency: 0,
-          kind: sh.holdWindow.expired ? "Opción vencida" : "Opción por vencer",
-          title: sh.name,
-          detail: sh.holdWindow.expired
-            ? "Confirma o libera la fecha"
-            : `Vence ${new Date(sh.holdWindow.expiresAt).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}`,
-          actionLabel: "ABRIR",
-          href: `/promoter/shows/${sh.id}`,
-          group: sh.name,
-        })
-      }
-    }
-
-    for (const r of pendingRiders ?? []) {
-      const days = (new Date(r.eventDate).getTime() - now) / DAY_MS
-      items.push({
-        id: `rider-${r.eventId}`,
-        urgency: days <= 7 ? 0 : 2,
-        kind: "Rider pendiente",
-        title: r.eventTitle,
-        detail: `${r.unconfirmedRequiredCount} de ${r.totalRequiredCount} sin confirmar`,
-        actionLabel: "CHECKLIST",
-        onAction: () => setChecklistModal({ eventId: r.eventId, eventTitle: r.eventTitle, hasRider: true }),
-        group: showOfEvent(r.eventId),
-      })
-    }
-
-    for (const i of installments ?? []) {
-      if (i.status !== "PENDING") continue
-      const days = Math.round((new Date(`${i.dueDate}T00:00:00`).getTime() - new Date(`${todayStr}T00:00:00`).getTime()) / DAY_MS)
-      if (days > 3) continue
-      items.push({
-        id: `pay-${i.id}`,
-        urgency: days < 0 ? 0 : 1,
-        kind: days < 0 ? "Pago vencido" : "Pago próximo",
-        title: `${i.partyBName ?? i.referenceNumber} · ${i.amount.toLocaleString("es-ES")} €`,
-        detail: days < 0 ? `Vencido hace ${-days} d` : days === 0 ? "Vence hoy" : `Vence en ${days} d`,
-        actionLabel: "VER PAGO",
-        href: `/promoter/contracts/${i.contractId}`,
-        group: showOfEvent(i.linkedEventId),
-      })
-    }
-
-    for (const a of docAlerts ?? []) {
-      const days = Math.ceil((new Date(a.expiryDate).getTime() - now) / DAY_MS)
-      if (days > 30) continue
-      items.push({
-        id: `doc-${a.id}`,
-        urgency: days < 0 ? 0 : 1,
-        kind: days < 0 ? "Documento caducado" : "Documento por caducar",
-        title: `${a.bandMemberName} · ${a.artistName}`,
-        detail: `Caduca ${new Date(a.expiryDate).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}`,
-        actionLabel: "VER",
-        href: `/promoter/artists`,
-      })
-    }
-
-    return items
-  }, [now, todayStr, agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts, handleCompleteTask, reloadEmails])
+  const nowItems = useMemo(
+    () =>
+      buildNowItems(
+        { now, todayStr, agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts },
+        { onCompleteTask: handleCompleteTask, onOpenChecklist: setChecklistModal, reloadEmails },
+      ),
+    [now, todayStr, agendaItems, emails, drafts, shows, events, pendingRiders, installments, docAlerts, handleCompleteTask, reloadEmails],
+  )
 
   const loadingNow = [agendaItems, emails, drafts, shows, pendingRiders, installments, docAlerts].some((x) => x === null)
   const visibleNow = nowItems.filter((i) => showSnoozed || (snoozed[i.id] ?? 0) <= Date.now())
@@ -352,16 +181,7 @@ export default function PromoterHomePage() {
   // Cuenta recién creada: sin producciones, contratos ni emails "Todo al día" sería falso; se invita a empezar.
   const isNewAccount = shows?.length === 0 && contractCount === 0 && emails?.length === 0
 
-  // Primeros pasos: solo se muestran cuando todos los datos se han podido cargar (si no, serían pasos falsos).
-  const startSteps: StartStep[] | null =
-    gmailConnected === null || artistCount === null || contractCount === null || shows === null
-      ? null
-      : [
-          { key: "gmail", title: "Conecta tu Gmail", description: "Los emails de artistas y proveedores se clasifican y se asignan a cada producción solos.", href: "/promoter/emails/settings", cta: "Conectar Gmail", done: gmailConnected },
-          { key: "artist", title: "Añade tu primer artista", description: "Con su ficha podrás reservar fechas, firmar contratos y montar el cartel.", href: "/promoter/artists/new", cta: "Añadir artista", done: artistCount > 0 },
-          { key: "show", title: "Crea tu primera producción", description: "Nombre, fecha y recinto bastan para empezar; el resto se completa después.", href: "/promoter/new-event?new=1", cta: "Crear producción", done: shows.length > 0 },
-          { key: "contract", title: "Crea un contrato", description: "Vincúlalo a una producción y los pagos y avisos se organizan solos.", href: "/promoter/contracts/new", cta: "Crear contrato", done: contractCount > 0 },
-        ]
+  const startSteps = buildStartSteps({ gmailConnected, artistCount, contractCount, showCount: shows?.length ?? null })
   const showStart = !startDismissed && startSteps !== null && startSteps.some((s) => !s.done)
 
   // ── Render de cada bloque ──
@@ -417,39 +237,7 @@ export default function PromoterHomePage() {
         return (
           <section key={id} className="mb-14">
             <SectionHeading index={number} title="Shows activos" note={activeShows ? `${activeShows.length} en curso` : undefined} />
-            {activeShows === null ? (
-              <SkeletonBlock className="h-48" />
-            ) : !nextShow ? (
-              <EmptyBlock
-                title="Sin shows activos"
-                description="Cuando confirmes o abras ventas de un show aparecerá aquí."
-                action={{ label: "Crear producción", href: "/promoter/new-event?new=1" }}
-              />
-            ) : (
-              <>
-                {/* 1 arriba y 2 abajo, sin separación y con las filas a la misma altura; en móvil, carrusel horizontal. */}
-                <div className="flex snap-x snap-mandatory overflow-x-auto sm:grid sm:auto-rows-fr sm:grid-cols-2 sm:overflow-visible">
-                  <NextShowCard
-                    show={nextShow}
-                    event={eventOf(nextShow.id)}
-                    pendingRider={null}
-                    health={healthByShow[nextShow.id]}
-                    className="min-w-[85%] snap-start sm:col-span-2 sm:min-w-0"
-                  />
-                  {otherShows.slice(0, 2).map((sh, i) => (
-                    <div
-                      key={sh.id}
-                      className={`-ml-px min-w-[85%] snap-start sm:ml-0 sm:-mt-px sm:min-w-0 ${i === 1 ? "sm:-ml-px" : ""} ${
-                        otherShows.length === 1 ? "sm:col-span-2" : ""
-                      }`}
-                    >
-                      <ActiveShowCard show={sh} event={eventOf(sh.id)} health={healthByShow[sh.id]} />
-                    </div>
-                  ))}
-                </div>
-                <ShowTimeline shows={activeShows} now={now} />
-              </>
-            )}
+            <ActiveShows shows={activeShows} events={events} healthByShow={healthByShow} now={now} />
           </section>
         )
 
@@ -463,27 +251,11 @@ export default function PromoterHomePage() {
 
       case "bringthem":
         return dashboard?.bringThemLeadsInMyCity ? (
-          <Link
+          <BringThemLink
             key={id}
-            href="/promoter/bring-them"
-            className={`group mb-10 flex items-center justify-between gap-4 p-5 transition-colors hover:bg-black hover:text-white ${EDITORIAL_CARD}`}
-          >
-            <div className="flex items-center gap-3">
-              <Flame className="h-5 w-5 shrink-0" />
-              <div>
-                <p className="font-sans text-sm font-black uppercase tracking-tight">
-                  {dashboard.bringThemLeadsInMyCity}{" "}
-                  {dashboard.bringThemLeadsInMyCity === 1 ? "artista con demanda" : "artistas con demanda"} en tu ciudad
-                </p>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-widest opacity-75">
-                  +{dashboard.bringThemNewVotesLast7Days} votos nuevos esta semana
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-widest group-hover:text-[#c42e00]">
-              Ver →
-            </span>
-          </Link>
+            leads={dashboard.bringThemLeadsInMyCity}
+            newVotes={dashboard.bringThemNewVotesLast7Days}
+          />
         ) : null
 
       case "docs":
