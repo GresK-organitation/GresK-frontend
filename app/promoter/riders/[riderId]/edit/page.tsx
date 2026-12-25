@@ -2,171 +2,32 @@
 
 import { SendDialog } from "@/components/promoter/sharing/send-dialog"
 import { ShareDialog } from "@/components/promoter/sharing/share-dialog"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { Plus, Trash2 } from "lucide-react"
-import {
-  EDITORIAL_BTN_INVERSE,
-  EDITORIAL_CARD,
-  EditorialBackLink,
-  EmptyBlock,
-  PromoterPage,
-  SkeletonBlock,
-  editorialStatusBadge,
-  editorialTabClass,
-} from "@/components/ui/editorial"
+import { EDITORIAL_BTN_INVERSE, EditorialBackLink, EmptyBlock, PromoterPage, SkeletonBlock, editorialStatusBadge, editorialTabClass } from "@/components/ui/editorial"
 import { HelpTip } from "@/components/ui/help-tip"
 import { RowMenu } from "@/components/promoter/list-toolbar"
-import { StagePlotEditor } from "@/components/promoter/stage-plot-editor"
+import { num, toDraft } from "@/components/promoter/rider/draft"
+import { NotesField, TechnicalSection } from "@/components/promoter/rider/technical-section"
 import { RiderLineItemCard } from "@/components/promoter/rider-line-item-card"
 import { RiderLineItemAddForm } from "@/components/promoter/rider-line-item-add-form"
+import { useRiderDraft } from "@/hooks/use-rider-draft"
 import { getMyArtists } from "@/lib/api/artist"
-import {
-  getRider,
-  updateRider,
-  publishRider,
-  cloneRider,
-  downloadRiderPdf,
-  addRiderLineItem,
-  removeRiderLineItem,
-  setRiderArchived,
-  updateRiderLineItem,
-  setLineItemFulfillment,
-  proposeLineItemSubstitution,
-  decideLineItemSubstitution,
-  isHospitalityCategory,
-  TECHNICAL_RIDER_CATEGORIES,
-  HOSPITALITY_RIDER_CATEGORIES,
-  FULFILLMENT_SOURCE_LABELS,
-} from "@/lib/api/rider"
-import type {
-  FulfillmentSource,
-  RiderResponse,
-  StageElementData,
-  StaffMemberData,
-  UpdateRiderPayload,
-} from "@/lib/api/types/rider"
+import { getRider, publishRider, cloneRider, downloadRiderPdf, addRiderLineItem, removeRiderLineItem, setRiderArchived, updateRiderLineItem, setLineItemFulfillment, proposeLineItemSubstitution, decideLineItemSubstitution, isHospitalityCategory, TECHNICAL_RIDER_CATEGORIES, HOSPITALITY_RIDER_CATEGORIES, FULFILLMENT_SOURCE_LABELS } from "@/lib/api/rider"
+import type { FulfillmentSource, RiderResponse } from "@/lib/api/types/rider"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
-
-/** Pausa tras la última tecla antes de guardar. */
-const AUTOSAVE_MS = 800
-
-const FIELD = "w-full border border-black bg-white px-3 py-2 text-sm text-black outline-none focus:bg-[#F4F1EA]"
-
-// ── Datos generales (se guardan solos) ────────────────────────────────────────
-
-interface Draft {
-  name: string
-  soundCheckMinutes: string
-  soundCheckNotes: string
-  width: string
-  depth: string
-  height: string
-  outlets: string
-  drumRiser: boolean
-  stageElements: StageElementData[]
-  staff: StaffMemberData[]
-  technicalNotes: string
-  hospitalityNotes: string
-}
-
-function toDraft(r: RiderResponse): Draft {
-  const d = r.stageDimensions
-  return {
-    name: r.name,
-    soundCheckMinutes: r.soundCheckDurationMinutes?.toString() ?? "",
-    soundCheckNotes: r.soundCheckNotes ?? "",
-    width: d?.widthMeters?.toString() ?? "",
-    depth: d?.depthMeters?.toString() ?? "",
-    height: d?.minHeightMeters?.toString() ?? "",
-    outlets: d?.powerOutlets?.toString() ?? "",
-    drumRiser: d?.hasDrumRiser ?? false,
-    stageElements: r.stageElements ?? [],
-    staff: r.staff ?? [],
-    technicalNotes: r.additionalNotes ?? "",
-    hospitalityNotes: r.hospitalityNotes ?? "",
-  }
-}
-
-const num = (s: string) => (Number.isFinite(parseFloat(s)) ? parseFloat(s) : null)
-
-function toPayload(d: Draft): UpdateRiderPayload {
-  return {
-    name: d.name.trim() || null,
-    soundCheckDurationMinutes: num(d.soundCheckMinutes),
-    soundCheckNotes: d.soundCheckNotes,
-    stageDimensions: {
-      widthMeters: num(d.width),
-      depthMeters: num(d.depth),
-      minHeightMeters: num(d.height),
-      powerOutlets: num(d.outlets),
-      hasDrumRiser: d.drumRiser,
-    },
-    stageElements: d.stageElements,
-    // Una fila a medio escribir se queda en pantalla y se guarda cuando tenga rol y nombre.
-    staff: d.staff.filter((s) => s.role.trim() && s.name.trim()),
-    additionalNotes: d.technicalNotes,
-    hospitalityNotes: d.hospitalityNotes,
-  }
-}
-
-type SaveState = "saved" | "pending" | "error"
-
-// ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function RiderEditorPage() {
   const { riderId } = useParams<{ riderId: string }>()
   const router = useRouter()
 
   const [rider, setRider] = useState<RiderResponse | null>(null)
-  const [draft, setDraft] = useState<Draft | null>(null)
   const [artistName, setArtistName] = useState("")
   const [loading, setLoading] = useState(true)
   const [section, setSection] = useState<"technical" | "hospitality">("technical")
-  const [saveState, setSaveState] = useState<SaveState>("saved")
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<"send" | "share" | null>(null)
-
-  // Todas las escrituras van en fila: dos a la vez sobre el mismo rider se pisarían.
-  const queue = useRef<Promise<unknown>>(Promise.resolve())
-  const enqueue = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
-    const next = queue.current.then(task, task)
-    queue.current = next.catch(() => undefined)
-    return next
-  }, [])
-
-  const unsaved = useRef<Draft | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  /** Guarda ya lo que haya pendiente. */
-  const flush = useCallback(async () => {
-    if (timer.current) clearTimeout(timer.current)
-    const pending = unsaved.current
-    if (!pending) return
-    unsaved.current = null
-    try {
-      const updated = await enqueue(() => updateRider(riderId, toPayload(pending)))
-      setRider(updated)
-      if (!unsaved.current) setSaveState("saved")
-    } catch (e) {
-      unsaved.current ??= pending
-      setSaveState("error")
-      toast.error(errorMessage(e, "No se pudieron guardar los cambios"))
-      throw e
-    }
-  }, [enqueue, riderId])
-
-  function change(patch: Partial<Draft>) {
-    setDraft((current) => {
-      if (!current) return current
-      const next = { ...current, ...patch }
-      unsaved.current = next
-      return next
-    })
-    setSaveState("pending")
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => void flush().catch(() => undefined), AUTOSAVE_MS)
-  }
+  const { draft, setDraft, change, flush, enqueue, saveState } = useRiderDraft(riderId, setRider)
 
   useEffect(() => {
     getRider(riderId)
@@ -179,17 +40,7 @@ export default function RiderEditorPage() {
       })
       .catch(() => setRider(null))
       .finally(() => setLoading(false))
-  }, [riderId])
-
-  // Al salir de la página se guarda lo que quede; al cerrar la pestaña, el navegador avisa.
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => { if (unsaved.current) e.preventDefault() }
-    window.addEventListener("beforeunload", warn)
-    return () => {
-      window.removeEventListener("beforeunload", warn)
-      void flush().catch(() => undefined)
-    }
-  }, [flush])
+  }, [riderId, setDraft])
 
   /** Cambios sobre ítems: se aplican al momento y devuelven el rider actualizado. */
   const apply = async (task: () => Promise<RiderResponse>) => {
@@ -251,20 +102,6 @@ export default function RiderEditorPage() {
         onDecideSubstitution={(approve) => apply(() => decideLineItemSubstitution(riderId, item.id, approve))}
       />
     ))
-
-  const numberField = (label: string, value: string, key: "width" | "depth" | "height" | "outlets" | "soundCheckMinutes") => (
-    <label className="block text-sm font-semibold text-black">
-      {label}
-      <input type="number" min={0} step="any" value={value} onChange={(e) => change({ [key]: e.target.value })} className={`mt-1 ${FIELD}`} />
-    </label>
-  )
-
-  const notes = (label: string, value: string, onValue: (v: string) => void, placeholder: string) => (
-    <label className={`block p-5 text-sm font-semibold text-black ${EDITORIAL_CARD}`}>
-      {label}
-      <textarea rows={4} value={value} onChange={(e) => onValue(e.target.value)} placeholder={placeholder} className={`mt-2 resize-y font-normal ${FIELD}`} />
-    </label>
-  )
 
   return (
     <PromoterPage>
@@ -344,60 +181,13 @@ export default function RiderEditorPage() {
       </div>
 
       {section === "technical" ? (
-        <div className="space-y-6">
+        <TechnicalSection draft={draft} change={change}>
           <section className="space-y-3">
             <p className="text-base font-black text-black">Sonido, backline y luces</p>
             {items(technical)}
             <RiderLineItemAddForm key="technical" categories={TECHNICAL_RIDER_CATEGORIES} onAdd={(p) => apply(() => addRiderLineItem(riderId, p))} />
           </section>
-
-          <section className={`space-y-4 p-5 ${EDITORIAL_CARD}`}>
-            <p className="text-base font-black text-black">Escenario</p>
-            <div className="grid gap-3 sm:grid-cols-4">
-              {numberField("Ancho (m)", draft.width, "width")}
-              {numberField("Fondo (m)", draft.depth, "depth")}
-              {numberField("Altura mín. (m)", draft.height, "height")}
-              {numberField("Tomas de corriente", draft.outlets, "outlets")}
-            </div>
-            <label className="flex items-center gap-2 text-sm text-black">
-              <input type="checkbox" checked={draft.drumRiser} onChange={(e) => change({ drumRiser: e.target.checked })} className="accent-black" />
-              Necesita tarima de batería
-            </label>
-            <div>
-              <p className="mb-2 text-sm font-semibold text-black">Plano del escenario</p>
-              <StagePlotEditor elements={draft.stageElements} onChange={(stageElements) => change({ stageElements })} />
-            </div>
-          </section>
-
-          <section className={`space-y-3 p-5 ${EDITORIAL_CARD}`}>
-            <p className="text-base font-black text-black">Prueba de sonido</p>
-            <div className="sm:w-48">{numberField("Duración (min)", draft.soundCheckMinutes, "soundCheckMinutes")}</div>
-            <textarea aria-label="Notas de la prueba de sonido" rows={3} value={draft.soundCheckNotes}
-              onChange={(e) => change({ soundCheckNotes: e.target.value })} placeholder="Condiciones de la prueba…" className={`resize-y ${FIELD}`} />
-          </section>
-
-          <section className={`space-y-3 p-5 ${EDITORIAL_CARD}`}>
-            <p className="text-base font-black text-black">Equipo que viaja con el artista</p>
-            {draft.staff.map((member, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <input aria-label="Función" placeholder="Función" value={member.role} className={FIELD}
-                  onChange={(e) => change({ staff: draft.staff.map((s, x) => (x === i ? { ...s, role: e.target.value } : s)) })} />
-                <input aria-label="Nombre" placeholder="Nombre" value={member.name} className={FIELD}
-                  onChange={(e) => change({ staff: draft.staff.map((s, x) => (x === i ? { ...s, name: e.target.value } : s)) })} />
-                <button type="button" aria-label="Quitar persona" onClick={() => change({ staff: draft.staff.filter((_, x) => x !== i) })}
-                  className="text-black/60 hover:text-[#c42e00]">
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-            <button type="button" onClick={() => change({ staff: [...draft.staff, { role: "", name: "" }] })}
-              className="flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
-              <Plus className="h-4 w-4" /> Añadir persona
-            </button>
-          </section>
-
-          {notes("Notas técnicas", draft.technicalNotes, (technicalNotes) => change({ technicalNotes }), "Cualquier detalle que no encaje en un ítem…")}
-        </div>
+        </TechnicalSection>
       ) : (
         <div className="space-y-6">
           <section className="space-y-3">
@@ -405,7 +195,12 @@ export default function RiderEditorPage() {
             {items(hospitality)}
             <RiderLineItemAddForm key="hospitality" categories={HOSPITALITY_RIDER_CATEGORIES} onAdd={(p) => apply(() => addRiderLineItem(riderId, p))} />
           </section>
-          {notes("Notas de hospitalidad", draft.hospitalityNotes, (hospitalityNotes) => change({ hospitalityNotes }), "Alergias, horarios de comida, preferencias…")}
+          <NotesField
+            label="Notas de hospitalidad"
+            value={draft.hospitalityNotes}
+            onChange={(hospitalityNotes) => change({ hospitalityNotes })}
+            placeholder="Alergias, horarios de comida, preferencias…"
+          />
         </div>
       )}
 

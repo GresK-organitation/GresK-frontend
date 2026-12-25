@@ -6,33 +6,18 @@ import { SignDialog } from "@/components/promoter/sharing/sign-dialog"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import {
-  EDITORIAL_BTN,
-  EDITORIAL_BTN_INVERSE,
-  EDITORIAL_CARD,
-  EditorialPageTitle,
-  EmptyBlock,
-  PromoterPage,
-  SkeletonBlock,
-} from "@/components/ui/editorial"
+import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EditorialPageTitle, EmptyBlock, PromoterPage, SkeletonBlock } from "@/components/ui/editorial"
 import { HelpTip } from "@/components/ui/help-tip"
 import { SavedViews, type SavedView } from "@/components/promoter/saved-views"
-import { ShowChip } from "@/components/promoter/show-chip"
 import { ShowFilterSelect, matchesShowFilter, type ShowFilter } from "@/components/promoter/show-filter-select"
-import {
-  AttentionStrip,
-  FILTER_FIELD,
-  ListToolbar,
-  RowMenu,
-  normalize,
-  type AttentionItem,
-  type RowAction,
-} from "@/components/promoter/list-toolbar"
+import { AttentionStrip, FILTER_FIELD, ListToolbar, normalize, type RowAction } from "@/components/promoter/list-toolbar"
+import { ContractRow } from "@/components/promoter/contract/contract-row"
+import { TYPE_LABEL } from "@/components/promoter/contract/form"
 import { useShowNames } from "@/hooks/use-show-names"
-import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_STYLE, contractStage, type ContractStage } from "@/lib/promoter/contract-status-styles"
+import { contractStage, type ContractStage } from "@/lib/promoter/contract-status-styles"
 import { errorMessage, loadFailed, toast } from "@/lib/toast"
+import { contractsAttention, formatDate, loadOverdue, type OverduePayment } from "@/lib/promoter/contracts-attention"
 import { getMyArtists } from "@/lib/api/artist"
-import { getContractInstallments } from "@/lib/api/finance"
 import {
   getContracts,
   archiveContract,
@@ -43,30 +28,6 @@ import {
 } from "@/lib/api/contract"
 import type { ContractSummaryResponse, ContractType } from "@/lib/api/types/contract"
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-const DAY_MS = 86_400_000
-/** Días esperando firma a partir de los cuales se avisa. */
-const WAITING_DAYS = 7
-/** Antelación con la que se avisa de una actuación sin contrato firmado. */
-const UPCOMING_DAYS = 30
-
-function formatDate(iso: string) {
-  return new Date(iso.length === 10 ? `${iso}T00:00:00` : iso)
-    .toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
-}
-
-function formatCurrency(amount: number, currency: string | null) {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: currency ?? "EUR", maximumFractionDigits: 0 }).format(amount)
-}
-
-const TYPE_LABEL: Record<ContractType, string> = {
-  PERFORMANCE: "Actuación",
-  REPRESENTATION: "Representación",
-  TICKETING: "Venta de entradas",
-  PRIVATE_FESTIVAL: "Festival privado",
-}
-
 type Tab = "all" | Exclude<ContractStage, "closed">
 
 /** Filtros de la lista, tal como se guardan en las vistas. */
@@ -75,9 +36,6 @@ const DEFAULT_VIEW: ContractsView = { tab: "all", type: "all", show: "ALL", clos
 const BUILT_IN_VIEWS: SavedView<ContractsView>[] = [
   { id: "unassigned", label: "Sin asignar", state: { ...DEFAULT_VIEW, show: "UNASSIGNED" } },
 ]
-
-/** Vencimientos pasados y sin pagar de los contratos firmados. */
-interface OverduePayment { contractId: string; count: number; oldest: string }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -101,7 +59,7 @@ export default function ContractsPage() {
     getContracts()
       .then((list) => {
         setContracts(list)
-        void loadOverdue(list)
+        void loadOverdue(list).then(setOverdue)
       })
       .catch(() => setError("No se pudieron cargar los contratos"))
       .finally(() => setLoading(false))
@@ -109,20 +67,6 @@ export default function ContractsPage() {
       .then((artists) => setArtistNames(new Map(artists.map((a) => [a.id, a.name]))))
       .catch(loadFailed("los artistas"))
   }, [])
-
-  async function loadOverdue(list: ContractSummaryResponse[]) {
-    const today = new Date().toLocaleDateString("en-CA") // AAAA-MM-DD en hora local
-    const found = await Promise.all(
-      list
-        .filter((c) => c.status === "SIGNED")
-        .map(async (c) => {
-          const rows = await getContractInstallments(c.id).catch(() => [])
-          const late = rows.filter((i) => i.status === "PENDING" && i.dueDate < today).map((i) => i.dueDate).sort()
-          return late.length ? { contractId: c.id, count: late.length, oldest: late[0] } : null
-        }),
-    )
-    setOverdue(found.filter((x): x is OverduePayment => x !== null))
-  }
 
   /** Nombre legible: con quién · para qué producción · cuándo. */
   const titleOf = useCallback((c: ContractSummaryResponse) => {
@@ -197,46 +141,7 @@ export default function ContractsPage() {
 
   // ── Datos derivados ─────────────────────────────────────────────────────────
 
-  const attention = useMemo<AttentionItem[]>(() => {
-    const today = new Date(new Date().toDateString()).getTime()
-    const upcoming: AttentionItem[] = []
-    const waiting: AttentionItem[] = []
-    for (const c of contracts) {
-      const stage = contractStage(c.status)
-      if (stage !== "draft" && stage !== "pending") continue
-      const href = `/promoter/contracts/${c.id}`
-      const daysToShow = c.perfEventDate
-        ? Math.round((new Date(`${c.perfEventDate}T00:00:00`).getTime() - today) / DAY_MS)
-        : null
-      if (daysToShow !== null && daysToShow >= 0 && daysToShow <= UPCOMING_DAYS) {
-        upcoming.push({
-          id: `show-${c.id}`,
-          title: titleOf(c),
-          detail: `${daysToShow === 0 ? "Actúa hoy" : `Actúa en ${daysToShow} día${daysToShow === 1 ? "" : "s"}`} y el contrato no está firmado`,
-          href,
-          cta: "Revisar",
-        })
-        continue
-      }
-      const waited = Math.floor((Date.now() - new Date(c.updatedAt).getTime()) / DAY_MS)
-      if (stage === "pending" && waited >= WAITING_DAYS) {
-        waiting.push({ id: `wait-${c.id}`, title: titleOf(c), detail: `Esperando firma desde hace ${waited} días`, href, cta: "Revisar" })
-      }
-    }
-    const late: AttentionItem[] = overdue.flatMap((p) => {
-      const c = contracts.find((x) => x.id === p.contractId)
-      return c
-        ? [{
-            id: `pay-${p.contractId}`,
-            title: titleOf(c),
-            detail: `${p.count} pago${p.count > 1 ? "s" : ""} vencido${p.count > 1 ? "s" : ""} desde el ${formatDate(p.oldest)}`,
-            href: `/promoter/contracts/${p.contractId}?tab=payments`,
-            cta: "Ver pagos",
-          }]
-        : []
-    })
-    return [...late, ...upcoming, ...waiting]
-  }, [contracts, overdue, titleOf])
+  const attention = useMemo(() => contractsAttention(contracts, overdue, titleOf), [contracts, overdue, titleOf])
 
   /** Todo lo filtrado menos la pestaña: de aquí salen los contadores. */
   const matching = useMemo(() => {
@@ -348,45 +253,17 @@ export default function ContractsPage() {
             <EmptyBlock title="Sin resultados" description="Ningún contrato coincide con la búsqueda o los filtros." />
           ) : (
             <ul className="space-y-3">
-              {filtered.map((c) => {
-                const stage = contractStage(c.status)
-                const title = titleOf(c)
-                return (
-                  <li key={c.id} className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between ${EDITORIAL_CARD}`}>
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1 flex flex-wrap items-center gap-2">
-                        <span className={CONTRACT_STATUS_STYLE[c.status]}>{CONTRACT_STATUS_LABEL[c.status]}</span>
-                        <ShowChip showId={c.linkedShowId} linkStatus={c.linkStatus} names={showNames} />
-                      </div>
-                      <Link href={`/promoter/contracts/${c.id}`} className="block text-base font-black text-black hover:underline">
-                        {title}
-                      </Link>
-                      <p className="mt-0.5 text-xs text-black/65">
-                        {[c.referenceNumber, TYPE_LABEL[c.type], c.feeAmount != null && formatCurrency(c.feeAmount, c.feeCurrency)]
-                          .filter(Boolean).join(" · ")}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      {stage === "draft" && (
-                        <Link href={`/promoter/contracts/${c.id}`} className={EDITORIAL_BTN_INVERSE}>Revisar</Link>
-                      )}
-                      {stage === "pending" && (
-                        <button onClick={() => setDialog({ kind: "sign", contract: c })} disabled={busyId === c.id} className={EDITORIAL_BTN_INVERSE}>
-                          Registrar firma
-                        </button>
-                      )}
-                      {stage === "signed" && (
-                        <Link href={`/promoter/contracts/${c.id}?tab=payments`} className={EDITORIAL_BTN}>Ver pagos</Link>
-                      )}
-                      {stage === "closed" && (
-                        <Link href={`/promoter/contracts/${c.id}`} className={EDITORIAL_BTN}>Ver</Link>
-                      )}
-                      <RowMenu label={title} actions={actionsFor(c)} busy={busyId === c.id} />
-                    </div>
-                  </li>
-                )
-              })}
+              {filtered.map((c) => (
+                <ContractRow
+                  key={c.id}
+                  contract={c}
+                  title={titleOf(c)}
+                  showNames={showNames}
+                  actions={actionsFor(c)}
+                  busy={busyId === c.id}
+                  onSign={() => setDialog({ kind: "sign", contract: c })}
+                />
+              ))}
             </ul>
           )}
         </>
