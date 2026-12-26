@@ -20,6 +20,7 @@ import { useAuth } from "@/lib/auth-context"
 
 type NavLink = { label: string; href: string }
 
+/** Barra superior de administración y de la promotora a la espera de aprobación. El fan no la tiene: navega con `MobileTabBar`. */
 export function Navbar() {
   const [authOpen, setAuthOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -38,8 +39,7 @@ export function Navbar() {
   const isPromoter = role === "promoter"
   const isAdmin = role === "admin"
 
-  // Enlaces del menú móvil (Sheet). "Explora" y "Perfil" (rol user) se omiten
-  // porque ya los cubre la barra inferior (components/navigation/mobile-tab-bar.tsx).
+  // Enlaces del menú móvil (Sheet).
   const mobileMenuLinks: NavLink[] = isLoggedIn && isAdmin
     ? [{ label: "Panel Admin", href: "/admin/dashboard" }]
     : isLoggedIn && isPromoter
@@ -51,14 +51,7 @@ export function Navbar() {
           { label: "Emails", href: "/promoter/emails" },
           { label: "+ Nuevo evento", href: "/promoter/new-event" },
         ]
-      : isLoggedIn
-        ? [
-            { label: "Diario", href: "/journal" },
-            { label: "Listas", href: "/lists" },
-            { label: "Inicio", href: "/feed" },
-            { label: "Creadores", href: "/creadores" },
-          ]
-        : []
+      : []
 
   return (
     <>
@@ -142,41 +135,6 @@ export function Navbar() {
                     className="rounded-full bg-black text-white text-sm font-semibold hover:bg-gray-800"
                   >
                     <Link href="/promoter/new-event">+ Nuevo evento</Link>
-                  </Button>
-                </>
-              )}
-
-              {isLoggedIn && !isPromoter && !isAdmin && (
-                <>
-                  <Button
-                    asChild
-                    className="rounded-full border border-gray-300 bg-white text-black text-sm font-semibold hover:bg-gray-50 hover:border-black shadow-none"
-                  >
-                    <Link href="/journal">Diario</Link>
-                  </Button>
-                  <Button
-                    asChild
-                    className="rounded-full border border-gray-300 bg-white text-black text-sm font-semibold hover:bg-gray-50 hover:border-black shadow-none"
-                  >
-                    <Link href="/lists">Listas</Link>
-                  </Button>
-                  <Button
-                    asChild
-                    className="rounded-full border border-gray-300 bg-white text-black text-sm font-semibold hover:bg-gray-50 hover:border-black shadow-none"
-                  >
-                    <Link href="/feed">Inicio</Link>
-                  </Button>
-                  <Button
-                    asChild
-                    className="rounded-full border border-gray-300 bg-white text-black text-sm font-semibold hover:bg-gray-50 hover:border-black shadow-none"
-                  >
-                    <Link href="/creadores">Creadores</Link>
-                  </Button>
-                  <Button
-                    asChild
-                    className="rounded-full border border-gray-300 bg-white text-black text-sm font-semibold hover:bg-gray-50 hover:border-black shadow-none"
-                  >
-                    <Link href="/perfil">Perfil</Link>
                   </Button>
                 </>
               )}

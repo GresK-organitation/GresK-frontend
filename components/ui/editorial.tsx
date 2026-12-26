@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { Navbar } from "@/components/navigation/navbar"
 
 /**
  * Primitivas del lenguaje "Brutalismo Editorial / Digital Swiss Style" de Inicio
@@ -117,12 +116,11 @@ export function SkeletonBlock({ className = "h-32" }: { className?: string }) {
   return <div className={`w-full animate-pulse border border-black/15 bg-black/5 ${className}`} />
 }
 
-/** Página con fondo crema, Navbar y contenedor estándar (max-w-4xl). */
+/** Página de fan: fondo crema y contenedor estándar (max-w-4xl). La navegación, abajo, la pone `app/(fan)/layout.tsx`. */
 export function EditorialShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#F4F1EA]">
-      <Navbar />
-      <main className="mx-auto max-w-4xl px-4 pb-32 pt-24 md:px-8">{children}</main>
+      <main className="mx-auto max-w-4xl px-4 pb-32 pt-6 md:px-8">{children}</main>
     </div>
   )
 }

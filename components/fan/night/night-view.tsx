@@ -12,10 +12,8 @@ import { YourWeek } from "@/components/fan/night/your-week"
 import { NightTimeline, nightAnchor } from "@/components/fan/night/night-timeline"
 import { NightSheet } from "@/components/fan/night/night-sheet"
 
-/** Altura de la barra superior global (`Navbar`, h-16). */
-const NAVBAR_PX = 64
-/** Por debajo de esta línea (navbar + cabecera compacta) se decide qué noche estás viendo. */
-const SPY_LINE_PX = 140
+/** Por debajo de esta línea (la cabecera compacta) se decide qué noche estás viendo. */
+const SPY_LINE_PX = 76
 
 /**
  * Cuerpo de Mi Noche: buscador, última hora, tus entradas, "Tu semana" y la línea de tiempo de las
@@ -50,7 +48,7 @@ export function NightView({
     const update = () => {
       frame = 0
       const weekBottom = weekRef.current?.getBoundingClientRect().bottom ?? Infinity
-      setCompact(weekBottom < NAVBAR_PX)
+      setCompact(weekBottom < 0)
       let visible = 0
       document.querySelectorAll<HTMLElement>("[data-night]").forEach((el) => {
         if (el.getBoundingClientRect().top <= SPY_LINE_PX) visible = Number(el.dataset.night)
@@ -99,7 +97,7 @@ export function NightView({
     <div>
       {/* Cabecera compacta al deslizar: en qué noche estás (abre la hoja de días) y buscar */}
       {compact && !searching && currentNight && (
-        <div className="fixed left-0 right-0 top-16 z-40 border-b-2 border-black bg-[#F4F1EA]">
+        <div className="fixed left-0 right-0 top-0 z-40 border-b-2 border-black bg-[#F4F1EA]">
           <div className="mx-auto flex h-13 max-w-xl items-center justify-between pl-4 pr-2">
             <button
               type="button"

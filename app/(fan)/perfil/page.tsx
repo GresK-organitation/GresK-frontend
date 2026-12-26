@@ -10,6 +10,7 @@ import { ProfileSwipeTabs } from "@/components/fan/profile/profile-swipe-tabs"
 import { MusicDnaTab } from "@/components/fan/profile/music-dna-tab"
 import { PassportTab } from "@/components/fan/profile/passport-tab"
 import { ProfilePoster } from "@/components/fan/profile/poster/profile-poster"
+import { ProfileShortcuts } from "@/components/fan/profile/profile-shortcuts"
 import { SavedArtists } from "@/components/fan/profile/saved-artists"
 import { SharePosterButton } from "@/components/fan/profile/poster/share-poster-button"
 import { usePosterData } from "@/hooks/use-poster-data"
@@ -138,6 +139,11 @@ function ProfilePage() {
     }
   }, [dashboard?.userId])
 
+  function handleLogout() {
+    logout()
+    router.push("/")
+  }
+
   async function handleTogglePrivacy(next: boolean) {
     setPrivacySaving(true)
     try {
@@ -226,10 +232,7 @@ function ProfilePage() {
               [ Reintentar ]
             </button>
             <button
-              onClick={() => {
-                logout()
-                router.push("/")
-              }}
+              onClick={handleLogout}
               className={`${EDITORIAL_BTN_INVERSE} flex-1`}
             >
               [ Iniciar sesión ]
@@ -278,6 +281,7 @@ function ProfilePage() {
         <span className="text-black/60">ADN · Pasaporte</span>
       </button>
       <SavedArtists />
+      <ProfileShortcuts />
     </div>
   )
 
@@ -314,6 +318,7 @@ function ProfilePage() {
           onTogglePrivacy={handleTogglePrivacy}
           onEditProfile={openEditProfile}
           onEditGenres={openEditGenres}
+          onLogout={handleLogout}
           onClose={() => setShowSettings(false)}
         />
       )}

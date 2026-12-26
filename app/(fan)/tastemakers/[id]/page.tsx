@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useParams } from "next/navigation"
 import { Sparkle } from "lucide-react"
-import { Navbar } from "@/components/navigation/navbar"
 import { AuthModal } from "@/components/auth/auth-modal"
 import { useAuth } from "@/lib/auth-context"
 import {
@@ -36,8 +35,7 @@ export default function TastemakerProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-4xl px-4 pt-32 text-center md:px-8">
+        <main className="mx-auto max-w-4xl px-4 pt-16 text-center md:px-8">
           <p className="text-sm font-bold uppercase tracking-widest text-gray-500">Cargando…</p>
         </main>
       </div>
@@ -47,8 +45,7 @@ export default function TastemakerProfilePage() {
   if (!data?.tastemaker) {
     return (
       <div className="min-h-screen bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-2xl px-4 pt-32 text-center md:px-8">
+        <main className="mx-auto max-w-2xl px-4 pt-16 text-center md:px-8">
           <h1 className="text-3xl font-black text-black">Creador no encontrado</h1>
         </main>
       </div>
@@ -60,8 +57,7 @@ export default function TastemakerProfilePage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
-      <main className="mx-auto max-w-4xl px-4 pb-16 pt-24 md:px-8">
+      <main className="mx-auto max-w-4xl px-4 pb-32 pt-6 md:px-8">
         <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-black text-xl font-black text-white">

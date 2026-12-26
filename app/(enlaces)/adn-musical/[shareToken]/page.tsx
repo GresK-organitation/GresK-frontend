@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { Sparkles } from "lucide-react"
-import { Navbar } from "@/components/navigation/navbar"
 import { ShareCardButton } from "@/components/fan/profile/share-card-button"
 import { getPublicMusicDnaCard } from "@/lib/api/musicdna"
 
@@ -31,8 +30,7 @@ export default async function PublicMusicDnaCardPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
-      <main className="mx-auto flex max-w-lg flex-col items-center px-4 pb-16 pt-28 text-center md:px-8">
+      <main className="mx-auto flex max-w-lg flex-col items-center px-4 pb-16 pt-10 text-center md:px-8">
         {card ? (
           <>
             <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">ADN musical</p>

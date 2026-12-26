@@ -5,7 +5,10 @@ Qué enseña cada pantalla con comportamiento propio, en qué orden y por qué. 
 
 ## Fan
 
-En las pantallas de las cuatro pestañas, tocar la pestaña activa vuelve arriba.
+**No hay barra superior.** Se navega con las cuatro pestañas de abajo (`mobile-tab-bar.tsx`), en todos los anchos: barra negra y un bloque naranja que se desliza hasta la activa. Tocar la pestaña
+activa vuelve arriba. Sin sesión, solo se abre Explora; las demás piden entrar. En `/journal/new` y `/journal/import` no salen, porque el formulario ya tiene su barra.
+
+Quien entra desde el panel ve, en su lugar, `Volver al panel` arriba (`back-to-panel.tsx`).
 
 ### Inicio: tu gente y lo que se cuenta
 
@@ -57,11 +60,16 @@ de Spotify. Sigue al cambiar de pantalla, y `TicketPill` (el atajo a la entrada 
 7. **Las 7 noches** (`night-timeline.tsx`), en una línea continua con el marcador `AHORA` y los huecos sin eventos.
 
 - Una noche va de 06:00 a 06:00 (`lib/utils/night.ts`).
-- Al pasar «Tu semana» aparece bajo la `Navbar` una cabecera compacta. Tocar la noche abre `NightSheet`, con las 7.
+- Al pasar «Tu semana» aparece arriba una cabecera compacta. Tocar la noche abre `NightSheet`, con las 7.
 - **Por qué sale algo** (`use-night-plan.ts`): está a 1,5 km o menos de tu concierto de esa noche, lo descubriste en Explora, es de un género de tu perfil o lo recomienda el
   backend. Las ofertas salen de `/events/last-minute`.
 - **El buscador entiende frases** (`lib/utils/night-query.ts`). Al tocarlo propone tus géneros, tus tres últimas búsquedas (`localStorage`) y un ejemplo. Los resultados
   (`night-results.tsx`) sustituyen a todo lo de debajo y enseñan qué se ha entendido.
+
+### La entrada
+
+`/my-tickets/[id]`: cartel con el título, el QR entero sin deslizar y, tras la línea de corte, fecha, hora y recinto. El QR se enseña aunque falle la ficha del concierto. Compartir manda el
+concierto, nunca la entrada. En `/my-tickets/entradas`, la próxima va en grande y las demás en pequeño; borde discontinuo es que ya no sirve para entrar.
 
 ### Ficha de un concierto: una dirección, dos fichas
 
@@ -88,8 +96,8 @@ dice la gente (primero quien sigues) y `Vuelve a verlo`. Las fotos son tuyas y d
 - **El cartel:** foto, nombre, sello de nivel, seguidores, `EVENTOS / MEDIA / PUNTOS`, progreso de nivel, franja naranja si hay algo por valorar, los artistas más vistos por tamaño (`✱` es
   descubierto en Explora) y tus géneros.
 - **El reverso** (`?tab=adn|pasaporte`): ADN musical y pasaporte (`profile-swipe-tabs.tsx`), con el dedo, tocando o con ←/→.
-- **Debajo:** `Guardados`, si hay.
-- **Ajustes** (`ProfileSettingsSheet`): nombre, géneros y privacidad.
+- **Debajo:** `Guardados`, si hay, y los accesos a Diario, Listas y Creadores (`profile-shortcuts.tsx`).
+- **Ajustes** (`ProfileSettingsSheet`): nombre, géneros, privacidad y cerrar sesión.
 - **Compartir** (`SharePosterButton`): PNG de 1080×1350 hecho en el navegador (`lib/profile/poster-canvas.ts`), sin salas ni ciudades.
 
 ### Mis eventos

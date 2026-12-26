@@ -21,7 +21,7 @@ export function MiniPlayer() {
       <aside
         aria-label="Reproductor"
         className={`fixed inset-x-0 z-40 mx-auto max-w-md border-t border-black bg-black text-white ${
-          aboveTabBar ? "bottom-[calc(3.75rem+env(safe-area-inset-bottom))] md:bottom-0" : "bottom-0"
+          aboveTabBar ? "bottom-[calc(4rem+2px+env(safe-area-inset-bottom))]" : "bottom-0"
         }`}
       >
         <div className="flex items-center">

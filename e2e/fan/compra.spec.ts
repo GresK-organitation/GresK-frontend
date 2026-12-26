@@ -19,7 +19,8 @@ test("un fan descubre un concierto, compra la entrada y la tiene en Mi Noche", a
   await page.getByRole("button", { name: /Comprar entrada/ }).click()
 
   await expect(page).toHaveURL(/\/my-tickets\//)
-  await expect(page.getByRole("img", { name: /QR/i })).toBeVisible()
+  // En la puerta el QR tiene que verse entero sin deslizar.
+  await expect(page.getByRole("img", { name: /QR/i })).toBeInViewport({ ratio: 1 })
   await expectAccessible(page, "entrada")
 
   await page.goto("/my-tickets")

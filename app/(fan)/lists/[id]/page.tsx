@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/auth-context"
 import { getCuratedList, deleteCuratedList, followList, getListFollowers, unfollowList } from "@/lib/api/curation"
 import type { CuratedListItem } from "@/lib/api/types/curation"
 import { getJournalEntry } from "@/lib/api/journal"
-import { Navbar } from "@/components/navigation/navbar"
 import { FollowToggle } from "@/components/fan/social/follow-toggle"
 import { CreateListModal } from "@/components/fan/lists/create-list-modal"
 import { AddItemModal } from "@/components/fan/lists/add-item-modal"
@@ -73,8 +72,7 @@ export default function CuratedListDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
-        <Navbar />
-        <p className="pt-32 text-center text-sm font-semibold text-gray-500">Cargando…</p>
+        <p className="pt-16 text-center text-sm font-semibold text-gray-500">Cargando…</p>
       </div>
     )
   }
@@ -82,8 +80,7 @@ export default function CuratedListDetailPage() {
   if (error && !list) {
     return (
       <div className="min-h-screen bg-white">
-        <Navbar />
-        <p className="pt-32 text-center text-sm font-semibold text-red-600">{error}</p>
+        <p className="pt-16 text-center text-sm font-semibold text-red-600">{error}</p>
       </div>
     )
   }
@@ -92,8 +89,7 @@ export default function CuratedListDetailPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-24 md:px-8">
+      <main className="mx-auto max-w-2xl px-4 pb-32 pt-6 md:px-8">
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/lists"

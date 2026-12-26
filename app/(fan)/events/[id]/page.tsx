@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
-import { Navbar } from "@/components/navigation/navbar"
 import { EventAfter } from "@/components/fan/events/event-after"
 import { EventBefore } from "@/components/fan/events/event-before"
 import { SHEET_BTN } from "@/components/fan/events/shared"
@@ -21,7 +20,6 @@ export default function EventPage() {
   const { id } = useParams<{ id: string }>()
   return (
     <div className="min-h-screen bg-[#F4F1EA]">
-      <Navbar />
       <Suspense fallback={<Loading />}>
         <EventSheet key={id} id={id} />
       </Suspense>
@@ -60,7 +58,7 @@ function EventSheet({ id }: { id: string }) {
 
   if (error) {
     return (
-      <main className="mx-auto max-w-2xl px-4 pb-32 pt-24">
+      <main className="mx-auto max-w-2xl px-4 pb-32 pt-6">
         <EditorialBackLink href="/explora" label="Explora" />
         <EmptyBlock
           title={error === "missing" ? "Este concierto no existe" : "No se pudo cargar"}
@@ -82,7 +80,7 @@ function EventSheet({ id }: { id: string }) {
 
 function Loading() {
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-32 pt-24" aria-label="Cargando el concierto">
+    <main className="mx-auto max-w-5xl px-4 pb-32 pt-6" aria-label="Cargando el concierto">
       <SkeletonBlock className="h-80" />
     </main>
   )

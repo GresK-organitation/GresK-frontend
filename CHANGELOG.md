@@ -17,6 +17,9 @@ Las decisiones de producto que quedaban abiertas. Necesita la misma versión del
 
 ### Cambiado
 
+- **La entrada** tiene el diseño del resto de la app, y su QR se ve entero sin deslizar.
+- **La app de fan ya no tiene barra superior.** Diario, Listas y Creadores están en Perfil; cerrar sesión, en sus ajustes.
+- **Barra inferior** rediseñada y presente en todas las pantallas de fan.
 - **Cotización:** el proveedor lo elige la promotora. El más barato se sugiere, línea a línea o todos a la vez.
 - **Cancelar una producción** avisa de que también cancela su concierto y sus entradas.
 - **Valorar un concierto** pide haber entrado, y se explica a quien no puede.

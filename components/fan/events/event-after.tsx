@@ -64,7 +64,7 @@ export function EventAfter({ event }: { event: EventResponse }) {
   const place = [event.place, event.city].filter(Boolean).join(", ")
 
   return (
-    <main className="pb-32 pt-16 text-black">
+    <main className="pb-32 text-black">
       <header className="bg-black text-white">
         <div className="mx-auto max-w-2xl px-4 pb-6">
           <SheetTopBar eventId={event.id} title={event.title} />

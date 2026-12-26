@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { BookOpen, ChevronLeft, ChevronRight, Plus, Upload } from "lucide-react"
-import { Navbar } from "@/components/navigation/navbar"
+import { EditorialBackLink } from "@/components/ui/editorial"
 import { JournalEntryCard, GENRE_LABELS } from "@/components/fan/journal/journal-entry-card"
 import { useLoad } from "@/hooks/use-load"
 import { getMyJournalEntries } from "@/lib/api/journal"
@@ -28,8 +28,8 @@ export default function JournalPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
-      <main className="mx-auto max-w-4xl px-4 pb-16 pt-24 md:px-8">
+      <main className="mx-auto max-w-4xl px-4 pb-32 pt-6 md:px-8">
+        <EditorialBackLink href="/perfil" label="Perfil" />
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500">

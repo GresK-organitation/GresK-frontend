@@ -6,7 +6,7 @@ import { ProfileAccountPanel } from "@/components/fan/profile/profile-account-pa
 
 /**
  * Ajustes del perfil, abiertos desde `[ AJUSTES ]` en el cartel: editar nombre y géneros,
- * privacidad y accesos a seguidores. Sustituye a la pestaña "Cuenta" del reverso.
+ * privacidad, accesos a seguidores y cerrar sesión. Sustituye a la pestaña "Cuenta" del reverso.
  */
 export function ProfileSettingsSheet({
   isPrivate,
@@ -17,6 +17,7 @@ export function ProfileSettingsSheet({
   onTogglePrivacy,
   onEditProfile,
   onEditGenres,
+  onLogout,
   onClose,
 }: {
   isPrivate: boolean
@@ -27,6 +28,7 @@ export function ProfileSettingsSheet({
   onTogglePrivacy: (next: boolean) => void
   onEditProfile: () => void
   onEditGenres: () => void
+  onLogout: () => void
   onClose: () => void
 }) {
   return (
@@ -60,6 +62,9 @@ export function ProfileSettingsSheet({
             following={following}
             onTogglePrivacy={onTogglePrivacy}
           />
+          <button onClick={onLogout} className={`${EDITORIAL_BTN} min-h-11 w-full`}>
+            Cerrar sesión
+          </button>
         </div>
       </div>
     </div>
