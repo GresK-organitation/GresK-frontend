@@ -38,8 +38,8 @@ export function MusicDnaEmptyState() {
 export function MusicDnaInsufficientState({ dna }: { dna: UserMusicDnaResponse }) {
   return (
     <div className="flex flex-col items-center border border-dashed border-black bg-white px-6 py-12 text-center">
-      <div className="opacity-30 grayscale">
-        <MusicDnaRadarChart primary={toRadarPoints(dna)} size={220} />
+      <div className="w-full opacity-30 grayscale">
+        <MusicDnaRadarChart primary={toRadarPoints(dna)} />
       </div>
       <div className="mt-2 flex items-center gap-1.5 border border-black bg-white px-2 py-1">
         <Sparkles className="h-3 w-3 text-black/60" />
