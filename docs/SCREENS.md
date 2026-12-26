@@ -119,6 +119,19 @@ bloqueado mientras le falte algo de otro. El panel `// VÍNCULOS` enseña qué f
 
 Plan: `docs/planning/PLAN_PRODUCCIONES.md`.
 
+### Giras
+
+`/promoter/tours` y `/promoter/tours/[id]` → `components/promoter/tours/`. Quién viaja, cómo llega y dónde duerme. La ficha tiene seis pestañas (`?tab=`): libro, fechas, grupo, viajes, hoteles
+y contactos. Arriba, qué falta para salir (`tourGaps`), con enlace a su pestaña; una gira cerrada no avisa.
+
+- **Las fechas salen de las reservas** del artista. El recinto se copia: si la reserva se cae, la pestaña lo avisa.
+- **El libro de gira** se compone en el backend y solo trae los días con concierto. Los horarios son los de la hoja de ruta de cada reserva.
+- **Las horas de los viajes son siempre de Madrid**, aunque el navegador esté en otra zona: es la que usa el libro para saber a qué día va cada trayecto.
+- **Las necesidades de cada persona pueden ser datos de salud:** el formulario lo avisa y la lista solo dice cuántas hay.
+- **Repartir automáticamente** respeta las preferencias. Si no caben, se reparte a mano, que avisa de quien había pedido no compartir pero lo permite.
+- **La API guarda el grupo y los trayectos enteros.** `lib/promoter/tour-plan.ts` parte siempre de lo último guardado, y saca a la persona de sus trayectos y habitaciones antes de quitarla.
+- **Equipo** (`/promoter/crew`): tour managers, técnicos y conductores, con sus documentos. Los músicos se editan en la ficha del artista.
+
 ### Gastos y cierre
 
 `components/promoter/show/expenses/`, en la ficha de cada producción (`?tab=gastos`, `?tab=cierre`; `?tab=pagos` sigue valiendo). Finanzas enlaza ahí.

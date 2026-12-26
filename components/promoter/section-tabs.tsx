@@ -31,3 +31,8 @@ export const DIRECTORY_TABS: SectionTab[] = [
   { label: "Salas", href: "/promoter/venues" },
   { label: "Proveedores", href: "/promoter/suppliers" },
 ]
+
+export const TOUR_TABS: SectionTab[] = [
+  { label: "Giras", href: "/promoter/tours" },
+  { label: "Equipo", href: "/promoter/crew" },
+]

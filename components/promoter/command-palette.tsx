@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useMemo, useR
 import { useRouter } from "next/navigation"
 import {
   Building2,
+  Bus,
   CalendarClock,
   CalendarDays,
   Euro,
@@ -116,6 +117,7 @@ function PaletteBody({ mode, onClose, onOpenHelp }: { mode: PaletteMode; onClose
       },
       { key: "new-contract", group: "Crear", title: "Nuevo contrato", icon: FileText, keywords: "crear firma", run: go("/promoter/contracts/new") },
       { key: "new-rider", group: "Crear", title: "Nuevo rider", icon: SlidersHorizontal, keywords: "crear tecnica hospitalidad", run: go("/promoter/riders/new?new=1") },
+      { key: "new-tour", group: "Crear", title: "Nueva gira", icon: Bus, keywords: "crear viaje hotel", run: go("/promoter/tours/new") },
       { key: "new-task", group: "Crear", title: "Nueva tarea", icon: ListTodo, keywords: "crear recordatorio agenda", run: go("/promoter?nueva-tarea=1") },
       { key: "new-artist", group: "Crear", title: "Nuevo artista", icon: Mic2, keywords: "crear ficha", run: go("/promoter/artists/new") },
       { key: "new-booking", group: "Crear", title: "Reservar una fecha", icon: CalendarClock, keywords: "hold opcion reserva", run: go("/promoter/bookings") },
@@ -126,6 +128,8 @@ function PaletteBody({ mode, onClose, onOpenHelp }: { mode: PaletteMode; onClose
       { key: "go-shows", group: "Ir a", title: "Producciones", icon: Rocket, keywords: "shows conciertos", run: go("/promoter/productions") },
       { key: "go-bookings", group: "Ir a", title: "Reservas de fecha", icon: CalendarClock, keywords: "bookings holds opciones", run: go("/promoter/bookings") },
       { key: "go-calendar", group: "Ir a", title: "Calendario", icon: CalendarDays, keywords: "agenda", run: go("/promoter#calendario") },
+      { key: "go-tours", group: "Ir a", title: "Giras", icon: Bus, keywords: "viajes hoteles habitaciones libro logistica", run: go("/promoter/tours") },
+      { key: "go-crew", group: "Ir a", title: "Equipo", icon: Bus, keywords: "tecnicos conductor tour manager crew", run: go("/promoter/crew") },
       { key: "go-scan", group: "Ir a", title: "Modo evento", icon: QrCode, keywords: "escaner entradas acceso", run: go("/promoter/scan") },
       { key: "go-artists", group: "Ir a", title: "Artistas", icon: Mic2, run: go("/promoter/artists") },
       { key: "go-directory", group: "Ir a", title: "Directorio", icon: Building2, keywords: "salas proveedores recintos", run: go("/promoter/venues") },

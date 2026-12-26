@@ -124,6 +124,7 @@ Qué enseña cada pantalla: [SCREENS.md](SCREENS.md).
 | `/promoter` | Inicio: qué toca hoy y cifras |
 | `productions`, `new-event`, `shows/[id]`, `events/[id]/quote` | Producciones, crear una, su ficha y su cotización |
 | `bookings`, `bookings/[id]`, `bookings/gantt` | Reservas de fecha, una, y por recinto |
+| `tours`, `tours/new`, `tours/[id]`, `crew` | Giras, crear una, su ficha y el equipo que viaja |
 | `scan` | Modo evento: aforo, escáner y contactos |
 | `artists`, `artists/new`, `artists/[id]/edit` | Cartera de artistas, dar de alta y editar una ficha |
 | `venues`, `venues/[id]`, `suppliers` | Directorio: recintos y proveedores |
@@ -137,7 +138,7 @@ Qué enseña cada pantalla: [SCREENS.md](SCREENS.md).
 | `integrations` | Calendarios de Google y Outlook |
 | `pending` | Cuenta a la espera de aprobación |
 
-El calendario es un apartado del inicio, y `[...resto]` enseña el 404 dentro del panel. La logística de gira existe en el backend y todavía no tiene pantallas.
+El calendario es un apartado del inicio, y `[...resto]` enseña el 404 dentro del panel.
 
 ### Administración
 

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
   LayoutDashboard,
+  Bus,
   CalendarDays,
   CalendarClock,
   Mic2,
@@ -93,6 +94,8 @@ const NAV_GROUPS: NavGroup[] = [
       },
       { label: "Reservas de fecha", href: "/promoter/bookings", icon: CalendarClock },
       { label: "Calendario", href: "/promoter#calendario", icon: CalendarDays, exact: true },
+      // El equipo comparte ítem con las giras; la subnavegación está en SectionTabs.
+      { label: "Giras", href: "/promoter/tours", icon: Bus, matchPrefixes: ["/promoter/crew"] },
       { label: "Modo evento", href: "/promoter/scan", icon: QrCode },
     ],
   },
@@ -234,6 +237,7 @@ const CREATE_ITEMS: { label: string; href: string; icon: LucideIcon; resetDraft?
   { label: "Nueva producción", href: "/promoter/new-event?new=1", icon: Rocket, resetDraft: true },
   { label: "Nuevo contrato", href: "/promoter/contracts/new", icon: FileText },
   { label: "Nuevo rider", href: "/promoter/riders/new?new=1", icon: SlidersHorizontal },
+  { label: "Nueva gira", href: "/promoter/tours/new", icon: Bus },
   { label: "Nueva tarea", href: "/promoter?nueva-tarea=1", icon: ListTodo },
   { label: "Nuevo artista", href: "/promoter/artists/new", icon: Mic2 },
 ]

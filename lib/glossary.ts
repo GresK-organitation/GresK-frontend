@@ -82,6 +82,10 @@ export const GLOSSARY = {
     label: "Bring Them",
     text: "Artistas que el público de tu ciudad pide que traigas. Cuantos más votos, más demanda.",
   },
+  librodegira: {
+    label: "Libro de gira",
+    text: "Documento con lo que necesita saber quien viaja: horarios, trayectos, hotel y a quién llamar, concierto a concierto. En inglés, «tour book».",
+  },
   cache: {
     label: "Caché",
     text: "Lo que cobra el artista por actuar.",
