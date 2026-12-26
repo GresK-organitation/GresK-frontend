@@ -1,9 +1,12 @@
 import type { Metadata } from "next"
 import Image from "next/image"
+import Link from "next/link"
 import { Analytics } from "@/components/landing/analytics"
+import { FanApp, Phone } from "@/components/landing/fan-app"
 import { LandingFooter } from "@/components/landing/landing-footer"
 import { LandingSession } from "@/components/landing/landing-session"
 import { LandingSurvey } from "@/components/landing/landing-survey"
+import { BTN_PRIMARY, BTN_SECONDARY, Eyebrow, FactGrid, H2, WRAP } from "@/components/landing/pieces"
 import { ShowJourney } from "@/components/landing/show-journey"
 
 // ── Configuración ────────────────────────────────────────────────────────────
@@ -18,9 +21,9 @@ const LANDING_CONFIG = {
   callUrl: null as string | null,
 }
 
-const TITLE = "GresK · Toda tu promotora en un panel"
+const TITLE = "GresK · La música en directo, por sus dos lados"
 const DESCRIPTION =
-  "Shows, contratos, riders, correo y liquidaciones en un mismo sitio, conectados con el público que ya busca a qué concierto ir."
+  "Una app para descubrir, vivir y recordar conciertos, y un panel para las promotoras que los hacen posibles. Cultura de salas, desde Barcelona."
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -31,6 +34,29 @@ export const metadata: Metadata = {
 }
 
 // ── Contenido ────────────────────────────────────────────────────────────────
+
+const CULTURE = [
+  { tag: "Descubrir", body: "Quien empieza sale al lado de quien llena. Aquí la fama no ordena la lista." },
+  { tag: "Salas", body: "Las salas tienen nombre, historia y público propio. No son una línea en la entrada." },
+  { tag: "Criterio", body: "La opinión que cuenta es la de quien estuvo allí, no la de quien pasaba por internet." },
+  { tag: "Memoria", body: "Lo que se vive en un concierto se guarda: la foto, la reseña y el sello de la sala." },
+]
+
+/** Lo que hace el público en la app y lo que recibe la promotora en el panel. */
+const EXCHANGE = [
+  {
+    fan: "Pide que un artista toque en su ciudad.",
+    promoter: "Bring Them",
+    body: "Descubre qué artistas pide tu público en tu ciudad antes de programarlos.",
+  },
+  { fan: "Va a conciertos y descubre artistas.", promoter: "ADN musical", body: "Qué escucha la gente que compra entradas para tus shows." },
+  { fan: "Valora la noche después de vivirla.", promoter: "Reseñas", body: "Valoraciones reales después de cada concierto." },
+  {
+    fan: "Encuentra plan para esta misma noche.",
+    promoter: "Última hora",
+    body: "Llena las últimas entradas con ofertas que lanzas desde el panel en dos clics.",
+  },
+]
 
 const PAINS = [
   { tag: "Fechas", body: "Las opciones de sala en un Excel que solo entiende una persona." },
@@ -66,35 +92,6 @@ const AUTOMATIONS = [
   },
 ]
 
-const AUDIENCE_DATA = [
-  { tag: "Bring Them", body: "Descubre qué artistas pide tu público en tu ciudad antes de programarlos." },
-  { tag: "ADN musical", body: "Qué escucha la gente que compra entradas para tus shows." },
-  { tag: "Reseñas", body: "Valoraciones reales después de cada concierto." },
-]
-
-// ── Piezas comunes ───────────────────────────────────────────────────────────
-
-const WRAP = "mx-auto w-full max-w-[1200px] px-6"
-const EYEBROW = "font-mono text-xs uppercase tracking-[0.12em]"
-const H2 = "mt-3.5 text-[clamp(32px,4.5vw,56px)]! font-black! leading-none! tracking-[-0.035em]!"
-const BTN_PRIMARY =
-  "inline-flex min-h-11 items-center bg-black px-6 py-4 font-bold text-white transition-colors hover:bg-neutral-800"
-const BTN_SECONDARY =
-  "inline-flex min-h-11 items-center border border-black bg-white px-6 py-4 font-bold text-black transition-colors hover:bg-[#F4F1EA]"
-
-/** Sobre fondo claro, el naranja de marca no llega al contraste mínimo en texto pequeño: va uno más oscuro. */
-function Eyebrow({ children, onBlack = false }: { children: React.ReactNode; onBlack?: boolean }) {
-  return <p className={`${EYEBROW} ${onBlack ? "text-[#FF3B00]" : "text-[#c42e00]"}`}>{children}</p>
-}
-
-function PhoneFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="aspect-[9/18] overflow-hidden rounded-[28px] border-2 border-white bg-[#F4F1EA] text-black">
-      {children}
-    </div>
-  )
-}
-
 // ── Página ───────────────────────────────────────────────────────────────────
 
 export default function LandingPage() {
@@ -116,8 +113,8 @@ export default function LandingPage() {
             GresK
           </a>
           <nav aria-label="Secciones" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            <a href="#recorrido" className="hidden hover:text-[#c42e00] sm:inline">Cómo funciona</a>
-            <a href="#publico" className="hidden hover:text-[#c42e00] sm:inline">Tu público</a>
+            <a href="#app" className="hidden hover:text-[#c42e00] sm:inline">La app</a>
+            <a href="#promotoras" className="hidden hover:text-[#c42e00] sm:inline">Para promotoras</a>
             <a href="#estado" className="hidden hover:text-[#c42e00] md:inline">En qué punto estamos</a>
             <LandingSession />
             <a href="#opinion" className="bg-black px-4 py-3 font-bold text-white hover:bg-neutral-800">
@@ -130,11 +127,94 @@ export default function LandingPage() {
       <main id="contenido">
         {/* ── Hero ───────────────────────────────────────────── */}
         <section id="top" className={`${WRAP} scroll-mt-20 pb-16 pt-16 md:pt-[72px]`}>
-          <Eyebrow>{"// Para promotoras · fase de validación"}</Eyebrow>
-          <h1 className="mt-5 max-w-[1000px] text-[clamp(44px,7vw,96px)]! font-black! leading-[0.92]! tracking-[-0.045em]!">
-            Toda tu promotora en un panel.
+          <Eyebrow>{"// Cultura de salas · Barcelona"}</Eyebrow>
+          <h1 className="mt-5 max-w-[1080px] text-[clamp(44px,7vw,96px)]! font-black! leading-[0.92]! tracking-[-0.045em]!">
+            La música en directo se vive en las salas.
           </h1>
-          <p className="mt-6 max-w-[680px] text-lg leading-[1.45] text-black/70 md:text-xl">
+          <p className="mt-6 max-w-[720px] text-lg leading-[1.45] text-black/70 md:text-xl">
+            GresK une los dos lados del escenario: una app para descubrir, vivir y recordar conciertos, y un panel para
+            las promotoras que los hacen posibles.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/explora" className={BTN_PRIMARY}>Explorar conciertos →</Link>
+            <a href="#promotoras" className={BTN_SECONDARY}>Soy promotora ↓</a>
+          </div>
+
+          <div className="relative mt-14 md:pb-16 md:pr-24">
+            <div className="border-2 border-black bg-white shadow-[8px_8px_0_#000] md:shadow-[12px_12px_0_#000]">
+              <div className="flex items-center gap-2 border-b-2 border-black px-3.5 py-2.5" aria-hidden="true">
+                <span className="size-2.5 rounded-full border-[1.5px] border-black" />
+                <span className="size-2.5 rounded-full border-[1.5px] border-black" />
+                <span className="size-2.5 rounded-full border-[1.5px] border-black" />
+                <span className="ml-3 font-mono text-[11px] uppercase tracking-[0.12em] text-black/60">
+                  gresk.app/promoter/productions
+                </span>
+              </div>
+              <Image
+                src="/landing/producciones.webp"
+                alt="Panel de GresK: listado de producciones con entradas vendidas, recaudación y avisos"
+                width={2880}
+                height={1800}
+                preload
+                sizes="(max-width: 1200px) 100vw, 1152px"
+                className="block h-auto w-full"
+              />
+            </div>
+            <Phone
+              src="/landing/app-explora.webp"
+              alt="App de GresK: el artista del día en Explora"
+              preload
+              className="relative mx-auto -mt-10 w-[220px] md:absolute md:bottom-0 md:right-0 md:mt-0 md:w-[250px]"
+            />
+          </div>
+        </section>
+
+        {/* ── 01 Cultura ─────────────────────────────────────── */}
+        <section id="cultura" className="scroll-mt-20 bg-black py-[88px] text-white">
+          <div className={WRAP}>
+            <Eyebrow onBlack>01 / Por qué GresK</Eyebrow>
+            <h2 className={`${H2} max-w-[900px] text-white`}>Una ciudad suena a lo que pasa en sus salas.</h2>
+            <p className="mt-[18px] max-w-[680px] text-lg leading-normal text-white/75">
+              Ahí se estrenan los grupos, se cruzan las escenas y alguien ve por primera vez a su banda favorita. Esa cultura
+              merece algo más que un buscador de entradas: un sitio donde descubrirla, contarla y sostenerla.
+            </p>
+            <FactGrid items={CULTURE} className="mt-12" />
+          </div>
+        </section>
+
+        {/* ── 02 La app ──────────────────────────────────────── */}
+        <FanApp index="02" />
+
+        {/* ── 03 Los dos lados ───────────────────────────────── */}
+        <section id="publico" className="scroll-mt-20 bg-black py-24 text-white">
+          <div className={WRAP}>
+            <Eyebrow onBlack>03 / Los dos lados</Eyebrow>
+            <h2 className={`${H2} max-w-[900px] text-white`}>Lo que vive el público ayuda a decidir qué se programa.</h2>
+            <p className="mt-[18px] max-w-[680px] text-lg leading-normal text-white/75">
+              Lo que las promotoras producen en el panel aparece en la app. Y lo que hace el público vuelve a ellas en forma de datos.
+            </p>
+            <ul className="mt-12 border-b border-white/35">
+              {EXCHANGE.map((e) => (
+                <li key={e.promoter} className="grid gap-4 border-t border-white/35 py-7 md:grid-cols-2 md:gap-12">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-[0.12em] text-white/65">{"// El público"}</p>
+                    <p className="mt-2.5 text-[22px] font-black leading-[1.2]">{e.fan}</p>
+                  </div>
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#FF3B00]">→ {e.promoter}</p>
+                    <p className="mt-2.5 text-[17px] leading-[1.45] text-white/85">{e.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ── 04 Para promotoras ─────────────────────────────── */}
+        <section id="promotoras" className={`${WRAP} scroll-mt-20 py-24`}>
+          <Eyebrow>04 / Para promotoras</Eyebrow>
+          <h2 className={`${H2} max-w-[900px]`}>Toda tu promotora en un panel.</h2>
+          <p className="mt-[18px] max-w-[680px] text-lg leading-normal text-black/70">
             Del contrato a la liquidación: shows, contratos, riders, correo y dinero en un mismo sitio,
             conectados con un público que ya está buscando a qué concierto ir.
           </p>
@@ -142,47 +222,20 @@ export default function LandingPage() {
             <a href="#opinion" className={BTN_PRIMARY}>Dar mi opinión (5 min) →</a>
             <a href="#recorrido" className={BTN_SECONDARY}>Ver cómo funciona ↓</a>
           </div>
-
-          <div className="mt-14 border-2 border-black bg-white shadow-[8px_8px_0_#000] md:shadow-[12px_12px_0_#000]">
-            <div className="flex items-center gap-2 border-b-2 border-black px-3.5 py-2.5" aria-hidden="true">
-              <span className="size-2.5 rounded-full border-[1.5px] border-black" />
-              <span className="size-2.5 rounded-full border-[1.5px] border-black" />
-              <span className="size-2.5 rounded-full border-[1.5px] border-black" />
-              <span className="ml-3 font-mono text-[11px] uppercase tracking-[0.12em] text-black/60">
-                gresk.app/promoter/productions
-              </span>
-            </div>
-            <Image
-              src="/landing/producciones.webp"
-              alt="Panel de GresK: listado de producciones con entradas vendidas, recaudación y avisos"
-              width={2880}
-              height={1800}
-              preload
-              sizes="(max-width: 1200px) 100vw, 1152px"
-              className="block h-auto w-full"
-            />
-          </div>
         </section>
 
-        {/* ── 01 ¿Te suena? ─────────────────────────────────── */}
+        {/* ── 05 ¿Te suena? ─────────────────────────────────── */}
         <section className="bg-black py-[88px] text-white">
           <div className={WRAP}>
-            <Eyebrow onBlack>01 / ¿Te suena?</Eyebrow>
+            <Eyebrow onBlack>05 / ¿Te suena?</Eyebrow>
             <h2 className={`${H2} max-w-[820px] text-white`}>Cada show vive repartido en diez sitios distintos.</h2>
-            <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-px border border-white/35 bg-white/35">
-              {PAINS.map((p) => (
-                <div key={p.tag} className="bg-black p-6">
-                  <p className="font-mono text-xs uppercase tracking-[0.12em] text-white/65">{"// "}{p.tag}</p>
-                  <p className="mt-3 text-[19px] font-bold leading-[1.3]">{p.body}</p>
-                </div>
-              ))}
-            </div>
+            <FactGrid items={PAINS} className="mt-12" />
           </div>
         </section>
 
-        {/* ── 02 Recorrido ──────────────────────────────────── */}
+        {/* ── 06 Recorrido ──────────────────────────────────── */}
         <section id="recorrido" className={`${WRAP} scroll-mt-20 pb-10 pt-24`}>
-          <Eyebrow>02 / El recorrido de un show</Eyebrow>
+          <Eyebrow>06 / El recorrido de un show</Eyebrow>
           <h2 className={`${H2} max-w-[860px]`}>Un show, de principio a fin, sin cambiar de herramienta.</h2>
           <p className="mt-[18px] max-w-[640px] text-lg leading-normal text-black/70">
             Pasa por cada fase de un concierto, una pantalla cada vez. Todas son capturas del panel real.
@@ -191,9 +244,9 @@ export default function LandingPage() {
           <ShowJourney />
         </section>
 
-        {/* ── 03 Lo que hace solo ───────────────────────────── */}
+        {/* ── 07 Lo que hace solo ───────────────────────────── */}
         <section className={`${WRAP} py-24`}>
-          <Eyebrow>03 / Lo que GresK hace solo</Eyebrow>
+          <Eyebrow>07 / Lo que GresK hace solo</Eyebrow>
           <h2 className={`${H2} max-w-[820px]`}>Menos tareas repetidas. Más tiempo para el show.</h2>
           <div className="relative mt-12 aspect-[16/8] overflow-hidden border-2 border-black shadow-[8px_8px_0_#000]">
             <Image
@@ -215,103 +268,10 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ── 04 Tu público ─────────────────────────────────── */}
-        <section id="publico" className="scroll-mt-20 bg-black py-24 text-white">
-          <div className={WRAP}>
-            <Eyebrow onBlack>04 / El otro lado: tu público</Eyebrow>
-            <h2 className={`${H2} max-w-[900px] text-white`}>
-              GresK no es solo un CRM. También es la app donde la gente decide a qué concierto ir.
-            </h2>
-            <p className="mt-[18px] max-w-[680px] text-lg leading-normal text-white/75">
-              Lo que produces en el panel aparece en la app de los fans. Y lo que hacen los fans vuelve a ti en forma de datos.
-            </p>
-
-            <div className="mt-14 flex flex-wrap justify-center gap-8">
-              <figure className="flex w-[260px] max-w-full flex-col gap-4">
-                <PhoneFrame>
-                  <div className="relative h-full w-full">
-                    <Image
-                      src="/landing/explora.webp"
-                      alt="Explora en el móvil: artista del día"
-                      fill
-                      sizes="260px"
-                      className="object-cover object-top"
-                    />
-                  </div>
-                </PhoneFrame>
-                <figcaption>
-                  <p className="text-lg font-black">Explora</p>
-                  <p className="mt-2 text-sm leading-[1.45] text-white/75">
-                    Tus artistas aparecen a quien le encaja su estilo, con su próximo concierto al lado.
-                  </p>
-                </figcaption>
-              </figure>
-
-              <figure className="flex w-[260px] max-w-full flex-col gap-4">
-                <PhoneFrame>
-                  <div className="flex h-full flex-col gap-3 px-3.5 py-[18px]" aria-hidden="true">
-                    <p className="text-lg font-black">Mi Noche</p>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.12em]">{"// Hoy · sáb 19 dic"}</p>
-                    {[
-                      { dot: "bg-[#FF3B00]", tag: "Tu entrada", tagClass: "text-[#c42e00]", name: "Mango Social Club · 22:00" },
-                      { dot: "bg-black", tag: "Última hora · −45 %", tagClass: "", name: "KORA · 23:30" },
-                      { dot: "border-[1.5px] border-black", tag: "Para ti · cerca", tagClass: "", name: "Nil Moret · 20:00" },
-                    ].map((r) => (
-                      <div key={r.name} className="flex items-start gap-2">
-                        <span className={`mt-[3px] size-2.5 shrink-0 rounded-full ${r.dot}`} />
-                        <div>
-                          <p className={`font-mono text-[9px] uppercase tracking-[0.12em] ${r.tagClass}`}>{r.tag}</p>
-                          <p className="text-xs font-bold">{r.name}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </PhoneFrame>
-                <figcaption>
-                  <p className="text-lg font-black">Mi Noche</p>
-                  <p className="mt-2 text-sm leading-[1.45] text-white/75">
-                    La semana de cada fan en una línea de tiempo, con sugerencias cerca de lo que ya tiene.
-                  </p>
-                </figcaption>
-              </figure>
-
-              <figure className="flex w-[260px] max-w-full flex-col gap-4">
-                <PhoneFrame>
-                  <div className="flex h-full flex-col gap-3 px-3.5 py-[18px]" aria-hidden="true">
-                    <p className="text-lg font-black">Última hora</p>
-                    <div className="border border-black bg-white p-2.5">
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#c42e00]">Empieza en 3 h · quedan 18</p>
-                      <p className="mt-1.5 text-sm font-black">Hexa · Tour 2027</p>
-                      <p className="text-[11px] text-black/65">Sala Cobalto</p>
-                      <p className="mt-2 text-xl font-black">−45 %</p>
-                      <span className="mt-2 block bg-black p-2 text-center text-[11px] text-white">Comprar →</span>
-                    </div>
-                  </div>
-                </PhoneFrame>
-                <figcaption>
-                  <p className="text-lg font-black">Última hora</p>
-                  <p className="mt-2 text-sm leading-[1.45] text-white/75">
-                    Llena las últimas entradas con ofertas que lanzas desde el panel en dos clics.
-                  </p>
-                </figcaption>
-              </figure>
-            </div>
-
-            <div className="mt-14 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-px border border-white/35 bg-white/35">
-              {AUDIENCE_DATA.map((d) => (
-                <div key={d.tag} className="bg-black p-6">
-                  <p className="font-mono text-xs uppercase tracking-[0.12em] text-white/65">{"// "}{d.tag}</p>
-                  <p className="mt-2.5 text-[17px] leading-[1.45]">{d.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── 05 Vídeo (solo si hay vídeo) ──────────────────── */}
+        {/* ── 08 Vídeo (solo si hay vídeo) ──────────────────── */}
         {cfg.videoSrc && (
           <section className={`${WRAP} pt-24`}>
-            <Eyebrow>05 / Míralo en 60 segundos</Eyebrow>
+            <Eyebrow>08 / Míralo en 60 segundos</Eyebrow>
             <video
               src={cfg.videoSrc}
               poster={cfg.videoPoster}
@@ -323,19 +283,19 @@ export default function LandingPage() {
           </section>
         )}
 
-        {/* ── 06 En qué punto estamos ───────────────────────── */}
+        {/* ── 09 En qué punto estamos ───────────────────────── */}
         <section id="estado" className={`${WRAP} scroll-mt-20 py-24`}>
           <div className="flex flex-col gap-8 md:flex-row md:gap-12">
             <div className="min-w-0 md:flex-1">
-              <Eyebrow>{cfg.videoSrc ? "06" : "05"} / En qué punto estamos</Eyebrow>
+              <Eyebrow>{cfg.videoSrc ? "09" : "08"} / En qué punto estamos</Eyebrow>
               <h2 className="mt-3.5 text-[clamp(30px,4vw,48px)]! font-black! leading-[1.02]! tracking-[-0.035em]!">
                 Estamos validando GresK con promotoras como la tuya.
               </h2>
             </div>
             <div className="flex min-w-0 flex-col gap-4 text-[17px] leading-[1.55] text-black/75 md:flex-1">
               <p>
-                El panel ya funciona y lo estamos probando con datos reales: producciones, contratos, riders, correo y
-                liquidaciones.
+                La app y el panel ya funcionan. El panel lo estamos probando con datos reales: producciones, contratos,
+                riders, correo y liquidaciones.
               </p>
               <p>
                 Antes de lanzarlo queremos entender cómo trabajáis las promotoras: qué os sobra, qué os falta y qué
@@ -345,10 +305,10 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ── 07 Encuesta ───────────────────────────────────── */}
+        {/* ── 10 Encuesta ───────────────────────────────────── */}
         <section id="opinion" className="scroll-mt-20 border-y-2 border-black bg-white py-24">
           <div className="mx-auto w-full max-w-[820px] px-6">
-            <Eyebrow>{cfg.videoSrc ? "07" : "06"} / Tu opinión</Eyebrow>
+            <Eyebrow>{cfg.videoSrc ? "10" : "09"} / Encuesta para promotoras</Eyebrow>
             <h2 className={H2}>Siete preguntas. Cinco minutos.</h2>
             <LandingSurvey callUrl={cfg.callUrl} />
           </div>

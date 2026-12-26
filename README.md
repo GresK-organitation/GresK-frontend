@@ -10,14 +10,14 @@
 
 | Parte | Para quién | Dónde |
 |---|---|---|
-| **Landing** | Promotoras que aún no conocen GresK: qué es y una encuesta | `/` |
+| **Landing** | Quien aún no conoce GresK: la app, el panel y una encuesta para promotoras | `/` |
 | **App de fans** | Quien va a conciertos: descubrir, comprar, entrar, valorar y recordar. Se puede instalar en el móvil | `/feed`, `/explora`, `/my-tickets`, `/perfil`… |
 | **CRM** | La promotora: producciones, reservas, artistas, contratos, riders, correo y finanzas | `/promoter` |
 | **Administración** | El equipo de GresK: aprobar promotoras y moderar | `/admin/dashboard` |
 
 | CRM: producciones | App de fans: Explora |
 |---|---|
-| ![Lista de producciones con su etapa, ventas y lo que requiere atención](public/landing/producciones-1080.webp) | <img src="public/landing/explora-1080.webp" alt="Pantalla Explora con el artista del día" height="330"> |
+| ![Lista de producciones con su etapa, ventas y lo que requiere atención](public/landing/producciones-1080.webp) | <img src="public/landing/app-explora-1080.webp" alt="Pantalla Explora con el artista del día" height="330"> |
 
 <!-- [COMPLETAR] GIF o vídeo de un minuto con la compra de una entrada desde el móvil. -->
 

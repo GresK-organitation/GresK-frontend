@@ -12,6 +12,9 @@ ella la API responde 503 y la encuesta dice que ahora no se pueden recoger respu
 
 ## Puesta en marcha (una vez, unos 5 minutos)
 
+**Entra antes en Google con la cuenta corporativa de GresK**, mejor en una ventana de incógnito: la hoja se guarda en el Drive
+de la cuenta que la crea, y el script escribe con sus permisos.
+
 1. Crea una hoja de cálculo nueva en Google Sheets, por ejemplo «GresK · Encuesta promotoras».
 2. Menú **Extensiones › Apps Script**. Borra lo que haya y pega el código de abajo.
 3. Cambia `SECRET` por una cadena larga y aleatoria (por ejemplo, la salida de `openssl rand -hex 24`).
@@ -26,7 +29,9 @@ ella la API responde 503 y la encuesta dice que ahora no se pueden recoger respu
    LANDING_SURVEY_WEBHOOK_SECRET=la-misma-cadena-que-SECRET
    ```
 
+   En Vercel van en *Settings › Environment Variables*, y hay que volver a desplegar.
 6. Reinicia `next dev` (las variables de entorno se leen al arrancar).
+7. Envía una respuesta de prueba desde la landing y comprueba que aparece en la hoja «Respuestas». Después borra esa fila.
 
 La primera respuesta crea la fila de cabeceras automáticamente. Si cambias el código del
 script, vuelve a **Implementar › Gestionar implementaciones › Editar › Nueva versión**:

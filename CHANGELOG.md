@@ -17,6 +17,7 @@ Las decisiones de producto que quedaban abiertas. Necesita la misma versión del
 
 ### Cambiado
 
+- **La landing presenta GresK entero:** la cultura de salas, la app de fans pantalla a pantalla y el panel de promotora.
 - **La entrada** tiene el diseño del resto de la app, y su QR se ve entero sin deslizar.
 - **La app de fan ya no tiene barra superior.** Diario, Listas y Creadores están en Perfil; cerrar sesión, en sus ajustes.
 - **Barra inferior** rediseñada y presente en todas las pantallas de fan.

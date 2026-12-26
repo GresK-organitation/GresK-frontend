@@ -19,7 +19,7 @@ export function LandingFooter() {
             </Link>
           ))}
         </nav>
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">Hecho para promotoras · 2026</span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">Cultura de salas · Barcelona · 2026</span>
       </div>
     </footer>
   )

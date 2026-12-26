@@ -158,10 +158,12 @@ y contactos. Arriba, qué falta para salir (`tourGaps`), con enlace a su pestañ
 
 ## Landing
 
-`app/page.tsx`, para validar el producto con promotoras. Lenguaje editorial y cabecera propia.
+`app/page.tsx`: presenta GresK como un solo producto, primero la cultura y el público y después la promotora. Lenguaje editorial y cabecera propia. En este orden:
+inicio, por qué GresK, la app (`fan-app.tsx`), los dos lados, el panel, en qué punto estamos y la encuesta.
 
-- **Capturas reales** del panel en `public/landing/`, sin pasar a grises. Se regeneran con `npm run landing:images`.
+- **Capturas reales** del panel y de la app en `public/landing/`, sin pasar a grises. Se preparan con `npm run landing:images`. Las de la app (`app-*.webp`) son de la
+  [demo](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/deployment.md#la-demo), con la cuenta de fan, a 390 × 780 y el doble de resolución.
 - **Recorrido de un show** (`show-journey.tsx`): contrato, rider, producción, liquidación y «Y mucho más». Pestañas, ←/→ y Anterior/Siguiente. Las opciones de fecha y el modo evento
   solo salen como «En camino».
-- **Encuesta** (`landing-survey.tsx` → `POST /api/landing-survey`): va a Google Sheets ([cómo](LANDING_SURVEY_SHEETS.md)). `?ref=` identifica a cada promotora.
+- **Encuesta para promotoras** (`landing-survey.tsx` → `POST /api/landing-survey`): va a Google Sheets ([cómo](LANDING_SURVEY_SHEETS.md)). `?ref=` identifica a cada promotora.
 - **Vídeo y enlace para reservar llamada:** en `LANDING_CONFIG`.

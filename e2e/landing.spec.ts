@@ -4,7 +4,7 @@ import { SHEET_URL } from "./support/env"
 
 test("una promotora contesta la encuesta y la respuesta llega a la hoja", async ({ page, request }) => {
   await page.goto("/?ref=sala-e2e")
-  await expect(page).toHaveTitle("GresK · Toda tu promotora en un panel")
+  await expect(page).toHaveTitle("GresK · La música en directo, por sus dos lados")
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^http:\/\/localhost:3100\/opengraph-image/)
   await expectAccessible(page, "landing")
 
