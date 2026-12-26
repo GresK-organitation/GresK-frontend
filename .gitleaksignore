@@ -1,0 +1,6 @@
+# Falsos positivos revisados el 2026-12-21: tokens del login simulado (firma "mock-sig", el backend los rechaza).
+# Un secreto real no se añade aquí: se rota.
+ce7d907e828277d8687276f85591ff14f277cdc2:app/api/v1/auth/login/route.ts:generic-api-key:10
+ce7d907e828277d8687276f85591ff14f277cdc2:app/api/v1/auth/login/route.ts:generic-api-key:17
+ce7d907e828277d8687276f85591ff14f277cdc2:app/api/v1/auth/login/route.ts:generic-api-key:23
+ce7d907e828277d8687276f85591ff14f277cdc2:app/api/v1/auth/login/route.ts:generic-api-key:4

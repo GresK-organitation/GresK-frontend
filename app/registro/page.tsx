@@ -1,13 +1,15 @@
 "use client"
 
+import { useObjectUrl } from "@/hooks/use-object-url"
+import Image from "next/image"
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ChevronLeft, ArrowRight, Check, MapPin, User, Music2 } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
-import { registerUser } from "@/lib/api/auth"
-import { ApiException } from "@/lib/api/client"
+import { MIN_PASSWORD_LENGTH, registerUser, loginUser } from "@/lib/api/account"
+import { ApiError } from "@/lib/api/client"
 
 // ── Datos ────────────────────────────────────────────────────────────────────
 
@@ -68,7 +70,7 @@ export default function RegistroPage() {
   }
 
   function canContinue(): boolean {
-    if (step === 1) return name.trim() !== "" && email.trim() !== "" && password.length >= 6
+    if (step === 1) return name.trim() !== "" && email.trim() !== "" && password.length >= MIN_PASSWORD_LENGTH
     if (step === 2) return city !== ""
     if (step === 3) return genres.length > 0
     return true
@@ -81,7 +83,7 @@ export default function RegistroPage() {
     const finalCity = city === "Otra ciudad" ? customCity : city
 
     try {
-      const { accountId } = await registerUser(
+      await registerUser(
         {
           email,
           password,
@@ -92,20 +94,21 @@ export default function RegistroPage() {
         },
         avatar ?? undefined
       )
-      login("user", accountId)
+      // Auto-login para obtener el JWT y evitar 403 en llamadas posteriores
+      const result = await loginUser(email, password)
+      login(result.token)
       router.push("/feed")
     } catch (err) {
-      if (err instanceof ApiException) {
+      if (err instanceof ApiError) {
         if (err.status === 409) {
           setStep(1)
           setApiError("Este correo ya está registrado. ¿Quieres iniciar sesión?")
         } else {
-          setApiError("Ha ocurrido un error. Inténtalo de nuevo.")
+          if (err.code?.startsWith("PASSWORD_")) setStep(1)
+          setApiError(err.message)
         }
       } else {
-        // Backend caído / error de red → degradación graceful
-        login("user")
-        router.push("/feed")
+        setApiError("No hay conexión con el servidor. Inténtalo de nuevo en un momento.")
       }
     } finally {
       setLoading(false)
@@ -125,6 +128,7 @@ export default function RegistroPage() {
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-6 py-5">
           {step > 1 ? (
             <button
+              aria-label="Volver al paso anterior"
               onClick={goBack}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 transition-colors hover:border-black"
             >
@@ -133,6 +137,7 @@ export default function RegistroPage() {
           ) : (
             <Link
               href="/"
+              aria-label="Volver a la portada"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 transition-colors hover:border-black"
             >
               <ChevronLeft className="h-5 w-5 text-black" />
@@ -154,7 +159,7 @@ export default function RegistroPage() {
           {step < TOTAL_STEPS && (
             <button
               onClick={() => setStep(TOTAL_STEPS)}
-              className="shrink-0 text-sm font-semibold text-gray-400 transition-colors hover:text-black"
+              className="shrink-0 text-sm font-semibold text-gray-500 transition-colors hover:text-black"
             >
               Saltar
             </button>
@@ -249,7 +254,7 @@ function StepCredentials({
             placeholder="¿Cómo te llamamos?"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
         </FormRow>
         <FormRow label="Correo electrónico">
@@ -258,21 +263,21 @@ function StepCredentials({
             placeholder="tu@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
         </FormRow>
         <FormRow label="Contraseña">
           <input
             type="password"
-            placeholder="Mínimo 6 caracteres"
+            placeholder={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-300 focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
         </FormRow>
       </div>
 
-      <p className="mt-8 text-xs text-gray-400">
+      <p className="mt-8 text-xs text-gray-500">
         ¿Ya tienes cuenta?{" "}
         <Link href="/" className="font-semibold text-black underline underline-offset-2">
           Inicia sesión
@@ -326,12 +331,13 @@ function StepCity({
       {city === "Otra ciudad" && (
         <div className="mt-4 border-b border-gray-300 pb-2">
           <input
+            aria-label="Tu ciudad"
             type="text"
             placeholder="Escribe tu ciudad…"
             value={customCity}
             onChange={(e) => setCustomCity(e.target.value)}
             autoFocus
-            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-400 focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
         </div>
       )}
@@ -363,7 +369,7 @@ function StepGenres({
       <div className="mt-6 flex items-center gap-2 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
         <span className="text-lg">🎯</span>
         <p className="text-xs font-bold text-gray-600">
-          Elige al menos <span className="text-black">3 géneros</span> para que tu feed sea realmente tuyo.
+          Mientras más elijas, mejor serán tus recomendaciones.
           {genres.length > 0 && (
             <span className="ml-1 font-black text-black">
               {genres.length} seleccionado{genres.length !== 1 ? "s" : ""}
@@ -406,13 +412,7 @@ function StepBio({
 }) {
   const MAX = 160
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [preview, setPreview] = useState<string | null>(null)
-
-  function handleFile(file: File | undefined) {
-    if (!file) return
-    setAvatar(file)
-    setPreview(URL.createObjectURL(file))
-  }
+  const preview = useObjectUrl(avatar)
 
   return (
     <div>
@@ -429,15 +429,15 @@ function StepBio({
       {/* Avatar */}
       <div className="mt-10 flex items-center gap-5">
         <button
+          aria-label="Subir foto de perfil"
           type="button"
           onClick={() => fileInputRef.current?.click()}
           className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50 transition-colors hover:border-black"
         >
           {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="avatar" className="h-full w-full object-cover grayscale" />
+            <Image src={preview} alt="Tu foto de perfil" fill className="object-cover grayscale" />
           ) : (
-            <User className="h-8 w-8 text-gray-300" />
+            <User className="h-8 w-8 text-gray-500" />
           )}
         </button>
         <div>
@@ -454,8 +454,8 @@ function StepBio({
           {avatar && (
             <button
               type="button"
-              onClick={() => { setAvatar(null); setPreview(null) }}
-              className="ml-3 text-xs font-semibold text-gray-400 underline underline-offset-2 hover:text-black"
+              onClick={() => setAvatar(null)}
+              className="ml-3 text-xs font-semibold text-gray-500 underline underline-offset-2 hover:text-black"
             >
               Eliminar
             </button>
@@ -466,7 +466,7 @@ function StepBio({
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={(e) => handleFile(e.target.files?.[0])}
+          onChange={(e) => { if (e.target.files?.[0]) setAvatar(e.target.files[0]) }}
         />
       </div>
 
@@ -474,21 +474,22 @@ function StepBio({
       <div className="mt-8">
         <div className="rounded-3xl border border-gray-200 bg-gray-50 p-6">
           <textarea
+            aria-label="Sobre ti"
             value={bio}
             onChange={(e) => setBio(e.target.value.slice(0, MAX))}
             placeholder="Ej. Vivo pegado a la Sala Apolo. Si hay electrónica o jazz en directo, ahí estaré."
             rows={5}
-            className="w-full resize-none bg-transparent text-base font-medium text-black placeholder:text-gray-400 focus:outline-none"
+            className="w-full resize-none bg-transparent text-base font-medium text-black placeholder:text-gray-500 focus:outline-none"
           />
           <div className="mt-3 flex items-center justify-between border-t border-gray-200 pt-3">
-            <span className="text-xs text-gray-400">Máximo {MAX} caracteres</span>
-            <span className={`text-xs font-bold ${bio.length > MAX * 0.85 ? "text-black" : "text-gray-400"}`}>
+            <span className="text-xs text-gray-500">Máximo {MAX} caracteres</span>
+            <span className={`text-xs font-bold ${bio.length > MAX * 0.85 ? "text-black" : "text-gray-500"}`}>
               {bio.length}/{MAX}
             </span>
           </div>
         </div>
 
-        <p className="mt-4 text-xs text-gray-400">
+        <p className="mt-4 text-xs text-gray-500">
           Puedes editarlo más adelante desde tu perfil.
         </p>
       </div>
@@ -500,9 +501,9 @@ function StepBio({
 
 function FormRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-b border-gray-200 py-5">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</p>
-      <div className="mt-2">{children}</div>
-    </div>
+    <label className="block border-b border-gray-200 py-5">
+      <span className="block text-[10px] font-bold uppercase tracking-widest text-gray-500">{label}</span>
+      <span className="mt-2 block">{children}</span>
+    </label>
   )
 }
