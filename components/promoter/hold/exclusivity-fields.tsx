@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { AlertTriangle } from "lucide-react"
 import type { ExclusivityConflict } from "@/lib/api/types/booking"
 
@@ -61,18 +62,7 @@ export function ExclusivityFields({ value, onChange, checking, conflicts, force,
       )}
 
       {conflicts.length > 0 && (
-        <div className="mt-3 border-2 border-[#FF3B00] bg-white p-4">
-          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            Conflictos de exclusividad detectados
-          </div>
-          <ul className="mt-2 space-y-1 font-mono text-[11px] text-black/70">
-            {conflicts.map((c) => (
-              <li key={c.conflictingBookingId}>
-                {c.venueName} ({new Date(c.eventDate).toLocaleDateString("es-ES")})
-              </li>
-            ))}
-          </ul>
+        <ConflictsNotice conflicts={conflicts}>
           <label className="mt-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-black">
             <input
               type="checkbox"
@@ -82,8 +72,28 @@ export function ExclusivityFields({ value, onChange, checking, conflicts, force,
             />
             Forzar de todas formas
           </label>
-        </div>
+        </ConflictsNotice>
       )}
+    </div>
+  )
+}
+
+/** Con qué otras fechas del artista choca. */
+export function ConflictsNotice({ conflicts, children }: { conflicts: ExclusivityConflict[]; children?: ReactNode }) {
+  return (
+    <div role="status" className="mt-3 border-2 border-[#FF3B00] bg-white p-4">
+      <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#c42e00]">
+        <AlertTriangle className="h-4 w-4 shrink-0" />
+        Conflictos de exclusividad detectados
+      </div>
+      <ul className="mt-2 space-y-1 font-mono text-[11px] text-black/70">
+        {conflicts.map((c) => (
+          <li key={c.conflictingBookingId}>
+            {c.venueName} ({new Date(c.eventDate).toLocaleDateString("es-ES")})
+          </li>
+        ))}
+      </ul>
+      {children}
     </div>
   )
 }

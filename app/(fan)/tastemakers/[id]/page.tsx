@@ -101,7 +101,9 @@ export default function TastemakerProfilePage() {
         <p className="mb-4 text-[10px] font-bold uppercase tracking-widest text-gray-500">Recomendaciones</p>
         {recommendations.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-gray-300 bg-gray-50 py-16 text-center">
-            <p className="text-sm font-bold text-black">Todavía no ha publicado recomendaciones</p>
+            <p className="text-sm font-bold text-black">
+              {revoked ? "Este creador ya no está activo y sus recomendaciones no se muestran" : "Todavía no ha publicado recomendaciones"}
+            </p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">

@@ -20,6 +20,7 @@ import { getShows, duplicateShow, cancelShow, SHOW_DRAFT_STORAGE_KEY } from "@/l
 import type { ShowResponse, ShowStatus } from "@/lib/api/types/show"
 import { getPromoterEvents } from "@/lib/api/promoter"
 import type { PromoterEvent } from "@/lib/api/types/promoter"
+import { cancelWarning } from "@/lib/promoter/cancel-warning"
 import { PriceControl, pricingFrom } from "@/components/promoter/price-control"
 import { DuplicateShowModal } from "@/components/promoter/duplicate-show-modal"
 import {
@@ -472,10 +473,10 @@ function ProductionCard({ production, alerts, now, onChanged }: { production: Pr
 
   async function discard() {
     if (!show) return
-    if (!window.confirm(`¿Descartar «${show.name || "esta producción"}»? Pasará a «Cancelada» y dejará de aparecer entre las próximas.`)) return
+    if (!window.confirm(cancelWarning(show))) return
     try {
       await cancelShow(show.id)
-      toast.success("Producción descartada.")
+      toast.success(show.status === "EN_VENTA" ? "Producción y concierto cancelados." : "Producción descartada.")
       onChanged()
     } catch (e) {
       toast.error(errorMessage(e, "No se pudo descartar la producción."))

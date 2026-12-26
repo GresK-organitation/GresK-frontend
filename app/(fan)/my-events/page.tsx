@@ -117,7 +117,7 @@ export default function MyEventsPage() {
   }, [])
 
   // ── Derivados ───────────────────────────────────────────────────────────
-  const reviewed = allEvents.filter((e) => !e.pending)
+  const reviewed = allEvents.filter((e) => e.reviewId)
   const pending  = allEvents.filter((e) => e.pending)
 
   const totalEvents = allEvents.length
@@ -464,8 +464,8 @@ function HistoryCard({ event }: { event: AttendedEvent }) {
         </span>
         <span className="text-right font-sans">
           <span className="block text-3xl font-black leading-none">
-            <span className="sr-only">{event.pending ? "Sin valorar" : "Tu nota: "}</span>
-            <span aria-hidden={event.pending}>{event.pending ? "?" : event.userRating}</span>
+            <span className="sr-only">{event.reviewId ? "Tu nota: " : event.pending ? "Sin valorar" : "No entraste"}</span>
+            <span aria-hidden={!event.reviewId}>{event.reviewId ? event.userRating : event.pending ? "?" : "—"}</span>
           </span>
           {event.communityAvg > 0 && (
             <span className="mt-1 block text-xs text-black/65 group-hover:text-white/75">Media {decimal(event.communityAvg)}</span>

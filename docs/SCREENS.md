@@ -72,13 +72,14 @@ de Spotify. Sigue al cambiar de pantalla, y `TicketPill` (el atajo a la entrada 
 
 - `saleState` decide el bloque: a la venta (con oferta, precio tachado y `Acaba en…`), `Vas a ir`, `Agotado`, `Cancelado`, `Ya ha empezado` o `Aún no a la venta`. La venta se
   cierra a la hora de inicio.
+- **Venta anticipada:** mientras esté activa, el bloque dice qué nivel hace falta y cuántas plazas quedan. Al comprar se canjea sola (`lib/tickets/purchase.ts`).
 - Si el servidor responde `paymentMode: SIMULATED`, la entrada avisa `Pago simulado (demo)`.
 - Iniciar sesión desde aquí no saca de la ficha (`AuthModal stay`).
 
 **Después** (`event-after.tsx`): la nota global y su reparto (solo asistencias verificadas, salvo que no haya), `Tú estuviste`, tu nota frente a la media, las fotos de la noche, lo que
 dice la gente (primero quien sigues) y `Vuelve a verlo`. Las fotos son tuyas y de quien sigues, nunca de desconocidos.
 
-`/my-events/[id]/review` sirve para valorar y para editar.
+`/my-events/[id]/review` sirve para valorar y para editar. Solo valora quien entró: sin la entrada escaneada, la pantalla lo explica.
 
 ### Perfil: tu cartel
 
@@ -104,6 +105,7 @@ dice la gente (primero quien sigues) y `Vuelve a verlo`. Las fotos son tuyas y d
 Las fichas siguen en `/promoter/shows/[id]` y `/promoter/events/[id]/quote`, y el menú marca «Producciones» en todas (`matchPrefixes`).
 
 - **Estados:** `BORRADOR → OPCION_HOLD → CONFIRMADO → EN_VENTA → EN_EJECUCION → FINALIZADO → LIQUIDADO`, y `CANCELADO` desde cualquiera anterior a `EN_EJECUCION`.
+  Cancelar cancela también el concierto y sus entradas, y antes de confirmar se avisa (`lib/promoter/cancel-warning.ts`).
 - **La ficha de venta** se rellena en cualquier momento antes de vender, con `setShowListingDraft`. Abrir la venta solo publica esa ficha, y falla con 422 si no está.
 - **El recinto** (`Venue`) se copia al reservarlo: cambiarlo después no afecta a las producciones que ya lo tienen.
 
@@ -124,6 +126,14 @@ Plan: `docs/planning/PLAN_PRODUCCIONES.md`.
 - Cada gasto avisa una sola vez y los avisos repetidos se agrupan (`lib/promoter/expenses.ts`).
 - El caché sale del contrato, no se apunta a mano.
 - El coste va siempre sin IVA; lo pagado y lo que falta por pagar, con impuestos.
+
+### Otras reglas del panel
+
+- **Inicio** avisa durante un mes cuando un artista llega a 25, 50, 100 o 250 votos en la ciudad de la promotora, o uno suyo en cualquiera.
+- **Cotización:** cada línea nace sin proveedor. El más barato se sugiere con un botón; elige la promotora.
+- **Reprogramar una reserva** avisa si la fecha choca con la exclusividad de otra del artista, y deja guardarla.
+- **Correo:** solo entran las conversaciones con la etiqueta de Gmail elegida en `emails/settings` (`gmail-label-card.tsx`); sin ella, ninguna.
+- **Editar un artista** usa el mismo formulario que el alta (`components/promoter/artists/new/artist-form.tsx`).
 
 ## Landing
 

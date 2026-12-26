@@ -14,6 +14,7 @@ import type {
   RecentArtist,
   RosterMemberPayload,
   RosterMemberResponse,
+  SavedArtist,
   SpotifyArtistSuggestion,
   TourHistoryEntry,
   TractionSnapshot,
@@ -55,6 +56,7 @@ interface ArtistApiResponse {
   spotifyArtistId: string | null
   spotifyName: string | null
   spotifyImageUrl: string | null
+  spotifyGenres: string[]
   /** Solo viene en el listado (GET /artists/me). */
   summary?: {
     nextKind: "EVENT" | "BOOKING" | null
@@ -107,7 +109,8 @@ function toPromoterArtist(r: ArtistApiResponse): PromoterArtist {
   }
 }
 
-export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterArtist> {
+/** La ficha tal como la espera el backend, para crearla o sustituirla. */
+function artistForm(draft: ArtistDraftPayload): FormData {
   const spotifyUrl = draft.spotifyArtistId
     ? `https://open.spotify.com/artist/${draft.spotifyArtistId}`
     : (draft.socialSpotify || null)
@@ -131,26 +134,48 @@ export async function createArtist(draft: ArtistDraftPayload): Promise<PromoterA
   }
 
   const formData = new FormData()
-  formData.append(
-    "data",
-    new Blob([JSON.stringify(payload)], { type: "application/json" })
-  )
-  if (draft.imageFile) {
-    formData.append("image", draft.imageFile)
+  formData.append("data", new Blob([JSON.stringify(payload)], { type: "application/json" }))
+  if (draft.imageFile) formData.append("image", draft.imageFile)
+  return formData
+}
+
+async function saveArtist(path: string, method: "POST" | "PUT", draft: ArtistDraftPayload, fallback: string): Promise<PromoterArtist> {
+  // Sin Content-Type: el navegador pone el boundary
+  const res = await authedFetch(path, { method, body: artistForm(draft) })
+  if (!res.ok) throw await apiError(res, fallback)
+  return toPromoterArtist(await res.json() as ArtistApiResponse)
+}
+
+export function createArtist(draft: ArtistDraftPayload): Promise<PromoterArtist> {
+  return saveArtist("/api/v1/artists", "POST", draft, "Error al crear el artista")
+}
+
+/** Sustituye la ficha entera. Sin foto nueva, el artista conserva la que tenía. */
+export function updateArtist(id: string, draft: ArtistDraftPayload): Promise<PromoterArtist> {
+  return saveArtist(`/api/v1/artists/${id}`, "PUT", draft, "Error al guardar el artista")
+}
+
+/** Una ficha con sus valores en bruto, para editarla. */
+export async function getArtist(id: string): Promise<SavedArtist> {
+  const r = await request<ArtistApiResponse>(`/api/v1/artists/${id}`, "Error al cargar el artista")
+  return {
+    name: r.name,
+    origin: r.origin,
+    genres: r.genres,
+    bio: r.bio ?? "",
+    status: r.status.toLowerCase(),
+    fee: r.fee ?? "",
+    contact: r.contact,
+    socialSpotify: r.spotifyUrl ?? "",
+    socialInstagram: r.instagramUrl ?? "",
+    followers: r.followers ?? "",
+    tags: r.tags,
+    spotifyArtistId: r.spotifyArtistId ?? "",
+    spotifyName: r.spotifyName ?? "",
+    spotifyImageUrl: r.spotifyImageUrl ?? "",
+    spotifyGenres: r.spotifyGenres ?? [],
+    photoUrl: r.imageUrl,
   }
-
-  const res = await authedFetch("/api/v1/artists", {
-    method: "POST",
-    body: formData,
-    // Content-Type NO se establece — el browser añade el boundary correcto automáticamente
-  })
-
-  if (!res.ok) {
-    throw await apiError(res, "Error al crear el artista")
-  }
-
-  const data = await res.json() as ArtistApiResponse
-  return toPromoterArtist(data)
 }
 
 /** Toda la cartera, por orden alfabético. */

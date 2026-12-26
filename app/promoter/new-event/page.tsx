@@ -204,7 +204,7 @@ function LinkagePanel({ show, riderLinked }: { show: ShowResponse | null; riderL
       detail: artistCount > 0 ? `${artistCount} artista${artistCount !== 1 ? "s" : ""}` : "Sin artistas" },
     { key: "rider", label: "Rider técnico", done: riderLinked, optional: true, href: "#sec-rider",
       detail: riderLinked ? "Vinculado" : "Sin vincular" },
-    { key: "sim", label: "Viabilidad", done: !!show?.financialSimulation, optional: true, href: "#sec-sim",
+    { key: "sim", label: "Viabilidad", done: !!show?.financialSimulation, href: "#sec-sim",
       detail: show?.financialSimulation ? "Simulada" : "Sin simular" },
   ]
   const required = items.filter((i) => !i.optional)

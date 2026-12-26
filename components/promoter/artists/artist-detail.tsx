@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { Star, Link2, ExternalLink, Mail } from "lucide-react"
 import { ArtistExplorePanel } from "@/components/promoter/artist-explore-panel"
@@ -8,6 +9,7 @@ import { ArtistRosterPanel } from "@/components/promoter/artist-roster-panel"
 import { ArtistBandMembersPanel } from "@/components/promoter/artist-band-members-panel"
 import { ArtistTourHistoryPanel } from "@/components/promoter/artist-tour-history-panel"
 import { ArtistTractionPanel } from "@/components/promoter/artist-traction-panel"
+import { EDITORIAL_BTN } from "@/components/ui/editorial"
 import type { PromoterArtist } from "@/lib/api/types/artist"
 import { Pill } from "./artist-bits"
 
@@ -53,6 +55,9 @@ function Summary({ artist }: { artist: PromoterArtist }) {
     <>
       {/* Bio */}
       <div>
+        <Link href={`/promoter/artists/${artist.id}/edit`} className={`${EDITORIAL_BTN} float-right ml-4 px-3 py-2`}>
+          Editar ficha
+        </Link>
         <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
           Biografía
         </p>

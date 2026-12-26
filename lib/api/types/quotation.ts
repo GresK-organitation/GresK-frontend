@@ -18,6 +18,17 @@ export interface EventQuoteLine {
   subtotal: number
 }
 
+/** El más barato que hay para una línea sin proveedor. */
+export interface SupplierSuggestion {
+  lineId: string
+  supplierId: string
+  supplierName: string
+  catalogItemId: string
+  itemName: string
+  unitCostAmount: number
+  unitCostCurrency: string
+}
+
 export interface EventQuoteResponse {
   id: string
   eventId: string

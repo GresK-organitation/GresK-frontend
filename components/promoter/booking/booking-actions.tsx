@@ -2,8 +2,10 @@
 
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
-import { promoteBooking, cancelBooking, rescheduleBooking } from "@/lib/api/booking"
+import { promoteBooking, cancelBooking, checkExclusivity, rescheduleBooking } from "@/lib/api/booking"
 import type { BookingResponse, BookingStatus } from "@/lib/api/types/booking"
+import { ConflictsNotice } from "@/components/promoter/hold/exclusivity-fields"
+import { useLoad } from "@/hooks/use-load"
 import { EDITORIAL_BTN, EDITORIAL_BTN_INVERSE, EDITORIAL_CARD, EDITORIAL_INPUT } from "@/components/ui/editorial"
 import { endOfDay, toDateInput, toInstant } from "@/lib/utils/date-input"
 
@@ -25,6 +27,26 @@ export function BookingActions({ booking, onChange, onError }: {
   const [pickedDate, setNewDate] = useState<string | null>(null)
   const newDate = pickedDate ?? (toDateInput(booking.eventDate))
   const [rescheduling, setRescheduling] = useState(false)
+  // Avisa si la fecha elegida choca con otra del artista, sin impedir guardarla. Si la consulta falla, no se avisa.
+  const { data: conflicts, loading: checking } = useLoad(`${booking.id}-${pickedDate ?? ""}`, async () =>
+    pickedDate
+      ? checkExclusivity({
+          artistId: booking.artistId,
+          venue: {
+            venueId: booking.venueId,
+            venueName: booking.venueName,
+            country: booking.venueCountry,
+            region: booking.venueRegion,
+            city: booking.venueCity,
+            radiusKm: booking.venueRadiusKm,
+          },
+          eventDate: toInstant(pickedDate),
+          daysBefore: booking.exclusivityDaysBefore ?? 0,
+          daysAfter: booking.exclusivityDaysAfter ?? 0,
+          excludeBookingId: booking.id,
+        })
+      : [],
+  )
 
   // Pasar a segunda opción necesita una caducidad nueva
   const [showPromote, setShowPromote] = useState(false)
@@ -142,6 +164,11 @@ export function BookingActions({ booking, onChange, onError }: {
           <p className="mt-2 font-mono text-[11px] text-black/65">
             Los hitos completados no se ven afectados; los pendientes recalculan su fecha.
           </p>
+          {!checking && conflicts && conflicts.length > 0 && (
+            <ConflictsNotice conflicts={conflicts}>
+              <p className="mt-2 font-mono text-[11px] text-black/65">Puedes guardar la fecha igualmente.</p>
+            </ConflictsNotice>
+          )}
         </div>
       )}
     </>

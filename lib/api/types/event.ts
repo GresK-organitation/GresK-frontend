@@ -63,9 +63,6 @@ export interface EventResponse {
   flashDealPrice: number | null
   flashDealDurationHours: number | null
   flashDealEndsAt: string | null
-  earlyAccessEnabled: boolean | null
-  earlyAccessMinLevel: string | null
-  earlyAccessQuota: number | null
 }
 
 export interface UpdateEventPayload {

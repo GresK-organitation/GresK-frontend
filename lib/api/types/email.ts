@@ -126,6 +126,11 @@ export interface UpdateRiderRequest {
   notes?: string
 }
 
+export interface GmailLabel {
+  id: string
+  name: string
+}
+
 export interface GmailStatus {
   /** Si se puede leer y enviar ahora mismo. */
   connected: boolean
@@ -134,6 +139,8 @@ export interface GmailStatus {
   status: "CONNECTED" | "ERROR" | "EXPIRED" | null
   lastError: "AUTHORIZATION_LOST" | "GMAIL_UNAVAILABLE" | "MESSAGES_PENDING" | "UNEXPECTED" | null
   lastSyncedAt: string | null
+  /** La etiqueta de los correos que se leen. Mientras sea null no se lee ninguno. */
+  label: GmailLabel | null
 }
 
 export type AttachmentKind = "CONTRATO" | "RIDER" | "LIQUIDACION" | "FACTURA" | "OTRO"

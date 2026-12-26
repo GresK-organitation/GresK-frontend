@@ -5,6 +5,8 @@ export interface TicketResponse {
   /** `null` mientras no se paga. */
   qrCode: string | null
   purchasedAt: string  // ISO-8601
+  /** El concierto se ha cancelado y falta devolver el importe. */
+  refundPending: boolean
 }
 
 export interface AccessSlot {

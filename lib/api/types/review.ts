@@ -29,6 +29,7 @@ export interface AttendedEventResponse {
   coverImageUrl:     string | null
   genre:             string | null
   date:              string | null   // "2026-04-05" ISO local date
+  /** Se puede valorar: entró y aún no lo ha hecho. Sin escanear y sin reseña, es `false` y `reviewId` es `null`. */
   pending:           boolean
   reviewId:          string | null
   overallRating:     number          // 0 when pending

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Mail, CheckCircle2, Unlink, Loader2, ShieldCheck, Zap, GitBranch } from "lucide-react"
+import { GmailLabelCard } from "@/components/promoter/email/gmail-label-card"
 import { getGmailStatus, getGmailAuthUrl, disconnectGmail } from "@/lib/api/email"
 import type { GmailStatus } from "@/lib/api/types/email"
 import { errorMessage, toast } from "@/lib/toast"
@@ -124,7 +125,7 @@ function GmailSettingsContent() {
                         <p className="mt-0.5 font-mono text-xs text-black/65">{gmail.gmailAddress}</p>
                       ) : (
                         <p className="mt-0.5 font-mono text-xs text-black/60">
-                          Conecta tu cuenta para empezar a recibir emails
+                          Conecta tu cuenta y elige qué correos entran
                         </p>
                       )}
                       {gmail?.lastError && (
@@ -171,6 +172,8 @@ function GmailSettingsContent() {
                 </div>
               </div>
 
+              {connected && gmail && <GmailLabelCard label={gmail.label} onChange={setGmail} />}
+
               {/* How it works */}
               <div className={`p-6 ${EDITORIAL_CARD}`}>
                 <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">
@@ -182,9 +185,9 @@ function GmailSettingsContent() {
                       1
                     </div>
                     <div>
-                      <p className="font-sans text-sm font-black uppercase tracking-tight text-black">Gmail notifica emails nuevos</p>
+                      <p className="font-sans text-sm font-black uppercase tracking-tight text-black">Tú marcas qué correos entran</p>
                       <p className="mt-0.5 font-mono text-[11px] text-black/60">
-                        Google nos avisa cuando llega un email nuevo. Además, leemos la bandeja cada 15 minutos.
+                        Solo entran las conversaciones con la etiqueta de Gmail que elijas. Llegan al momento o, como mucho, en 15 minutos.
                       </p>
                     </div>
                   </div>
@@ -195,7 +198,7 @@ function GmailSettingsContent() {
                     <div>
                       <p className="font-sans text-sm font-black uppercase tracking-tight text-black">Cómo se clasifica cada email</p>
                       <p className="mt-0.5 font-mono text-[11px] text-black/60">
-                        Primero unas reglas y, solo si hacen falta, la IA. Se clasifica cada email y se sacan los datos importantes. La IA no recibe la dirección completa de quien escribe.
+                        Primero unas reglas y, solo si hacen falta, la IA. Se clasifica cada email etiquetado y se sacan los datos importantes. La IA no recibe la dirección completa de quien escribe.
                       </p>
                     </div>
                   </div>

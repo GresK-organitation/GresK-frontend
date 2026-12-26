@@ -25,7 +25,7 @@ const PROCESSORS = [
   ["Cloudinary", "Fotos, vídeos y documentos subidos", "[COMPLETAR: región y garantías]"],
   ["Google (Sheets)", "Respuestas de la encuesta para promotoras", "[COMPLETAR: garantías]"],
   ["Google (Gmail y Calendar) y Microsoft (Outlook)", "Solo si una promotora conecta su cuenta: leer y enviar sus correos y sincronizar su calendario", "[COMPLETAR: garantías]"],
-  ["Anthropic", "Solo si una promotora conecta su Gmail: clasificar y resumir sus correos y proponer respuestas con inteligencia artificial", "Estados Unidos. [COMPLETAR: contrato de encargo y garantías]"],
+  ["Anthropic", "Solo si una promotora conecta su Gmail: clasificar y resumir los correos que marca con una etiqueta y proponer respuestas con inteligencia artificial", "Estados Unidos. [COMPLETAR: contrato de encargo y garantías]"],
   ["Mapbox", "Mapas: recibe tu IP y la zona que miras", "Estados Unidos. [COMPLETAR: garantías]"],
   ["Spotify", "Reproductor, solo cuando pulsas «escuchar»", "Suecia y otros países, según su política"],
   ["Sentry", "Avisos de fallos técnicos: qué ha fallado y en qué pantalla, sin tu cuenta ni tus datos", "Unión Europea. [COMPLETAR: contrato de encargo]"],
@@ -63,9 +63,9 @@ export default function PrivacyPage() {
 
       <LegalSection title="Correo con inteligencia artificial">
         <p>
-          Las promotoras pueden conectar su cuenta de Gmail. En ese caso, el contenido de los correos que recibe esa cuenta se
-          envía a <strong>Anthropic</strong>, que actúa como encargada del tratamiento, para clasificarlos, resumirlos y proponer
-          un borrador de respuesta. Nadie recibe una respuesta que la promotora no haya enviado, y no se toman decisiones
+          Las promotoras pueden conectar su cuenta de Gmail. En ese caso, GresK solo lee las conversaciones que ellas
+          marcan con una etiqueta, y su contenido se envía a <strong>Anthropic</strong>, que actúa como encargada del
+          tratamiento, para clasificarlas, resumirlas y proponer un borrador de respuesta. Nadie recibe una respuesta que la promotora no haya enviado, y no se toman decisiones
           automáticas sobre las personas que escriben.
         </p>
         <p>

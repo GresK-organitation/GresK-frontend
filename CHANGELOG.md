@@ -3,6 +3,26 @@
 Lo que se nota al usar o desplegar la web. Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). El detalle técnico, con sus commits, está en el
 [plan de refactorización](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/engineering/refactor-plan.md).
 
+## Sin publicar
+
+Las decisiones de producto que quedaban abiertas. Necesita la misma versión del backend.
+
+### Añadido
+
+- **Elegir la etiqueta de Gmail** que marca qué correos se leen, en los ajustes del correo.
+- **Editar la ficha de un artista,** con el mismo formulario que el alta.
+- **Aviso en el inicio del panel** cuando un artista llega a 25, 50, 100 o 250 votos en una ciudad.
+- **Aviso si una fecha nueva choca** con la exclusividad de otra reserva del artista. Deja guardarla.
+- **Venta anticipada en la ficha de un concierto:** qué nivel hace falta y cuántas plazas quedan.
+
+### Cambiado
+
+- **Cotización:** el proveedor lo elige la promotora. El más barato se sugiere, línea a línea o todos a la vez.
+- **Cancelar una producción** avisa de que también cancela su concierto y sus entradas.
+- **Valorar un concierto** pide haber entrado, y se explica a quien no puede.
+- **El ADN de una cuenta privada** dice que está oculto.
+- **Viabilidad** ya no aparece como opcional: hace falta para abrir la venta.
+
 ## [0.1.0-mvp] - 2026-12-25
 
 Primera versión con la que enseñar GresK. Va con la versión del mismo nombre del [backend](https://github.com/GresK-organitation/GresK-backend/blob/dev/CHANGELOG.md).

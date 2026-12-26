@@ -65,7 +65,7 @@ export function IdentitySection({
                 className="flex-1 bg-transparent font-mono text-sm text-black outline-none"
               >
                 <option value="" disabled>Selecciona una ciudad…</option>
-                {CITIES.map((c) => (
+                {(draft.origin && !CITIES.includes(draft.origin) ? [draft.origin, ...CITIES] : CITIES).map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>

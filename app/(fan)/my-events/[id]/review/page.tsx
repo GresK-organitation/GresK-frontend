@@ -108,6 +108,15 @@ export default function ReviewPage() {
     )
   }
 
+  if (!event.pending && !event.reviewId) {
+    return (
+      <EditorialShell>
+        <EditorialBackLink href="/my-events" label="Mis eventos" />
+        <EmptyBlock title="Solo valora quien entró" description="Tu entrada para este concierto no se escaneó en la puerta." />
+      </EditorialShell>
+    )
+  }
+
   const reviewId    = event.pending ? null : event.reviewId
   const sheetUrl    = `/events/${event.eventId}`
   const allRated    = Object.values(ratings).every((r) => r > 0)

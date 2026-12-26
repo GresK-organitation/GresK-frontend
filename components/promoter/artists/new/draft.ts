@@ -1,3 +1,5 @@
+import type { SavedArtist } from "@/lib/api/types/artist"
+
 export interface ArtistDraft {
   name: string
   origin: string
@@ -11,6 +13,8 @@ export interface ArtistDraft {
   followers: string
   imageFile: File | null
   imagePreview: string | null
+  /** La foto que ya tiene guardada, al editar. */
+  savedPhoto: string | null
   tags: string[]
   spotifyArtistId: string
   spotifyName: string
@@ -31,6 +35,7 @@ export const EMPTY_DRAFT: ArtistDraft = {
   followers: "",
   imageFile: null,
   imagePreview: null,
+  savedPhoto: null,
   tags: [],
   spotifyArtistId: "",
   spotifyName: "",
@@ -39,3 +44,8 @@ export const EMPTY_DRAFT: ArtistDraft = {
 }
 
 export type UpdateDraft = <K extends keyof ArtistDraft>(key: K, value: ArtistDraft[K]) => void
+
+/** La ficha guardada, lista para editarla. */
+export function toDraft({ photoUrl, ...saved }: SavedArtist): ArtistDraft {
+  return { ...saved, imageFile: null, imagePreview: photoUrl ?? (saved.spotifyImageUrl || null), savedPhoto: photoUrl }
+}

@@ -6,8 +6,8 @@ import { useParams } from "next/navigation"
 import { ChevronLeft, Loader2, AlertCircle, Calculator, Check, Lock } from "lucide-react"
 import { getEvent } from "@/lib/api/event"
 import type { EventResponse } from "@/lib/api/types/event"
-import { createEventQuote, getEventQuote, assignQuoteLineSupplier, confirmEventQuote } from "@/lib/api/quotation"
-import type { EventQuoteResponse, EventQuoteLine } from "@/lib/api/types/quotation"
+import { createEventQuote, getEventQuote, getSupplierSuggestions, assignQuoteLineSupplier, confirmEventQuote } from "@/lib/api/quotation"
+import type { EventQuoteResponse, EventQuoteLine, SupplierSuggestion } from "@/lib/api/types/quotation"
 import { searchSuppliers } from "@/lib/api/supplier"
 import type { SupplierResponse, SupplierCategory } from "@/lib/api/types/supplier"
 import { RIDER_ITEM_CATEGORY_LABELS, FULFILLMENT_SOURCE_LABELS } from "@/lib/api/rider"
@@ -27,7 +27,10 @@ const CATEGORY_TO_SUPPLIER: Partial<Record<RiderItemCategory, SupplierCategory>>
   TRANSPORT: "TRANSPORT",
 }
 
-function AssignSupplierControl({ line, currency, onAssigned }: { line: EventQuoteLine; currency: string; onAssigned: (l: EventQuoteLine) => Promise<void> }) {
+/** Lo que se elige para una línea. */
+type Choice = { supplierId: string; catalogItemId: string }
+
+function AssignSupplierControl({ line, currency, onAssigned }: { line: EventQuoteLine; currency: string; onAssigned: (choice: Choice) => Promise<void> }) {
   const [suppliers, setSuppliers] = useState<SupplierResponse[]>([])
   const [loaded, setLoaded] = useState(false)
   const [selected, setSelected] = useState("")
@@ -46,7 +49,8 @@ function AssignSupplierControl({ line, currency, onAssigned }: { line: EventQuot
     const [supplierId, catalogItemId] = selected.split("::")
     setSaving(true)
     try {
-      await onAssigned({ ...line, supplierId, catalogItemId })
+      await onAssigned({ supplierId, catalogItemId })
+      setSelected("")
     } finally {
       setSaving(false)
     }
@@ -61,7 +65,7 @@ function AssignSupplierControl({ line, currency, onAssigned }: { line: EventQuot
         onChange={(e) => setSelected(e.target.value)}
         className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-black"
       >
-        <option value="">Asignar proveedor manualmente...</option>
+        <option value="">{line.supplierId ? "Cambiar de proveedor…" : "Elegir otro proveedor…"}</option>
         {suppliers.flatMap((s) =>
           s.catalog.filter((item) => item.active && item.unitPriceCurrency === currency).map((item) => (
             <option key={`${s.id}::${item.id}`} value={`${s.id}::${item.id}`}>
@@ -86,6 +90,8 @@ export default function EventQuotePage() {
 
   const [event, setEvent] = useState<EventResponse | null>(null)
   const [quote, setQuote] = useState<EventQuoteResponse | null>(null)
+  const [suggestions, setSuggestions] = useState<SupplierSuggestion[]>([])
+  const [assigning, setAssigning] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [generating, setGenerating] = useState(false)
@@ -101,6 +107,12 @@ export default function EventQuotePage() {
     }).finally(() => setLoading(false))
   }, [id])
 
+  // Una sugerencia por línea sin proveedor. Si no llegan, se puede elegir a mano igual.
+  const quoteId = quote?.id
+  useEffect(() => {
+    if (quoteId) getSupplierSuggestions(id).then(setSuggestions).catch(() => setSuggestions([]))
+  }, [id, quoteId])
+
   async function handleGenerate() {
     setGenerating(true)
     setError(null)
@@ -114,16 +126,18 @@ export default function EventQuotePage() {
     }
   }
 
-  async function handleAssignLine(line: EventQuoteLine) {
-    if (!line.supplierId || !line.catalogItemId) return
+  async function assign(choices: (Choice & { lineId: string })[]) {
+    setAssigning(true)
+    setError(null)
     try {
-      const updated = await assignQuoteLineSupplier(id, line.id, {
-        supplierId: line.supplierId,
-        catalogItemId: line.catalogItemId,
-      })
-      setQuote(updated)
+      // De una en una: cada respuesta trae la cotización entera
+      for (const { lineId, supplierId, catalogItemId } of choices) {
+        setQuote(await assignQuoteLineSupplier(id, lineId, { supplierId, catalogItemId }))
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al asignar el proveedor")
+    } finally {
+      setAssigning(false)
     }
   }
 
@@ -147,6 +161,8 @@ export default function EventQuotePage() {
   )
 
   const isConfirmed = quote?.status === "CONFIRMED"
+  const pending = isConfirmed ? [] : (quote?.lines.filter((line) => !line.supplierId) ?? [])
+  const usable = suggestions.filter((s) => pending.some((line) => line.id === s.lineId))
 
   return (
     <div className="min-h-screen bg-white">
@@ -184,7 +200,7 @@ export default function EventQuotePage() {
             <Calculator className="mb-4 h-10 w-10 text-gray-500" />
             <p className="font-black text-black">Sin cotización</p>
             <p className="mt-1 max-w-sm text-center text-sm text-gray-600">
-              Genera una cotización automática a partir de los riders del artista de este evento.
+              Se crea a partir del rider del artista. Tú eliges el proveedor de cada línea; te sugerimos el más barato.
             </p>
             <button
               onClick={handleGenerate}
@@ -202,7 +218,28 @@ export default function EventQuotePage() {
             {quote.lines.length === 0 && (
               <p className="text-sm text-gray-600">Esta cotización no tiene líneas.</p>
             )}
-            {quote.lines.map((line) => (
+            {pending.length > 0 && (
+              <div className={`flex flex-wrap items-center justify-between gap-3 p-5 ${BRUTAL_CARD}`}>
+                <p className="text-sm text-gray-600">
+                  <span className="font-bold text-black">
+                    {pending.length === 1 ? "Falta el proveedor de 1 línea." : `Falta el proveedor de ${pending.length} líneas.`}
+                  </span>{" "}
+                  Mientras tanto cuentan 0 en el total.
+                </p>
+                {usable.length > 1 && (
+                  <button
+                    onClick={() => assign(usable)}
+                    disabled={assigning}
+                    className="rounded-full border border-black px-4 py-1.5 text-xs font-semibold text-black hover:bg-black hover:text-white disabled:opacity-40"
+                  >
+                    Usar las {usable.length} sugerencias
+                  </button>
+                )}
+              </div>
+            )}
+            {quote.lines.map((line) => {
+              const suggestion = usable.find((s) => s.lineId === line.id)
+              return (
               <div key={line.id} className={`p-5 ${BRUTAL_CARD}`}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
@@ -229,13 +266,23 @@ export default function EventQuotePage() {
                   </div>
                 </div>
 
-                {!line.supplierId && !isConfirmed && (
-                  <div className="mt-3 border-t border-gray-100 pt-3">
-                    <AssignSupplierControl line={line} currency={quote.currency} onAssigned={handleAssignLine} />
+                {!isConfirmed && (
+                  <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-3">
+                    {suggestion && (
+                      <button
+                        onClick={() => assign([suggestion])}
+                        disabled={assigning}
+                        className="rounded-full border border-black px-3 py-1 text-xs font-semibold text-black hover:bg-black hover:text-white disabled:opacity-40"
+                      >
+                        Usar el más barato: {suggestion.supplierName}, {suggestion.itemName} ({suggestion.unitCostAmount.toFixed(2)} {suggestion.unitCostCurrency})
+                      </button>
+                    )}
+                    <AssignSupplierControl line={line} currency={quote.currency} onAssigned={(choice) => assign([{ ...choice, lineId: line.id }])} />
                   </div>
                 )}
               </div>
-            ))}
+              )
+            })}
 
             <div className={`flex items-center justify-between p-5 ${BRUTAL_CARD}`}>
               <span className="text-sm font-bold uppercase tracking-widest text-gray-600">Total estimado</span>

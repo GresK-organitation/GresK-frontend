@@ -125,7 +125,7 @@ Qué enseña cada pantalla: [SCREENS.md](SCREENS.md).
 | `productions`, `new-event`, `shows/[id]`, `events/[id]/quote` | Producciones, crear una, su ficha y su cotización |
 | `bookings`, `bookings/[id]`, `bookings/gantt` | Reservas de fecha, una, y por recinto |
 | `scan` | Modo evento: aforo, escáner y contactos |
-| `artists`, `artists/new` | Cartera de artistas |
+| `artists`, `artists/new`, `artists/[id]/edit` | Cartera de artistas, dar de alta y editar una ficha |
 | `venues`, `venues/[id]`, `suppliers` | Directorio: recintos y proveedores |
 | `bring-them` | Demanda por ciudad |
 | `contracts`, `contracts/new`, `contracts/[id]` | Contratos |

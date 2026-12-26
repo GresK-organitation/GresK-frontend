@@ -70,6 +70,8 @@ export interface BookingResponse {
   holdExpiresAt: string | null
   milestones: MilestoneResponse[]
   daySheet: DaySheet | null
+  exclusivityDaysBefore: number | null
+  exclusivityDaysAfter: number | null
   notes: string | null
   createdAt: string
   updatedAt: string
@@ -99,6 +101,8 @@ export interface ExclusivityCheckPayload {
   eventDate: string
   daysBefore: number
   daysAfter: number
+  /** La reserva que se está cambiando, para no compararla consigo misma. */
+  excludeBookingId?: string
 }
 
 export interface GetBookingsFilters {
