@@ -4,8 +4,8 @@ Hay dos lenguajes. **El editorial es el de GresK**: todo lo nuevo se hace con é
 
 | Lenguaje | Dónde |
 |---|---|
-| **Editorial** | Landing; Inicio, Explora, Descubre, Mi Noche, fichas de concierto, Perfil, Mis eventos y Tendencias; casi todo el panel de la promotora |
-| **Hybrid Luminoso** | Diario, listas, creadores, buscar y la entrada (`/my-tickets/[id]`); registro y `/trabaja-con-nosotros`; administración; enlaces compartidos |
+| **Editorial** | Landing; Inicio, Explora, Descubre, Mi Noche, entradas, fichas de concierto, Perfil, Mis eventos y Tendencias; casi todo el panel de la promotora |
+| **Hybrid Luminoso** | Diario, listas, creadores y buscar; registro y `/trabaja-con-nosotros`; administración; enlaces compartidos |
 | **Brutal** (`lib/promoter/brutal.ts`) | Solo Bring Them y la cotización. No se usa en nada nuevo |
 
 Qué enseña cada pantalla y en qué orden: [SCREENS.md](SCREENS.md).
@@ -30,8 +30,8 @@ Brutalismo editorial, estilo suizo: fondo crema, bordes negros, sin radios ni so
 
 | Pieza | Para qué |
 |---|---|
-| `EditorialShell` | Página de fan: fondo, ancho y `Navbar` |
-| `PromoterPage` | Página del panel: `max-w-6xl`, sin `Navbar` |
+| `EditorialShell` | Página de fan: fondo y ancho |
+| `PromoterPage` | Página del panel: `max-w-6xl` |
 | `EditorialPageTitle`, `EditorialBackLink`, `SectionHeading` | Cabecera, volver y título de apartado |
 | `EmptyBlock`, `SkeletonBlock` | Sin datos y cargando |
 | `EDITORIAL_BTN`, `EDITORIAL_BTN_INVERSE`, `EDITORIAL_INPUT`, `EDITORIAL_CARD`, `EDITORIAL_CHIP` | Clases de botón, campo, tarjeta y etiqueta |
@@ -99,7 +99,7 @@ Fondo blanco, negro y grises, esquinas redondeadas. Solo para retocar pantallas 
 | Botón secundario | `rounded-full border border-gray-300 bg-white text-black hover:border-black` |
 | Título | `text-3xl md:text-4xl font-black` |
 | Texto y etiqueta superior | `text-sm font-medium text-gray-600`; `text-xs font-bold uppercase tracking-widest` |
-| Página bajo la `Navbar` fija | `pt-24 pb-16 px-4 md:px-8` |
+| Página de fan (sin barra arriba, con pestañas abajo) | `pt-6 pb-32 px-4 md:px-8` |
 
 Algunos estados llevan todavía verde, rojo o azul (el contrato compartido, por ejemplo). Desaparecen al pasar la pantalla al lenguaje editorial.
 
@@ -107,7 +107,8 @@ Algunos estados llevan todavía verde, rojo o azul (el contrato compartido, por 
 
 | Componente | Ruta |
 |---|---|
-| `Navbar`, `MobileTabBar` | `components/navigation/` |
+| `MobileTabBar` (fan), `BackToPanel` (panel desde una pantalla de fan), `Navbar` (administración) | `components/navigation/` |
+| `TicketPoster`, `TicketDetails`, `Perforation` | `components/fan/tickets/ticket-parts.tsx` |
 | `AuthModal` | `components/auth/auth-modal.tsx` |
 | `PageError`, `PageNotFound` | `components/ui/page-states.tsx` |
 | `Dialog`, `Sheet`, `DropdownMenu`, `Tabs`, `Tooltip` | `components/ui/`, sobre Radix |

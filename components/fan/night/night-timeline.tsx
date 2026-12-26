@@ -37,7 +37,7 @@ export function NightTimeline({
             id={nightAnchor(night.offset)}
             data-night={night.offset}
             aria-label={night.heading}
-            className="scroll-mt-32 pb-4"
+            className="scroll-mt-16 pb-4"
           >
             <h2 className="mb-1 pl-20 font-mono text-xs! font-bold! uppercase leading-normal! tracking-[0.3em]! text-black/60">
               {"//"} {night.heading}

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Search } from "lucide-react"
 import { AuthModal } from "@/components/auth/auth-modal"
-import { Navbar } from "@/components/navigation/navbar"
 import { FeedCard, type FeedItem } from "@/components/fan/explora/feed-card"
 import { buildFeedItem, eventDistances } from "@/components/fan/explora/feed-item"
 import { GigsSection } from "@/components/fan/explora/gigs-section"
@@ -137,8 +136,7 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
 
   return (
     <div className="min-h-screen bg-[#F4F1EA]">
-      <Navbar />
-      <main className="mx-auto flex max-w-md flex-col gap-6 px-4 pb-32 pt-20">
+      <main className="mx-auto flex max-w-md flex-col gap-6 px-4 pb-32 pt-4">
         <header className="flex items-center justify-between">
           <h1 className="font-sans text-2xl! font-black uppercase tracking-tight text-black">Explora</h1>
           <Link href="/descubre" aria-label="Buscar artistas" className="flex h-11 w-11 items-center justify-center text-black">
@@ -146,7 +144,7 @@ export function ExploraView({ favoriteGenres }: { favoriteGenres: string[] }) {
           </Link>
         </header>
 
-        {daily ? renderCard(toItem(daily), "hero") : loading && <SkeletonBlock className="h-[calc(100dvh-13rem)] min-h-96" />}
+        {daily ? renderCard(toItem(daily), "hero") : loading && <SkeletonBlock className="h-[calc(100dvh-9.5rem)] min-h-96" />}
         {error && !daily && renderError()}
 
         {(events.length > 0 || city) && (

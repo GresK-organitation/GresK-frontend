@@ -21,7 +21,7 @@ function isDismissed(ticketId: string): boolean {
 }
 
 /**
- * Atajo global (solo móvil) a la entrada del día: aparece sobre la barra inferior cuando hay una
+ * Atajo global a la entrada del día: aparece sobre la barra inferior cuando hay una
  * entrada para hoy o que empieza en ≤ 6 h. Un toque abre su QR; la X la oculta durante la sesión.
  */
 export function TicketPill() {
@@ -45,13 +45,13 @@ export function TicketPill() {
 
   return (
     <div
-      className={`pointer-events-none fixed inset-x-3 z-40 md:hidden ${
+      className={`pointer-events-none fixed inset-x-3 z-40 mx-auto max-w-md ${
         // Con el mini reproductor abierto, la entrada sube para no quedar tapada.
-        playing ? "bottom-[calc(12.25rem+env(safe-area-inset-bottom))]" : "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
+        playing ? "bottom-[calc(12.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5rem+env(safe-area-inset-bottom))]"
       }`}
     >
       <div
-        className={`pointer-events-auto flex items-stretch border border-black shadow-[3px_3px_0_0_#000] ${
+        className={`pointer-events-auto flex items-stretch border-2 border-black ${
           today ? "bg-[#FF3B00] text-black" : "bg-black text-white"
         }`}
       >

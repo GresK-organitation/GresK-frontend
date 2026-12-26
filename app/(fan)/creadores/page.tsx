@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { Sparkle, ShieldOff } from "lucide-react"
-import { Navbar } from "@/components/navigation/navbar"
+import { EditorialBackLink } from "@/components/ui/editorial"
 import { getMyTastemakerProfile, getTastemakerRecommendationsManage, publishRecommendation, retractRecommendation } from "@/lib/api/tastemaker"
 import type { TastemakerResponse, RecommendationResponse } from "@/lib/api/types/tastemaker"
 import { allPages } from "@/lib/api/page"
@@ -70,8 +70,8 @@ export default function CreadoresPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
-      <main className="mx-auto max-w-4xl px-4 pb-16 pt-24 md:px-8">
+      <main className="mx-auto max-w-4xl px-4 pb-32 pt-6 md:px-8">
+        <EditorialBackLink href="/perfil" label="Perfil" />
         <div className="mb-8">
           <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-500">
             <Sparkle className="h-3 w-3" /> Creadores

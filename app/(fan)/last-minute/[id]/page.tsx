@@ -5,7 +5,6 @@ import { useParams, useSearchParams } from "next/navigation"
 import { Calendar, Zap, Eye, Tag, Flame } from "lucide-react"
 import { getEvent, formatGenres } from "@/lib/api/event"
 import type { EventResponse } from "@/lib/api/types/event"
-import { Navbar } from "@/components/navigation/navbar"
 import { EditorialShell, EditorialBackLink, EmptyBlock } from "@/components/ui/editorial"
 import { OfferCountdown, useCountdown } from "@/components/fan/last-minute/offer-countdown"
 import { OfferCover } from "@/components/fan/last-minute/offer-cover"
@@ -80,9 +79,7 @@ function LastMinuteDetailPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F1EA]">
-      <Navbar />
-
-      <main className="mx-auto max-w-6xl px-4 pt-24 pb-32 md:px-8">
+      <main className="mx-auto max-w-6xl px-4 pt-6 pb-32 md:px-8">
         {/* Back */}
         <EditorialBackLink href="/feed" label="VOLVER AL INICIO" />
 

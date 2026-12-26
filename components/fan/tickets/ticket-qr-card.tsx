@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Maximize2, QrCode } from "lucide-react"
 import { getTicketQrImage } from "@/lib/api/ticket"
+import { Perforation } from "@/components/fan/tickets/ticket-parts"
 import { SkeletonBlock } from "@/components/ui/editorial"
 import { fmtTime, whenLabel, type EnrichedTicket } from "@/hooks/use-enriched-tickets"
 
@@ -38,14 +39,14 @@ function TicketQrSlide({
   const href = `/my-tickets/${ticket.id}?eventId=${ticket.eventId}`
 
   return (
-    <Link href={href} className={`group block border border-black bg-white ${className}`}>
+    <Link href={href} className={`group block border-2 border-black bg-white ${className}`}>
       <div className="flex items-center justify-between gap-2 bg-[#FF3B00] px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-widest text-black">
         <span>[ {label} ]</span>
         {position && <span>{position}</span>}
       </div>
 
-      <div className="flex flex-col items-center px-4 pb-4 pt-5">
-        <div className="flex aspect-square w-full max-w-60 items-center justify-center border border-black bg-white p-2">
+      <div className="flex flex-col items-center px-4 pb-5 pt-5">
+        <div className="flex aspect-square w-full max-w-60 items-center justify-center bg-white">
           {qrUrl ? (
             <Image src={qrUrl} alt="Código QR de tu entrada" width={240} height={240} className="h-full w-full object-contain" />
           ) : failed ? (
@@ -57,8 +58,12 @@ function TicketQrSlide({
             <SkeletonBlock className="h-full border-0" />
           )}
         </div>
+      </div>
 
-        <h2 className="mt-4 w-full truncate text-center font-sans text-lg! font-black uppercase leading-tight tracking-tight text-black">
+      <Perforation />
+
+      <div className="flex flex-col items-center px-4 pb-4 pt-4">
+        <h2 className="w-full truncate text-center font-sans text-lg! font-black uppercase leading-tight tracking-tight text-black">
           {event?.title ?? "Tu entrada"}
         </h2>
         <p className="mt-1 w-full truncate text-center font-mono text-[11px] font-bold uppercase tracking-widest text-black/60">

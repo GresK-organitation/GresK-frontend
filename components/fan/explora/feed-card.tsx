@@ -69,7 +69,7 @@ export function Poster({ image, name, width, eager }: { image: string | null; na
  * El enlace de escucha solo viene en el detalle, así que se pide al acercarse a la pantalla.
  */
 const SHAPES = {
-  hero: "h-[calc(100dvh-13rem)] min-h-96 max-h-[40rem]",
+  hero: "h-[calc(100dvh-9.5rem)] min-h-96 max-h-[40rem]",
   tall: "aspect-[4/5]",
   short: "aspect-[5/4]",
 }

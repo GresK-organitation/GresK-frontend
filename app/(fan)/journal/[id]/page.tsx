@@ -8,7 +8,6 @@ import { getJournalEntry, updateJournalEntry, deleteJournalEntry, deleteJournalM
 import type { JournalEntryResponse } from "@/lib/api/types/journal"
 import { JournalEntryDetail } from "@/components/fan/journal/entry-detail"
 import { JournalEntryForm, toDraft, type EditDraft } from "@/components/fan/journal/entry-form"
-import { Navbar } from "@/components/navigation/navbar"
 
 export default function JournalEntryDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -92,8 +91,7 @@ export default function JournalEntryDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
-        <Navbar />
-        <p className="pt-32 text-center text-sm font-semibold text-gray-500">Cargando…</p>
+        <p className="pt-16 text-center text-sm font-semibold text-gray-500">Cargando…</p>
       </div>
     )
   }
@@ -101,8 +99,7 @@ export default function JournalEntryDetailPage() {
   if (error && !entry) {
     return (
       <div className="min-h-screen bg-white">
-        <Navbar />
-        <p className="pt-32 text-center text-sm font-semibold text-red-600">{error}</p>
+        <p className="pt-16 text-center text-sm font-semibold text-red-600">{error}</p>
       </div>
     )
   }
@@ -111,8 +108,7 @@ export default function JournalEntryDetailPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-24 md:px-8">
+      <main className="mx-auto max-w-2xl px-4 pb-32 pt-6 md:px-8">
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/journal"

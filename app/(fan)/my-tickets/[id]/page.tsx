@@ -1,280 +1,136 @@
 "use client"
 
 import Image from "next/image"
-import { useState, useEffect, useRef, Suspense } from "react"
 import Link from "next/link"
+import { Suspense, useEffect, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle,
-  Download,
-  Share2,
-  XCircle,
-} from "lucide-react"
-import { Navbar } from "@/components/navigation/navbar"
+import { SHEET_BTN, SHEET_BTN_INVERSE, SHEET_LINK, useShare } from "@/components/fan/events/shared"
+import { Perforation, TicketDetails, TicketPoster } from "@/components/fan/tickets/ticket-parts"
+import { EditorialBackLink, EditorialShell, SkeletonBlock } from "@/components/ui/editorial"
+import { useNow, whenLabel } from "@/hooks/use-enriched-tickets"
+import { useLoad } from "@/hooks/use-load"
 import { ApiError } from "@/lib/api/client"
-import { getTicketQrImage } from "@/lib/api/ticket"
-import { getEvent, formatGenres } from "@/lib/api/event"
+import { getEvent } from "@/lib/api/event"
 import type { EventResponse } from "@/lib/api/types/event"
-import { fmtDate, fmtTime } from "@/hooks/use-enriched-tickets"
+import { getTicketQrImage } from "@/lib/api/ticket"
+import { hasEnded } from "@/lib/events/sheet"
 
-// ── Helpers ────────────────────────────────────────────────────────────────
-
-// ── Page wrapper (Suspense required for useSearchParams in App Router) ─────
-
-export default function TicketQrPageWrapper() {
+export default function TicketPageWrapper() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-white">
-          <Navbar />
-          <main className="mx-auto max-w-lg px-4 pt-32 text-center md:px-8">
-            <p className="text-sm font-bold uppercase tracking-widest text-gray-500 animate-pulse">
-              Cargando entrada…
-            </p>
-          </main>
-        </div>
-      }
-    >
-      <TicketQrPage />
-    </Suspense>
+    <EditorialShell>
+      <div className="mx-auto max-w-md">
+        <EditorialBackLink href="/my-tickets/entradas" label="Mis entradas" className="mb-4" />
+        <Suspense fallback={<SkeletonBlock className="h-[36rem]" />}>
+          <TicketPage />
+        </Suspense>
+      </div>
+    </EditorialShell>
   )
 }
 
-function TicketQrPage() {
+/** `invalid`: sin pagar, cancelada… con el motivo que da el servidor. */
+type Qr = { url: string } | { failed: true; invalid: string | null }
+
+function TicketPage() {
   const { id } = useParams<{ id: string }>()
   const searchParams = useSearchParams()
   const eventId = searchParams.get("eventId")
-  const simulatedPayment = searchParams.get("pago") === "simulado"
+  const now = useNow()
 
-  const [qrUrl, setQrUrl]       = useState<string | null>(null)
-  const [event, setEvent]       = useState<EventResponse | null>(null)
-  const [qrError, setQrError]   = useState(false)
-  const [invalid, setInvalid]   = useState<string | null>(null)   // sin pagar o cancelada
-  const [loading, setLoading]   = useState(true)
-  const [appeared, setAppeared] = useState(false)
-
-  // Store the blob URL so we can revoke on unmount
-  const blobRef = useRef<string | null>(null)
+  const [qr, setQr] = useState<Qr | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  // El QR es lo que abre la puerta: se enseña aunque falle la ficha del concierto.
+  const { data: event, loading } = useLoad(eventId, () => getEvent(eventId!))
 
   useEffect(() => {
     let cancelled = false
-
-    async function load() {
-      setLoading(true)
-      try {
-        // Fetch QR and event data in parallel
-        const promises: [Promise<string>, Promise<EventResponse | null>] = [
-          getTicketQrImage(id),
-          eventId ? getEvent(eventId) : Promise.resolve(null),
-        ]
-        const [url, ev] = await Promise.all(promises)
-        if (cancelled) return
-        blobRef.current = url
-        setQrUrl(url)
-        setEvent(ev)
-      } catch (e) {
-        if (cancelled) return
-        setQrError(true)
-        if (e instanceof ApiError && e.status === 409) setInvalid(e.message)
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    }
-
-    load()
-    // Entrance animation slight delay
-    const t = setTimeout(() => setAppeared(true), 80)
-
+    let url: string | null = null
+    getTicketQrImage(id)
+      .then((u) => {
+        url = u
+        if (cancelled) URL.revokeObjectURL(u)
+        else setQr({ url: u })
+      })
+      .catch((e) => {
+        if (!cancelled) setQr({ failed: true, invalid: e instanceof ApiError && e.status === 409 ? e.message : null })
+      })
     return () => {
       cancelled = true
-      clearTimeout(t)
-      if (blobRef.current) URL.revokeObjectURL(blobRef.current)
+      if (url) URL.revokeObjectURL(url)
     }
-  }, [id, eventId])
+  }, [id, attempt])
 
-  // ── Derived display data ─────────────────────────────────────────────────
-
-  const title  = event?.title ?? "Tu entrada"
-  const venue  = event ? (event.place ?? event.city ?? "—") : "—"
-  const date   = event ? fmtDate(event.eventDate) : "—"
-  const time   = event ? fmtTime(event.eventDate) : "—"
-  const genre  = event ? formatGenres(event.genres) || null : null
   const shortId = id.substring(0, 8).toUpperCase()
-
-  // ── Render ─────────────────────────────────────────────────────────────
+  // Una entrada de un concierto cancelado conserva su QR, pero ya no abre la puerta.
+  const invalid = event?.status === "CANCELLED" ? "El concierto se ha cancelado." : qr && "failed" in qr ? qr.invalid : null
+  const qrUrl = qr && "url" in qr ? qr.url : null
+  const ended = !!event && hasEnded(event, now)
+  const label = !event || invalid ? null : ended ? "Ya terminó" : whenLabel(event.eventDate, now).label
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
+    <>
+      {searchParams.get("pago") === "simulado" && !invalid && (
+        <p role="status" className="mb-4 border border-black bg-white px-3 py-2 font-sans text-sm font-bold text-black">
+          Pago simulado (demo)
+        </p>
+      )}
 
-      <main className="mx-auto max-w-lg px-4 pt-24 pb-16 md:px-8">
+      <article aria-label="Tu entrada" className="border-2 border-black bg-white">
+        {/* El QR va justo bajo el cartel: en la puerta tiene que verse sin deslizar. */}
+        {loading ? <SkeletonBlock className="h-36 border-0" /> : <TicketPoster event={event ?? null} label={label} heading="h1" className="min-h-36" />}
 
-        {/* Back */}
-        <Link
-          href="/feed"
-          className="mb-8 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 transition-colors hover:text-black"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al inicio
-        </Link>
-
-        {/* Header success */}
-        <div
-          className={`mb-8 flex flex-col items-center text-center transition-all duration-500 ${
-            appeared ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-black bg-black">
-            {invalid ? <XCircle className="h-8 w-8 text-white" /> : <CheckCircle className="h-8 w-8 text-white" />}
-          </div>
-          <h1 className="text-3xl font-black uppercase tracking-tight text-black">
-            {invalid ? "Entrada no válida" : "¡Entrada confirmada!"}
-          </h1>
-          <p className="mt-2 text-sm font-medium text-gray-500">
-            {invalid ?? "Guarda este QR — lo necesitarás en la puerta del recinto."}
-          </p>
-          {simulatedPayment && !invalid && (
-            <p role="status" className="mt-4 rounded-full border border-black px-4 py-2 text-xs font-bold text-black">
-              Pago simulado (demo)
-            </p>
+        <div className="flex flex-col items-center px-4 pb-5 pt-5">
+          {invalid ? (
+            <div role="alert" className="w-full bg-[#FF3B00] p-4 text-black">
+              <p className="font-sans text-2xl font-black uppercase leading-none tracking-tight">Entrada no válida</p>
+              <p className="mt-2 font-sans text-base">{invalid}</p>
+            </div>
+          ) : (
+            <>
+              <div className="flex aspect-square w-full max-w-64 items-center justify-center bg-white">
+                {qrUrl ? (
+                  <Image src={qrUrl} alt="Código QR de tu entrada" width={256} height={256} unoptimized className="h-full w-full object-contain" />
+                ) : qr ? (
+                  <div role="alert" className="flex w-full flex-col items-center gap-3 text-center">
+                    <p className="font-sans text-base font-bold text-black">No se ha podido cargar el QR. Si no vuelve, enseña el número de la entrada en taquilla.</p>
+                    <button type="button" onClick={() => { setQr(null); setAttempt((n) => n + 1) }} className={SHEET_BTN}>Reintentar</button>
+                  </div>
+                ) : (
+                  <SkeletonBlock className="h-full border-0" />
+                )}
+              </div>
+              {!ended && <p className="mt-4 text-center font-sans text-base font-bold text-black">Enséñalo en la puerta</p>}
+            </>
           )}
+          <p className="mt-1 font-mono text-xs font-bold uppercase tracking-widest text-black/60">Nº {shortId}</p>
         </div>
 
-        {/* Ticket card */}
-        <div
-          className={`overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition-all duration-500 delay-100 ${
-            appeared ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          {/* Top strip */}
-          <div className="bg-black px-6 py-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">GresK · Entrada digital</p>
-            <h2 className="mt-0.5 truncate text-xl font-black uppercase text-white">{title}</h2>
-          </div>
+        {event && (
+          <>
+            <Perforation />
+            <TicketDetails event={event} />
+          </>
+        )}
 
-          {/* Dashed separator */}
-          <div className="relative flex items-center px-6 py-0">
-            <div className="absolute -left-3 h-6 w-6 rounded-full bg-white border border-gray-200" />
-            <div className="w-full border-t border-dashed border-gray-300" />
-            <div className="absolute -right-3 h-6 w-6 rounded-full bg-white border border-gray-200" />
-          </div>
+        <p className="bg-black px-4 py-2.5 text-center font-mono text-[10px] font-bold uppercase tracking-widest text-white">
+          GresK <span className="text-[#FF3B00]">{"//"}</span> Entrada personal, no transferible
+        </p>
+      </article>
 
-          {/* QR section */}
-          <div className="flex flex-col items-center px-6 py-8">
-            {loading ? (
-              <div className="flex h-52 w-52 items-center justify-center rounded-2xl border border-gray-100 bg-gray-50">
-                <p className="text-xs font-bold uppercase tracking-widest text-gray-500 animate-pulse">
-                  Cargando QR…
-                </p>
-              </div>
-            ) : qrError || !qrUrl ? (
-              <div className="flex h-52 w-52 flex-col items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-center">
-                <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
-                  QR no disponible
-                </p>
-                {!invalid && <p className="text-[10px] text-gray-500">Enseña el número de la entrada en taquilla</p>}
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
-                <Image
-                  src={qrUrl}
-                  alt="Código QR de tu entrada"
-                  width={208}
-                  height={208}
-                  className="h-52 w-52 object-contain"
-                />
-              </div>
-            )}
+      <div className="mt-4 flex gap-2.5">
+        {qrUrl && !invalid && (
+          <a href={qrUrl} download={`entrada-${shortId}.png`} className={SHEET_BTN_INVERSE}>Guardar QR</a>
+        )}
+        {event && <ShareEvent event={event} />}
+      </div>
 
-            <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              ID: {shortId}…
-            </p>
-          </div>
-
-          {/* Dashed separator */}
-          <div className="relative flex items-center px-6 py-0">
-            <div className="absolute -left-3 h-6 w-6 rounded-full bg-white border border-gray-200" />
-            <div className="w-full border-t border-dashed border-gray-300" />
-            <div className="absolute -right-3 h-6 w-6 rounded-full bg-white border border-gray-200" />
-          </div>
-
-          {/* Event info */}
-          <div className="grid grid-cols-2 gap-4 px-6 py-6">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Recinto</p>
-              <p className="mt-0.5 text-sm font-black text-black">{venue}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Fecha</p>
-              <p className="mt-0.5 text-sm font-black text-black">{date}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Hora</p>
-              <p className="mt-0.5 text-sm font-black text-black">{time}</p>
-            </div>
-            {genre && (
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Género</p>
-                <p className="mt-0.5 text-sm font-black text-black">{genre}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Bottom */}
-          <div className="border-t border-dashed border-gray-200 bg-gray-50 px-6 py-4">
-            <p className="text-center text-[10px] font-bold uppercase tracking-widest text-gray-500">
-              Presenta este QR en la entrada · No transferible
-            </p>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div
-          className={`mt-6 flex flex-col gap-3 transition-all duration-500 delay-200 sm:flex-row ${
-            appeared ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
-          {qrUrl && (
-            <a
-              href={qrUrl}
-              download={`ticket-${shortId}.png`}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-3.5 text-sm font-bold uppercase tracking-widest text-black transition-all hover:border-black hover:shadow-md"
-            >
-              <Download className="h-4 w-4" />
-              Guardar QR
-            </a>
-          )}
-          <button
-            onClick={() => {
-              if (navigator.share) {
-                navigator.share({ title: `Entrada para ${title}`, text: `ID: ${shortId}` }).catch(() => {})
-              }
-            }}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-5 py-3.5 text-sm font-bold uppercase tracking-widest text-black transition-all hover:border-black hover:shadow-md"
-          >
-            <Share2 className="h-4 w-4" />
-            Compartir
-          </button>
-        </div>
-
-        {/* Link to my-events */}
-        <div
-          className={`mt-6 text-center transition-all duration-500 delay-300 ${
-            appeared ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <Link
-            href="/my-tickets/entradas"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-black underline underline-offset-4 hover:text-gray-600"
-          >
-            Ver todas mis entradas
-            <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
-
-      </main>
-    </div>
+      {eventId && <Link href={`/events/${eventId}`} className={`${SHEET_LINK} mt-4`}>Ver el concierto -&gt;</Link>}
+    </>
   )
+}
+
+/** Comparte el concierto, nunca la entrada. */
+function ShareEvent({ event }: { event: EventResponse }) {
+  const { share, notice } = useShare(event.id, event.title)
+  return <button type="button" onClick={share} className={SHEET_BTN}>{notice ?? "Compartir"}</button>
 }

@@ -14,8 +14,9 @@ import {
   EDITORIAL_CHIP,
   editorialTabClass,
 } from "@/components/ui/editorial"
+import { Perforation, TicketDetails, TicketPoster } from "@/components/fan/tickets/ticket-parts"
 import { TicketCard } from "@/components/fan/tickets/ticket-card"
-import { fmtDate, fmtTime, splitTickets, useEnrichedTickets, whenLabel } from "@/hooks/use-enriched-tickets"
+import { splitTickets, useEnrichedTickets, whenLabel } from "@/hooks/use-enriched-tickets"
 
 export default function MisEntradasPage() {
   const { tickets, others, loading, error } = useEnrichedTickets()
@@ -39,9 +40,10 @@ export default function MisEntradasPage() {
       <EditorialPageTitle
         eyebrow="Entradas"
         title="Mis entradas"
+        brand={false}
         action={
           !loading && tickets.length > 0 ? (
-            <span className={EDITORIAL_CHIP}>
+            <span className={`${EDITORIAL_CHIP} self-start`}>
               {tickets.length} {tickets.length === 1 ? "entrada" : "entradas"}
             </span>
           ) : undefined
@@ -62,33 +64,22 @@ export default function MisEntradasPage() {
       )}
 
       {!loading && !error && nextUp && (() => {
-        const { label, today } = whenLabel(nextUp.event?.eventDate, now)
+        const { label } = whenLabel(nextUp.event?.eventDate, now)
         return (
           <section className="mb-12">
             <SectionHeading index={idx()} title="Tu próxima entrada" compact />
-            <div className={`border border-black p-5 ${today ? "bg-[#FF3B00] text-black" : "bg-black text-white"}`}>
-              <p className={`font-mono text-[10px] font-bold uppercase tracking-widest ${today ? "text-black" : "text-[#FF3B00]"}`}>
-                [ {label} ]
-              </p>
-              <h2 className="mt-2 font-sans text-2xl! font-black uppercase leading-tight tracking-tight">
-                {nextUp.event?.title ?? "Evento"}
-              </h2>
-              <p className={`mt-2 font-mono text-xs font-bold uppercase tracking-widest ${today ? "text-black/70" : "text-white/60"}`}>
-                {fmtDate(nextUp.event?.eventDate)} · {fmtTime(nextUp.event?.eventDate)} ·{" "}
-                {nextUp.event?.place ?? nextUp.event?.city ?? "—"}
-              </p>
-              <Link
-                href={`/my-tickets/${nextUp.ticket.id}?eventId=${nextUp.ticket.eventId}`}
-                className={`mt-5 flex min-h-14 w-full items-center justify-center gap-3 border-2 px-4 font-mono text-sm font-bold uppercase tracking-widest transition-colors ${
-                  today
-                    ? "border-black bg-black text-white hover:bg-white hover:text-black"
-                    : "border-white bg-white text-black hover:border-[#FF3B00] hover:bg-[#FF3B00]"
-                }`}
-              >
-                <QrCode className="h-5 w-5" />
-                [ ABRIR MI ENTRADA ]
-              </Link>
-            </div>
+            <Link
+              href={`/my-tickets/${nextUp.ticket.id}?eventId=${nextUp.ticket.eventId}`}
+              className="group mx-auto block max-w-md border-2 border-black bg-white"
+            >
+              <TicketPoster event={nextUp.event} label={label} />
+              {nextUp.event && <TicketDetails event={nextUp.event} />}
+              <Perforation />
+              <span className="flex min-h-16 items-center justify-center gap-3 px-4 font-mono text-sm font-bold uppercase tracking-widest text-black transition-colors group-hover:text-[#c42e00]">
+                <QrCode className="h-5 w-5" aria-hidden />
+                Abrir mi entrada
+              </span>
+            </Link>
           </section>
         )
       })()}

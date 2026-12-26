@@ -111,12 +111,12 @@ export function ProfileSwipeTabs({ tabs, initialId, onChange }: ProfileSwipeTabs
 
   return (
     <div>
-      {/* Barra de pestañas — pegada a la tarjeta y fija bajo la navbar */}
+      {/* Barra de pestañas — pegada a la tarjeta y fija arriba */}
       <div
         role="tablist"
         aria-label="Secciones del perfil"
         onKeyDown={handleTabKeyDown}
-        className="sticky top-16 z-10 flex border border-t-0 border-black bg-white"
+        className="sticky top-0 z-10 flex border border-t-0 border-black bg-white"
       >
         {tabs.map((tab, i) => {
           const isActive = i === active

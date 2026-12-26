@@ -50,13 +50,12 @@ export function EventBefore({ event, ticketId, recommendationId }: {
   const currentPrice = event.discountedAmount ?? event.amount
   const discounted = event.discountedAmount != null && event.discountedAmount < event.amount
 
-  // Cuando el botón de comprar se va por arriba, pasa a una barra bajo la navegación.
+  // Cuando el botón de comprar se va por arriba, pasa a una barra arriba.
   useEffect(() => {
     const el = buttonRef.current
     if (!el) return
     const io = new IntersectionObserver(
       ([entry]) => setCompact(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { rootMargin: "-64px 0px 0px 0px" },
     )
     io.observe(el)
     return () => io.disconnect()
@@ -93,7 +92,7 @@ export function EventBefore({ event, ticketId, recommendationId }: {
   return (
     <>
       {compact && state === "onSale" && (
-        <div className="fixed inset-x-0 top-16 z-40 bg-black text-white">
+        <div className="fixed inset-x-0 top-0 z-40 bg-black text-white">
           <div className="mx-auto flex max-w-5xl items-center gap-3 py-2 pl-4 pr-2">
             <p className="min-w-0 flex-1 truncate font-sans text-[15px] font-black uppercase">{event.title}</p>
             <p className="shrink-0 font-sans font-bold">{price(currentPrice)}</p>
@@ -104,13 +103,13 @@ export function EventBefore({ event, ticketId, recommendationId }: {
         </div>
       )}
 
-      <main className="mx-auto max-w-5xl pb-32 pt-16 text-black lg:px-8">
+      <main className="mx-auto max-w-5xl pb-32 text-black lg:px-8">
         <div className="px-4 lg:px-0">
           <SheetTopBar eventId={event.id} title={event.title} />
         </div>
 
         <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-10">
-          <div className="relative h-64 overflow-hidden border-y border-black bg-black lg:sticky lg:top-24 lg:aspect-[4/5] lg:h-auto lg:border">
+          <div className="relative h-64 overflow-hidden border-y border-black bg-black lg:sticky lg:top-6 lg:aspect-[4/5] lg:h-auto lg:border">
             <Poster image={event.coverImageUrl} name={event.title} width={1000} eager />
             {left && state !== "cancelled" && (
               <span className="absolute bottom-0 left-0 bg-[#FF3B00] px-3 py-1.5 font-mono text-xs font-bold uppercase">{left}</span>
