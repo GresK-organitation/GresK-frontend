@@ -38,12 +38,24 @@ test("guarda la respuesta y la manda a la hoja con el secreto, recortando lo que
   expect(res.status).toBe(200)
   expect(sheet.mock.calls[0][0]).toBe(WEBHOOK)
   expect(sentRow()).toMatchObject({
-    shows: "1–10", tools: ["Papel"], features: ["a", "b", "c"], email: "ana@promotora.test", privacyAccepted: true, ref: "sala", secret: "clave",
+    audience: "promotora", shows: "1–10", tools: ["Papel"], features: ["a", "b", "c"], email: "ana@promotora.test", privacyAccepted: true, ref: "sala", secret: "clave",
   })
   expect(sentRow().pain).toHaveLength(2000)
   const line = vi.mocked(appendFile).mock.calls[0][1] as string
   expect(JSON.parse(line)).toMatchObject({ shows: "1–10" })
   expect(line).not.toContain("clave")
+})
+
+test("la del público va con sus propias preguntas y sin las de promotora", async () => {
+  const res = await send({
+    audience: "publico", concerts: "4–10", discovery: ["Amigos", null], features: ["a", "b", "c", "d"], unused: ["e"], wouldUse: "Sí", missing: " Más jazz ",
+    shows: "1–10",
+  })
+  expect(res.status).toBe(200)
+  expect(sentRow()).toMatchObject({
+    audience: "publico", concerts: "4–10", discovery: ["Amigos"], features: ["a", "b", "c"], unused: ["e"], wouldUse: "Sí", missing: "Más jazz",
+  })
+  expect(sentRow()).not.toHaveProperty("shows")
 })
 
 test("en producción, sin la hoja configurada, avisa en vez de perder la respuesta", async () => {
@@ -72,6 +84,7 @@ test("si la hoja falla o rechaza el secreto, se sabe", async () => {
 test.each([
   ["un cuerpo que no es JSON", "nada"],
   ["una respuesta vacía", { pain: "  ", tools: [] }],
+  ["una respuesta vacía del público", { audience: "publico", shows: "1–10" }],
   ["un correo sin aceptar la privacidad", { pilot: "Sí", email: "ana@promotora.test" }],
 ])("rechaza %s", async (_, body) => {
   expect((await send(body)).status).toBe(400)

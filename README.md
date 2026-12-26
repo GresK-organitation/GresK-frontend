@@ -10,7 +10,7 @@
 
 | Parte | Para quién | Dónde |
 |---|---|---|
-| **Landing** | Quien aún no conoce GresK: la app, el panel y una encuesta para promotoras | `/` |
+| **Landing** | Quien aún no conoce GresK: la app, el panel y una encuesta para el público y otra para promotoras | `/` |
 | **App de fans** | Quien va a conciertos: descubrir, comprar, entrar, valorar y recordar. Se puede instalar en el móvil | `/feed`, `/explora`, `/my-tickets`, `/perfil`… |
 | **CRM** | La promotora: producciones, reservas, artistas, contratos, riders, correo y finanzas | `/promoter` |
 | **Administración** | El equipo de GresK: aprobar promotoras y moderar | `/admin/dashboard` |

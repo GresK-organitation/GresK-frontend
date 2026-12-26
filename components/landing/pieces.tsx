@@ -1,3 +1,5 @@
+import Image from "next/image"
+
 // Piezas y clases que comparten los apartados de la landing.
 
 export const WRAP = "mx-auto w-full max-w-[1200px] px-6"
@@ -22,6 +24,25 @@ export function FactGrid({ items, className = "" }: { items: { tag: string; body
           <p className="mt-3 text-[19px] font-bold leading-[1.3]">{item.body}</p>
         </div>
       ))}
+    </div>
+  )
+}
+
+export type Shot = { src: string; alt: string }
+
+/** Captura de la app en un marco de móvil. */
+export function Phone({ src, alt, className = "", preload = false }: Shot & { className?: string; preload?: boolean }) {
+  return (
+    <div className={`overflow-hidden rounded-[28px] border-[6px] border-black bg-[#F4F1EA] ${className}`}>
+      <Image
+        src={src}
+        alt={alt}
+        width={780}
+        height={1560}
+        preload={preload}
+        sizes="(max-width: 640px) 45vw, 270px"
+        className="block h-auto w-full"
+      />
     </div>
   )
 }

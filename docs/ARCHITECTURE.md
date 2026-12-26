@@ -95,7 +95,7 @@ Qué enseña cada pantalla: [SCREENS.md](SCREENS.md).
 
 | Ruta | Qué es |
 |---|---|
-| `/` | Landing para promotoras, con encuesta |
+| `/` | Landing: la app, el panel y las encuestas |
 | `/registro`, `/trabaja-con-nosotros` | Alta de fan y solicitud de promotora |
 | `/tendencias` | Clasificaciones y crónicas |
 | `/events/[id]`, `/last-minute/[id]` | Ficha de un concierto y oferta de última hora |

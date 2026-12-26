@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, expect, test, vi } from "vitest"
-import { LandingSurvey } from "./landing-survey"
+import { PromoterSurvey } from "./promoter-survey"
 
 const send = vi.fn<typeof fetch>()
 const answers = () => JSON.parse(send.mock.calls[0][1]!.body as string)
@@ -14,13 +14,13 @@ beforeEach(() => {
 })
 
 test("no se puede enviar vacía", () => {
-  render(<LandingSurvey callUrl={null} />)
+  render(<PromoterSurvey callUrl={null} />)
   expect(submit()).toBeDisabled()
 })
 
 test("envía lo elegido, con un máximo de tres funciones y la promotora del enlace", async () => {
   const user = userEvent.setup()
-  render(<LandingSurvey callUrl="https://agenda.test" />)
+  render(<PromoterSurvey callUrl="https://agenda.test" />)
 
   await user.click(screen.getByRole("button", { name: "11–30" }))
   await user.click(screen.getByRole("button", { name: "Papel" }))
@@ -36,14 +36,14 @@ test("envía lo elegido, con un máximo de tres funciones y la promotora del enl
   expect(await screen.findByRole("status")).toHaveTextContent("Gracias")
   expect(screen.getByRole("link", { name: /Reservar una llamada/ })).toHaveAttribute("href", "https://agenda.test")
   expect(answers()).toMatchObject({
-    shows: "11–30", tools: ["Papel"], pain: "Las liquidaciones", features: ["Modo evento", "Última hora"],
+    audience: "promotora", shows: "11–30", tools: ["Papel"], pain: "Las liquidaciones", features: ["Modo evento", "Última hora"],
     wantsFeature: "Sí", featureIdea: "Merchandising", email: "", privacyAccepted: false, website: "", ref: "sala-prueba",
   })
 })
 
 test("dejar el correo exige aceptar la política de privacidad", async () => {
   const user = userEvent.setup()
-  render(<LandingSurvey callUrl={null} />)
+  render(<PromoterSurvey callUrl={null} />)
   const privacy = screen.getByRole("checkbox", { name: /política de privacidad/ })
   expect(screen.getByRole("link", { name: "política de privacidad" })).toHaveAttribute("href", "/privacidad")
   expect(privacy).not.toBeRequired()
@@ -64,7 +64,7 @@ test("si falla, dice por qué y conserva lo escrito", async () => {
   send.mockImplementationOnce(async () => Response.json({ error: "Ahora mismo no podemos recoger respuestas." }, { status: 503 }))
     .mockImplementationOnce(async () => { throw new TypeError("Failed to fetch") })
   const user = userEvent.setup()
-  render(<LandingSurvey callUrl={null} />)
+  render(<PromoterSurvey callUrl={null} />)
   await user.type(screen.getByLabelText(/qué es lo que más tiempo/i), "El papeleo")
 
   await user.click(submit())

@@ -1,5 +1,6 @@
-/** Encuesta de la landing. No pasa por el backend: la recoge el propio servidor de Next. */
-export interface LandingSurveyAnswers {
+/** Encuestas de la landing. No pasan por el backend: las recoge el propio servidor de Next. */
+export interface PromoterAnswers {
+  audience: "promotora"
   shows: string | null
   tools: string[]
   pain: string
@@ -8,12 +9,26 @@ export interface LandingSurveyAnswers {
   wantsFeature: string | null
   featureIdea: string
   pilot: string | null
+}
+
+export interface FanAnswers {
+  audience: "publico"
+  concerts: string | null
+  discovery: string[]
+  features: string[]
+  /** Funciones que no usaría. */
+  unused: string[]
+  wouldUse: string | null
+  missing: string
+}
+
+export type LandingSurveyAnswers = (PromoterAnswers | FanAnswers) & {
   email: string
   /** Obligatoria para dejar el correo. */
   privacyAccepted: boolean
   /** Campo trampa contra robots: una persona no lo ve y llega vacío. */
   website: string
-  /** Promotora a la que se mandó el enlace (`?ref=`). */
+  /** De dónde viene el enlace (`?ref=`): una promotora, una campaña… */
   ref: string | null
 }
 

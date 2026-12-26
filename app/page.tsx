@@ -1,12 +1,11 @@
 import type { Metadata } from "next"
 import Image from "next/image"
-import Link from "next/link"
 import { Analytics } from "@/components/landing/analytics"
-import { FanApp, Phone } from "@/components/landing/fan-app"
+import { FanJourney } from "@/components/landing/fan-journey"
 import { LandingFooter } from "@/components/landing/landing-footer"
 import { LandingSession } from "@/components/landing/landing-session"
-import { LandingSurvey } from "@/components/landing/landing-survey"
-import { BTN_PRIMARY, BTN_SECONDARY, Eyebrow, FactGrid, H2, WRAP } from "@/components/landing/pieces"
+import { LandingSurveys } from "@/components/landing/landing-surveys"
+import { BTN_PRIMARY, BTN_SECONDARY, Eyebrow, FactGrid, H2, Phone, WRAP } from "@/components/landing/pieces"
 import { ShowJourney } from "@/components/landing/show-journey"
 
 // ── Configuración ────────────────────────────────────────────────────────────
@@ -136,8 +135,9 @@ export default function LandingPage() {
             las promotoras que los hacen posibles.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/explora" className={BTN_PRIMARY}>Explorar conciertos →</Link>
+            <a href="#app" className={BTN_PRIMARY}>Conocer la app ↓</a>
             <a href="#promotoras" className={BTN_SECONDARY}>Soy promotora ↓</a>
+            <a href="#opinion" className={BTN_SECONDARY}>Dar mi opinión ↓</a>
           </div>
 
           <div className="relative mt-14 md:pb-16 md:pr-24">
@@ -183,7 +183,16 @@ export default function LandingPage() {
         </section>
 
         {/* ── 02 La app ──────────────────────────────────────── */}
-        <FanApp index="02" />
+        <section id="app" className={`${WRAP} scroll-mt-20 py-24`}>
+          <Eyebrow>02 / La app</Eyebrow>
+          <h2 className={`${H2} max-w-[900px]`}>Un concierto empieza antes de la primera canción y no acaba con la última.</h2>
+          <p className="mt-[18px] max-w-[640px] text-lg leading-normal text-black/70">
+            Pasa por cada momento de un concierto, una pantalla cada vez. Son capturas de la app real; los artistas y las personas
+            que salen, inventados.
+          </p>
+
+          <FanJourney />
+        </section>
 
         {/* ── 03 Los dos lados ───────────────────────────────── */}
         <section id="publico" className="scroll-mt-20 bg-black py-24 text-white">
@@ -219,7 +228,7 @@ export default function LandingPage() {
             conectados con un público que ya está buscando a qué concierto ir.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#opinion" className={BTN_PRIMARY}>Dar mi opinión (5 min) →</a>
+            <a href="#opinion-promotora" className={BTN_PRIMARY}>Dar mi opinión (5 min) →</a>
             <a href="#recorrido" className={BTN_SECONDARY}>Ver cómo funciona ↓</a>
           </div>
         </section>
@@ -299,7 +308,7 @@ export default function LandingPage() {
               </p>
               <p>
                 Antes de lanzarlo queremos entender cómo trabajáis las promotoras: qué os sobra, qué os falta y qué
-                pagaríais por resolver. Tus respuestas deciden qué construimos a continuación.
+                pagaríais por resolver. Y si vas a conciertos, qué usarías de la app. Tus respuestas deciden qué construimos a continuación.
               </p>
             </div>
           </div>
@@ -308,9 +317,9 @@ export default function LandingPage() {
         {/* ── 10 Encuesta ───────────────────────────────────── */}
         <section id="opinion" className="scroll-mt-20 border-y-2 border-black bg-white py-24">
           <div className="mx-auto w-full max-w-[820px] px-6">
-            <Eyebrow>{cfg.videoSrc ? "10" : "09"} / Encuesta para promotoras</Eyebrow>
-            <h2 className={H2}>Siete preguntas. Cinco minutos.</h2>
-            <LandingSurvey callUrl={cfg.callUrl} />
+            <Eyebrow>{cfg.videoSrc ? "10" : "09"} / Tu opinión</Eyebrow>
+            <h2 className={H2}>Cuéntanos qué te sirve y qué no.</h2>
+            <LandingSurveys callUrl={cfg.callUrl} />
           </div>
         </section>
       </main>

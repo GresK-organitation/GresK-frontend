@@ -9,6 +9,7 @@ Las decisiones de producto que quedaban abiertas. Necesita la misma versión del
 
 ### Añadido
 
+- **Encuesta para el público en la landing,** además de la de promotoras.
 - **Elegir la etiqueta de Gmail** que marca qué correos se leen, en los ajustes del correo.
 - **Editar la ficha de un artista,** con el mismo formulario que el alta.
 - **Aviso en el inicio del panel** cuando un artista llega a 25, 50, 100 o 250 votos en una ciudad.
@@ -17,7 +18,7 @@ Las decisiones de producto que quedaban abiertas. Necesita la misma versión del
 
 ### Cambiado
 
-- **La landing presenta GresK entero:** la cultura de salas, la app de fans pantalla a pantalla y el panel de promotora.
+- **La landing presenta GresK entero:** la cultura de salas, la app de fans pantalla a pantalla y el panel de promotora, con el mismo recorrido.
 - **La entrada** tiene el diseño del resto de la app, y su QR se ve entero sin deslizar.
 - **La app de fan ya no tiene barra superior.** Diario, Listas y Creadores están en Perfil; cerrar sesión, en sus ajustes.
 - **Barra inferior** rediseñada y presente en todas las pantallas de fan.
