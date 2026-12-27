@@ -13,7 +13,7 @@ import { getFollowStats } from "@/lib/api/social"
 import type { FollowStats } from "@/lib/api/types/social"
 
 const TAB_TRIGGER_CLASS =
-  "rounded-none border border-black bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black data-[state=active]:bg-black data-[state=active]:text-white"
+  "rounded-none border border-black bg-white px-2 py-2 font-mono text-[11px] font-bold uppercase tracking-normal text-black sm:px-4 sm:text-xs sm:tracking-widest data-[state=active]:bg-black data-[state=active]:text-white"
 
 export default function OtherUserProfilePage() {
   const { userId } = useParams<{ userId: string }>()
@@ -52,9 +52,9 @@ export default function OtherUserProfilePage() {
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-36 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-sans text-2xl font-black uppercase leading-none tracking-tight text-black md:text-3xl">
+            <h1 className="min-w-0 break-words font-sans text-2xl! font-black uppercase leading-none tracking-tight text-black md:text-3xl!">
               {name}
             </h1>
             {stats?.targetFollowsViewer && (
@@ -65,7 +65,7 @@ export default function OtherUserProfilePage() {
           </div>
           {city && <p className="mt-1 font-mono text-xs uppercase tracking-widest text-black/60">{"// "}{city}</p>}
 
-          <div className="mt-3 flex items-center gap-4 font-mono text-xs uppercase tracking-widest">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-widest">
             <button onClick={() => setActiveTab("followers")} className="text-black/60 hover:text-[#c42e00]">
               <span className="font-black text-black">{stats?.followersCount ?? "—"}</span> seguidores
             </button>
@@ -85,7 +85,7 @@ export default function OtherUserProfilePage() {
       </article>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="mb-8 h-auto w-fit gap-px rounded-none bg-transparent p-0">
+          <TabsList className="mb-8 h-auto w-full gap-px sm:w-fit rounded-none bg-transparent p-0">
             <TabsTrigger value="dna" className={TAB_TRIGGER_CLASS}>ADN musical</TabsTrigger>
             <TabsTrigger value="followers" className={TAB_TRIGGER_CLASS}>Seguidores</TabsTrigger>
             <TabsTrigger value="following" className={TAB_TRIGGER_CLASS}>Siguiendo</TabsTrigger>

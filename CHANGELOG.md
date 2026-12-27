@@ -26,6 +26,10 @@ Las decisiones de producto que quedaban abiertas. Necesita la misma versión del
 - **El ADN de una cuenta privada** dice que está oculto.
 - **Viabilidad** ya no aparece como opcional: hace falta para abrir la venta.
 
+### Corregido
+
+- **ADN musical:** los nombres del gráfico se cortaban por los lados. En el perfil de otra persona, la última pestaña y el nombre también se ven enteros en el móvil.
+
 ## [0.1.0-mvp] - 2026-12-25
 
 Primera versión con la que enseñar GresK. Va con la versión del mismo nombre del [backend](https://github.com/GresK-organitation/GresK-backend/blob/dev/CHANGELOG.md).
