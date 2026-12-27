@@ -10,14 +10,14 @@
 
 | Parte | Para quién | Dónde |
 |---|---|---|
-| **Landing** | Promotoras que aún no conocen GresK: qué es y una encuesta | `/` |
+| **Landing** | Quien aún no conoce GresK: la app, el panel y una encuesta para el público y otra para promotoras | `/` y `/ca` |
 | **App de fans** | Quien va a conciertos: descubrir, comprar, entrar, valorar y recordar. Se puede instalar en el móvil | `/feed`, `/explora`, `/my-tickets`, `/perfil`… |
 | **CRM** | La promotora: producciones, reservas, artistas, contratos, riders, correo y finanzas | `/promoter` |
 | **Administración** | El equipo de GresK: aprobar promotoras y moderar | `/admin/dashboard` |
 
 | CRM: producciones | App de fans: Explora |
 |---|---|
-| ![Lista de producciones con su etapa, ventas y lo que requiere atención](public/landing/producciones-1080.webp) | <img src="public/landing/explora-1080.webp" alt="Pantalla Explora con el artista del día" height="330"> |
+| ![Lista de producciones con su etapa, ventas y lo que requiere atención](public/landing/producciones-1080.webp) | <img src="public/landing/app-explora-1080.webp" alt="Pantalla Explora con el artista del día" height="330"> |
 
 <!-- [COMPLETAR] GIF o vídeo de un minuto con la compra de una entrada desde el móvil. -->
 
@@ -55,6 +55,7 @@ Están explicadas en [`.env.example`](.env.example). Las `NEXT_PUBLIC_*` llegan 
 | `NEXT_PUBLIC_SITE_URL` | En producción | Sitemap, enlaces canónicos e imagen al compartir |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Para ver los mapas | Token público de Mapbox |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD` | No | Nube de Cloudinary de las fotos |
+| `NEXT_PUBLIC_LANDING_ONLY` | No | Con `true` publica solo la landing, las encuestas y las páginas legales, sin backend |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | No | Visitas de la landing. Sin ella no se mide nada |
 | `LANDING_SURVEY_WEBHOOK_URL`, `LANDING_SURVEY_WEBHOOK_SECRET` | En producción | Guardar la encuesta en Google Sheets ([cómo](docs/LANDING_SURVEY_SHEETS.md)). Solo de servidor |
 
@@ -75,7 +76,7 @@ Están explicadas en [`.env.example`](.env.example). Las `NEXT_PUBLIC_*` llegan 
 
 ```
 app/                 Rutas. Los paréntesis agrupan sin aparecer en la dirección
-├── page.tsx         La landing
+├── page.tsx, ca/    La landing, en castellano y en catalán
 ├── (fan)/           La app de fans
 ├── (enlaces)/       Lo que se abre sin cuenta desde un enlace: contratos, riders, ADN musical
 ├── (legal)/         Aviso legal, privacidad y cookies

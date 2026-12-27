@@ -18,11 +18,18 @@ const MOVED: [from: string, to: string][] = [
   ["/promoter/shows", "/promoter/productions"],
 ]
 
+/** Con NEXT_PUBLIC_LANDING_ONLY=true, todo lo que no sea la landing, las encuestas, lo legal o un fichero vuelve a la portada. */
+const LANDING_ONLY = process.env.NEXT_PUBLIC_LANDING_ONLY === "true"
+const CLOSED = "/:path((?!_next/|api/landing-survey$|ca$|aviso-legal$|privacidad$|cookies$|.*\\.[a-z0-9]+$).+)"
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // AGENTS.md se escribe a mano: `next dev` no debe modificarlo.
   agentRules: false,
-  redirects: async () => MOVED.map(([source, destination]) => ({ source, destination, permanent: true })),
+  redirects: async () =>
+    LANDING_ONLY
+      ? [{ source: CLOSED, destination: "/", permanent: false }]
+      : MOVED.map(([source, destination]) => ({ source, destination, permanent: true })),
   // La versión que acompaña a cada error en Sentry.
   env: { NEXT_PUBLIC_APP_VERSION: version },
   // Servidor autocontenido en .next/standalone (lo usa el Dockerfile)
@@ -38,7 +45,7 @@ const nextConfig: NextConfig = {
 
 /** La dirección del backend queda fijada al compilar: sin ella saldría una web que no puede cargar nada. */
 export default function config(phase: string): NextConfig {
-  const needsApi = phase === PHASE_PRODUCTION_BUILD || phase === PHASE_DEVELOPMENT_SERVER
+  const needsApi = !LANDING_ONLY && (phase === PHASE_PRODUCTION_BUILD || phase === PHASE_DEVELOPMENT_SERVER)
   if (needsApi && !process.env.NEXT_PUBLIC_API_URL) {
     throw new Error("Falta NEXT_PUBLIC_API_URL, la URL del backend. Mira .env.example.")
   }

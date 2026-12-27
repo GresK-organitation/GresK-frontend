@@ -1,5 +1,6 @@
-/** Encuesta de la landing. No pasa por el backend: la recoge el propio servidor de Next. */
-export interface LandingSurveyAnswers {
+/** Encuestas de la landing. No pasan por el backend: las recoge el propio servidor de Next. */
+export interface PromoterAnswers {
+  audience: "promotora"
   shows: string | null
   tools: string[]
   pain: string
@@ -8,24 +9,47 @@ export interface LandingSurveyAnswers {
   wantsFeature: string | null
   featureIdea: string
   pilot: string | null
+}
+
+export interface FanAnswers {
+  audience: "publico"
+  concerts: string | null
+  discovery: string[]
+  features: string[]
+  /** Funciones que no usaría. */
+  unused: string[]
+  wouldUse: string | null
+  missing: string
+}
+
+/** Idioma de la landing. Las opciones elegidas se mandan siempre en castellano. */
+export type SurveyLang = "es" | "ca"
+
+export type LandingSurveyAnswers = (PromoterAnswers | FanAnswers) & {
+  lang: SurveyLang
   email: string
   /** Obligatoria para dejar el correo. */
   privacyAccepted: boolean
   /** Campo trampa contra robots: una persona no lo ve y llega vacío. */
   website: string
-  /** Promotora a la que se mandó el enlace (`?ref=`). */
+  /** De dónde viene el enlace (`?ref=`): una promotora, una campaña… */
   ref: string | null
 }
 
-export async function sendLandingSurvey(answers: LandingSurveyAnswers): Promise<void> {
+/** Por qué no se ha podido enviar. El texto lo pone cada idioma (`survey.errors`). */
+export type SurveyFailure = "offline" | "invalid" | "tooMany" | "closed" | "failed"
+
+const FAILURES: Record<number, SurveyFailure> = { 400: "invalid", 429: "tooMany", 503: "closed" }
+
+/** Devuelve `null` si se ha enviado. */
+export async function sendLandingSurvey(answers: LandingSurveyAnswers): Promise<SurveyFailure | null> {
   const res = await fetch("/api/landing-survey", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(answers),
-  })
-  if (res.ok) return
-  const body = (await res.json().catch(() => null)) as { error?: string } | null
-  throw new Error(body?.error ?? "No se pudo enviar. Inténtalo otra vez en un momento.")
+  }).catch(() => null)
+  if (!res) return "offline"
+  return res.ok ? null : (FAILURES[res.status] ?? "failed")
 }
 
 /** Solo en el servidor: añade una fila a la hoja de cálculo con el script de `docs/LANDING_SURVEY_SHEETS.md`. */

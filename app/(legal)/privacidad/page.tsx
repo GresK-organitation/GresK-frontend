@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 const PURPOSES = [
-  ["Encuesta para promotoras", "Tus respuestas y, si lo dejas, tu correo", "Conocer qué necesitan las promotoras y contestarte", "Consentimiento", "[COMPLETAR: por ejemplo, 12 meses]"],
+  ["Encuestas de la portada", "Tus respuestas y, si lo dejas, tu correo", "Conocer qué necesitan el público y las promotoras, y contestarte", "Consentimiento", "[COMPLETAR: por ejemplo, 12 meses]"],
   ["Cuenta", "Nombre, correo, contraseña cifrada, ciudad, géneros, foto y descripción", "Darte acceso y mostrar tu perfil según tu configuración", "Contrato", "Mientras tengas la cuenta"],
   ["Entradas", "Conciertos, precio, código QR y acceso a la sala", "Gestionar la compra y dejarte entrar", "Contrato y obligaciones legales", "[COMPLETAR: plazo fiscal y mercantil]"],
   ["Diario, reseñas y recomendaciones", "Lo que escribes, subes, valoras, sigues o guardas", "Tu historial, tu ADN musical y las recomendaciones", "Contrato", "Hasta que lo borres o cierres la cuenta"],
@@ -23,7 +23,7 @@ const PROCESSORS = [
   [COMPANY.hosting, "Alojamiento de la web, la aplicación y la base de datos", "[COMPLETAR]"],
   [COMPANY.mailProvider, "Correos que envía GresK (avisos, documentos)", "[COMPLETAR]"],
   ["Cloudinary", "Fotos, vídeos y documentos subidos", "[COMPLETAR: región y garantías]"],
-  ["Google (Sheets)", "Respuestas de la encuesta para promotoras", "[COMPLETAR: garantías]"],
+  ["Google (Sheets)", "Respuestas de las encuestas de la portada", "[COMPLETAR: garantías]"],
   ["Google (Gmail y Calendar) y Microsoft (Outlook)", "Solo si una promotora conecta su cuenta: leer y enviar sus correos y sincronizar su calendario", "[COMPLETAR: garantías]"],
   ["Anthropic", "Solo si una promotora conecta su Gmail: clasificar y resumir los correos que marca con una etiqueta y proponer respuestas con inteligencia artificial", "Estados Unidos. [COMPLETAR: contrato de encargo y garantías]"],
   ["Mapbox", "Mapas: recibe tu IP y la zona que miras", "Estados Unidos. [COMPLETAR: garantías]"],

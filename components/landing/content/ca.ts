@@ -1,0 +1,422 @@
+import type { LandingContent } from "./es"
+
+/** Textos de la landing en catalán, con la misma forma que los de castellano. */
+export const ca: LandingContent = {
+  meta: {
+    title: "GresK · La música en directe, pels seus dos costats",
+    description:
+      "Una app per descobrir, viure i recordar concerts, i un tauler per a les promotores que els fan possibles. Cultura de sales, des de Barcelona.",
+  },
+  skip: "Ves al contingut",
+  nav: { label: "Seccions", app: "L'app", promoters: "Per a promotores", status: "En quin punt som", opinion: "Dona la teva opinió", opinionShort: "Opina" },
+  session: { login: "Entra", toPanel: "Ves al tauler", toApp: "Ves a l'app", logout: "Surt" },
+  hero: {
+    eyebrow: "Cultura de sales · Barcelona",
+    title: "La música en directe es viu a les sales.",
+    body: "GresK uneix els dos costats de l'escenari: una app per descobrir, viure i recordar concerts, i un tauler per a les promotores que els fan possibles.",
+    app: "Coneix l'app",
+    promoter: "Soc promotora",
+    panelAlt: "Tauler de GresK: llista de produccions amb entrades venudes, recaptació i avisos",
+    phoneAlt: "App de GresK: l'artista del dia a Explora",
+  },
+  culture: {
+    eyebrow: "Per què GresK",
+    title: "Una ciutat sona a allò que passa a les seves sales.",
+    body: "És on s'estrenen els grups, on es creuen les escenes i on algú veu per primera vegada la seva banda preferida. Aquesta cultura mereix alguna cosa més que un cercador d'entrades: un lloc on descobrir-la, explicar-la i sostenir-la.",
+    items: [
+      { tag: "Descobrir", body: "Qui comença surt al costat de qui omple. Aquí la fama no ordena la llista." },
+      { tag: "Sales", body: "Les sales tenen nom, història i públic propi. No són una línia a l'entrada." },
+      { tag: "Criteri", body: "L'opinió que compta és la de qui hi va ser, no la de qui passava per internet." },
+      { tag: "Memòria", body: "El que es viu en un concert es guarda: la foto, la ressenya i el segell de la sala." },
+    ],
+  },
+  journey: { previous: "Anterior", next: "Següent", more: "I molt més", also: "I a més", of: "de", screensOf: "Pantalles de", coming: "En camí" },
+  app: {
+    eyebrow: "L'app",
+    title: "Un concert comença abans de la primera cançó i no s'acaba amb l'última.",
+    body: "Passa per cada moment d'un concert, una pantalla cada vegada. Són captures de l'app real, ara en castellà; els artistes i les persones que hi surten són inventats.",
+    tabs: "Pantalles de l'app",
+    steps: [
+      {
+        name: "Explora",
+        kicker: "Abans · Explora",
+        title: "Descobreix qui encara no coneixes.",
+        screens: [
+          {
+            label: "Explora",
+            caption: "Un recorregut que canvia cada dia pels artistes que estan tocant. No cal tenir compte ni saber què busques.",
+            points: [
+              "No ordena per fama: primer qui té concert i qui acaba d'arribar.",
+              "Cada targeta diu per què hi és: el teu gènere, a qui recorda, quan toca.",
+              "Escolta'l i desa'l sense sortir de la pantalla.",
+            ],
+            alts: [
+              "Explora: l'artista del dia, amb l'avís que toca aquesta setmana",
+              "Explora: els concerts d'aquesta setmana i un artista suggerit pel seu gènere",
+            ],
+          },
+        ],
+      },
+      {
+        name: "Inici",
+        kicker: "Abans · Inici",
+        title: "El que s'explica a les sales.",
+        screens: [
+          {
+            label: "Inici",
+            caption: "La teva gent i els seus concerts: qui hi va anar, què li va semblar i què et recomana. El boca-orella de sempre, en un sol lloc.",
+            points: [
+              "Històries amb les fotos i les ressenyes de qui segueixes.",
+              "Ressenyes agrupades per concert, no per ordre d'arribada.",
+              "Creadors que coneixen l'escena i expliquen per què anar-hi.",
+            ],
+            alts: [
+              "Inici: històries de la gent que segueixes i el concert de què més es parla",
+              "Inici: un periodista recomana un concert i explica per què",
+            ],
+          },
+        ],
+      },
+      {
+        name: "La meva nit",
+        kicker: "La nit · La meva nit",
+        title: "La teva setmana de concerts, nit a nit.",
+        screens: [
+          {
+            label: "La meva nit",
+            caption: "Les teves entrades, el que encaixa amb tu i les ofertes d'última hora, en una sola línia de temps.",
+            points: [
+              "El QR surt sol el dia del concert.",
+              "Cerca tal com parles: «techno este finde».",
+              "Et proposa plans pels teus gèneres o a prop del concert que ja tens.",
+            ],
+            alts: [
+              "La meva nit: resum de la setmana amb una entrada per a avui i una oferta",
+              "La meva nit: línia de temps amb els concerts de cada nit",
+            ],
+          },
+        ],
+      },
+      {
+        name: "Entrades",
+        kicker: "La nit · Concerts i entrades",
+        title: "De la fitxa a la porta.",
+        screens: [
+          {
+            label: "Entrades",
+            caption: "Qui toca, com sona en directe, quant costa i com arribar-hi. Compres i l'entrada queda al teu mòbil.",
+            points: [
+              "Preu i entrades que queden, a la vista.",
+              "Demana una cançó abans del concert i vota les dels altres.",
+              "Venda anticipada per a qui més viu les sales.",
+            ],
+            alts: [
+              "Fitxa d'un concert amb la data, la sala, el preu i les entrades que queden",
+              "Entrada amb el seu codi QR per ensenyar a la porta",
+            ],
+          },
+        ],
+      },
+      {
+        name: "Ressenyes",
+        kicker: "Després · Ressenyes",
+        title: "Opina qui hi va ser.",
+        screens: [
+          {
+            label: "Ressenyes",
+            caption: "Només es pot valorar un concert amb l'entrada escanejada a la porta. Així la nota la posen els qui el van viure.",
+            points: [
+              "Artista, so, ambient, sala i repertori, per separat.",
+              "La teva nota, comparada amb la de la resta del públic.",
+              "Primer llegeixes la gent que segueixes.",
+            ],
+            alts: [
+              "Fitxa d'un concert passat amb la nota mitjana i el repartiment de les valoracions",
+              "Ressenyes del públic, amb l'assistència verificada",
+            ],
+          },
+        ],
+      },
+      {
+        name: "Perfil",
+        kicker: "Després · Perfil",
+        title: "La teva història en directe.",
+        screens: [
+          {
+            label: "Perfil",
+            caption: "Un cartell amb els artistes que més has vist, un passaport amb el segell de cada sala i el teu ADN musical.",
+            points: [
+              "Cada concert suma punts i puja el teu nivell.",
+              "El teu ADN musical es dibuixa amb els concerts que vius i valores.",
+              "Comparteix el teu cartell com a imatge.",
+            ],
+            alts: [
+              "Perfil: cartell amb el nivell, els concerts viscuts i els artistes més vistos",
+              "Passaport musical: nivell Or i el segell de cada concert",
+            ],
+          },
+        ],
+      },
+    ],
+    more: {
+      title: "I per a qui viu a les sales.",
+      body: "El que hi ha més enllà de les pantalles principals.",
+      items: [
+        { tag: "Diari", body: "Apunta també els concerts d'abans de GresK, amb fotos i notes." },
+        { tag: "Llistes", body: "Col·leccions de concerts per desar, compartir i seguir." },
+        { tag: "Creadors", body: "Periodistes i gent de l'escena que recomanen amb nom i cognoms." },
+        { tag: "Tendències", body: "Els artistes, les sales i els gèneres de què més es parla." },
+        { tag: "Última hora", body: "Entrades amb descompte per a les nits més properes." },
+        { tag: "El vull veure", body: "Demana que un artista toqui a la teva ciutat. Les promotores veuen quanta gent ho demana." },
+      ],
+    },
+  },
+  exchange: {
+    eyebrow: "Els dos costats",
+    title: "El que viu el públic ajuda a decidir què es programa.",
+    body: "El que les promotores produeixen al tauler apareix a l'app. I el que fa el públic els torna en forma de dades.",
+    audience: "El públic",
+    items: [
+      {
+        fan: "Demana que un artista toqui a la seva ciutat.",
+        promoter: "Bring Them",
+        body: "Descobreix quins artistes demana el teu públic a la teva ciutat abans de programar-los.",
+      },
+      { fan: "Va a concerts i descobreix artistes.", promoter: "ADN musical", body: "Què escolta la gent que compra entrades per als teus shows." },
+      { fan: "Valora la nit després de viure-la.", promoter: "Ressenyes", body: "Valoracions reals després de cada concert." },
+      {
+        fan: "Troba pla per a aquesta mateixa nit.",
+        promoter: "Última hora",
+        body: "Omple les últimes entrades amb ofertes que llances des del tauler en dos clics.",
+      },
+    ],
+  },
+  promoters: {
+    eyebrow: "Per a promotores",
+    title: "Tota la teva promotora en un tauler.",
+    body: "Del contracte a la liquidació: shows, contractes, riders, correu i diners en un mateix lloc, connectats amb un públic que ja està buscant a quin concert anar.",
+    opinion: "Dona la teva opinió (5 min)",
+    how: "Mira com funciona",
+  },
+  pains: {
+    eyebrow: "Et sona?",
+    title: "Cada show viu repartit en deu llocs diferents.",
+    items: [
+      { tag: "Dates", body: "Les opcions de sala en un Excel que només entén una persona." },
+      { tag: "Paperassa", body: "Contractes en Word i riders en PDF perduts entre correus." },
+      { tag: "Correu", body: "El que és urgent de la sala, enterrat sota cent newsletters." },
+      { tag: "Diners", body: "La liquidació, a mà i a les tres de la matinada." },
+    ],
+  },
+  show: {
+    eyebrow: "El recorregut d'un show",
+    title: "Un show, de principi a fi, sense canviar d'eina.",
+    body: "Passa per cada fase d'un concert, una pantalla cada vegada. Totes són captures del tauler real, ara en castellà.",
+    tabs: "Fases d'un show",
+    steps: [
+      {
+        name: "Contracte",
+        kicker: "Fase 1 · Contracte",
+        title: "De l'esborrany a la signatura, sense Word.",
+        screens: [
+          {
+            label: "Els teus contractes",
+            caption: "Tots els teus contractes i el que necessita la teva atenció: pagaments vençuts o shows sense signar.",
+            alt: "Llista de contractes amb avisos de pagaments vençuts i contractes sense signar",
+          },
+          {
+            label: "Crea",
+            caption: "Tria el tipus i la plantilla, vincula'l al show i a l'artista, i revisa el document abans d'enviar-lo.",
+            alt: "Creació d'un contracte en tres passos: tipus, plantilla i parts",
+          },
+          {
+            label: "Signatura i pagaments",
+            caption: "Contracte signat amb el seu calendari de pagaments a l'artista.",
+            alt: "Contracte signat amb el seu calendari de pagaments",
+          },
+        ],
+      },
+      {
+        name: "Rider",
+        kicker: "Fase 2 · Rider",
+        title: "Tècnic i hospitalitat, punt per punt.",
+        screens: [
+          {
+            label: "Els teus riders",
+            caption: "Els riders dels teus artistes i els shows que encara tenen necessitats sense confirmar.",
+            alt: "Llista de riders amb avisos de necessitats sense confirmar",
+          },
+          {
+            label: "Crea",
+            caption: "Comença des d'una plantilla (banda, DJ, duo acústic) o copia un rider anterior de l'artista.",
+            alt: "Creació d'un rider: artista, nom i plantilla de partida",
+          },
+          {
+            label: "Edita",
+            caption: "Cada necessitat amb la seva quantitat i qui la posa: la sala, lloguer extern o l'artista.",
+            alt: "Editor de rider tècnic amb qui posa cada element",
+          },
+        ],
+      },
+      {
+        name: "Producció",
+        kicker: "Fase 3 · Producció",
+        title: "Tot el que necessita el show, enllaçat.",
+        screens: [
+          {
+            label: "Fitxa del show",
+            caption: "Sala, artista, contracte, rider, proveïdors i pressupost. Veus d'un cop d'ull què falta.",
+            alt: "Fitxa de producció amb les seves fases, contractes, rider, pagaments i correus",
+          },
+        ],
+      },
+      {
+        name: "Liquidació",
+        kicker: "Fase 4 · Liquidació",
+        title: "Comptes tancats la mateixa nit.",
+        screens: [
+          {
+            label: "Liquidació",
+            caption: "Ingressos, costos, factures de proveïdors i repartiment amb l'artista en un sol full.",
+            alt: "Liquidació amb taquilla, comissions i pagament a l'artista",
+          },
+        ],
+      },
+    ],
+    more: {
+      title: "I molt més.",
+      body: "Tot el que envolta un show, al mateix tauler.",
+      items: [
+        { tag: "Artistes", body: "Fitxa de cada artista amb el seu EPK, la banda, l'historial de gires i la seva força a les xarxes." },
+        { tag: "Directori", body: "Sales amb la seva fitxa tècnica i proveïdors amb el seu catàleg de preus." },
+        { tag: "Viabilitat", body: "Pressupost i simulador d'ingressos i costos abans de confirmar la data." },
+        { tag: "Finances", body: "Factures de proveïdors, retencions i el resultat de cada show." },
+        { tag: "Plantilles", body: "La teva biblioteca de clàusules i documents per no començar mai de zero." },
+        { tag: "Bring Them", body: "Quins artistes demana el públic de la teva ciutat abans de programar-los." },
+      ],
+      note: "opcions de data amb avís abans que caduquin i mode esdeveniment per escanejar entrades la nit del show.",
+    },
+  },
+  automations: {
+    eyebrow: "El que GresK fa sol",
+    title: "Menys tasques repetides. Més temps per al show.",
+    imageAlt: "Safata d'entrada de GresK amb cada correu classificat i associat al seu show",
+    items: [
+      {
+        tag: "Urgent",
+        title: "El teu correu, ordenat",
+        body: "Connecta Gmail: el que és urgent puja a dalt, cada correu s'associa al seu show i la IA et deixa un esborrany de resposta.",
+      },
+      {
+        tag: "[ ! ] 12 dies",
+        title: "Avisos a temps",
+        body: "Documents que caduquen, signatures pendents i pagaments a punt de vèncer, abans que siguin un problema.",
+      },
+      { tag: "Google · Outlook", title: "El teu calendari, sincronitzat", body: "Shows, cites i tasques al calendari que ja fas servir." },
+      {
+        tag: "⌘ K",
+        title: "Tot a una drecera",
+        body: "Cerca qualsevol show, contracte o artista i crea el que necessitis sense sortir de la pantalla.",
+      },
+    ],
+  },
+  video: { eyebrow: "Mira-ho en 60 segons" },
+  status: {
+    eyebrow: "En quin punt som",
+    title: "Estem validant GresK amb promotores com la teva.",
+    body: [
+      "L'app i el tauler ja funcionen. El tauler l'estem provant amb dades reals: produccions, contractes, riders, correu i liquidacions.",
+      "Abans de llançar-lo volem entendre com treballeu les promotores: què us sobra, què us falta i què pagaríeu per resoldre. I si vas a concerts, què faries servir de l'app. Les teves respostes decideixen què construïm a continuació.",
+    ],
+  },
+  opinion: { eyebrow: "La teva opinió", title: "Explica'ns què et serveix i què no." },
+  survey: {
+    choose: "Tria la teva enquesta",
+    fanTab: { name: "Vaig a concerts", detail: "6 preguntes · 2 min" },
+    promoterTab: { name: "Soc promotora", detail: "7 preguntes · 5 min" },
+    options: {
+      "Casi ninguno": "Gairebé cap",
+      "Más de 10": "Més de 10",
+      "Redes sociales": "Xarxes socials",
+      Amigos: "Amics",
+      "Spotify u otra música": "Spotify o altra música",
+      "Webs de entradas": "Webs d'entrades",
+      "Las propias salas": "Les mateixes sales",
+      "Prensa o radio": "Premsa o ràdio",
+      "Descubrir artistas": "Descobrir artistes",
+      "Ver qué cuenta mi gente": "Veure què explica la meva gent",
+      "Mi semana de conciertos": "La meva setmana de concerts",
+      "Entradas en el móvil": "Entrades al mòbil",
+      "Reseñas de quien estuvo": "Ressenyes de qui hi va ser",
+      "Pasaporte y ADN musical": "Passaport i ADN musical",
+      "Ofertas de última hora": "Ofertes d'última hora",
+      "Diario y listas": "Diari i llistes",
+      "Pedir artistas en mi ciudad": "Demanar artistes a la meva ciutat",
+      Sí: "Sí",
+      Quizá: "Potser",
+      No: "No",
+      "Más de 80": "Més de 80",
+      Correo: "Correu",
+      "Otro software": "Un altre programari",
+      Papel: "Paper",
+      "Opciones de fecha": "Opcions de data",
+      "Contratos y firma": "Contractes i signatura",
+      "Correo con IA": "Correu amb IA",
+      "Finanzas y liquidación": "Finances i liquidació",
+      "Modo evento": "Mode esdeveniment",
+      "Última hora": "Última hora",
+      "Datos del público": "Dades del públic",
+      "Solo si es gratis": "Només si és gratis",
+      "Menos de 50 €": "Menys de 50 €",
+      "Más de 200 €": "Més de 200 €",
+      "No, con esto me basta": "No, amb això en tinc prou",
+      "Quizá, cuéntame más": "Potser, explica-me'n més",
+      "Ahora no": "Ara no",
+    },
+    several: "(diverses)",
+    picked: "Triades:",
+    ownWords: "Explica'ns-ho amb les teves paraules",
+    email: "El teu correu",
+    optional: "(opcional)",
+    privacyBefore: "He llegit i accepto la",
+    privacyLink: "política de privacitat",
+    privacyHint: "En castellà. Cal només si deixes el teu correu: el farem servir per contestar-te sobre GresK.",
+    send: "Envia les respostes",
+    sending: "Enviant…",
+    received: "Rebut",
+    call: "Reserva una trucada de 20 min",
+    orCall: "o reserva una trucada de 20 min",
+    errors: {
+      offline: "No hi ha connexió. Torna-ho a provar d'aquí a un moment.",
+      invalid: "Revisa les respostes. Per deixar-nos el teu correu has d'acceptar la política de privacitat.",
+      tooMany: "Has enviat diverses respostes seguides. Espera uns minuts.",
+      closed: "Ara mateix no podem recollir respostes. Torna-ho a provar més tard.",
+      failed: "No s'ha pogut enviar. Torna-ho a provar d'aquí a un moment.",
+    },
+    fan: {
+      concerts: "1. A quants concerts vas l'any?",
+      discovery: "2. Com t'assabentes dels concerts?",
+      features: "3. Tria les 3 funcions que més faries servir",
+      unused: "4. I quines no faries servir?",
+      wouldUse: "5. Faries servir GresK per al teu proper concert?",
+      missing: "6. Què et faria anar a més concerts?",
+      emailPlaceholder: "tu@exemple.cat",
+      thanks: "Gràcies. Les teves respostes ens ajuden a decidir què millorar.",
+    },
+    promoter: {
+      shows: "1. Quants shows produïu l'any?",
+      tools: "2. Amb què us organitzeu avui?",
+      pain: "3. Què és el que més temps us treu?",
+      features: "4. Tria les 3 funcions que més t'interessen",
+      price: "5. Quant pagaríeu al mes per GresK?",
+      priceHint: "(orientatiu)",
+      wish: "6. T'agradaria que creéssim alguna funcionalitat nova per a tu?",
+      wishDetail: "Quina? Explica'ns què necessites",
+      wishPlaceholder: "Per exemple: venda de marxandatge, gestió de viatges de la banda…",
+      pilot: "7. T'interessaria provar-lo com a promotora pilot?",
+      emailPlaceholder: "tu@promotora.cat",
+      thanks: "Gràcies. T'escrivim aquesta setmana.",
+    },
+  },
+  footer: { label: "Informació legal", legal: "Avís legal", privacy: "Privacitat", cookies: "Galetes", tagline: "Cultura de sales · Barcelona · 2026" },
+}

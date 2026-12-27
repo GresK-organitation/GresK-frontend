@@ -158,10 +158,17 @@ y contactos. Arriba, qué falta para salir (`tourGaps`), con enlace a su pestañ
 
 ## Landing
 
-`app/page.tsx`, para validar el producto con promotoras. Lenguaje editorial y cabecera propia.
+`app/page.tsx` y `app/ca/page.tsx`: presentan GresK como un solo producto, primero la cultura y el público y después la promotora. Lenguaje editorial y cabecera propia. En este orden:
+inicio, por qué GresK, la app (`fan-journey.tsx`), los dos lados, el panel, en qué punto estamos y las encuestas.
 
-- **Capturas reales** del panel en `public/landing/`, sin pasar a grises. Se regeneran con `npm run landing:images`.
-- **Recorrido de un show** (`show-journey.tsx`): contrato, rider, producción, liquidación y «Y mucho más». Pestañas, ←/→ y Anterior/Siguiente. Las opciones de fecha y el modo evento
+- **Capturas reales** del panel y de la app en `public/landing/`, sin pasar a grises. Se preparan con `npm run landing:images`. Las de la app (`app-*.webp`) son de la
+  [demo](https://github.com/GresK-organitation/GresK-backend/blob/dev/docs/deployment.md#la-demo), con la cuenta de fan, a 390 × 780 y el doble de resolución.
+- **Dos recorridos con el mismo formato** (`journey.tsx`): el de la app (`fan-journey.tsx`) y el de un show (`show-journey.tsx`). Pestañas, ←/→ y Anterior/Siguiente, y al final «Y mucho más». Las opciones de fecha y el modo evento
   solo salen como «En camino».
-- **Encuesta** (`landing-survey.tsx` → `POST /api/landing-survey`): va a Google Sheets ([cómo](LANDING_SURVEY_SHEETS.md)). `?ref=` identifica a cada promotora.
+- **Dos encuestas** (`landing-surveys.tsx` → `POST /api/landing-survey`), la del público y la de promotoras: van a Google Sheets ([cómo](LANDING_SURVEY_SHEETS.md)). Se enlazan con
+  `#opinion-publico` y `#opinion-promotora`. `?ref=` identifica a cada promotora y abre la suya.
+- **Dos idiomas:** castellano en `/` y catalán en `/ca`, con el selector `ES / CA` de la cabecera, que conserva `?ref=`. La página es una sola
+  (`components/landing/landing-page.tsx`) y los textos están en `components/landing/content/` (`es.ts` y `ca.ts`): **un texto que cambia, cambia en los dos**. Las capturas y las
+  páginas legales están solo en castellano.
 - **Vídeo y enlace para reservar llamada:** en `LANDING_CONFIG`.
+- **Publicarla sola:** con `NEXT_PUBLIC_LANDING_ONLY=true` no hace falta backend, no sale «Entrar» y cualquier otra dirección vuelve a la portada.
