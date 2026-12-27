@@ -168,3 +168,4 @@ inicio, por qué GresK, la app (`fan-journey.tsx`), los dos lados, el panel, en 
 - **Dos encuestas** (`landing-surveys.tsx` → `POST /api/landing-survey`), la del público y la de promotoras: van a Google Sheets ([cómo](LANDING_SURVEY_SHEETS.md)). Se enlazan con
   `#opinion-publico` y `#opinion-promotora`. `?ref=` identifica a cada promotora y abre la suya.
 - **Vídeo y enlace para reservar llamada:** en `LANDING_CONFIG`.
+- **Publicarla sola:** con `NEXT_PUBLIC_LANDING_ONLY=true` no hace falta backend, no sale «Entrar» y cualquier otra dirección vuelve a la portada.

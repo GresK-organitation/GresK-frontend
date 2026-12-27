@@ -55,6 +55,7 @@ Están explicadas en [`.env.example`](.env.example). Las `NEXT_PUBLIC_*` llegan 
 | `NEXT_PUBLIC_SITE_URL` | En producción | Sitemap, enlaces canónicos e imagen al compartir |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Para ver los mapas | Token público de Mapbox |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD` | No | Nube de Cloudinary de las fotos |
+| `NEXT_PUBLIC_LANDING_ONLY` | No | Con `true` publica solo la landing, las encuestas y las páginas legales, sin backend |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | No | Visitas de la landing. Sin ella no se mide nada |
 | `LANDING_SURVEY_WEBHOOK_URL`, `LANDING_SURVEY_WEBHOOK_SECRET` | En producción | Guardar la encuesta en Google Sheets ([cómo](docs/LANDING_SURVEY_SHEETS.md)). Solo de servidor |
 

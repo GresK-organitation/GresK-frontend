@@ -7,6 +7,7 @@ import { LandingSession } from "@/components/landing/landing-session"
 import { LandingSurveys } from "@/components/landing/landing-surveys"
 import { BTN_PRIMARY, BTN_SECONDARY, Eyebrow, FactGrid, H2, Phone, WRAP } from "@/components/landing/pieces"
 import { ShowJourney } from "@/components/landing/show-journey"
+import { LANDING_ONLY } from "@/lib/site"
 
 // ── Configuración ────────────────────────────────────────────────────────────
 // Con `videoSrc` o `callUrl` a null, su bloque o enlace no se pinta.
@@ -115,7 +116,7 @@ export default function LandingPage() {
             <a href="#app" className="hidden hover:text-[#c42e00] sm:inline">La app</a>
             <a href="#promotoras" className="hidden hover:text-[#c42e00] sm:inline">Para promotoras</a>
             <a href="#estado" className="hidden hover:text-[#c42e00] md:inline">En qué punto estamos</a>
-            <LandingSession />
+            {!LANDING_ONLY && <LandingSession />}
             <a href="#opinion" className="bg-black px-4 py-3 font-bold text-white hover:bg-neutral-800">
               Dar mi opinión →
             </a>

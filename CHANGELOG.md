@@ -10,6 +10,7 @@ Las decisiones de producto que quedaban abiertas. Necesita la misma versión del
 ### Añadido
 
 - **Encuesta para el público en la landing,** además de la de promotoras.
+- **Publicar solo la landing,** sin backend, con `NEXT_PUBLIC_LANDING_ONLY=true`.
 - **Elegir la etiqueta de Gmail** que marca qué correos se leen, en los ajustes del correo.
 - **Editar la ficha de un artista,** con el mismo formulario que el alta.
 - **Aviso en el inicio del panel** cuando un artista llega a 25, 50, 100 o 250 votos en una ciudad.

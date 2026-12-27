@@ -4,7 +4,9 @@
  * caducar y ante un 401. Más en `docs/AUTH.md`.
  */
 
-/** Obligatoria: `next.config.ts` no deja arrancar ni compilar sin ella. */
+import { LANDING_ONLY } from "@/lib/site"
+
+/** Obligatoria, salvo si solo se publica la landing: `next.config.ts` no deja arrancar ni compilar sin ella. */
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? ""
 
 /**
@@ -31,7 +33,8 @@ const MARGIN_MS = 30_000
 /** Las pestañas comparten la cookie: con dos renovaciones a la vez, el backend creería que la han copiado. */
 const LOCK = "gresk-session"
 
-let status: Status = "unknown"
+// Solo con la landing no hay backend al que preguntar.
+let status: Status = LANDING_ONLY ? "none" : "unknown"
 let accessToken: string | null = null
 let refreshing: Promise<string | null> | null = null
 const listeners = new Set<(token: string | null) => void>()
