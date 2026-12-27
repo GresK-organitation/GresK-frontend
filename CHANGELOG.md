@@ -9,6 +9,7 @@ Las decisiones de producto que quedaban abiertas. Necesita la misma versión del
 
 ### Añadido
 
+- **La landing en catalán,** en `/ca`, con un selector de idioma.
 - **Encuesta para el público en la landing,** además de la de promotoras.
 - **Publicar solo la landing,** sin backend, con `NEXT_PUBLIC_LANDING_ONLY=true`.
 - **Elegir la etiqueta de Gmail** que marca qué correos se leen, en los ajustes del correo.

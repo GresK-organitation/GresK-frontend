@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, expect, test, vi } from "vitest"
+import { ca } from "./content/ca"
+import { es } from "./content/es"
 import { LandingSurveys } from "./landing-surveys"
 
 const send = vi.fn<typeof fetch>()
@@ -20,14 +22,14 @@ test.each([
   ["/?ref=instagram#opinion-publico", /Voy a conciertos/],
 ])("%s abre la encuesta que toca", (url, name) => {
   open(url)
-  render(<LandingSurveys callUrl={null} />)
+  render(<LandingSurveys t={es.survey} lang="es" callUrl={null} />)
   expect(tab(name)).toHaveAttribute("aria-selected", "true")
 })
 
 test("cambiar de encuesta deja el enlace listo para compartir y no borra lo escrito", async () => {
   open("/")
   const user = userEvent.setup()
-  render(<LandingSurveys callUrl={null} />)
+  render(<LandingSurveys t={es.survey} lang="es" callUrl={null} />)
   await user.type(fan().getByLabelText(/ir a más conciertos/), "Horarios")
   await user.click(tab(/Soy promotora/))
   expect(window.location.hash).toBe("#opinion-promotora")
@@ -40,7 +42,7 @@ test("cambiar de encuesta deja el enlace listo para compartir y no borra lo escr
 test("la del público: tres funciones como máximo, y una elegida no puede ser de las que no usaría", async () => {
   open("/")
   const user = userEvent.setup()
-  render(<LandingSurveys callUrl={null} />)
+  render(<LandingSurveys t={es.survey} lang="es" callUrl={null} />)
   const most = within(fan().getByRole("group", { name: /3 funciones/ }))
   const unused = within(fan().getByRole("group", { name: /no usarías/ }))
 
@@ -55,4 +57,27 @@ test("la del público: tres funciones como máximo, y una elegida no puede ser d
   expect(JSON.parse(send.mock.calls[0][1]!.body as string)).toMatchObject({
     audience: "publico", features: ["Descubrir artistas", "Diario y listas", "Ofertas de última hora"], unused: ["Entradas en el móvil"], ref: null,
   })
+})
+
+test("en catalán se lee todo en catalán, pero se guarda en castellano y con su idioma", async () => {
+  open("/ca")
+  const user = userEvent.setup()
+  render(<LandingSurveys t={ca.survey} lang="ca" callUrl={null} />)
+  const survey = within(screen.getByRole("tabpanel", { name: /Vaig a concerts/ }))
+  await user.click(survey.getByRole("button", { name: "Més de 10" }))
+  await user.click(survey.getByRole("button", { name: "Potser" }))
+  await user.click(survey.getByRole("button", { name: /Envia les respostes/ }))
+  expect(await survey.findByRole("status")).toHaveTextContent("Gràcies")
+  expect(JSON.parse(send.mock.calls[0][1]!.body as string)).toMatchObject({ lang: "ca", concerts: "Más de 10", wouldUse: "Quizá" })
+})
+
+test("todas las opciones tienen su texto en catalán", () => {
+  open("/ca")
+  render(<LandingSurveys t={ca.survey} lang="ca" callUrl={null} />)
+  // Iguales en los dos idiomas: cifras y nombres propios.
+  const same = /^([\d–]+( €)?|Excel \/ Sheets|WhatsApp|Riders)$/
+  const translated = Object.values(ca.survey.options)
+  const options = screen.getAllByRole("button", { hidden: true }).filter((b) => b.hasAttribute("aria-pressed")).map((b) => b.textContent!)
+  expect(options.length).toBeGreaterThan(40)
+  expect(options.filter((o) => !same.test(o) && !translated.includes(o))).toEqual([])
 })

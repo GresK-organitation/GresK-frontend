@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { useState } from "react"
 import { sendLandingSurvey } from "@/lib/api/landing"
-import type { FanAnswers, PromoterAnswers } from "@/lib/api/landing"
+import type { FanAnswers, PromoterAnswers, SurveyLang } from "@/lib/api/landing"
+import type { LandingContent } from "./content/es"
 
 // Lo común a las dos encuestas de la landing: botones de respuesta, correo, privacidad y envío.
 
@@ -43,7 +44,12 @@ export function toggle(list: string[], value: string, max = Infinity): string[] 
   return list.length < max ? [...list, value] : list
 }
 
-interface SurveyFormProps {
+export interface SurveyProps {
+  t: LandingContent["survey"]
+  lang: SurveyLang
+}
+
+interface SurveyFormProps extends SurveyProps {
   /** Prefijo de los campos: las dos encuestas están a la vez en la página. */
   id: string
   /** Sin ninguna respuesta no se puede enviar. */
@@ -55,7 +61,7 @@ interface SurveyFormProps {
   children: React.ReactNode
 }
 
-export function SurveyForm({ id, empty, answers, emailPlaceholder, thanks, callUrl = null, children }: SurveyFormProps) {
+export function SurveyForm({ t, lang, id, empty, answers, emailPlaceholder, thanks, callUrl = null, children }: SurveyFormProps) {
   const [email, setEmail] = useState("")
   const [privacyAccepted, setPrivacyAccepted] = useState(false)
   const [website, setWebsite] = useState("")
@@ -69,20 +75,16 @@ export function SurveyForm({ id, empty, answers, emailPlaceholder, thanks, callU
     setError(null)
     // ?ref= en el enlace dice de dónde viene cada respuesta.
     const ref = new URLSearchParams(window.location.search).get("ref")
-    try {
-      await sendLandingSurvey({ ...answers, email: email.trim(), privacyAccepted, website, ref })
-      setStatus("sent")
-    } catch (err) {
-      // Lo escrito sigue en el formulario para reintentarlo.
-      setError(err instanceof TypeError ? "No hay conexión. Inténtalo otra vez en un momento." : (err as Error).message)
-      setStatus("idle")
-    }
+    const failure = await sendLandingSurvey({ ...answers, lang, email: email.trim(), privacyAccepted, website, ref })
+    // Si falla, lo escrito sigue en el formulario para reintentarlo.
+    if (failure) setError(t.errors[failure])
+    setStatus(failure ? "idle" : "sent")
   }
 
   if (status === "sent") {
     return (
       <div className="mt-10 border-2 border-black bg-[#F4F1EA] p-8" role="status">
-        <p className="font-mono text-xs uppercase tracking-[0.12em]">[ ✓ ] Recibido</p>
+        <p className="font-mono text-xs uppercase tracking-[0.12em]">[ ✓ ] {t.received}</p>
         <p className="mt-3 text-[26px] font-black">{thanks}</p>
         {callUrl && (
           <a
@@ -91,7 +93,7 @@ export function SurveyForm({ id, empty, answers, emailPlaceholder, thanks, callU
             rel="noopener noreferrer"
             className="mt-5 inline-flex min-h-11 items-center border border-black bg-white px-5 py-3.5 font-bold hover:bg-white/70"
           >
-            Reservar una llamada de 20 min →
+            {t.call} →
           </a>
         )}
       </div>
@@ -104,7 +106,7 @@ export function SurveyForm({ id, empty, answers, emailPlaceholder, thanks, callU
 
       <div>
         <label htmlFor={`${id}-email`} className="text-lg font-black">
-          Tu correo <span className="font-normal text-black/65">(opcional)</span>
+          {t.email} <span className="font-normal text-black/65">{t.optional}</span>
         </label>
         <input
           id={`${id}-email`}
@@ -124,9 +126,9 @@ export function SurveyForm({ id, empty, answers, emailPlaceholder, thanks, callU
             className="mt-0.5 size-5 shrink-0 accent-black"
           />
           <span>
-            He leído y acepto la{" "}
-            <Link href="/privacidad" target="_blank" className="font-bold underline underline-offset-4">política de privacidad</Link>.{" "}
-            <span className="text-black/65">Hace falta solo si dejas tu correo: lo usaremos para contestarte sobre GresK.</span>
+            {t.privacyBefore}{" "}
+            <Link href="/privacidad" target="_blank" className="font-bold underline underline-offset-4">{t.privacyLink}</Link>.{" "}
+            <span className="text-black/65">{t.privacyHint}</span>
           </span>
         </label>
       </div>
@@ -147,11 +149,11 @@ export function SurveyForm({ id, empty, answers, emailPlaceholder, thanks, callU
           disabled={empty || status === "sending"}
           className="min-h-11 bg-black px-7 py-4 text-base font-bold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {status === "sending" ? "Enviando…" : "Enviar respuestas →"}
+          {status === "sending" ? t.sending : `${t.send} →`}
         </button>
         {callUrl && (
           <a href={callUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4">
-            o reserva una llamada de 20 min
+            {t.orCall}
           </a>
         )}
       </div>

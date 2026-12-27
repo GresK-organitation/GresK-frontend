@@ -20,7 +20,7 @@ const MOVED: [from: string, to: string][] = [
 
 /** Con NEXT_PUBLIC_LANDING_ONLY=true, todo lo que no sea la landing, las encuestas, lo legal o un fichero vuelve a la portada. */
 const LANDING_ONLY = process.env.NEXT_PUBLIC_LANDING_ONLY === "true"
-const CLOSED = "/:path((?!_next/|api/landing-survey$|aviso-legal$|privacidad$|cookies$|.*\\.[a-z0-9]+$).+)"
+const CLOSED = "/:path((?!_next/|api/landing-survey$|ca$|aviso-legal$|privacidad$|cookies$|.*\\.[a-z0-9]+$).+)"
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

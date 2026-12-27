@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, expect, test, vi } from "vitest"
+import { es } from "./content/es"
 import { PromoterSurvey } from "./promoter-survey"
 
 const send = vi.fn<typeof fetch>()
@@ -14,13 +15,13 @@ beforeEach(() => {
 })
 
 test("no se puede enviar vacía", () => {
-  render(<PromoterSurvey callUrl={null} />)
+  render(<PromoterSurvey t={es.survey} lang="es" callUrl={null} />)
   expect(submit()).toBeDisabled()
 })
 
 test("envía lo elegido, con un máximo de tres funciones y la promotora del enlace", async () => {
   const user = userEvent.setup()
-  render(<PromoterSurvey callUrl="https://agenda.test" />)
+  render(<PromoterSurvey t={es.survey} lang="es" callUrl="https://agenda.test" />)
 
   await user.click(screen.getByRole("button", { name: "11–30" }))
   await user.click(screen.getByRole("button", { name: "Papel" }))
@@ -43,7 +44,7 @@ test("envía lo elegido, con un máximo de tres funciones y la promotora del enl
 
 test("dejar el correo exige aceptar la política de privacidad", async () => {
   const user = userEvent.setup()
-  render(<PromoterSurvey callUrl={null} />)
+  render(<PromoterSurvey t={es.survey} lang="es" callUrl={null} />)
   const privacy = screen.getByRole("checkbox", { name: /política de privacidad/ })
   expect(screen.getByRole("link", { name: "política de privacidad" })).toHaveAttribute("href", "/privacidad")
   expect(privacy).not.toBeRequired()
@@ -64,7 +65,7 @@ test("si falla, dice por qué y conserva lo escrito", async () => {
   send.mockImplementationOnce(async () => Response.json({ error: "Ahora mismo no podemos recoger respuestas." }, { status: 503 }))
     .mockImplementationOnce(async () => { throw new TypeError("Failed to fetch") })
   const user = userEvent.setup()
-  render(<PromoterSurvey callUrl={null} />)
+  render(<PromoterSurvey t={es.survey} lang="es" callUrl={null} />)
   await user.type(screen.getByLabelText(/qué es lo que más tiempo/i), "El papeleo")
 
   await user.click(submit())

@@ -60,6 +60,7 @@ export async function POST(request: Request) {
   const entry = {
     at: new Date().toISOString(),
     audience: body.audience === "publico" ? "publico" : "promotora",
+    lang: body.lang === "ca" ? "ca" : "es",
     ref: str(body.ref, 80) || null,
     ...answers,
     email: str(body.email, 200) || null,

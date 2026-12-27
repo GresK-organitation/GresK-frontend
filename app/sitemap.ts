@@ -4,6 +4,7 @@ import { LANDING_ONLY, SITE_URL } from "@/lib/site"
 /** Páginas públicas y estables. Las fichas de conciertos y artistas se descubren desde ellas. */
 const PAGES: [path: string, priority: number][] = [
   ["/", 1],
+  ["/ca", 1],
   ["/explora", 0.8],
   ["/descubre", 0.8],
   ["/tendencias", 0.6],
@@ -14,7 +15,7 @@ const PAGES: [path: string, priority: number][] = [
   ["/cookies", 0.1],
 ]
 
-const LANDING_PAGES = ["/", "/aviso-legal", "/privacidad", "/cookies"]
+const LANDING_PAGES = ["/", "/ca", "/aviso-legal", "/privacidad", "/cookies"]
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = LANDING_ONLY ? PAGES.filter(([path]) => LANDING_PAGES.includes(path)) : PAGES

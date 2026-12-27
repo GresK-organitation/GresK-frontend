@@ -38,7 +38,7 @@ test("guarda la respuesta y la manda a la hoja con el secreto, recortando lo que
   expect(res.status).toBe(200)
   expect(sheet.mock.calls[0][0]).toBe(WEBHOOK)
   expect(sentRow()).toMatchObject({
-    audience: "promotora", shows: "1–10", tools: ["Papel"], features: ["a", "b", "c"], email: "ana@promotora.test", privacyAccepted: true, ref: "sala", secret: "clave",
+    audience: "promotora", lang: "es", shows: "1–10", tools: ["Papel"], features: ["a", "b", "c"], email: "ana@promotora.test", privacyAccepted: true, ref: "sala", secret: "clave",
   })
   expect(sentRow().pain).toHaveLength(2000)
   const line = vi.mocked(appendFile).mock.calls[0][1] as string
@@ -49,11 +49,11 @@ test("guarda la respuesta y la manda a la hoja con el secreto, recortando lo que
 test("la del público va con sus propias preguntas y sin las de promotora", async () => {
   const res = await send({
     audience: "publico", concerts: "4–10", discovery: ["Amigos", null], features: ["a", "b", "c", "d"], unused: ["e"], wouldUse: "Sí", missing: " Más jazz ",
-    shows: "1–10",
+    shows: "1–10", lang: "ca",
   })
   expect(res.status).toBe(200)
   expect(sentRow()).toMatchObject({
-    audience: "publico", concerts: "4–10", discovery: ["Amigos"], features: ["a", "b", "c"], unused: ["e"], wouldUse: "Sí", missing: "Más jazz",
+    audience: "publico", lang: "ca", concerts: "4–10", discovery: ["Amigos"], features: ["a", "b", "c"], unused: ["e"], wouldUse: "Sí", missing: "Más jazz",
   })
   expect(sentRow()).not.toHaveProperty("shows")
 })

@@ -1,9 +1,10 @@
 "use client"
 
 import { useRef, useState } from "react"
+import type { LandingContent } from "./content/es"
 
 // Recorrido por pestañas de la landing: lo usan la app (fan-journey.tsx) y el panel (show-journey.tsx).
-// Cada paso puede tener varias pantallas; "Siguiente" las recorre todas y el último paso es la lista de lo demás.
+// Cada paso puede tener varias pantallas; «Siguiente» las recorre todas y el último paso es la lista de lo demás.
 
 export type JourneyScreen = { label: string; caption: string; path: string }
 export type JourneyStep<S extends JourneyScreen> = { name: string; kicker: string; title: string; screens: S[] }
@@ -11,6 +12,7 @@ export type JourneyStep<S extends JourneyScreen> = { name: string; kicker: strin
 interface JourneyProps<S extends JourneyScreen> {
   /** Distingue las pestañas de cada recorrido en la misma página. */
   id: string
+  t: LandingContent["journey"]
   label: string
   steps: JourneyStep<S>[]
   more: { title: string; body: string; path: string; items: { tag: string; body: string }[]; note?: string }
@@ -22,17 +24,17 @@ interface JourneyProps<S extends JourneyScreen> {
 const NAV_BTN =
   "inline-flex min-h-11 items-center border border-black px-4 font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-35"
 
-export function Journey<S extends JourneyScreen>({ id, label, steps, more, renderScreen, browser = false }: JourneyProps<S>) {
+export function Journey<S extends JourneyScreen>({ id, t, label, steps, more, renderScreen, browser = false }: JourneyProps<S>) {
   const [frame, setFrame] = useState(0)
   const tabsRef = useRef<(HTMLButtonElement | null)[]>([])
 
   const frames = steps.flatMap((s, step) => s.screens.map((screen, index) => ({ step, index, screen })))
   const lastStep = steps.length
   const lastFrame = frames.length
-  const current = frames[frame] // undefined en «Y mucho más»
+  const current = frames[frame] // undefined en el último paso
   const active = current?.step ?? lastStep
   const step = steps[active]
-  const names = [...steps.map((s) => s.name), "Y mucho más"]
+  const names = [...steps.map((s) => s.name), t.more]
   const firstFrame = (i: number) => (i === lastStep ? lastFrame : frames.findIndex((f) => f.step === i))
 
   const goStep = (i: number, focus = false) => {
@@ -92,15 +94,15 @@ export function Journey<S extends JourneyScreen>({ id, label, steps, more, rende
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
           <div className="min-w-0 max-w-[640px]" aria-live="polite">
             <p className="font-mono text-xs uppercase tracking-[0.12em]">
-              {step?.kicker ?? "Y además"}
-              {current && step.screens.length > 1 && ` · ${current.screen.label} (${current.index + 1} de ${step.screens.length})`}
+              {step?.kicker ?? t.also}
+              {current && step.screens.length > 1 && ` · ${current.screen.label} (${current.index + 1} ${t.of} ${step.screens.length})`}
             </p>
             <h3 className="mt-2.5 text-[28px]! font-black! tracking-[-0.03em]! md:text-[32px]!">{step?.title ?? more.title}</h3>
             <p className="mt-3 text-[17px] leading-normal text-black/70">{current?.screen.caption ?? more.body}</p>
           </div>
           <div className="flex shrink-0 gap-2">
             <button type="button" onClick={() => setFrame(frame - 1)} disabled={frame === 0} className={`${NAV_BTN} bg-white text-black hover:bg-[#F4F1EA]`}>
-              ← Anterior
+              ← {t.previous}
             </button>
             <button
               type="button"
@@ -108,14 +110,14 @@ export function Journey<S extends JourneyScreen>({ id, label, steps, more, rende
               disabled={frame === lastFrame}
               className={`${NAV_BTN} bg-black text-white hover:bg-neutral-800`}
             >
-              Siguiente →
+              {t.next} →
             </button>
           </div>
         </div>
 
         {/* Pantallas del paso (listado, crear, detalle) */}
         {step?.screens.length > 1 && (
-          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label={`Pantallas de ${step.name}`}>
+          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label={`${t.screensOf} ${step.name}`}>
             {step.screens.map((s, i) => (
               <button
                 key={s.label}
@@ -160,7 +162,7 @@ export function Journey<S extends JourneyScreen>({ id, label, steps, more, rende
                 </ul>
                 {more.note && (
                   <p className="mt-6 text-[15px] leading-normal text-black/70">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-black">En camino ·</span> {more.note}
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-black">{t.coming} ·</span> {more.note}
                   </p>
                 )}
               </div>

@@ -43,6 +43,7 @@ la URL no cambia.
 const SECRET = 'CAMBIA-ESTO-POR-UNA-CADENA-LARGA'
 
 const COMMON = [
+  ['lang', 'Idioma'],
   ['email', 'Correo'],
   ['privacyAccepted', 'Acepta la política de privacidad'],
 ]
@@ -116,6 +117,9 @@ function doPost(e) {
 - Si el script falla o la URL está mal, la API responde 502 y la encuesta muestra
   «No se pudo enviar»; la respuesta sí queda en `data/landing-survey.jsonl`.
 - `?ref=nombre` en el enlace que envías a cada promotora rellena la columna «Promotora (ref)».
+- Las opciones elegidas se guardan siempre en castellano, también las de `/ca`, para poder sumarlas; la columna «Idioma» dice en cuál
+  se contestó (`es` o `ca`). Los textos libres llegan tal como se escribieron.
+- En catalán, los mismos enlaces con `/ca` delante: `/ca?ref=nombre`, `/ca#opinion-publico`.
 - Enlaces directos: `/#opinion-publico` y `/#opinion-promotora`. Un enlace con `?ref=` abre la de promotoras; para el público,
   `/?ref=instagram#opinion-publico`.
 - El script guarda como texto lo que empieza por `=`, `+`, `-` o `@`, para que nadie cuele una fórmula en la hoja.

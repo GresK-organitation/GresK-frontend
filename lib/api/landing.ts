@@ -22,7 +22,11 @@ export interface FanAnswers {
   missing: string
 }
 
+/** Idioma de la landing. Las opciones elegidas se mandan siempre en castellano. */
+export type SurveyLang = "es" | "ca"
+
 export type LandingSurveyAnswers = (PromoterAnswers | FanAnswers) & {
+  lang: SurveyLang
   email: string
   /** Obligatoria para dejar el correo. */
   privacyAccepted: boolean
@@ -32,15 +36,20 @@ export type LandingSurveyAnswers = (PromoterAnswers | FanAnswers) & {
   ref: string | null
 }
 
-export async function sendLandingSurvey(answers: LandingSurveyAnswers): Promise<void> {
+/** Por qué no se ha podido enviar. El texto lo pone cada idioma (`survey.errors`). */
+export type SurveyFailure = "offline" | "invalid" | "tooMany" | "closed" | "failed"
+
+const FAILURES: Record<number, SurveyFailure> = { 400: "invalid", 429: "tooMany", 503: "closed" }
+
+/** Devuelve `null` si se ha enviado. */
+export async function sendLandingSurvey(answers: LandingSurveyAnswers): Promise<SurveyFailure | null> {
   const res = await fetch("/api/landing-survey", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(answers),
-  })
-  if (res.ok) return
-  const body = (await res.json().catch(() => null)) as { error?: string } | null
-  throw new Error(body?.error ?? "No se pudo enviar. Inténtalo otra vez en un momento.")
+  }).catch(() => null)
+  if (!res) return "offline"
+  return res.ok ? null : (FAILURES[res.status] ?? "failed")
 }
 
 /** Solo en el servidor: añade una fila a la hoja de cálculo con el script de `docs/LANDING_SURVEY_SHEETS.md`. */

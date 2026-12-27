@@ -49,6 +49,24 @@ test("el público recorre la app y contesta su encuesta", async ({ page, request
   expect(rows.find((r: { audience: string }) => r.audience === "publico")).toMatchObject({ concerts: "4–10", features: ["Descubrir artistas"] })
 })
 
+test("en catalán: se llega con el selector, sin perder el origen, y la respuesta cae en la misma hoja", async ({ page, request }) => {
+  await page.goto("/?ref=sala-ca")
+  await page.getByRole("link", { name: "CA, Català" }).click()
+  await expect(page).toHaveURL(/\/ca\?ref=sala-ca$/)
+  await expect(page).toHaveTitle("GresK · La música en directe, pels seus dos costats")
+  await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("La música en directe es viu a les sales.")
+  await expectAccessible(page, "landing en catalán")
+
+  const survey = page.getByRole("tabpanel", { name: /Soc promotora/ })
+  await survey.getByRole("button", { name: "Paper", exact: true }).click()
+  await survey.getByRole("button", { name: /Envia les respostes/ }).click()
+  await expect(survey.getByText("Gràcies. T'escrivim aquesta setmana.")).toBeVisible()
+
+  const rows = await (await request.get(SHEET_URL)).json()
+  expect(rows.find((r: { ref: string | null }) => r.ref === "sala-ca")).toMatchObject({ audience: "promotora", lang: "ca", tools: ["Papel"] })
+})
+
 for (const [path, title] of [["/aviso-legal", "Aviso legal"], ["/privacidad", "Política de privacidad"], ["/cookies", "Cookies"]]) {
   test(`${path} se lee y está enlazada en el pie`, async ({ page }) => {
     await page.goto("/")

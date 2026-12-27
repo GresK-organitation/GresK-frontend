@@ -10,7 +10,7 @@
 
 | Parte | Para quién | Dónde |
 |---|---|---|
-| **Landing** | Quien aún no conoce GresK: la app, el panel y una encuesta para el público y otra para promotoras | `/` |
+| **Landing** | Quien aún no conoce GresK: la app, el panel y una encuesta para el público y otra para promotoras | `/` y `/ca` |
 | **App de fans** | Quien va a conciertos: descubrir, comprar, entrar, valorar y recordar. Se puede instalar en el móvil | `/feed`, `/explora`, `/my-tickets`, `/perfil`… |
 | **CRM** | La promotora: producciones, reservas, artistas, contratos, riders, correo y finanzas | `/promoter` |
 | **Administración** | El equipo de GresK: aprobar promotoras y moderar | `/admin/dashboard` |
@@ -76,7 +76,7 @@ Están explicadas en [`.env.example`](.env.example). Las `NEXT_PUBLIC_*` llegan 
 
 ```
 app/                 Rutas. Los paréntesis agrupan sin aparecer en la dirección
-├── page.tsx         La landing
+├── page.tsx, ca/    La landing, en castellano y en catalán
 ├── (fan)/           La app de fans
 ├── (enlaces)/       Lo que se abre sin cuenta desde un enlace: contratos, riders, ADN musical
 ├── (legal)/         Aviso legal, privacidad y cookies

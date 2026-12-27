@@ -3,14 +3,12 @@
 import { useRef, useSyncExternalStore } from "react"
 import { FanSurvey } from "./fan-survey"
 import { PromoterSurvey } from "./promoter-survey"
+import type { SurveyProps } from "./survey-form"
 
 // Las dos encuestas, en pestañas. La elegida va en la dirección, para poder enlazar cada una:
 // #opinion-publico y #opinion-promotora. Un enlace con ?ref= y sin ancla es de una promotora.
 
-const SURVEYS = [
-  { hash: "#opinion-publico", name: "Voy a conciertos", detail: "6 preguntas · 2 min" },
-  { hash: "#opinion-promotora", name: "Soy promotora", detail: "7 preguntas · 5 min" },
-]
+const HASHES = ["#opinion-publico", "#opinion-promotora"]
 
 const subscribe = (notify: () => void) => {
   window.addEventListener("hashchange", notify)
@@ -18,18 +16,18 @@ const subscribe = (notify: () => void) => {
 }
 
 function selectedSurvey(): number {
-  const linked = SURVEYS.findIndex((s) => s.hash === window.location.hash)
+  const linked = HASHES.indexOf(window.location.hash)
   if (linked >= 0) return linked
   return new URLSearchParams(window.location.search).has("ref") ? 1 : 0
 }
 
-export function LandingSurveys({ callUrl }: { callUrl: string | null }) {
+export function LandingSurveys({ t, lang, callUrl }: SurveyProps & { callUrl: string | null }) {
   const selected = useSyncExternalStore(subscribe, selectedSurvey, () => 0)
   const tabsRef = useRef<(HTMLButtonElement | null)[]>([])
 
   const choose = (i: number) => {
     // `replaceState` no mueve la página ni avisa: se avisa a mano.
-    window.history.replaceState(window.history.state, "", SURVEYS[i].hash)
+    window.history.replaceState(window.history.state, "", HASHES[i])
     window.dispatchEvent(new Event("hashchange"))
   }
 
@@ -43,16 +41,16 @@ export function LandingSurveys({ callUrl }: { callUrl: string | null }) {
 
   return (
     <>
-      <div role="tablist" aria-label="Elige tu encuesta" onKeyDown={onTabKey} className="mt-8 grid gap-px border border-black bg-black sm:grid-cols-2">
-        {SURVEYS.map((s, i) => (
+      <div role="tablist" aria-label={t.choose} onKeyDown={onTabKey} className="mt-8 grid gap-px border border-black bg-black sm:grid-cols-2">
+        {[t.fanTab, t.promoterTab].map((s, i) => (
           <button
-            key={s.hash}
+            key={HASHES[i]}
             ref={(el) => { tabsRef.current[i] = el }}
             type="button"
             role="tab"
-            id={s.hash.slice(1)}
+            id={HASHES[i].slice(1)}
             aria-selected={i === selected}
-            aria-controls={`${s.hash.slice(1)}-panel`}
+            aria-controls={`${HASHES[i].slice(1)}-panel`}
             tabIndex={i === selected ? 0 : -1}
             onClick={() => choose(i)}
             className={`flex min-h-14 scroll-mt-28 flex-col items-start justify-center px-4 py-3 text-left transition-colors ${
@@ -66,10 +64,10 @@ export function LandingSurveys({ callUrl }: { callUrl: string | null }) {
       </div>
       {/* Las dos siguen montadas: cambiar de pestaña no borra lo escrito. */}
       <div id="opinion-publico-panel" role="tabpanel" aria-labelledby="opinion-publico" hidden={selected !== 0}>
-        <FanSurvey />
+        <FanSurvey t={t} lang={lang} />
       </div>
       <div id="opinion-promotora-panel" role="tabpanel" aria-labelledby="opinion-promotora" hidden={selected !== 1}>
-        <PromoterSurvey callUrl={callUrl} />
+        <PromoterSurvey t={t} lang={lang} callUrl={callUrl} />
       </div>
     </>
   )

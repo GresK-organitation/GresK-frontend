@@ -1,11 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { Chip, INPUT, Question, SurveyForm, toggle } from "./survey-form"
+import { Chip, INPUT, Question, SurveyForm, toggle, type SurveyProps } from "./survey-form"
 
 const CONCERTS = ["Casi ninguno", "1–3", "4–10", "Más de 10"]
 const DISCOVERY = ["Redes sociales", "Amigos", "Spotify u otra música", "Webs de entradas", "Las propias salas", "Prensa o radio"]
-// Una por cada apartado de la app en la landing (fan-journey.tsx).
+// Lo que se guarda, siempre en castellano; cómo se lee está en `survey.options`. Una por cada apartado de la app en la landing (fan-journey.tsx).
 const FEATURES = [
   "Descubrir artistas",
   "Ver qué cuenta mi gente",
@@ -21,7 +21,9 @@ const WOULD_USE = ["Sí", "Quizá", "No"]
 const MAX_FEATURES = 3
 
 /** Encuesta para el público: qué funciones de la app interesan y cuáles no. */
-export function FanSurvey() {
+export function FanSurvey({ t, lang }: SurveyProps) {
+  const q = t.fan
+  const label = (option: string) => t.options[option] ?? option
   const [concerts, setConcerts] = useState<string | null>(null)
   const [discovery, setDiscovery] = useState<string[]>([])
   const [features, setFeatures] = useState<string[]>([])
@@ -33,37 +35,39 @@ export function FanSurvey() {
 
   return (
     <SurveyForm
+      t={t}
+      lang={lang}
       id="fan"
       empty={empty}
       answers={{ audience: "publico", concerts, discovery, features, unused, wouldUse, missing: missing.trim() }}
-      emailPlaceholder="tu@correo.com"
-      thanks="Gracias. Tus respuestas nos ayudan a decidir qué mejorar."
+      emailPlaceholder={q.emailPlaceholder}
+      thanks={q.thanks}
     >
-      <Question title="1. ¿A cuántos conciertos vas al año?">
+      <Question title={q.concerts}>
         <div className="mt-3 flex flex-wrap gap-2">
           {CONCERTS.map((o) => (
-            <Chip key={o} label={o} selected={concerts === o} onClick={() => setConcerts(concerts === o ? null : o)} />
+            <Chip key={o} label={label(o)} selected={concerts === o} onClick={() => setConcerts(concerts === o ? null : o)} />
           ))}
         </div>
       </Question>
 
-      <Question title="2. ¿Cómo te enteras de los conciertos?" hint="(varias)">
+      <Question title={q.discovery} hint={t.several}>
         <div className="mt-3 flex flex-wrap gap-2">
           {DISCOVERY.map((o) => (
-            <Chip key={o} label={o} selected={discovery.includes(o)} onClick={() => setDiscovery(toggle(discovery, o))} />
+            <Chip key={o} label={label(o)} selected={discovery.includes(o)} onClick={() => setDiscovery(toggle(discovery, o))} />
           ))}
         </div>
       </Question>
 
-      <Question title="3. Elige las 3 funciones que más usarías">
+      <Question title={q.features}>
         <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-black/65" aria-live="polite">
-          Elegidas: {features.length} / {MAX_FEATURES}
+          {t.picked} {features.length} / {MAX_FEATURES}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {FEATURES.map((o) => (
             <Chip
               key={o}
-              label={o}
+              label={label(o)}
               selected={features.includes(o)}
               disabled={!features.includes(o) && features.length >= MAX_FEATURES}
               onClick={() => {
@@ -75,31 +79,31 @@ export function FanSurvey() {
         </div>
       </Question>
 
-      <Question title="4. ¿Y cuáles no usarías?" hint="(varias)">
+      <Question title={q.unused} hint={t.several}>
         <div className="mt-3 flex flex-wrap gap-2">
           {FEATURES.filter((o) => !features.includes(o)).map((o) => (
-            <Chip key={o} label={o} selected={unused.includes(o)} onClick={() => setUnused(toggle(unused, o))} />
+            <Chip key={o} label={label(o)} selected={unused.includes(o)} onClick={() => setUnused(toggle(unused, o))} />
           ))}
         </div>
       </Question>
 
-      <Question title="5. ¿Usarías GresK para tu próximo concierto?">
+      <Question title={q.wouldUse}>
         <div className="mt-3 flex flex-wrap gap-2">
           {WOULD_USE.map((o) => (
-            <Chip key={o} label={o} selected={wouldUse === o} onClick={() => setWouldUse(wouldUse === o ? null : o)} />
+            <Chip key={o} label={label(o)} selected={wouldUse === o} onClick={() => setWouldUse(wouldUse === o ? null : o)} />
           ))}
         </div>
       </Question>
 
       <div>
-        <label htmlFor="fan-missing" className="text-lg font-black">6. ¿Qué te haría ir a más conciertos?</label>
+        <label htmlFor="fan-missing" className="text-lg font-black">{q.missing}</label>
         <textarea
           id="fan-missing"
           rows={3}
           maxLength={2000}
           value={missing}
           onChange={(e) => setMissing(e.target.value)}
-          placeholder="Cuéntanoslo con tus palabras"
+          placeholder={t.ownWords}
           className={`${INPUT} resize-y`}
         />
       </div>

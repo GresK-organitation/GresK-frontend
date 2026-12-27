@@ -158,7 +158,7 @@ y contactos. Arriba, qué falta para salir (`tourGaps`), con enlace a su pestañ
 
 ## Landing
 
-`app/page.tsx`: presenta GresK como un solo producto, primero la cultura y el público y después la promotora. Lenguaje editorial y cabecera propia. En este orden:
+`app/page.tsx` y `app/ca/page.tsx`: presentan GresK como un solo producto, primero la cultura y el público y después la promotora. Lenguaje editorial y cabecera propia. En este orden:
 inicio, por qué GresK, la app (`fan-journey.tsx`), los dos lados, el panel, en qué punto estamos y las encuestas.
 
 - **Capturas reales** del panel y de la app en `public/landing/`, sin pasar a grises. Se preparan con `npm run landing:images`. Las de la app (`app-*.webp`) son de la
@@ -167,5 +167,8 @@ inicio, por qué GresK, la app (`fan-journey.tsx`), los dos lados, el panel, en 
   solo salen como «En camino».
 - **Dos encuestas** (`landing-surveys.tsx` → `POST /api/landing-survey`), la del público y la de promotoras: van a Google Sheets ([cómo](LANDING_SURVEY_SHEETS.md)). Se enlazan con
   `#opinion-publico` y `#opinion-promotora`. `?ref=` identifica a cada promotora y abre la suya.
+- **Dos idiomas:** castellano en `/` y catalán en `/ca`, con el selector `ES / CA` de la cabecera, que conserva `?ref=`. La página es una sola
+  (`components/landing/landing-page.tsx`) y los textos están en `components/landing/content/` (`es.ts` y `ca.ts`): **un texto que cambia, cambia en los dos**. Las capturas y las
+  páginas legales están solo en castellano.
 - **Vídeo y enlace para reservar llamada:** en `LANDING_CONFIG`.
 - **Publicarla sola:** con `NEXT_PUBLIC_LANDING_ONLY=true` no hace falta backend, no sale «Entrar» y cualquier otra dirección vuelve a la portada.
