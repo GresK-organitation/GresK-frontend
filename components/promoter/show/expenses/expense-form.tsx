@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { ApiError } from "@/lib/api/client"
 import { createExpense, updateExpense, uploadExpenseDocument } from "@/lib/api/expense"
 import type { Expense, ExpenseRegister } from "@/lib/api/types/expense"
 import type { CostSubcategory } from "@/lib/api/types/finance"
@@ -49,6 +50,8 @@ export function ExpenseForm({
   const [inbox, setInbox] = useState<EmailAttachment[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** Ya hay otra factura con ese número del mismo beneficiario: solo se guarda si lo confirma. */
+  const [duplicate, setDuplicate] = useState(false)
 
   useEffect(() => {
     if (artist || expense?.documentName) return
@@ -86,6 +89,7 @@ export function ExpenseForm({
       iban,
       note,
       emailAttachmentId: attachment?.id ?? null,
+      confirmDuplicate: duplicate,
     }
     try {
       let id: string
@@ -109,6 +113,7 @@ export function ExpenseForm({
       if (uploaded) toast.success("Gasto guardado.")
       onSaved(register, id)
     } catch (e) {
+      setDuplicate(e instanceof ApiError && e.code === "DUPLICATE_EXPENSE_INVOICE")
       setError(errorMessage(e, "No se pudo guardar el gasto."))
       setSaving(false)
     }
@@ -149,7 +154,7 @@ export function ExpenseForm({
       {!artist && (
         <>
           <Field label="A quién se paga">
-            <input required maxLength={255} value={beneficiary} onChange={(e) => setBeneficiary(e.target.value)}
+            <input required maxLength={255} value={beneficiary} onChange={(e) => { setBeneficiary(e.target.value); setDuplicate(false) }}
               placeholder="Proveedor, artista o comercio" className={FIELD} />
           </Field>
           <Field label="Tipo de gasto">
@@ -168,7 +173,7 @@ export function ExpenseForm({
             <Field label="Calculado en">
               <select value={budgetIsPercent ? "p" : "e"} disabled={lockMoney} onChange={(e) => setBudgetIsPercent(e.target.value === "p")} className={`${FIELD} disabled:opacity-50`}>
                 <option value="e">Euros</option>
-                <option value="p">% de la taquilla</option>
+                <option value="p">{category === "TICKETING_COMMISSION" ? "% de la taquilla, con IVA" : "% de la taquilla, sin IVA"}</option>
               </select>
             </Field>
           </div>
@@ -196,7 +201,7 @@ export function ExpenseForm({
             <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={FIELD} />
           </Field>
           <Field label="Nº de factura">
-            <input maxLength={100} value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} className={FIELD} />
+            <input maxLength={100} value={invoiceNumber} onChange={(e) => { setInvoiceNumber(e.target.value); setDuplicate(false) }} className={FIELD} />
           </Field>
         </div>
       )}
@@ -218,7 +223,7 @@ export function ExpenseForm({
       {error && <p role="alert" className="border border-[#FF3B00] bg-white p-3 text-sm font-semibold text-black">{error}</p>}
 
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={saving} className={EDITORIAL_BTN_INVERSE}>{saving ? "Guardando…" : "Guardar gasto"}</button>
+        <button type="submit" disabled={saving} className={EDITORIAL_BTN_INVERSE}>{saving ? "Guardando…" : duplicate ? "Es otra: guardar igualmente" : "Guardar gasto"}</button>
         {onCancel && <button type="button" onClick={onCancel} disabled={saving} className={EDITORIAL_BTN}>Cancelar</button>}
       </div>
     </form>

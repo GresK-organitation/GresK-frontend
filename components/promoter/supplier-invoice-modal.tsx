@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { X, Loader2, AlertCircle } from "lucide-react"
+import { ApiError } from "@/lib/api/client"
 import { toDateInput } from "@/lib/utils/date-input"
 import { createSupplierInvoice } from "@/lib/api/finance"
 import type { CostLine, SupplierInvoiceResponse } from "@/lib/api/types/finance"
@@ -34,6 +35,8 @@ export function SupplierInvoiceModal({
   const [dueDate, setDueDate] = useState(today)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** Ya hay otra factura con ese número del mismo proveedor: solo se registra si lo confirma. */
+  const [duplicate, setDuplicate] = useState(false)
   const [deviationWarning, setDeviationWarning] = useState<number | null>(null)
 
   const isValid =
@@ -65,6 +68,7 @@ export function SupplierInvoiceModal({
         taxAmount: Number(taxAmount),
         issueDate,
         dueDate,
+        confirmDuplicate: duplicate,
       })
       onCreated(invoice)
       // La validación de desviación es "soft": el backend siempre devuelve 201
@@ -75,6 +79,7 @@ export function SupplierInvoiceModal({
         onClose()
       }
     } catch (e) {
+      setDuplicate(e instanceof ApiError && e.code === "DUPLICATE_SUPPLIER_INVOICE")
       setError(e instanceof Error ? e.message : "Error al registrar la factura")
     } finally {
       setSaving(false)
@@ -156,7 +161,7 @@ export function SupplierInvoiceModal({
                   <input
                     type="text"
                     value={supplierName}
-                    onChange={(e) => setSupplierName(e.target.value)}
+                    onChange={(e) => { setSupplierName(e.target.value); setDuplicate(false) }}
                     className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
                   />
                 </label>
@@ -211,7 +216,7 @@ export function SupplierInvoiceModal({
                   <input
                     type="text"
                     value={supplierInvoiceNumber}
-                    onChange={(e) => setSupplierInvoiceNumber(e.target.value)}
+                    onChange={(e) => { setSupplierInvoiceNumber(e.target.value); setDuplicate(false) }}
                     className="w-full border border-black bg-white px-3 py-2 font-mono text-sm text-black outline-none focus:bg-[#F4F1EA]"
                   />
                 </label>
@@ -271,7 +276,7 @@ export function SupplierInvoiceModal({
                 className="inline-flex w-full items-center justify-center gap-2 border-2 border-black bg-black px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#FF3B00] hover:text-black disabled:opacity-50"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                Registrar factura
+                {duplicate ? "Es otra: registrar igualmente" : "Registrar factura"}
               </button>
             </>
           )}
