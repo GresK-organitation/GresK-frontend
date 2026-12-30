@@ -1,0 +1,87 @@
+name: Despliegue
+
+# Lo llama ci.yml cuando los tests pasan: main publica producción y dev, staging. A mano sirve para repetirlo.
+# Sin las variables VERCEL_* el trabajo se salta, así que no molesta hasta que exista el proyecto.
+# Vercel no publica por su cuenta (vercel.json): así nada llega a producción sin pasar los tests.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_CLI: vercel@69.10.0
+  VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_TELEMETRY_DISABLED: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  production:
+    name: Producción
+    if: github.ref == 'refs/heads/main' && vars.VERCEL_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency: { group: deploy-production, cancel-in-progress: false }
+    permissions:
+      contents: write   # para crear la etiqueta
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Cada versión publicada tiene su etiqueta. Si ya es de otro commit, falta subir la del package.json.
+      - name: Comprobar la versión
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tagged=$(git rev-list -n 1 "refs/tags/v$version" 2>/dev/null || true)
+          if [[ -n "$tagged" && "$tagged" != "$GITHUB_SHA" ]]; then
+            echo "::error::La versión $version ya se publicó. Sube la del package.json y apunta los cambios en CHANGELOG.md."
+            exit 1
+          fi
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+
+      # Las NEXT_PUBLIC_* quedan fijadas al compilar: se bajan las de producción del proyecto de Vercel.
+      - run: npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+      - run: npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      - name: Etiquetar la versión
+        run: |
+          git rev-parse -q --verify "refs/tags/$TAG" > /dev/null && exit 0
+          git tag "$TAG" && git push origin "$TAG"
+
+  staging:
+    name: Staging
+    if: github.ref == 'refs/heads/dev' && vars.VERCEL_PROJECT_ID != '' && vars.VERCEL_STAGING_DOMAIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    concurrency: { group: deploy-staging, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npx --yes "$VERCEL_CLI" pull --yes --environment=preview --git-branch=dev --token="$VERCEL_TOKEN"
+      - run: npx --yes "$VERCEL_CLI" build --token="$VERCEL_TOKEN"
+
+      # Con el dominio propio se conserva la sesión; en *.vercel.app se perdería (docs/deployment.md del backend).
+      - name: Publicar en el dominio de staging
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --token="$VERCEL_TOKEN")
+          npx --yes "$VERCEL_CLI" alias set "$url" "$STAGING_DOMAIN" --token="$VERCEL_TOKEN"
+        env:
+          STAGING_DOMAIN: ${{ vars.VERCEL_STAGING_DOMAIN }}

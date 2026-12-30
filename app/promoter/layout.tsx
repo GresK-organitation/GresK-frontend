@@ -1,9 +1,11 @@
+import { PromoterShell } from "@/components/promoter/promoter-shell"
+
 export const dynamic = "force-dynamic"
 
 export default function PromoterLayout({
-                                           children,
-                                       }: {
-    children: React.ReactNode
+  children,
+}: {
+  children: React.ReactNode
 }) {
-    return <>{children}</>
+  return <PromoterShell>{children}</PromoterShell>
 }

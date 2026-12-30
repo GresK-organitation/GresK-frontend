@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sin conexión · GresK</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 24px; box-sizing: border-box; background: #f4f1ea; color: #000; font-family: system-ui, sans-serif; }
+      h1 { margin: 0; font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -0.03em; text-transform: uppercase; }
+      p { max-width: 36ch; font-size: 17px; line-height: 1.5; }
+      button { align-self: flex-start; min-height: 48px; padding: 0 24px; border: 2px solid #000; background: #000; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+      button:focus-visible { outline: 2px solid #000; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <h1>Sin conexión</h1>
+    <p>GresK necesita internet para enseñarte los conciertos y tus entradas. Si vas a una sala con mala cobertura, abre tu entrada antes de llegar.</p>
+    <button type="button" onclick="location.reload()">Reintentar</button>
+  </body>
+</html>

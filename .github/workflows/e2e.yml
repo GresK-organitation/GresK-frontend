@@ -1,0 +1,60 @@
+name: E2E
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recorridos:
+    name: Recorridos y accesibilidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      GRESK_BACKEND_DIR: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v7
+
+      # El backend de la misma etapa: main con main; el resto, con dev.
+      - uses: actions/checkout@v7
+        with:
+          repository: GresK-organitation/GresK-backend
+          ref: ${{ (github.base_ref || github.ref_name) == 'main' && 'main' || 'dev' }}
+          path: backend
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Backend y base de datos
+        run: docker compose -f e2e/docker-compose.yml up -d --build --wait --wait-timeout 300
+
+      - run: npm run e2e:build
+
+      - run: npm run e2e
+
+      - name: Registro del backend
+        if: failure()
+        run: docker compose -f e2e/docker-compose.yml logs --tail 300 api
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: informe-playwright
+          path: playwright-report
+          retention-days: 7

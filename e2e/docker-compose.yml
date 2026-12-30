@@ -1,0 +1,56 @@
+# Backend y base de datos de usar y tirar para los recorridos de Playwright (e2e/README.md).
+# Los datos viven en memoria y se pierden al parar. No toca la base de desarrollo.
+#   docker compose -f e2e/docker-compose.yml up -d --build --wait
+#   docker compose -f e2e/docker-compose.yml down
+name: gresk-e2e
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: gresk_e2e
+      POSTGRES_USER: gresk
+      POSTGRES_PASSWORD: e2e
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gresk -d gresk_e2e"]
+      interval: 2s
+      retries: 30
+
+  api:
+    build: ${GRESK_BACKEND_DIR:-../../gresk-backend}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["18080:8080"]
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/gresk_e2e
+      POSTGRES_DB: gresk_e2e
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: gresk
+      POSTGRES_PASSWORD: e2e
+      JWT_SECRET: solo-para-los-recorridos-de-playwright
+      # Aprueba a la promotora del recorrido (e2e/support/api.ts)
+      ADMIN_EMAIL: admin@e2e.test
+      ADMIN_PASSWORD: Admin-de-los-e2e-1
+      GRESK_CORS_ALLOWED_ORIGINS: http://localhost:3100
+      FRONTEND_PUBLIC_URL: http://localhost:3100
+      # Todas las pruebas salen de la misma IP y muchas usan la misma promotora: sin esto saltaría el límite de intentos.
+      SPRING_APPLICATION_JSON: >-
+        {"gresk":{"rate-limit":{"rules":{
+        "login-ip":{"limit":1000},"login-email":{"limit":1000},"register-ip":{"limit":1000},"register-email":{"limit":1000},
+        "check-email-ip":{"limit":1000},"session-ip":{"limit":10000}}}}}
+      # Sin servicios externos: ninguna de estas claves existe
+      CLOUDINARY_CLOUD_NAME: e2e
+      CLOUDINARY_API_KEY: e2e
+      CLOUDINARY_API_SECRET: e2e
+      SPOTIFY_CLIENT_ID: e2e
+      SPOTIFY_CLIENT_SECRET: e2e
+      BANDSINTOWN_APP_ID: e2e
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health/liveness"]
+      interval: 3s
+      timeout: 5s
+      start_period: 120s
+      retries: 40
