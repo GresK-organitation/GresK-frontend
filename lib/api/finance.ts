@@ -4,6 +4,7 @@ import type {
   CalculateWithholdingRequest,
   CostLine,
   CostLinePayload,
+  CorrectSettlementRequest,
   CreateDepositRequest,
   CreateEventPlanRequest,
   CreateInvoiceRequest,
@@ -72,8 +73,19 @@ export async function voidSettlementAgreement(agreementId: string): Promise<void
   await request(`/api/v1/finance/settlements/agreements/${agreementId}`, "Error al anular el acuerdo", "DELETE")
 }
 
-export async function calculateSettlement(agreementId: string): Promise<SettlementResponse> {
-  return request<SettlementResponse>(`/api/v1/finance/settlements/agreements/${agreementId}/calculate`, "Error al calcular la liquidación", "POST")
+/** @param ticketingCommission sin IVA; sin indicar, la que esté apuntada en los gastos (`TICKETING_COMMISSION_MISSING` si no hay ninguna) */
+export async function calculateSettlement(agreementId: string, ticketingCommission?: number): Promise<SettlementResponse> {
+  return request<SettlementResponse>(
+    `/api/v1/finance/settlements/agreements/${agreementId}/calculate`,
+    "Error al calcular la liquidación",
+    "POST",
+    ticketingCommission === undefined ? undefined : { ticketingCommission },
+  )
+}
+
+/** Anula una liquidación sin pagar y devuelve la que la sustituye, en borrador. */
+export async function correctSettlement(settlementId: string, payload: CorrectSettlementRequest): Promise<SettlementResponse> {
+  return request<SettlementResponse>(`/api/v1/finance/settlements/${settlementId}/correct`, "Error al corregir la liquidación", "POST", payload)
 }
 
 export async function approveSettlement(settlementId: string): Promise<SettlementResponse> {

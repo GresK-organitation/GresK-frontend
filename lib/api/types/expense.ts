@@ -79,7 +79,13 @@ export interface ExpenseProduction {
   eventId: string | null
   ticketsSold: number
   ticketsUsed: number
+  /** La taquilla con su IVA. */
   grossBoxOffice: number
+  ticketVatRate: number
+  /** La taquilla sin IVA. */
+  netBoxOffice: number
+  /** Lo facturado a patrocinadores, barras o salas, sin IVA. */
+  invoicedIncome: number
   currency: string
   closing: { attendance: number; revenue: number; costs: number; net: number; closedAt: string } | null
 }
@@ -106,6 +112,8 @@ export interface ExpenseDraft {
   invoiceNumber?: string | null
   iban?: string | null
   emailAttachmentId?: string | null
+  /** Para apuntarla aunque ya haya otra factura con ese número del mismo beneficiario. */
+  confirmDuplicate?: boolean
 }
 
 export interface ProductionExpenses {
