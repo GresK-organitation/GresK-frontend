@@ -49,6 +49,11 @@ export async function createEvent(payload: CreateEventPayload, coverImage?: File
   return withPlace(await res.json())
 }
 
+/** El IVA que lleva dentro el precio de la entrada, en %. */
+export async function changeTicketVat(id: string, rate: number): Promise<EventResponse> {
+  return request<EventResponse>(`/api/v1/events/${id}/ticket-vat`, "No se pudo cambiar el IVA de la entrada", "PUT", { rate })
+}
+
 export async function updateEvent(
   id: string,
   payload: UpdateEventPayload,

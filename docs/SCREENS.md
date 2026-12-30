@@ -140,12 +140,26 @@ y contactos. Arriba, qué falta para salir (`tourGaps`), con enlace a su pestañ
 - **La API guarda el grupo y los trayectos enteros.** `lib/promoter/tour-plan.ts` parte siempre de lo último guardado, y saca a la persona de sus trayectos y habitaciones antes de quitarla.
 - **Equipo** (`/promoter/crew`): tour managers, técnicos y conductores, con sus documentos. Los músicos se editan en la ficha del artista.
 
+### Finanzas y liquidaciones
+
+`/promoter/finance` y `/promoter/finance/settlements` → `components/promoter/finance/` y `settlement-modal.tsx`.
+
+- **«Ya ganado» y «Por celebrar» van separados.** El primero son los conciertos celebrados, cerrados o cancelados; el segundo, lo vendido hasta hoy menos todos sus gastos.
+- **Los resultados van sin IVA.** Solo la recaudación total lo lleva, y lo dice. El IVA de la entrada (10 % de serie) se cambia en el cierre (`ticket-vat-select.tsx`).
+- **Un cancelado sale si costó dinero,** y uno cerrado enseña las cifras del cierre.
+- **Liquidación antes del concierto:** es una simulación y no se puede aprobar.
+- **La comisión de venta** solo se pide si no está en los gastos. Nunca se da por cero.
+- **`Corregir los datos`** sustituye una liquidación sin pagar por otra, en borrador.
+- **Saldo a favor:** sale cuando los anticipos superan lo que le toca al artista.
+
 ### Gastos y cierre
 
 `components/promoter/show/expenses/`, en la ficha de cada producción (`?tab=gastos`, `?tab=cierre`; `?tab=pagos` sigue valiendo). Finanzas enlaza ahí.
 
 - Cada gasto avisa una sola vez y los avisos repetidos se agrupan (`lib/promoter/expenses.ts`).
 - El caché sale del contrato, no se apunta a mano.
+- **Los ingresos del cierre** vienen puestos: la taquilla sin IVA más las facturas emitidas.
+- **Una factura repetida** (mismo beneficiario y número) avisa, y se guarda si la promotora confirma que es otra.
 - El coste va siempre sin IVA; lo pagado y lo que falta por pagar, con impuestos.
 
 ### Otras reglas del panel

@@ -19,7 +19,11 @@ const RECTIFYING_LABEL: Record<SalesInvoiceStatus, string> = { ISSUED: "Por devo
 const ACTION = "text-sm font-medium text-black underline underline-offset-4 hover:text-black/65 disabled:opacity-50"
 
 /** Facturas que emite la promotora (patrocinios, colaboraciones…), no las que recibe. */
-export function SalesInvoices({ eventId }: { eventId: string }) {
+export function SalesInvoices({ eventId, onChanged }: {
+  eventId: string
+  /** Se ha emitido o anulado una: cambian los ingresos del concierto. */
+  onChanged?: () => void
+}) {
   const [invoices, setInvoices] = useState<InvoiceResponse[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
@@ -48,6 +52,7 @@ export function SalesInvoices({ eventId }: { eventId: string }) {
 
   /** Al rectificar cambian dos facturas: la nueva y la anulada. */
   function reload() {
+    onChanged?.()
     getEventInvoices(eventId).then(setInvoices).catch((e) => toast.error(errorMessage(e, "No se pudieron cargar tus facturas.")))
   }
 
@@ -98,7 +103,7 @@ export function SalesInvoices({ eventId }: { eventId: string }) {
 
       {rectifying && <RectifyInvoiceModal invoice={rectifying} onClose={() => setRectifying(null)} onRectified={reload} />}
       {creating && (
-        <InvoiceModal eventId={eventId} onClose={() => setCreating(false)} onCreated={(inv) => setInvoices((prev) => [inv, ...(prev ?? [])])} />
+        <InvoiceModal eventId={eventId} onClose={() => setCreating(false)} onCreated={(inv) => { setInvoices((prev) => [inv, ...(prev ?? [])]); onChanged?.() }} />
       )}
     </section>
   )

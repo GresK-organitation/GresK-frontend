@@ -16,6 +16,7 @@ import { CostLinesSection } from "@/components/promoter/finance/cost-lines-secti
 import { formatDate, LABEL } from "@/components/promoter/finance/event-finance-shared"
 import { PnlSection } from "@/components/promoter/finance/pnl-section"
 import { SupplierInvoicesSection } from "@/components/promoter/finance/supplier-invoices-section"
+import { TicketVatSelect } from "@/components/promoter/finance/ticket-vat-select"
 import { SalesInvoices } from "@/components/promoter/sales-invoices"
 
 interface EventFinance {
@@ -153,11 +154,14 @@ export default function EventFinancePage() {
 
       {planState === "exists" && pnl && (
         <div className="space-y-14">
-          <PnlSection pnl={pnl} />
+          <div className="space-y-4">
+            <PnlSection pnl={pnl} />
+            <TicketVatSelect eventId={eventId} rate={pnl.ticketVatRate} onChanged={refreshPnl} />
+          </div>
 
           <CostLinesSection planId={planId} costLines={costLines} onChange={setCostLines} onChanged={refreshPnl} />
 
-          <SalesInvoices eventId={eventId} />
+          <SalesInvoices eventId={eventId} onChanged={refreshPnl} />
 
           <SupplierInvoicesSection eventId={eventId} costLines={costLines} invoices={supplierInvoices} onChange={setSupplierInvoices} />
         </div>

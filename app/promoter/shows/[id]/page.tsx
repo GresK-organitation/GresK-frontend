@@ -337,6 +337,7 @@ export default function ShowDetailPage() {
             register={register}
             onOpenExpense={(expenseId) => openExpenses({ text: "", expenseId })}
             onClosed={(r) => { setRegister(r); load(); loadOverview() }}
+            onReload={loadRegister}
           />
         ) : <OverviewFallback error={registerError} onRetry={loadRegister} />)}
 

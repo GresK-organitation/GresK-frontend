@@ -40,6 +40,8 @@ export interface EventResponse {
   amount: number
   discountedAmount: number | null
   currency: string
+  /** El IVA que lleva dentro el precio, en %. */
+  ticketVatRate: number
   totalCapacity: number
   availableCapacity: number
   eventDate: string

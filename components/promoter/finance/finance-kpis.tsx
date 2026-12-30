@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { useMemo, type ElementType, type ReactNode } from "react"
-import { Euro, Percent, Wallet, ArrowDownToLine, ArrowUpFromLine, PiggyBank } from "lucide-react"
+import { Euro, Percent, CalendarClock, ArrowDownToLine, ArrowUpFromLine, PiggyBank } from "lucide-react"
 import type { PromoterDashboard, PromoterEvent } from "@/lib/api/types/promoter"
 import { type FinanceOverview } from "@/lib/promoter/finance-overview"
 import { EDITORIAL_CARD, SkeletonBlock } from "@/components/ui/editorial"
@@ -38,36 +38,40 @@ export function FinanceKpis({ dashboard, events, overview, loading }: {
     return { revenue, sellThrough }
   }, [events])
 
+  const earned = overview?.earned
+  const margin = earned && earned.income > 0 ? earned.netProfit / earned.income : null
+
   return (
     <section className="mb-4 grid gap-4 sm:grid-cols-3">
       <KpiCard icon={Euro} label="Recaudación total">
         <p className="mt-3 font-sans text-4xl font-black tracking-tight text-black">
           {(dashboard?.totalRevenue ?? 0).toLocaleString("es-ES")}€
         </p>
-        <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">{dashboard?.totalEvents ?? 0} eventos</p>
+        <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">{dashboard?.totalEvents ?? 0} eventos, con IVA</p>
         {kpiSeries.revenue.length >= 2 && (
           <div className="mt-3 min-h-10">
             <KpiSparkline data={kpiSeries.revenue} color="#000000" heightClass="h-10" />
           </div>
         )}
       </KpiCard>
-      <KpiCard icon={PiggyBank} label="Beneficio neto" loading={loading}>
-        <p className={`mt-3 font-sans text-4xl font-black tracking-tight ${overview && overview.netProfit < 0 ? "text-[#c42e00]" : "text-black"}`}>
-          {formatMoney(overview?.netProfit ?? 0)}
-        </p>
+      <KpiCard icon={PiggyBank} label="Ya ganado" loading={loading}>
+        <Profit amount={overview?.earned.netProfit ?? 0} />
         <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">
-          {overview?.eventsWithPlan ?? 0} de {overview?.eventsAnalyzed ?? 0} eventos con gastos apuntados
+          {count(overview?.earned.events ?? 0)} ya celebrados o cancelados, sin IVA
+        </p>
+      </KpiCard>
+      <KpiCard icon={CalendarClock} label="Por celebrar" loading={loading}>
+        <Profit amount={overview?.upcoming.netProfit ?? 0} />
+        <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">
+          {count(overview?.upcoming.events ?? 0)}, con lo vendido hasta hoy y todos sus gastos
         </p>
       </KpiCard>
       <KpiCard icon={Percent} label="Margen" loading={loading}>
-        <p className={`mt-3 font-sans text-4xl font-black tracking-tight ${overview?.margin != null && overview.margin < 0 ? "text-[#c42e00]" : "text-black"}`}>
-          {overview?.margin != null ? `${(overview.margin * 100).toFixed(0)}%` : "—"}
+        <p className={`mt-3 font-sans text-4xl font-black tracking-tight ${margin != null && margin < 0 ? "text-[#c42e00]" : "text-black"}`}>
+          {margin != null ? `${(margin * 100).toFixed(0)}%` : "—"}
         </p>
-        <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">beneficio / ingresos</p>
-      </KpiCard>
-      <KpiCard icon={Wallet} label="Costes totales" loading={loading}>
-        <p className="mt-3 font-sans text-4xl font-black tracking-tight text-black">
-          {formatMoney(overview?.totalCosts ?? 0)}
+        <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">
+          de lo ya ganado · costes {formatMoney(earned?.totalCosts ?? 0)}
         </p>
       </KpiCard>
       <KpiCard icon={ArrowDownToLine} label="Pendiente de cobro" loading={loading}>
@@ -79,6 +83,16 @@ export function FinanceKpis({ dashboard, events, overview, loading }: {
         <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-black/65">gastos aprobados o por revisar, con impuestos</p>
       </KpiCard>
     </section>
+  )
+}
+
+const count = (events: number) => `${events} ${events === 1 ? "concierto" : "conciertos"}`
+
+function Profit({ amount }: { amount: number }) {
+  return (
+    <p className={`mt-3 font-sans text-4xl font-black tracking-tight ${amount < 0 ? "text-[#c42e00]" : "text-black"}`}>
+      {formatMoney(amount)}
+    </p>
   )
 }
 

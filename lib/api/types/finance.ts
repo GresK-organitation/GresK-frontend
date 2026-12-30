@@ -66,7 +66,15 @@ export interface CostLinePayload {
 }
 
 export interface EventPnlResponse {
+  /** La taquilla con su IVA. */
   grossRevenue: number
+  ticketVatRate: number
+  /** La taquilla sin IVA. */
+  netRevenue: number
+  /** Lo facturado aparte de las entradas, sin IVA. */
+  invoicedIncome: number
+  /** Lo que cuenta para el resultado: taquilla sin IVA y facturas o, si está cerrada, los ingresos del cierre. */
+  totalIncome: number
   totalFixedCosts: number
   totalVariableCosts: number
   // Puede ser negativo (pérdida). Usa el `currency` de este mismo objeto —
@@ -75,14 +83,28 @@ export interface EventPnlResponse {
   currency: string
   costBreakdown: Partial<Record<CostSubcategory, number>>
   ticketsSold: number
+  /** Las cifras del cierre de la producción, que ya no cambian. */
+  closed: boolean
 }
 
-export interface CreateSettlementAgreementRequest {
-  linkedContractId: string
+/** Sobre qué taquilla va el porcentaje: sin IVA ni comisión de venta, sin IVA o tal cual. */
+export type PercentageBase = "NET_BOX_OFFICE" | "BOX_OFFICE_WITHOUT_VAT" | "GROSS_BOX_OFFICE"
+
+export interface SettlementTerms {
   dealType: SettlementDealType
   guaranteedAmount?: number | null
   artistPercentage?: number | null
   revenueThreshold?: number | null
+  percentageBase?: PercentageBase
+}
+
+export interface CreateSettlementAgreementRequest extends SettlementTerms {
+  linkedContractId: string
+}
+
+export interface CorrectSettlementRequest extends SettlementTerms {
+  /** Sin IVA. Sin indicar, la que esté apuntada en los gastos. */
+  ticketingCommission?: number | null
 }
 
 /** Lo pactado con el artista. Todavía no tiene cálculo. */
@@ -94,6 +116,7 @@ export interface SettlementAgreementResponse {
   guaranteedAmount: number | null
   artistPercentage: number | null
   revenueThreshold: number | null
+  percentageBase: PercentageBase
   currency: string
   contractFeeSnapshot: number | null
   artistNameSnapshot: string | null
@@ -113,12 +136,26 @@ export interface SettlementResponse {
   guaranteedAmount: number | null
   artistPercentage: number | null
   revenueThreshold: number | null
+  percentageBase: PercentageBase
   grossBoxOffice: number
+  ticketVatRate: number
+  /** El IVA quitado antes de repartir. */
+  vatDeducted: number
   netBoxOffice: number
   ticketingCommissionDeducted: number
   guaranteedComponent: number | null
   percentageComponent: number | null
   artistPayableAmount: number
+  /** Lo ya pagado al artista por ese contrato, antes de retenciones. */
+  paidAmount: number
+  /** Lo pagado de más, que tiene que devolver. */
+  overpaidAmount: number
+  eventTitle: string | null
+  eventDate: string | null
+  /** Hasta que deja de venderse solo es una simulación: no se puede aprobar. */
+  saleOver: boolean
+  /** Falso cuando ya se corrigió con otra. */
+  agreementActive: boolean
   calculatedAt: string
   approvedAt: string | null
 }
@@ -237,6 +274,8 @@ export interface CreateSupplierInvoiceRequest {
   currency?: string
   issueDate: string
   dueDate: string
+  /** Para registrarla aunque ya haya otra con ese número del mismo proveedor. */
+  confirmDuplicate?: boolean
 }
 
 export interface SupplierInvoiceResponse {

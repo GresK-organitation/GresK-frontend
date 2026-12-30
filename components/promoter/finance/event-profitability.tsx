@@ -42,7 +42,7 @@ export function EventProfitability({ events, overview, loading }: {
   const rows = useMemo(() => {
     const margins = new Map(overview?.rows.map((r) => [r.event.id, r]) ?? [])
     return events
-      .filter((e) => e.revenue > 0 || e.ticketsSold > 0)
+      .filter((e) => (e.status === "CANCELLED" ? margins.has(e.id) : e.revenue > 0 || e.ticketsSold > 0))
       .map((event) => ({ event, fin: margins.get(event.id) ?? null }))
       .sort((a, b) => {
         if (sortBy === "revenue") return b.event.revenue - a.event.revenue
@@ -56,7 +56,7 @@ export function EventProfitability({ events, overview, loading }: {
       <SectionHeading
         index="02"
         title="Rentabilidad por evento"
-        note={`${rows.length} eventos con ventas`}
+        note="Conciertos con ventas y cancelados con gastos. Importes sin IVA"
       />
       <div className="mb-6 flex items-center gap-2">
         <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-black/65">
@@ -121,7 +121,12 @@ function ProfitRow({ event, fin, loading }: Row & { loading: boolean }) {
         </span>
       </td>
       <td className="px-4 py-3 text-right font-sans text-sm font-black text-black">
-        {event.revenue.toLocaleString("es-ES")}€
+        {fin?.pnl ? formatMoney(fin.pnl.totalIncome) : (
+          <>
+            {formatMoney(event.revenue)}
+            <span className="block font-mono text-[11px] font-normal text-black/65">con IVA</span>
+          </>
+        )}
       </td>
       <td className="px-4 py-3 text-right font-mono text-xs text-black">
         {fin?.totalCosts != null ? formatMoney(fin.totalCosts) : "—"}
@@ -148,6 +153,8 @@ function ProfitRow({ event, fin, loading }: Row & { loading: boolean }) {
       <td className="px-4 py-3">
         {loading ? (
           <span className="font-mono text-[11px] text-black/60">…</span>
+        ) : event.status === "CANCELLED" ? (
+          <span className={HEALTH.loss.cls}>Cancelado</span>
         ) : health ? (
           <span className={health.cls}>{health.label}</span>
         ) : (

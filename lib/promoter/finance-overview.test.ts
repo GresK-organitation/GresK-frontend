@@ -14,7 +14,11 @@ const inDays = (n: number) => new Date(NOW + n * 86_400_000).toISOString()
 
 const event = (extra: Partial<PromoterEvent> = {}) =>
   ({ id: "e", title: "Noche", eventDate: inDays(5), status: "PUBLISHED", ticketsSold: 50, price: 20, ...extra }) as PromoterEvent
-const pnl = (extra = {}) => ({ ticketsSold: 50, grossRevenue: 1000, totalFixedCosts: 1200, totalVariableCosts: 100, netProfit: -300, ...extra })
+/** 1.100 € de taquilla con el 10 % de IVA. */
+const pnl = (extra = {}) => ({
+  ticketsSold: 50, grossRevenue: 1100, ticketVatRate: 10, netRevenue: 1000, invoicedIncome: 0, totalIncome: 1000,
+  totalFixedCosts: 1200, totalVariableCosts: 100, netProfit: -300, closed: false, ...extra,
+})
 const invoice = (extra = {}) => ({ id: "f", invoiceNumber: "INV-1", status: "ISSUED", total: 121, dueDate: inDays(10), rectification: null, recipient: { name: "Marca" }, ...extra })
 const production = (extra = {}, totals = {}, open: object[] = []) => ({
   production: { id: "s", name: "Noche", eventId: "e", status: "EN_VENTA", ...extra }, totals: { pending: 0, toReview: 0, missing: 0, ...totals }, open,
@@ -35,7 +39,7 @@ beforeEach(() => {
 })
 
 test("sin eventos ni gastos sale vacío, no con errores", async () => {
-  expect(await loadFinanceOverview([])).toMatchObject({ rows: [], attention: [], cashFlow: [], margin: null, eventsAnalyzed: 0, truncated: false })
+  expect(await loadFinanceOverview([])).toMatchObject({ rows: [], attention: [], cashFlow: [], earned: { events: 0 }, upcoming: { events: 0 }, eventsAnalyzed: 0, truncated: false })
 })
 
 test("si falla una parte se enseña el resto", async () => {
@@ -45,10 +49,11 @@ test("si falla una parte se enseña el resto", async () => {
   expect(details(overview)).toEqual(["no-plan: Vende entradas pero no tiene gastos apuntados"])
 })
 
-test("los borradores y los cancelados no cuentan, y se analizan los 30 más recientes", async () => {
+test("los borradores no cuentan, ni los cancelados sin gastos, y se analizan los 30 más recientes", async () => {
   const many = Array.from({ length: 31 }, (_, i) => event({ id: `e${i}`, ticketsSold: 0, eventDate: inDays(-i) }))
-  const overview = await loadFinanceOverview([event({ status: "DRAFT" }), event({ status: "CANCELLED" }), ...many])
+  const overview = await loadFinanceOverview([event({ status: "DRAFT" }), ...many])
   expect([overview.eventsAnalyzed, overview.truncated, overview.rows[0].event.id]).toEqual([30, true, "e0"])
+  expect(await loadFinanceOverview([event({ status: "CANCELLED" })])).toMatchObject({ rows: [], attention: [], eventsAnalyzed: 0 })
 })
 
 describe("rentabilidad", () => {
@@ -58,14 +63,37 @@ describe("rentabilidad", () => {
     // 1.200 € fijos / (20 € de ingreso − 2 € variables) = 67 entradas
     expect(overview.rows[0]).toMatchObject({ health: "loss", totalCosts: 1300, margin: -0.3, breakEven: { breakEvenTickets: 67, missingTickets: 17, covered: false } })
     expect(details(overview)).toEqual(["break-even: Faltan 17 entradas para cubrir costes · evento en 5 d"])
-    expect(overview).toMatchObject({ netProfit: -300, totalCosts: 1300, eventsWithPlan: 1 })
+    expect(overview).toMatchObject({ upcoming: { netProfit: -300, totalCosts: 1300, income: 1000, events: 1 }, earned: { events: 0 }, eventsWithPlan: 1 })
   })
 
   test("sin ventas se usa el precio del evento, y si cada entrada pierde dinero no hay equilibrio", async () => {
-    mocked(getEventPnl).mockResolvedValue(pnl({ ticketsSold: 0, grossRevenue: 0, totalVariableCosts: 0 }))
-    expect((await loadFinanceOverview([event({ ticketsSold: 0 })])).rows[0].breakEven?.breakEvenTickets).toBe(60)
+    mocked(getEventPnl).mockResolvedValue(pnl({ ticketsSold: 0, grossRevenue: 0, netRevenue: 0, totalVariableCosts: 0 }))
+    // 22 € con IVA son 20 € sin él.
+    expect((await loadFinanceOverview([event({ ticketsSold: 0, price: 22 })])).rows[0].breakEven?.breakEvenTickets).toBe(60)
     mocked(getEventPnl).mockResolvedValue(pnl({ totalVariableCosts: 2000 }))
     expect((await loadFinanceOverview([event()])).rows[0].breakEven).toBeNull()
+  })
+
+  test("lo facturado a patrocinadores también cubre costes", async () => {
+    mocked(getEventPnl).mockResolvedValue(pnl({ invoicedIncome: 1200, totalIncome: 2200, netProfit: 900 }))
+    expect((await loadFinanceOverview([event()])).rows[0].breakEven).toMatchObject({ breakEvenTickets: 0, covered: true })
+  })
+
+  test("lo ya ganado va aparte de lo que está por celebrar", async () => {
+    const results: Record<string, object> = {
+      pasado: pnl({ netProfit: 500 }),
+      cancelado: pnl({ totalIncome: 0, netRevenue: 0, totalFixedCosts: 150, totalVariableCosts: 0, netProfit: -150 }),
+      cerrado: pnl({ netProfit: 40, closed: true }),
+      futuro: pnl({ netProfit: 70 }),
+    }
+    mocked(getEventPnl).mockImplementation(async (id: string) => results[id])
+    const overview = await loadFinanceOverview([
+      event({ id: "pasado", eventDate: inDays(-1) }), event({ id: "cancelado", status: "CANCELLED" }), event({ id: "cerrado" }), event({ id: "futuro" }),
+    ])
+    expect(overview.earned).toEqual({ netProfit: 390, totalCosts: 2750, income: 2000, events: 3 })
+    expect(overview.upcoming).toMatchObject({ netProfit: 70, events: 1 })
+    expect(overview.rows.find((r) => r.event.id === "cancelado")).toMatchObject({ health: "loss", breakEven: null })
+    expect(overview.rows.find((r) => r.event.id === "cerrado")?.breakEven).toBeNull()
   })
 
   test("un margen por debajo del 10 % es un riesgo", async () => {

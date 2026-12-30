@@ -191,6 +191,7 @@ const ROUTES: Record<string, Record<string, Row>> = {
   },
   event: {
     createEvent: [[P, file], "POST /api/v1/events", FORM],
+    changeTicketVat: [["A", 21], "PUT /api/v1/events/A/ticket-vat", { rate: 21 }],
     updateEvent: [["A", P, file], "PUT /api/v1/events/A", FORM],
     publishEvent: [["A"], "PUT /api/v1/events/A/publish"],
     getEvent: [["A"], "GET /api/v1/events/A"],
@@ -229,7 +230,8 @@ const ROUTES: Record<string, Record<string, Row>> = {
     getEventPnl: [["E"], "GET /api/v1/finance/events/E/pnl"],
     createSettlementAgreement: [[P], "POST /api/v1/finance/settlements/agreements", P],
     voidSettlementAgreement: [["A"], "DELETE /api/v1/finance/settlements/agreements/A"],
-    calculateSettlement: [["A"], "POST /api/v1/finance/settlements/agreements/A/calculate"],
+    calculateSettlement: [["A", 5], "POST /api/v1/finance/settlements/agreements/A/calculate", { ticketingCommission: 5 }],
+    correctSettlement: [["A", P], "POST /api/v1/finance/settlements/A/correct", P],
     approveSettlement: [["A"], "POST /api/v1/finance/settlements/A/approve"],
     voidSettlement: [["A"], "POST /api/v1/finance/settlements/A/void"],
     getSettlement: [["A"], "GET /api/v1/finance/settlements/A"],
