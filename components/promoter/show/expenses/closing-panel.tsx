@@ -6,6 +6,7 @@ import type { ExpenseRegister } from "@/lib/api/types/expense"
 import { amountText, eur, parseAmount } from "@/lib/promoter/expenses"
 import { errorMessage, toast } from "@/lib/toast"
 import { EDITORIAL_BTN_INVERSE, EDITORIAL_CARD, EmptyBlock } from "@/components/ui/editorial"
+import { TicketVatSelect } from "@/components/promoter/finance/ticket-vat-select"
 import { SalesInvoices } from "@/components/promoter/sales-invoices"
 import { AmountRow, Field, FIELD, TEXT_BTN } from "./parts"
 
@@ -15,16 +16,21 @@ export function ClosingPanel({
   register,
   onOpenExpense,
   onClosed,
+  onReload,
 }: {
   showId: string
   register: ExpenseRegister
   onOpenExpense: (id: string) => void
   onClosed: (register: ExpenseRegister) => void
+  /** Ha cambiado algo que mueve los ingresos. */
+  onReload: () => void
 }) {
   const { production: p, totals, closingBlockers } = register
   const closing = p.closing
   const [attendance, setAttendance] = useState(String(p.ticketsUsed || p.ticketsSold))
-  const [revenue, setRevenue] = useState(amountText(p.grossBoxOffice))
+  /** Lo que escribe la promotora; mientras no toque nada, la taquilla sin IVA y lo facturado aparte. */
+  const [typedRevenue, setRevenue] = useState<string | null>(null)
+  const revenue = typedRevenue ?? amountText(Math.round((p.netBoxOffice + p.invoicedIncome) * 100) / 100)
   const [saving, setSaving] = useState(false)
   const money = (n: number) => eur(n, p.currency)
 
@@ -37,6 +43,14 @@ export function ClosingPanel({
   const income = closing ? closing.revenue : revenueValue ?? 0
   const net = closing ? closing.net : income - totals.actual - totals.estimated
   const invalid = Number.isNaN(revenueValue) || revenueValue === null || Number.isNaN(attendanceValue)
+
+  const sold = `${p.ticketsSold.toLocaleString("es-ES")} entradas: ${money(p.grossBoxOffice)}, que sin IVA son ${money(p.netBoxOffice)}.`
+  const invoiced = `Facturas emitidas: ${money(p.invoicedIncome)}.`
+  const incomeHint = [
+    p.ticketsSold > 0 ? sold : "No hay entradas vendidas en Gresk.",
+    p.invoicedIncome !== 0 && invoiced,
+    "Suma lo que hayas cobrado aparte.",
+  ].filter(Boolean).join(" ")
 
   async function close() {
     if (invalid || revenueValue === null) return
@@ -59,12 +73,12 @@ export function ClosingPanel({
         <p className="mb-4 mt-1 text-sm text-black/70">
           {closing
             ? `Cerrada el ${new Date(closing.closedAt).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}.`
-            : "Las cifras salen de las entradas vendidas y de tus gastos."}
+            : "Las cifras salen de las entradas vendidas, de tus facturas emitidas y de tus gastos. Todo sin IVA."}
         </p>
         <div className="grid items-start gap-5 md:grid-cols-2">
           <section className={`p-5 ${EDITORIAL_CARD}`}>
             <h3 className="mb-2 text-lg! font-bold text-black">Resultado</h3>
-            <AmountRow label={closing ? `Ingresos · ${closing.attendance.toLocaleString("es-ES")} asistentes` : "Ingresos"} value={Number.isNaN(income) ? "—" : money(income)} />
+            <AmountRow label={closing ? `Ingresos · ${closing.attendance.toLocaleString("es-ES")} asistentes` : "Ingresos, sin IVA"} value={Number.isNaN(income) ? "—" : money(income)} />
             <AmountRow label={closing ? "Gastos, sin IVA" : "Gastos con factura, sin IVA"} value={money(closing ? closing.costs : totals.actual)} />
             {!closing && totals.estimated > 0 && <AmountRow label="Gastos sin factura, según lo previsto" value={money(totals.estimated)} />}
             <div className="flex items-baseline justify-between gap-3 border-t-2 border-black pt-3.5 text-black">
@@ -99,11 +113,10 @@ export function ClosingPanel({
                 <Field label="Asistentes" hint={p.ticketsUsed > 0 ? "Entradas escaneadas en la puerta." : p.ticketsSold > 0 ? "Entradas vendidas: no hay escaneos en la puerta." : undefined}>
                   <input inputMode="numeric" value={attendance} onChange={(e) => setAttendance(e.target.value)} className={FIELD} />
                 </Field>
-                <Field label="Ingresos" hint={p.ticketsSold > 0
-                  ? `${p.ticketsSold.toLocaleString("es-ES")} entradas vendidas en Gresk. Suma patrocinios y otros cobros, y quita el IVA si el precio lo incluye.`
-                  : "No hay entradas vendidas en Gresk: escribe lo que ingresaste."}>
+                <Field label="Ingresos, sin IVA" hint={incomeHint}>
                   <input inputMode="decimal" value={revenue} onChange={(e) => setRevenue(e.target.value)} className={FIELD} />
                 </Field>
+                {p.eventId && p.ticketsSold > 0 && <TicketVatSelect eventId={p.eventId} rate={p.ticketVatRate} onChanged={onReload} />}
               </div>
               <button type="button" onClick={close} disabled={saving || invalid || closingBlockers.length > 0} className={`mt-4 w-full ${EDITORIAL_BTN_INVERSE}`}>
                 {saving ? "Cerrando…" : "Cerrar producción"}
@@ -114,7 +127,7 @@ export function ClosingPanel({
         </div>
       </div>
 
-      {p.eventId && <SalesInvoices eventId={p.eventId} />}
+      {p.eventId && <SalesInvoices eventId={p.eventId} onChanged={onReload} />}
     </div>
   )
 }

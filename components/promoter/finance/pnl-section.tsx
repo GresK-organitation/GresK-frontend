@@ -2,6 +2,13 @@ import type { EventPnlResponse, CostSubcategory } from "@/lib/api/types/finance"
 import { EDITORIAL_CARD, SectionHeading } from "@/components/ui/editorial"
 import { LABEL, SUBCATEGORY_LABEL, formatMoney } from "./event-finance-shared"
 
+/** De dónde salen los ingresos. */
+export function incomeDetail(pnl: EventPnlResponse): string {
+  if (pnl.closed) return "Los del cierre de la producción"
+  const boxOffice = `Entradas ${formatMoney(pnl.netRevenue, pnl.currency)} (${formatMoney(pnl.grossRevenue, pnl.currency)} con IVA)`
+  return pnl.invoicedIncome === 0 ? boxOffice : `${boxOffice} y facturas emitidas ${formatMoney(pnl.invoicedIncome, pnl.currency)}`
+}
+
 export function PnlSection({ pnl }: { pnl: EventPnlResponse }) {
   const costBreakdownEntries = (Object.entries(pnl.costBreakdown) as [CostSubcategory, number][]).sort((a, b) => b[1] - a[1])
   const maxBreakdown = costBreakdownEntries.length > 0 ? costBreakdownEntries[0][1] : 0
@@ -11,8 +18,9 @@ export function PnlSection({ pnl }: { pnl: EventPnlResponse }) {
       <SectionHeading index="01" title="P&L" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={`p-5 ${EDITORIAL_CARD}`}>
-          <p className={LABEL}>Recaudación bruta</p>
-          <p className="mt-2 font-sans text-2xl font-black text-black">{formatMoney(pnl.grossRevenue, pnl.currency)}</p>
+          <p className={LABEL}>Ingresos, sin IVA</p>
+          <p className="mt-2 font-sans text-2xl font-black text-black">{formatMoney(pnl.totalIncome, pnl.currency)}</p>
+          <p className="mt-1 text-xs text-black/65">{incomeDetail(pnl)}</p>
         </div>
         <div className={`p-5 ${EDITORIAL_CARD}`}>
           <p className={LABEL}>Costes fijos</p>

@@ -26,7 +26,7 @@ export interface EventFinanceRow {
   href: string
   pnl: EventPnlResponse | null
   totalCosts: number | null
-  margin: number | null // 0–1 sobre ingresos brutos del P&L
+  margin: number | null // 0–1 sobre los ingresos, sin IVA
   health: EventHealth
   breakEven: BreakEven | null
 }
@@ -67,13 +67,21 @@ export interface AttentionItem {
   href: string
 }
 
+export interface ProfitSummary {
+  netProfit: number
+  totalCosts: number
+  income: number
+  events: number
+}
+
 export interface FinanceOverview {
   rows: EventFinanceRow[]
   cashFlow: CashFlowEntry[]
   attention: AttentionItem[]
-  netProfit: number
-  totalCosts: number
-  margin: number | null
+  /** Lo ya celebrado, cerrado o cancelado: dinero que ya no cambia por vender más. */
+  earned: ProfitSummary
+  /** Lo que está por celebrar, con lo vendido hasta hoy. */
+  upcoming: ProfitSummary
   receivable: number
   payable: number
   eventsWithPlan: number
@@ -85,21 +93,22 @@ function daysUntil(iso: string, now: number): number {
   return Math.floor((+new Date(iso) - now) / 86_400_000)
 }
 
-// Entradas necesarias para cubrir costes: costes fijos / margen de contribución
-// por entrada (ingreso medio − coste variable medio). Sin ventas se usa el precio
-// del evento y se asume coste variable 0.
+// Entradas necesarias para cubrir costes: costes fijos que no pagan ya los patrocinios /
+// margen de contribución por entrada (ingreso medio − coste variable medio), todo sin IVA.
+// Sin ventas se usa el precio del evento y se asume coste variable 0. Un concierto
+// cancelado o ya cerrado no tiene nada que cubrir.
 function breakEvenOf(
   event: PromoterEvent,
   pnl: EventPnlResponse | null,
   now: number,
 ): BreakEven | null {
-  if (!pnl) return null
+  if (!pnl || pnl.closed || event.status === "CANCELLED") return null
   const sold = pnl.ticketsSold || event.ticketsSold
-  const revenuePerTicket = sold > 0 && pnl.grossRevenue > 0 ? pnl.grossRevenue / sold : event.price
+  const revenuePerTicket = sold > 0 && pnl.netRevenue > 0 ? pnl.netRevenue / sold : event.price / (1 + pnl.ticketVatRate / 100)
   const variablePerTicket = sold > 0 ? pnl.totalVariableCosts / sold : 0
   const contribution = revenuePerTicket - variablePerTicket
   if (contribution <= 0) return null
-  const breakEvenTickets = Math.ceil(pnl.totalFixedCosts / contribution)
+  const breakEvenTickets = Math.max(0, Math.ceil((pnl.totalFixedCosts - pnl.invoicedIncome) / contribution))
   return {
     breakEvenTickets,
     missingTickets: Math.max(0, breakEvenTickets - sold),
@@ -108,11 +117,19 @@ function breakEvenOf(
   }
 }
 
+/** Ya no va a entrar más dinero de entradas. */
+function isOver(event: PromoterEvent, pnl: EventPnlResponse, now: number): boolean {
+  return pnl.closed || event.status === "CANCELLED" || event.status === "FINISHED" || +new Date(event.eventDate) <= now
+}
+
+function marginOf(pnl: EventPnlResponse): number | null {
+  return pnl.totalIncome > 0 ? pnl.netProfit / pnl.totalIncome : null
+}
+
 function healthOf(pnl: EventPnlResponse | null): EventHealth {
   if (!pnl) return "no-plan"
   if (pnl.netProfit < 0) return "loss"
-  const margin = pnl.grossRevenue > 0 ? pnl.netProfit / pnl.grossRevenue : 0
-  return margin < 0.1 ? "risk" : "profit"
+  return (marginOf(pnl) ?? 0) < 0.1 ? "risk" : "profit"
 }
 
 export async function loadFinanceOverview(
@@ -120,7 +137,7 @@ export async function loadFinanceOverview(
 ): Promise<FinanceOverview> {
   const now = Date.now()
   const candidates = allEvents
-    .filter((e) => e.status !== "DRAFT" && e.status !== "CANCELLED")
+    .filter((e) => e.status !== "DRAFT")
     .sort((a, b) => +new Date(b.eventDate) - +new Date(a.eventDate))
   const events = candidates.slice(0, MAX_EVENTS)
 
@@ -161,9 +178,8 @@ export async function loadFinanceOverview(
   const rows: EventFinanceRow[] = []
   const attention: AttentionItem[] = []
   const cashFlow: CashFlowEntry[] = []
-  let netProfit = 0
-  let totalCosts = 0
-  let grossWithPlan = 0
+  const earned: ProfitSummary = { netProfit: 0, totalCosts: 0, income: 0, events: 0 }
+  const upcoming: ProfitSummary = { ...earned }
   let receivable = 0
   let payable = 0
   let eventsWithPlan = 0
@@ -171,17 +187,20 @@ export async function loadFinanceOverview(
   for (const { event, pnl, invoices } of perEvent) {
     const href = hrefOf(event.id)
     const costs = pnl ? pnl.totalFixedCosts + pnl.totalVariableCosts : null
-    rows.push({
+    // Un cancelado solo sale si costó dinero o hay facturas que mirar.
+    const cancelled = event.status === "CANCELLED"
+    const counts = !cancelled || !!costs || !!pnl?.totalIncome
+    const be = breakEvenOf(event, pnl, now)
+    if (counts) rows.push({
       event,
       href,
       pnl,
       totalCosts: costs,
-      margin: pnl && pnl.grossRevenue > 0 ? pnl.netProfit / pnl.grossRevenue : null,
+      margin: pnl && marginOf(pnl),
       health: healthOf(pnl),
-      breakEven: breakEvenOf(event, pnl, now),
+      breakEven: be,
     })
 
-    const be = rows[rows.length - 1].breakEven
     if (be?.upcoming && !be.covered) {
       const daysToEvent = daysUntil(event.eventDate, now)
       if (daysToEvent <= BREAK_EVEN_ALERT_DAYS) {
@@ -195,12 +214,14 @@ export async function loadFinanceOverview(
       }
     }
 
-    if (pnl) {
+    if (pnl && counts) {
       eventsWithPlan++
-      netProfit += pnl.netProfit
-      totalCosts += costs ?? 0
-      grossWithPlan += pnl.grossRevenue
-    } else if (event.ticketsSold > 0) {
+      const summary = isOver(event, pnl, now) ? earned : upcoming
+      summary.netProfit += pnl.netProfit
+      summary.totalCosts += costs ?? 0
+      summary.income += pnl.totalIncome
+      summary.events++
+    } else if (!cancelled && event.ticketsSold > 0) {
       attention.push({
         id: `no-plan-${event.id}`,
         kind: "no-plan",
@@ -310,13 +331,12 @@ export async function loadFinanceOverview(
     rows,
     cashFlow,
     attention,
-    netProfit,
-    totalCosts,
-    margin: grossWithPlan > 0 ? netProfit / grossWithPlan : null,
+    earned,
+    upcoming,
     receivable,
     payable,
     eventsWithPlan,
-    eventsAnalyzed: events.length,
+    eventsAnalyzed: rows.length,
     truncated: candidates.length > events.length,
   }
 }

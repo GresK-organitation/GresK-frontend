@@ -7,6 +7,7 @@ import { getEventSalesTimeline } from "@/lib/api/event"
 import type { EventSalesTimeline } from "@/lib/api/types/event"
 import type { ShowResponse } from "@/lib/api/types/show"
 import type { ExpenseRegister } from "@/lib/api/types/expense"
+import { incomeDetail } from "@/components/promoter/finance/pnl-section"
 import { LiveAccessPanel } from "@/components/promoter/live-access-panel"
 import { SalesChart } from "@/components/promoter/sales-chart"
 import { EDITORIAL_CARD, SectionHeading, SkeletonBlock } from "@/components/ui/editorial"
@@ -75,7 +76,9 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
   const k = useMemo(() => {
     const sold = pnl?.ticketsSold ?? 0
     const gross = pnl?.grossRevenue ?? 0
-    const price = sold > 0 ? gross / sold : (sim?.avgTicketPrice ?? 0)
+    // Sin IVA: es lo que de verdad ayuda a cubrir los gastos.
+    const price = sold > 0 ? (pnl?.netRevenue ?? 0) / sold : (sim?.avgTicketPrice ?? 0) / (1 + (pnl?.ticketVatRate ?? 0) / 100)
+    const paidPrice = sold > 0 ? gross / sold : (sim?.avgTicketPrice ?? 0)
 
     // Costes: si hay P&L real (plan + ventas) se usa; si no, el simulador del show.
     const simFixed = sim?.costLineItems.filter((c) => c.nature === "FIXED").reduce((s, c) => s + c.amount, 0) ?? 0
@@ -84,10 +87,11 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
     const varPer = pnl && sold > 0 ? pnl.totalVariableCosts / sold : simVarPer
 
     const margin = price - varPer
-    const breakEven = margin > 0 && fixed > 0 ? Math.ceil(fixed / margin) : null
-    const fullProfit = capacity > 0 && margin > 0 ? capacity * margin - fixed : null
+    const toCover = fixed - (pnl?.invoicedIncome ?? 0)
+    const breakEven = margin > 0 && fixed > 0 ? Math.max(0, Math.ceil(toCover / margin)) : null
+    const fullProfit = capacity > 0 && margin > 0 ? capacity * margin - toCover : null
 
-    return { sold, gross, price, fixed, margin, breakEven, fullProfit }
+    return { sold, gross, paidPrice, breakEven, fullProfit }
   }, [pnl, sim, capacity])
 
   if (loading) return <SkeletonBlock className="mb-6 h-48" />
@@ -106,7 +110,7 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
   // Cascada: ingresos → costes variables → costes fijos → resultado
   const waterfall = pnl
     ? [
-        { label: "Ingresos brutos", value: pnl.grossRevenue, sign: "+" as const },
+        { label: "Ingresos, sin IVA", value: pnl.totalIncome, sign: "+" as const },
         { label: "Costes variables", value: pnl.totalVariableCosts, sign: "-" as const },
         { label: "Costes fijos", value: pnl.totalFixedCosts, sign: "-" as const },
       ]
@@ -130,7 +134,7 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
         <Kpi
           label="Recaudación"
           value={money(k.gross)}
-          sub={k.sold > 0 ? `Precio medio ${money(k.price)}` : k.price > 0 ? `Precio previsto ${money(k.price)}` : "Sin ventas todavía"}
+          sub={k.sold > 0 ? `Con IVA · precio medio ${money(k.paidPrice)}` : k.paidPrice > 0 ? `Precio previsto ${money(k.paidPrice)}` : "Sin ventas todavía"}
         />
         <Kpi
           label={net != null && k.sold > 0 ? "Resultado actual" : "Resultado a aforo completo"}
@@ -184,7 +188,9 @@ export function ShowDashboard({ show, register }: { show: ShowResponse; register
                 </div>
               </div>
               <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-black/60">
-                Con las entradas vendidas y tus gastos: el importe real o, si falta la factura, el previsto.
+                {pnl.closed
+                  ? "Las cifras con las que cerraste la producción."
+                  : `${incomeDetail(pnl)}. Los gastos, el importe real o, si falta la factura, el previsto.`}
               </p>
             </div>
           )}
